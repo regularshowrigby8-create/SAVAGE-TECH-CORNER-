@@ -2,12 +2,12 @@ package dev.nova.tv.finder.servers
 
 import android.content.Context
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -32,13 +32,10 @@ class ServerFinder(ctx: Context) {
     val discovery = Discovery(File(dir, "sources.json"))
     private val extractor = ServerExtractor()
 
-    private val expansion = Semaphore(10)
-    private val fresh = Semaphore(8)
-    private val roundId = UUID.randomUUID().toString().take(8)
+    private val scheduler = RoundScheduler()
+    private val roundLock = Mutex()
+    private val bootstrapLock = Mutex()
     private var booted = false
-
-    /** Sites accepted by the round, so the website pool can be fed from it. */
-    private val accepted = ConcurrentLinkedQueue<SiteRecord>()
 
     data class Report(
         val roundId: String,
@@ -49,112 +46,134 @@ class ServerFinder(ctx: Context) {
         val addons: List<DiscoveredAddon>,
         val tally: Map<Outcome, Int>,
         val sources: Map<String, String>,
-        val ms: Long
+        val ms: Long,
+        val budgetExpired: Boolean = false
     )
 
     /** Cold start with no seed domains: listicles, subreddits and awesome-lists only. */
-    suspend fun bootstrap() {
-        if (booted) return
-        booted = true
+    suspend fun bootstrap() = bootstrapLock.withLock {
+        if (booted) return@withLock
         coroutineScope {
             launch { FreshSearch.listicles().forEach { discovery.offer(it, Source.LISTICLE) } }
             launch { FreshSearch.reddit().forEach { discovery.offer(it, Source.REDDIT) } }
             launch { FreshSearch.github(token()).forEach { discovery.offer(it, Source.GITHUB) } }
         }
+        booted = true
     }
 
     suspend fun runRound(budgetMs: Long = 240_000, cap: Int = 10_000): Report {
-        bootstrap()
-        val started = now()
-        Admission.reset()
-        accepted.clear()
-        val log = RoundLog(File(dir, "rounds/$roundId.log"), roundId)
-        var entered = 0
-
-        try {
-            coroutineScope {
-                repeat(cap) {             // loop guard
-                    if (now() - started > budgetMs) return@repeat
-                    if (pool.full()) return@repeat
-                    var next = discovery.poll()
-                    if (next == null) {
-                        refill()
-                        next = discovery.poll()
-                    }
-                    val c = next ?: return@repeat
-                    entered++
-
-                    launch(Dispatchers.IO) {
-                        val gate = if (c.source.expansion) expansion else fresh
-                        gate.withPermit {
-                            try {
-                                withTimeoutOrNull(14_000) { handle(c, log) }
-                            } catch (e: CancellationException) {
-                                throw e
-                            }
+        require(budgetMs > 0) { "round budget must be positive" }
+        require(cap >= 0) { "round cap must not be negative" }
+        // The deadline includes waiting for the current owner and bootstrapping.
+        // withLock always releases its own owner; there is no stale busy flag.
+        return withTimeout(budgetMs) {
+            roundLock.withLock {
+                val started = System.nanoTime()
+                val roundId = UUID.randomUUID().toString()
+                val accepted = ConcurrentLinkedQueue<SiteRecord>()
+                Admission.reset()
+                val log = RoundLog(File(dir, "rounds/$roundId.log"), roundId)
+                try {
+                    bootstrap()
+                    val elapsedMs = (System.nanoTime() - started) / 1_000_000
+                    val result = scheduler.run(
+                        budgetMs = (budgetMs - elapsedMs).coerceAtLeast(1),
+                        cap = cap,
+                        next = { discovery.poll() },
+                        full = { pool.full() },
+                        refill = { refill() }
+                    ) { candidate -> handle(candidate, log, accepted) }
+                    val tally = log.snapshot()
+                    Report(
+                        roundId = roundId,
+                        entered = tally.values.sum(),
+                        depth = discovery.depth(),
+                        alive = pool.size,
+                        sites = accepted.toList(),
+                        addons = pool.all().filterIsInstance<DiscoveredAddon>(),
+                        tally = tally,
+                        sources = discovery.report(),
+                        ms = (System.nanoTime() - started) / 1_000_000,
+                        budgetExpired = result.budgetExpired
+                    )
+                } finally {
+                    // An audit failure must not skip stream closure or saving.
+                    try {
+                        log.audit()
+                    } finally {
+                        try {
+                            log.close()
+                        } finally {
+                            pool.save()
                         }
                     }
-                    // Keep the strike loop from outrunning the workers.
-                    while (gateFree() == 0) kotlinx.coroutines.yield()
                 }
             }
-        } finally {
-            log.audit()
-            log.close()
-            pool.save()
         }
-
-        val sites = accepted.filterIsInstance<SiteRecord>()
-        val addons = pool.all().filterIsInstance<DiscoveredAddon>()
-        return Report(
-            roundId, entered, discovery.depth(), pool.size,
-            sites, addons, log.snapshot(), discovery.report(), now() - started
-        )
     }
 
-    private fun gateFree() = expansion.availablePermits + fresh.availablePermits
+    private suspend fun handle(
+        candidate: Candidate,
+        log: RoundLog,
+        accepted: ConcurrentLinkedQueue<SiteRecord>
+    ) {
+        val key = Admission.key(candidate.url) ?: return
+        log.enter(key, candidate.source).use { ticket ->
+            try {
+                val completed = withTimeoutOrNull(CANDIDATE_TIMEOUT_MS) {
+                    evaluate(candidate, ticket, accepted)
+                    true
+                } ?: false
+                if (!completed) ticket.resolve(Outcome.BUDGET, "candidate-timeout")
+            } catch (cancelled: CancellationException) {
+                ticket.resolve(Outcome.BUDGET, "round-cancelled")
+                throw cancelled
+            }
+        }
+    }
 
-    private suspend fun handle(c: Candidate, log: RoundLog) {
-        val key = Admission.key(c.url) ?: return
-        log.enter(key, c.source).use { ticket ->
-            if (!ticket.isNewHost) return ticket.resolve(Outcome.DUPLICATE_HOST)
-            Admission.classify(c.url)?.let { return ticket.resolve(it) }
-            Admission.claim(c.url)?.let { return ticket.resolve(it) }
+    private suspend fun evaluate(
+        c: Candidate,
+        ticket: RoundLog.Ticket,
+        accepted: ConcurrentLinkedQueue<SiteRecord>
+    ) {
+        if (!ticket.isNewHost) return ticket.resolve(Outcome.DUPLICATE_HOST)
+        Admission.classify(c.url)?.let { return ticket.resolve(it) }
+        Admission.claim(c.url)?.let { return ticket.resolve(it) }
 
-            when (val v = verifier.verify(c)) {
-                is Verdict.Reject -> {
+        when (val v = verifier.verify(c)) {
+            is Verdict.Reject -> {
+                discovery.record(c.source, false)
+                ticket.resolve(v.outcome, v.detail)
+            }
+            is Verdict.Move -> {
+                discovery.record(c.source, false)
+                ticket.resolve(Outcome.MOVE, v.to)
+                discovery.offer(v.to, Source.SITELINKS, c.parent)   // a move is the best signal there is
+            }
+            is Verdict.PassSite -> {
+                // A site is only worth a pool slot if its embeds can
+                // actually be pulled. Without this the pool fills with
+                // sites that were never opened for players.
+                val servers = pull(v.record.host)
+                if (servers.isEmpty()) {
                     discovery.record(c.source, false)
-                    ticket.resolve(v.outcome, v.detail)
+                    return ticket.resolve(Outcome.NO_EMBEDS, "post-extract")
                 }
-                is Verdict.Move -> {
-                    discovery.record(c.source, false)
-                    ticket.resolve(Outcome.MOVE, v.to)
-                    discovery.offer(v.to, Source.SITELINKS, c.parent)   // a move is the best signal there is
-                }
-                is Verdict.PassSite -> {
-                    // A site is only worth a pool slot if its embeds can
-                    // actually be pulled. Without this the pool fills with
-                    // sites that were never opened for players.
-                    val servers = pull(v.record.host)
-                    if (servers.isEmpty()) {
-                        discovery.record(c.source, false)
-                        return ticket.resolve(Outcome.NO_EMBEDS, "post-extract")
-                    }
-                    discovery.record(c.source, true)
-                    val record = v.record.copy(score = v.record.score + servers.size)
-                    pool.putSite(record)
-                    accepted += record
-                    ticket.resolve(Outcome.ACCEPT_SITE, "cat=${record.catalogue} srv=${servers.size}")
-                    expandSite(record.host)
-                }
-                is Verdict.PassAddon -> {
-                    discovery.record(c.source, true)
-                    pool.putAddon(v.record)
-                    ticket.resolve(Outcome.ACCEPT_ADDON, "streams=${v.record.streams}")
-                    Net.get(v.record.manifestUrl, 120_000)?.body?.let { body ->
-                        Similarity.addonGraph(body, v.record.host)
-                            .forEach { discovery.offer(it, Source.ADDON_GRAPH, v.record.host) }
-                    }
+                discovery.record(c.source, true)
+                val record = v.record.copy(score = v.record.score + servers.size)
+                pool.putSite(record)
+                accepted += record
+                ticket.resolve(Outcome.ACCEPT_SITE, "cat=${record.catalogue} srv=${servers.size}")
+                expandSite(record.host)
+            }
+            is Verdict.PassAddon -> {
+                discovery.record(c.source, true)
+                pool.putAddon(v.record)
+                ticket.resolve(Outcome.ACCEPT_ADDON, "streams=${v.record.streams}")
+                Net.get(v.record.manifestUrl, 120_000)?.body?.let { body ->
+                    Similarity.addonGraph(body, v.record.host)
+                        .forEach { discovery.offer(it, Source.ADDON_GRAPH, v.record.host) }
                 }
             }
         }
@@ -181,6 +200,10 @@ class ServerFinder(ctx: Context) {
         if (stems.isEmpty()) return
         FreshSearch.sweep(stems).forEach { discovery.offer("https://$it/", Source.STEM_TLD) }
         FreshSearch.cdxyRecent(stems).forEach { discovery.offer("https://$it/", Source.CDX_RECENT) }
+    }
+
+    private companion object {
+        const val CANDIDATE_TIMEOUT_MS = 14_000L
     }
 
     private fun token(): String? =

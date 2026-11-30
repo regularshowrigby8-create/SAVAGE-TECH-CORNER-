@@ -14,10 +14,17 @@ from nova.importers import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-PLAYER_CORE = REPO_ROOT / "tv" / "zeroplay-debrid" / "lib" / "player-core.js"
+UPSTREAM_PLAYER_CORE = REPO_ROOT / "tv" / "zeroplay-debrid" / "lib" / "player-core.js"
+IMPORTED_PLAYER_CORE = Path(__file__).resolve().parent.parent / "nova" / "imported" / "player_core.js"
+# The complete imported source is versioned on Nova branches where the older
+# web-player tree is absent. Test that source, not the extracted JSON constants.
+PLAYER_CORE = UPSTREAM_PLAYER_CORE if UPSTREAM_PLAYER_CORE.is_file() else IMPORTED_PLAYER_CORE
 
 
 class SourceRootTest(unittest.TestCase):
+    def test_raw_player_source_is_available_without_skipping(self):
+        self.assertTrue(PLAYER_CORE.is_file(), "raw player source must be available without skipping")
+
     def test_source_root_is_above_nova_tv(self):
         # nova-tv is the output root; sources live in the repository above it.
         self.assertEqual(source_root(Path("/repo/nova-tv")), Path("/repo"))
@@ -48,7 +55,6 @@ class ExtractionTest(unittest.TestCase):
         js = 'const TIMING = Object.freeze({\n  /* two\n     lines 9 */\n  IDLE_MS: 2000\n});'
         self.assertEqual(extract_timings(js), {"IDLE_MS": 2000})
 
-    @unittest.skipUnless(PLAYER_CORE.is_file(), "player-core.js not present")
     def test_real_player_core_constants(self):
         js = PLAYER_CORE.read_text()
         timings = extract_timings(js)

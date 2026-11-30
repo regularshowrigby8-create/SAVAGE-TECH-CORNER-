@@ -40,7 +40,7 @@ object FreshSearch {
             link.findAll(body).map { it.groupValues[1] }
                 .mapNotNull { Similarity.unwrapDdg(it) }
                 .toList()
-        }.mapNotNull { registrable(hostOf(it)) }.filter { it !in noise }.distinct()
+        }.mapNotNull { hostKey(hostOf(it)) }.filter { it !in noise }.distinct()
 
     suspend fun reddit(limit: Int = 100): List<String> =
         subs.flatMap { sub ->
@@ -49,7 +49,7 @@ object FreshSearch {
             val dest = Regex(""""url_overridden_by_dest"\s*:\s*"([^"]+)"""")
             dest.findAll(r.body).map { it.groupValues[1] }.toList() +
                 link.findAll(r.body).map { it.groupValues[1].replace("\\/", "/") }.toList()
-        }.mapNotNull { registrable(hostOf(it)) }.filter { it !in noise }.distinct()
+        }.mapNotNull { hostKey(hostOf(it)) }.filter { it !in noise }.distinct()
 
     suspend fun github(token: String?): List<String> {
         if (token.isNullOrBlank()) return emptyList()
@@ -61,7 +61,7 @@ object FreshSearch {
             ) ?: return@flatMap emptyList<String>()
             val homepage = Regex(""""homepage"\s*:\s*"([^"]+)"""")
             homepage.findAll(r.body).mapNotNull { it.groupValues[1].takeIf { h -> h.startsWith("http") } }.toList()
-        }.mapNotNull { registrable(hostOf(it)) }.distinct()
+        }.mapNotNull { hostKey(hostOf(it)) }.distinct()
     }
 
     /** Domains first seen in the archive inside the window: these are new, not stale. */
@@ -72,12 +72,12 @@ object FreshSearch {
                 "http://web.archive.org/cdx/search/cdx?url=$stem&matchType=domain&from=$from&fl=original&collapse=urlkey&limit=400",
                 500_000, mobile = false
             ) ?: return@flatMap emptyList<String>()
-            r.body.lineSequence().mapNotNull { registrable(hostOf(it)) }.toList()
+            r.body.lineSequence().mapNotNull { hostKey(hostOf(it)) }.toList()
         }.distinct()
     }
 
     fun stems(acceptedHosts: List<String>): List<String> =
-        acceptedHosts.mapNotNull { registrable(it)?.substringBefore('.') }
+        acceptedHosts.mapNotNull { hostKey(it)?.substringBefore('.') }
             .filter { it.length in 3..24 && it.none { c -> c.isDigit() } }.distinct()
 
     fun sweep(stems: List<String>): List<String> =

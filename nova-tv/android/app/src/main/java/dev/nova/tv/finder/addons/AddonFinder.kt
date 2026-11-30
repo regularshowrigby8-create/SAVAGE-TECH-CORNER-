@@ -2,6 +2,8 @@ package dev.nova.tv.finder.addons
 
 import dev.nova.tv.finder.FinderCandidate
 import dev.nova.tv.finder.pool.PoolStore
+import dev.nova.tv.finder.servers.Admission
+import dev.nova.tv.finder.servers.candidateUrl
 import dev.nova.tv.finder.translated.FinderBrowser
 import dev.nova.tv.finder.translated.FinderFingerprint
 import dev.nova.tv.finder.translated.FinderHelpers
@@ -411,7 +413,12 @@ class AddonFinderHarvester(
     fun queue(url: String): Boolean {
         val host = FinderHelpers.hostOf(url)
         if (host.isEmpty() || host in blocked || store.knownHost(host)) return false
-        return store.push(FinderHelpers.originOf(url))
+        Admission.classify(url)?.let { outcome ->
+            noteRejection(outcome.name.lowercase())
+            return false
+        }
+        val candidate = candidateUrl(url) ?: return false
+        return store.push(candidate)
     }
 
     fun full(): Boolean = store.count("alive") >= cap
@@ -567,11 +574,17 @@ class AddonFinderHarvester(
     /** Route one frontier entry to the right surface handler. */
     suspend fun process(url: String) {
         val host = FinderHelpers.hostOf(url)
-        when {
-            "api.github.com" in host -> fromGithub(url)
-            "npms.io" in host || "npmjs.org" in host -> fromNpm(url)
-            "reddit.com" in host -> fromReddit(url)
-            else -> fromWww(url)
+        when (host) {
+            "api.github.com" -> fromGithub(url)
+            "api.npms.io", "registry.npmjs.org" -> fromNpm(url)
+            "reddit.com", "www.reddit.com" -> fromReddit(url)
+            else -> {
+                Admission.classify(url)?.let { outcome ->
+                    noteRejection(outcome.name.lowercase())
+                    return
+                }
+                fromWww(url)
+            }
         }
     }
 

@@ -38,7 +38,7 @@ class HttpClient(
         // ARVIO: a larger pool keeps video hosts' connections warm between
         // seeks and source switches; DNS is cached and IPv4-first (NovaDns).
         .connectionPool(okhttp3.ConnectionPool(24, 5, TimeUnit.MINUTES))
-        .dns(NovaDns)
+        .dns(PublicDns(NovaDns))
         .retryOnConnectionFailure(true)
         .addNetworkInterceptor { chain ->
             val url = chain.request().url.toString()
@@ -116,41 +116,6 @@ class HttpClient(
          * an addon could point the app at the user's own router or a metadata
          * service and read the response back through the UI.
          */
-        fun isAllowedUrl(url: String): Boolean {
-            val parsed = runCatching { java.net.URI(url) }.getOrNull() ?: return false
-            val scheme = parsed.scheme?.lowercase() ?: return false
-            if (scheme != "http" && scheme != "https") return false
-            val host = parsed.host?.lowercase()?.removePrefix("[")?.removeSuffix("]") ?: return false
-            if (host.isEmpty()) return false
-            if (host == "localhost" || host.endsWith(".localhost") ||
-                host.endsWith(".local") || host.endsWith(".internal")
-            ) return false
-            if (host == "0.0.0.0") return false
-            // IPv6 literals: loopback, unspecified, unique-local (fc00::/7),
-            // link-local (fe80::/10) and IPv4-mapped private ranges.
-            if (host.contains(':')) {
-                if (host == "::1" || host == "::") return false
-                if (host.startsWith("fc") || host.startsWith("fd")) return false
-                if (host.startsWith("fe8") || host.startsWith("fe9") ||
-                    host.startsWith("fea") || host.startsWith("feb")
-                ) return false
-                if (host.startsWith("::ffff:")) return isAllowedUrl("http://" + host.removePrefix("::ffff:") + "/")
-            }
-            val ipv4 = Regex("""^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$""")
-            val match = ipv4.find(host)
-            if (match != null) {
-                val octets = match.groupValues.drop(1).mapNotNull { it.toIntOrNull() }
-                if (octets.size != 4) return false
-                val (a, b) = octets
-                if (a == 10 || a == 127) return false
-                if (a == 192 && b == 168) return false
-                if (a == 172 && b in 16..31) return false
-                if (a == 169 && b == 254) return false
-                if (a == 0) return false
-                if (a == 100 && b in 64..127) return false // carrier-grade NAT
-                if (octets.any { it > 255 }) return false
-            }
-            return true
-        }
+        fun isAllowedUrl(url: String): Boolean = UrlSafety.isAllowedUrl(url)
     }
 }

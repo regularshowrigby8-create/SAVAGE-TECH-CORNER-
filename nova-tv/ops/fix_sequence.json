@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "stages": [
+    {
+      "id": "baseline",
+      "target": "Restore the missing player-core test prerequisite without skipping or weakening the existing Python gate.",
+      "acceptance": "All collected Python tests execute; existing translated coverage stays at or above 193."
+    },
+    {
+      "id": "harvest-lifecycle",
+      "target": "Reconcile SourceEngine harvest ownership, job cancellation, monotonic deadlines and ServerFinder round scheduling.",
+      "acceptance": "Cancellation releases only its own ownership; expired work cannot overlap a replacement; queued workers and round duration are bounded. Never force-unlock another owner."
+    },
+    {
+      "id": "admission-and-network",
+      "target": "Unify safe URL handling and corporate/static admission across fresh and expansion sources, preserving public-suffix and multi-tenant identities.",
+      "acceptance": "Corporate assets and unsafe URLs are rejected before sockets; legitimate tenants and configured addon paths survive; redirects obey the same safety policy."
+    },
+    {
+      "id": "two-nature-verification",
+      "target": "Repair SITE versus ADDON checks, real endpoint parsing, pagination and extraction before acceptance.",
+      "acceptance": "A website needs no addon manifest; an addon needs usable catalog and stream results; duplicate pages and arbitrary JSON URL fields cannot fabricate acceptance."
+    },
+    {
+      "id": "frontier-and-precision",
+      "target": "Reconcile ranked fresh/accepted-page expansion, independent agreement, parked adapters and source accounting.",
+      "acceptance": "Agreement changes frontier order; expansion requires accepted provenance; failed adapters are visible and cannot refill the queue with corporate or certificate garbage."
+    },
+    {
+      "id": "persistence-and-ledger",
+      "target": "Repair ranked pool concurrency, atomic persistence, complete records, two-strike rechecks and balanced per-round logs.",
+      "acceptance": "Restart retains both record types; caps survive concurrent writes; healthy records remain ranked; unresolved and interrupted work cannot be reported as completed."
+    },
+    {
+      "id": "discovery-fallback",
+      "target": "Implement a bounded fallback when fresh/similarity adapters are unavailable: accepted-page expansion, then age-limited last-known-good records queued for revalidation.",
+      "acceptance": "No unverified cached acceptance; stale records expire; no lock bypass or fixed target seed list; exhausted fallback reports degraded/empty rather than success. Preserve original adapter failures."
+    },
+    {
+      "id": "diagnostics-and-ui",
+      "target": "Reconcile ServerRejections and TV/mobile Sources screens with the new outcome ledger.",
+      "acceptance": "Both flavors distinguish surfaced, verified, extracted, blocked, timed-out and unresolved work; no loss of failure counters behind empty results."
+    },
+    {
+      "id": "confirmed-md-findings",
+      "target": "Apply behavior-tested Retry-After, probe-cache, privacy, PiP and network fixes confirmed against current source; record rejected or stale report claims.",
+      "acceptance": "No blanket HTTP/pinning/orientation changes without compatibility tests; backoff fits cancellation budgets; cache eviction is bounded; privacy and lifecycle behavior are explicit."
+    },
+    {
+      "id": "dual-flavor-release",
+      "target": "Bump version; reconcile signing policy and CI exit handling; build and inspect TV and mobile artifacts on this session branch.",
+      "acceptance": "Build-scope verifier passes, both APKs have correct package/version/signature evidence, and Actions artifacts belong to the pushed commit. Live device round remains a separate mandatory release approval."
+    }
+  ]
+}

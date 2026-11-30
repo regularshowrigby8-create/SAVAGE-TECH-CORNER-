@@ -58,6 +58,23 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      - name: Prepare pinned Kotlin regression compiler
+        run: npm install --prefix nova-tv/reports/toolchain/npm --no-package-lock --ignore-scripts --no-audit --no-fund kotlin-compiler@2.0.21
+
+      - name: Fail-closed offline verification
+        run: |
+          export NOVA_TEST_JAVA="$JAVA_HOME/bin/java"
+          python3 nova-tv/ops/verify_work.py --scope offline
+
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nova-verification-evidence
+          path: nova-tv/reports/verify-*/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Validate version catalog
         run: |
           set -euo pipefail
@@ -112,7 +129,9 @@ jobs:
           STATUS=$?
           echo "lint exit: $STATUS"
           grep -nE "Error:|Warning:|errors?, [0-9]+ warnings?" lint.log | head -30
-          # Only errors block; warnings are recorded.
+          # A failed Gradle invocation is a failure even if the log has no
+          # recognisable "Error:" text (daemon crashes must never pass lint).
+          if [ "$STATUS" -ne 0 ]; then exit "$STATUS"; fi
           if grep -qE "^.*Error: " lint.log; then
             echo "lint reported errors"
             exit 1
@@ -158,7 +177,7 @@ jobs:
             "$BT/zipalign" -c -v 4 "$apk" > /dev/null && echo "aligned: yes"
           done
           echo "verified $FOUND apk(s)"
-          [ "$FOUND" -gt 0 ] || { echo "no APKS were produced"; exit 1; }
+          [ "$FOUND" -eq 4 ] || { echo "expected TV/mobile debug/release APKs, found $FOUND"; exit 1; }
 
       - name: Summarise artefacts
         run: |
@@ -231,7 +250,7 @@ jobs:
         with:
           name: nova-tv-release-apk
           path: nova-tv/android/app/build/outputs/apk/tv/release/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
 
       - name: Upload mobile release APK
@@ -240,7 +259,7 @@ jobs:
         with:
           name: nova-mobile-release-apk
           path: nova-tv/android/app/build/outputs/apk/mobile/release/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
 
       - name: Upload debug APKs
@@ -249,7 +268,7 @@ jobs:
         with:
           name: nova-tv-debug-apk
           path: nova-tv/android/app/build/outputs/apk/*/debug/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
       # Runs after a failed build. Writes the excerpt into the repository itself,

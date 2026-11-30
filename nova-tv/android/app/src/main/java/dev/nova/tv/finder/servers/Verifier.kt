@@ -42,11 +42,11 @@ class Verifier(private val blocklist: Set<String>) {
             if (r.status in 300..399) {
                 val raw = r.location ?: return Verdict.Reject(Outcome.DEAD_HTTP, "redirect:${r.status}")
                 val to = hostOf(absolute(raw, host)) ?: return Verdict.Reject(Outcome.DEAD_HTTP, "redirect-host")
-                val reg = registrable(to)
+                val reg = hostKey(to)
                 if (reg != null && resellers.any { reg == it || reg.endsWith(".$it") }) {
                     return Verdict.Reject(Outcome.RESELLER, reg)
                 }
-                if (registrable(to) != registrable(host)) return Verdict.Move("https://$to/")
+                if (hostKey(to) != hostKey(host)) return Verdict.Move("https://$to/")
                 host = to
                 continue
             }

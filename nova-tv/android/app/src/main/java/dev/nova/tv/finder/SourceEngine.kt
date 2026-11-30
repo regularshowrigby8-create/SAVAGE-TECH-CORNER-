@@ -190,8 +190,8 @@ class SourceEngine(
         // that came back are reachable again.
         while (currentCoroutineContext().isActive && pool.state.value.size < ServerPool.CAPACITY) {
             val before = pool.state.value.size
-            runCatching { fillPool() }
-            runCatching { pool.pruneDead() }
+            finderAttempt { fillPool() }
+            finderAttempt { pool.pruneDead() }
             val after = pool.state.value.size
             if (after > before) {
                 emptyRounds = 0
@@ -220,7 +220,7 @@ class SourceEngine(
             var failures = 0
             while (currentCoroutineContext().isActive && sites.state.value.size < WebsitePool.CAPACITY) {
                 val before = sites.state.value.size
-                val report = runCatching {
+                val report = finderAttempt {
                     withTimeoutOrNull(WEBSITE_ROUND_BUDGET_MS) {
                         precision.runRound(WEBSITE_ROUND_BUDGET_MS, WEBSITE_ROUND_CAP)
                     }
@@ -237,7 +237,7 @@ class SourceEngine(
                     report.sites.map { SavedWebsite("https://${it.host}/", it.host) },
                     from = "Website finder"
                 )
-                runCatching { sites.pruneDead() }
+                finderAttempt { sites.pruneDead() }
                 if (report.sites.isEmpty() && sites.state.value.size == before) return
                 if (sites.state.value.size > before) delay(POOL_FILL_PAUSE_MS)
             }
@@ -246,7 +246,7 @@ class SourceEngine(
         var failures = 0
         while (currentCoroutineContext().isActive && sites.state.value.size < WebsitePool.CAPACITY) {
             val before = sites.state.value.size
-            val harvest = runCatching {
+            val harvest = finderAttempt {
                 withTimeoutOrNull(WEBSITE_ROUND_BUDGET_MS) { spider?.harvest(webRound) }
             }.getOrNull()
             webRound++
@@ -258,7 +258,7 @@ class SourceEngine(
             }
             failures = 0
             sites.add(harvest.sites, from = "Website finder")
-            runCatching { sites.pruneDead() }
+            finderAttempt { sites.pruneDead() }
             if (!harvest.more && sites.state.value.size == before) return
             if (sites.state.value.size > before) delay(POOL_FILL_PAUSE_MS)
         }
@@ -270,7 +270,7 @@ class SourceEngine(
         val precision = discovery
         if (precision != null) {
             ServerSeeds.SEEDS.forEach { precision.discovery.offer(it, Source.SITELINKS) }
-            val report = runCatching {
+            val report = finderAttempt {
                 precision.runRound(WEBSITE_ROUND_BUDGET_MS, WEBSITE_ROUND_CAP)
             }.getOrNull()
             lastServerRejections = report?.rejections() ?: lastServerRejections
@@ -281,7 +281,7 @@ class SourceEngine(
             )
         }
         val crawl = spider ?: return 0
-        val harvest = runCatching { crawl.harvest(webRound) }.getOrNull() ?: return 0
+        val harvest = finderAttempt { crawl.harvest(webRound) }.getOrNull() ?: return 0
         webRound++
         // Captured on both paths: an empty round is exactly when the reason
         // matters, and that is the case that used to report nothing at all.
@@ -295,14 +295,34 @@ class SourceEngine(
     suspend fun fillPool(): Int {
         val pool = pool ?: return 0
         val harvester = harvester ?: return 0
-        return harvestLock.withLock {
-            if (pool.state.value.size >= ServerPool.CAPACITY) return@withLock 0
+        return addonRound {
+            if (pool.state.value.size >= ServerPool.CAPACITY) return@addonRound 0
             val round = pool.cursor
-            val found = runCatching { harvester.harvest(round) }.getOrDefault(emptyList())
+            val found = finderAttempt { harvester.harvest(round) }.getOrElse {
+                noteAddonFailure("harvest-failed")
+                return@addonRound 0
+            }
             pool.cursor = round + 1
-            lastAddonRejections = runCatching { harvester.rejectionReport() }.getOrNull() ?: lastAddonRejections
+            lastAddonRejections = harvester.rejectionReport()
             pool.add(found + cachedCandidates())
         }
+    }
+
+    /** The deadline includes waiting for ownership, not just the harvest body. */
+    private suspend fun addonRound(block: suspend () -> Int): Int {
+        val result = withTimeoutOrNull(ADDON_ROUND_BUDGET_MS) {
+            harvestLock.withLock { block() }
+        }
+        if (result != null) return result
+        noteAddonFailure("budget")
+        return 0
+    }
+
+    @Synchronized
+    private fun noteAddonFailure(reason: String) {
+        val counts = lastAddonRejections.counts.toMutableMap()
+        counts[reason] = (counts[reason] ?: 0) + 1
+        lastAddonRejections = dev.nova.tv.finder.addons.AddonRejections(counts)
     }
 
     /**
@@ -341,10 +361,14 @@ class SourceEngine(
     suspend fun scramblePool(): Int {
         val pool = pool ?: return 0
         val harvester = harvester ?: return 0
-        return harvestLock.withLock {
+        return addonRound {
             val round = pool.cursor
-            val fresh = runCatching { harvester.harvest(round) }.getOrDefault(emptyList())
+            val fresh = finderAttempt { harvester.harvest(round) }.getOrElse {
+                noteAddonFailure("harvest-failed")
+                return@addonRound 0
+            }
             pool.cursor = round + 1
+            lastAddonRejections = harvester.rejectionReport()
             pool.scramble(fresh + cachedCandidates())
         }
     }
@@ -406,7 +430,7 @@ class SourceEngine(
             if (FinderKind.STREMIO in request.finders) {
                 launch {
                     state.track("addons") {
-                        state.add(runCatching { repo.loadStreams(request.type, request.streamId) }.getOrDefault(emptyList()))
+                        state.add(finderAttempt { repo.loadStreams(request.type, request.streamId) }.getOrDefault(emptyList()))
                         publish(state)
                         // Probe the first answers straight away; Play is ranked by health.
                         state.probe(probe, ping)
@@ -676,6 +700,7 @@ class SourceEngine(
         private const val WEBSITE_SITE_TIMEOUT_MS = 12_000L
         private const val WEBSITE_COLD_START_MS = 60_000L
         private const val WEBSITE_ROUND_BUDGET_MS = 120_000L
+        private const val ADDON_ROUND_BUDGET_MS = 60_000L
         /** Candidates one precise round may admit; the pool is the real cap. */
         private const val WEBSITE_ROUND_CAP = 400
         private const val WEBSITE_MAX_FAILURES = 3

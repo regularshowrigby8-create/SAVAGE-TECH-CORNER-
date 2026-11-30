@@ -1,59 +1,57 @@
 package dev.nova.tv.finder.servers
 
+import dev.nova.tv.data.remote.UrlSafety
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * Gate 0. Offline, synchronous, no socket. This is where the asset
- * rejections in a trace die instead of burning a fetch each.
- */
+/** Offline candidate admission. Search/index adapters are not candidate sites. */
 object Admission {
-
-    private val assetExt = Regex("""\.(png|jpe?g|gif|webp|svg|ico|bmp|css|js|mjs|woff2?|ttf|txt|xml|map|pdf|zip|apk)$""")
-    private val assetSeg = Regex("""/(logo|icon|favicon|badge|sprite|static|assets|img|images|fonts?|css|js)(/|\.|$)""")
-    private val staticHosts = setOf(
-        "i.imgur.com", "imgur.com", "files.catbox.moe", "styles.redditmedia.com",
-        "i.redd.it", "preview.redd.it", "i.postimg.cc", "raw.githubusercontent.com",
-        "cdn.jsdelivr.net", "unpkg.com", "fonts.googleapis.com", "gravatar.com"
+    private val assetExtension = Regex(
+        """\.(png|jpe?g|gif|webp|svg|ico|bmp|css|js|mjs|woff2?|ttf|txt|xml|map|pdf|zip|apk|m3u8|mpd|mp4|mkv|webm)$"""
     )
-    /** Multi-tenant sites: the first label is the site, so the key must keep it. */
-    private val platforms = setOf(
-        "vercel.app", "netlify.app", "fly.dev", "duckdns.org", "dpdns.org", "qzz.io",
-        "herokuapp.com", "pages.dev", "onrender.com", "elfhosted.com",
-        "midnightignite.me", "github.io", "workers.dev", "replit.app", "glitch.me"
+    private val assetSegment = Regex("""/(logo|icon|favicon|badge|sprite|static|assets|img|images|fonts?|css|js)(/|\.|$)""")
+
+    /** These are excluded as discovered sites, not as HTTP/media destinations. */
+    private val infrastructure = setOf(
+        "google.com", "gstatic.com", "googleapis.com", "googleusercontent.com",
+        "googletagmanager.com", "google-analytics.com", "doubleclick.net",
+        "netflix.com", "nflxext.com", "nflxso.net", "nflximg.net", "nflxvideo.net",
+        "amazon.com", "amazonaws.com", "cloudfront.net", "facebook.com", "fbcdn.net",
+        "twitter.com", "x.com", "instagram.com", "youtube.com", "ytimg.com",
+        "imgur.com", "files.catbox.moe", "redditmedia.com", "redd.it", "reddit.com",
+        "postimg.cc", "raw.githubusercontent.com", "github.com", "cdn.jsdelivr.net",
+        "unpkg.com", "gravatar.com", "cloudflare.com", "w3.org", "schema.org"
     )
+    private val perHost = ConcurrentHashMap<String, Int>()
+    private const val MAX_PER_HOST = 3
 
-    private val perKey = ConcurrentHashMap<String, Int>()
-    private const val MAX_PER_KEY = 3
+    fun key(raw: String): String? = hostKey(hostOf(raw))
 
-    fun key(raw: String): String? {
-        val host = hostOf(raw) ?: return null
-        val labels = host.split('.')
-        val platform = platforms.firstOrNull { host.endsWith(".$it") }
-        return if (platform != null && labels.size >= 3) {
-            labels[labels.size - platform.split('.').size - 1] + "." + platform
-        } else {
-            labels.takeLast(2).joinToString(".")
-        }
-    }
+    fun matchesDomain(host: String, domain: String): Boolean =
+        host == domain || host.endsWith(".$domain")
 
-    /** null means "worth a socket". Anything else is a final outcome. */
+    /** null means worth verification; no DNS lookup or socket occurs here. */
     fun classify(raw: String): Outcome? {
-        val host = hostOf(raw) ?: return Outcome.NOT_A_SITE
-        if (host in staticHosts) return Outcome.STATIC_ASSET
-        if (host.count { it == '.' } > 4) return Outcome.NOT_A_SITE
-        val path = raw.substringAfter(host, "").substringBefore('?')
-        if (assetExt.containsMatchIn(path.lowercase())) return Outcome.STATIC_ASSET
-        if (assetSeg.containsMatchIn(path.lowercase())) return Outcome.STATIC_ASSET
-        if (path.trim('/').split('/').size > 3) return Outcome.BAD_PATH
+        val url = candidateUrl(raw) ?: return Outcome.NOT_A_SITE
+        val parsed = UrlSafety.parse(url) ?: return Outcome.NOT_A_SITE
+        val host = parsed.host.lowercase(Locale.ROOT).trimEnd('.')
+        if (infrastructure.any { matchesDomain(host, it) }) return Outcome.STATIC_ASSET
+        val path = parsed.path.orEmpty().lowercase(Locale.ROOT)
+        if (assetExtension.containsMatchIn(path) || assetSegment.containsMatchIn(path)) {
+            return Outcome.STATIC_ASSET
+        }
+        val depth = path.split('/').count { it.isNotEmpty() }
+        // A configured addon may legitimately have a deeper manifest path.
+        if (depth > 3 && !path.endsWith("/manifest.json")) return Outcome.BAD_PATH
         return null
     }
 
     fun claim(url: String): Outcome? {
-        val k = key(url) ?: return Outcome.NOT_A_SITE
-        val n = perKey.merge(k, 1, Int::plus) ?: 1
-        return if (n > MAX_PER_KEY) Outcome.DUPLICATE_HOST else null
+        val host = key(url) ?: return Outcome.NOT_A_SITE
+        val count = perHost.merge(host, 1, Int::plus) ?: 1
+        return if (count > MAX_PER_HOST) Outcome.DUPLICATE_HOST else null
     }
 
-    /** Round-scoped counters: a new round starts with a clean slate. */
-    fun reset() = perKey.clear()
+    /** Called only while the owning finder round is serialized. */
+    fun reset() = perHost.clear()
 }

@@ -30,11 +30,11 @@ object Similarity {
 
     /** Footer-biased outbound links. Cheap, local, highest precision. */
     fun siteLinks(html: String, fromHost: String): List<String> {
-        val self = registrable(fromHost)
+        val self = hostKey(fromHost)
         val tail = html.substring(html.length / 2).lowercase()   // footers live in the back half
         return domain.findAll(tail)
             .map { it.groupValues[1] }
-            .mapNotNull { registrable(it) }
+            .mapNotNull { hostKey(it) }
             .filter { it != self && it !in noise && !it.endsWith(".js") }
             .distinct()
             .take(40)
@@ -44,14 +44,14 @@ object Similarity {
     /** Ask every adapter; hosts appearing in 2+ are agreement > 1. */
     suspend fun similar(host: String): List<Pair<String, Int>> {
         val votes = HashMap<String, Int>()
-        val self = registrable(host)
+        val self = hostKey(host)
         adapters.forEach { base ->
             val r = Net.get(base + host, 240_000, mobile = false) ?: return@forEach
             if (r.status >= 400) return@forEach
             val low = r.body.lowercase()
             domain.findAll(low)
                 .map { it.groupValues[1] }
-                .mapNotNull { registrable(it) }
+                .mapNotNull { hostKey(it) }
                 .filter { it != self && it !in noise }
                 .distinct()
                 .take(60)
@@ -66,7 +66,7 @@ object Similarity {
         Regex("""https?://([^"'\\\s]+)""").findAll(manifest).forEach { m ->
             val raw = m.value
             if (raw.contains(host)) return@forEach
-            val r = registrable(hostOf(raw))
+            val r = hostKey(hostOf(raw))
             if (r != null && r in noise) return@forEach
             if (r != null && r.endsWith(".vercel.app")) out += raw else if (r != null) out += "https://$r/"
         }
