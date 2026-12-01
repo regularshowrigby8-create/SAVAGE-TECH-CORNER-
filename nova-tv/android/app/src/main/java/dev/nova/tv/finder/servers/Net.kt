@@ -31,15 +31,6 @@ object Ua {
     fun desktop(): String = pool[1]
 }
 
-/** Redirects remain explicit so verification can distinguish a move from a pass. */
-data class Fetch(
-    val status: Int,
-    val type: String,
-    val body: String,
-    val finalUrl: String,
-    val location: String? = null
-)
-
 object Net {
     private val dns = PublicDns(NovaDns)
     val client: OkHttpClient = OkHttpClient.Builder()
@@ -92,12 +83,14 @@ object Net {
             override fun onResponse(call: Call, response: Response) {
                 try {
                     val result = response.use { reply ->
+                        val bytes = if (cap == 0 || reply.body == null) ByteArray(0) else reply.peekBody(cap.toLong()).bytes()
                         Fetch(
                             status = reply.code,
                             type = reply.header("Content-Type").orEmpty().lowercase(),
-                            body = if (cap == 0 || reply.body == null) "" else reply.peekBody(cap.toLong()).string(),
+                            body = bytes.toString(Charsets.UTF_8),
                             finalUrl = reply.request.url.toString(),
-                            location = reply.header("Location")
+                            location = reply.header("Location"),
+                            preview = bytes
                         )
                     }
                     if (continuation.isActive) continuation.resume(result)

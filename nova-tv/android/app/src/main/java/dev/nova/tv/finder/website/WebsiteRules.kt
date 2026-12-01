@@ -1,6 +1,6 @@
 package dev.nova.tv.finder.website
 
-import dev.nova.tv.data.remote.HttpClient
+import dev.nova.tv.data.remote.UrlSafety
 import java.net.URL
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -43,7 +43,7 @@ object WebsiteRules {
         val url = runCatching { URL(text) }.getOrNull() ?: return null
         if (url.protocol != "https" && url.protocol != "http") return null
         if (!url.host.contains('.')) return null
-        if (!HttpClient.isAllowedUrl(text)) return null
+        if (!UrlSafety.isAllowedUrl(text)) return null
         return url
     }
 

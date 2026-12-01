@@ -22,7 +22,7 @@ class FinderLogicTest(unittest.TestCase):
         cls.workspace = tempfile.TemporaryDirectory(prefix="nova-kotlin-logic-")
         cls.addClassCleanup(cls.workspace.cleanup)
         cls.jar = Path(cls.workspace.name) / "finder-logic.jar"
-        toolchain = NOVA / "reports/toolchain"
+        toolchain = ROOT / ".cache/nova-finder-tools"
         cls.java = Path(os.environ.get("NOVA_TEST_JAVA", str(
             toolchain / "python/jdk4py/java-runtime/bin/java")))
         compiler = Path(os.environ.get("NOVA_KOTLIN_HOME", str(
@@ -31,22 +31,29 @@ class FinderLogicTest(unittest.TestCase):
             raise RuntimeError("Java 17 and Kotlin 2.0.21 test toolchain required; see docs/VERIFICATION.md")
         source = NOVA / "android/app/src/main/java/dev/nova/tv/finder/servers"
         cls.coroutines = compiler / "lib/kotlinx-coroutines-core-jvm.jar"
+        json_runtime = toolchain / "json"
+        required_json = [json_runtime / "serialization-core.jar", json_runtime / "serialization-json.jar"]
+        if not all(path.is_file() for path in required_json):
+            raise RuntimeError("pinned JSON test runtime required: python3 nova-tv/ops/prepare_test_runtime.py")
+        cls.classpath = os.pathsep.join(str(path) for path in [cls.coroutines, *required_json])
         command = [str(cls.java), "-cp", str(compiler / "lib/*"),
                    "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler", "-kotlin-home", str(compiler),
-                   "-jvm-target", "17", "-include-runtime", "-classpath", str(cls.coroutines), "-d", str(cls.jar),
+                   "-jvm-target", "17", "-include-runtime", "-classpath", cls.classpath, "-d", str(cls.jar),
                    str(source / "Types.kt"), str(source / "RoundLog.kt"), str(source / "RoundScheduler.kt"),
                    str(source.parent / "FinderAttempt.kt"),
-                   str(source / "Admission.kt"), str(source / "UrlIdentity.kt"),
+                   str(source / "Admission.kt"), str(source / "UrlIdentity.kt"), str(source / "Verifier.kt"),
                    str(source.parents[1] / "data/remote/UrlSafety.kt"),
-                   str(NOVA / "ops/regressions/AdmissionScenarios.kt"),
-                   str(NOVA / "ops/regressions/RoundLogScenarios.kt")]
+                   str(source.parent / "website/WebsiteRules.kt"),
+                   str(NOVA / "android/app/src/test/java/dev/nova/tv/finder/regressions/AdmissionScenarios.kt"),
+                   str(NOVA / "android/app/src/test/java/dev/nova/tv/finder/regressions/VerifierScenarios.kt"),
+                   str(NOVA / "android/app/src/test/java/dev/nova/tv/finder/regressions/RoundLogScenarios.kt")]
         result = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=120, check=False)
         if result.returncode != 0:
             raise RuntimeError(f"Kotlin compilation failed (not behavioral evidence):\n{result.stdout}")
 
     def scenario(self, name):
-        result = subprocess.run([str(self.java), "-cp", os.pathsep.join((str(self.jar), str(self.coroutines))),
+        result = subprocess.run([str(self.java), "-cp", os.pathsep.join((str(self.jar), self.classpath)),
                                  "dev.nova.tv.finder.regressions.RoundLogScenariosKt", name], cwd=ROOT,
                                 text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 timeout=15, check=False)
@@ -109,6 +116,39 @@ class FinderLogicTest(unittest.TestCase):
 
     def test_transport_host_is_not_rewritten(self):
         self.scenario("transport-host")
+
+    def test_configured_addon_manifest_path_is_preserved(self):
+        self.scenario("configured-addon")
+
+    def test_root_manifest_is_not_relocated(self):
+        self.scenario("root-manifest")
+
+    def test_duplicate_pages_do_not_inflate_catalogue(self):
+        self.scenario("duplicate-catalogue")
+
+    def test_only_stream_entries_count_as_streams(self):
+        self.scenario("structured-streams")
+
+    def test_resource_names_are_exact(self):
+        self.scenario("exact-resources")
+
+    def test_forbidden_media_is_not_working(self):
+        self.scenario("live-media")
+
+    def test_video_mime_alone_does_not_prove_media(self):
+        self.scenario("fake-video-type")
+
+    def test_manifest_identity_fields_must_be_strings(self):
+        self.scenario("manifest-field-types")
+
+    def test_site_can_have_embeds_on_detail_pages(self):
+        self.scenario("site-detail-embed")
+
+    def test_overlapping_site_pages_are_not_rejected(self):
+        self.scenario("site-pagination")
+
+    def test_relative_redirect_preserves_path(self):
+        self.scenario("relative-redirect")
 
 
 if __name__ == "__main__":

@@ -234,7 +234,7 @@ class SourceEngine(
                 failures = 0
                 lastServerRejections = report.rejections()
                 sites.add(
-                    report.sites.map { SavedWebsite("https://${it.host}/", it.host) },
+                    report.sites.map { SavedWebsite(it.siteUrl, it.host) },
                     from = "Website finder"
                 )
                 finderAttempt { sites.pruneDead() }
@@ -276,7 +276,7 @@ class SourceEngine(
             lastServerRejections = report?.rejections() ?: lastServerRejections
             if (report == null) return 0
             return sites.add(
-                report.sites.map { SavedWebsite("https://${it.host}/", it.host) },
+                report.sites.map { SavedWebsite(it.siteUrl, it.host) },
                 from = "Website finder"
             )
         }

@@ -59,7 +59,10 @@ jobs:
           gradle-version: '8.13'
 
       - name: Prepare pinned Kotlin regression compiler
-        run: npm install --prefix nova-tv/reports/toolchain/npm --no-package-lock --ignore-scripts --no-audit --no-fund kotlin-compiler@2.0.21
+        run: npm install --prefix .cache/nova-finder-tools/npm --no-package-lock --ignore-scripts --no-audit --no-fund kotlin-compiler@2.0.21
+
+      - name: Prepare checksum-pinned JSON regression runtime
+        run: python3 nova-tv/ops/prepare_test_runtime.py
 
       - name: Fail-closed offline verification
         run: |

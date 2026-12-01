@@ -44,16 +44,23 @@ prevents old local artifacts and JUnit reports from satisfying this run.
 
 ## Standalone Kotlin regression toolchain
 
-The focused logic tests compile production Types, RoundLog, RoundScheduler and
-FinderAttempt with Kotlin 2.0.21. They use the compiler distribution's coroutine
+The focused logic tests compile production Types, RoundLog, RoundScheduler,
+FinderAttempt, Admission, URL safety, WebsiteRules and Verifier with Kotlin 2.0.21. They use the compiler distribution's coroutine
 runtime for isolated logic tests, not a new APK dependency. Gradle/Android tests
 still use the application's declared coroutine dependency and remain required.
 
-Install into ignored storage from the repository root:
+For JSON DOM tests, `prepare_test_runtime.py` extracts two checksum-pinned
+serialization 1.6.3 jars from the official Kotlin Jupyter distribution on PyPI;
+it does not install or execute the kernel. This is a test-only runtime using
+the same stable JSON DOM APIs; Gradle tests remain required against the app's
+actual serialization 1.7.3 dependency. No test jar is shipped in an APK.
+
+Install into ignored, snapshot-excluded cache storage from the repository root:
 
 ```sh
-python3 -m pip install --target nova-tv/reports/toolchain/python jdk4py==17.0.9.2
-npm install --prefix nova-tv/reports/toolchain/npm --no-package-lock --ignore-scripts kotlin-compiler@2.0.21
+python3 -m pip install --target .cache/nova-finder-tools/python jdk4py==17.0.9.2
+npm install --prefix .cache/nova-finder-tools/npm --no-package-lock --ignore-scripts kotlin-compiler@2.0.21
+python3 nova-tv/ops/prepare_test_runtime.py
 python3 nova-tv/ops/test_finder_logic.py -v
 ```
 

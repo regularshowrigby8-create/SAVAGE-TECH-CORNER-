@@ -148,7 +148,7 @@ fun main(args: Array<String>) {
                 check(finderAttempt<Unit> { throw error }.exceptionOrNull() === error)
                 check(finderAttempt { 42 }.getOrThrow() == 42)
             }
-            else -> check(runAdmissionScenario(args.single())) { "unknown finder scenario" }
+            else -> check(runAdmissionScenario(args.single()) || runVerifierScenario(args.single())) { "unknown finder scenario" }
         }
         println("scenario passed: ${args.single()}")
     } finally {

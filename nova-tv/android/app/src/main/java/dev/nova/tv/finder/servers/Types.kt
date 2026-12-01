@@ -38,7 +38,9 @@ data class SiteRecord(
     val embeds: Int,
     val searchable: Boolean,
     val source: Source,
-    val at: Long = System.currentTimeMillis()
+    val at: Long = System.currentTimeMillis(),
+    val siteUrl: String = "https://$host/",
+    val pageUrl: String = siteUrl
 ) {
     /** Catalogues drift; a two-strike recheck drops the record. */
     var strikes: Int = 0
@@ -62,3 +64,13 @@ sealed class Verdict {
     data class PassSite(val record: SiteRecord) : Verdict()
     data class PassAddon(val record: DiscoveredAddon) : Verdict()
 }
+
+/** Redirects remain explicit so verification can distinguish a move from a pass. */
+data class Fetch(
+    val status: Int,
+    val type: String,
+    val body: String,
+    val finalUrl: String,
+    val location: String? = null,
+    val preview: ByteArray = body.toByteArray(Charsets.UTF_8)
+)

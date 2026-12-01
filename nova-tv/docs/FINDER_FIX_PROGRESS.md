@@ -43,6 +43,39 @@
 - No new network library is needed: reuse the existing OkHttp/Okio and NovaDns
   dependencies; keep helper logic independently executable on the JVM.
 
+## Two-nature verification
+
+- Before-fix deterministic HTTP fixtures reproduced: configured manifest paths
+  discarded, root JSON manifests refetched at nonexistent paths, catalogue pages
+  double-counted, subtitles/error URLs counted as streams, substring resource
+  matches accepted, forbidden media unprobed, detail-page embeds missed, valid
+  overlapping pagination rejected, and relative redirects losing their paths.
+- Reuse: the new verifier calls the existing `WebsiteRules` result, search and
+  watch parsers instead of introducing a competing HTML parser. JSON uses the
+  application's existing kotlinx.serialization dependency, not hand-written
+  JSON matching. The HTTP fetch function is injectable for deterministic tests.
+- Acceptance: full manifest base/config/query retained, exact resource names,
+  unique top-level meta IDs, structured stream entries plus bounded media-content
+  checks; SITE records retain their homepage and actual embed-evidence page.
+  Extraction must use that evidence page before the pool write.
+- The same scenario sources are compiled by the standalone runner and Gradle's
+  parameterized regression suite, so both flavors test their declared libraries.
+  Media sniffing is a lightweight availability check, not proof of full playback.
+- Additional RED fixtures reproduced fake `video/*` error bodies being accepted
+  and boolean manifest identity fields being coerced into strings. The verifier
+  now requires JSON strings and recognizes HLS/DASH content or bounded binary
+  MP4/WebM/transport-stream signatures, not a media MIME assertion alone. Net
+  preserves the bounded original bytes alongside the decoded text for this check.
+- Latest offline checkpoint: **30/30 Kotlin scenarios pass**, all offline gates
+  pass, translated audit remains **193/193**. Evidence directory:
+  `reports/verify-20261201T001135-8a57dbea/`. The sequential coordinator marks
+  `two-nature-verification` VERIFIED for those offline checks only.
+- Previous commit `b185215` completed Android run `46541147831` successfully:
+  both flavor debug/unit-test/lint/release tasks and all four APK verifications
+  passed; TV/mobile release and combined debug artifacts were uploaded. That
+  run does **not** validate this subsequent verifier increment. The next build
+  is versionCode **4**, versionName **1.3.0** (`-mobile` suffix for mobile).
+
 Tests and evidence are recorded under ignored `nova-tv/reports/`. Neither
 source assertions nor these focused JVM tests substitute for both Android
 flavor builds and a real discovery round.

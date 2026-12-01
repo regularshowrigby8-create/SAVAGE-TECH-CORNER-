@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
 class ServerFinder(ctx: Context) {
 
     private val dir = File(ctx.filesDir, "finder").apply { mkdirs() }
-    private val verifier = Verifier(blocklist = Blocklist.load(dir))
+    private val verifier = Verifier(blocklist = Blocklist.load(dir), fetch = { url, cap -> Net.get(url, cap) })
     private val pool = Pool(File(dir, "pool.json"))
     /** Public: the engine seeds this frontier and reports from [Discovery]. */
     val discovery = Discovery(File(dir, "sources.json"))
@@ -155,7 +155,7 @@ class ServerFinder(ctx: Context) {
                 // A site is only worth a pool slot if its embeds can
                 // actually be pulled. Without this the pool fills with
                 // sites that were never opened for players.
-                val servers = pull(v.record.host)
+                val servers = pull(v.record.pageUrl)
                 if (servers.isEmpty()) {
                     discovery.record(c.source, false)
                     return ticket.resolve(Outcome.NO_EMBEDS, "post-extract")
@@ -180,9 +180,10 @@ class ServerFinder(ctx: Context) {
     }
 
     /** Embeds on the accepted page, pulled with the engine's own extractor. */
-    private suspend fun pull(host: String): List<ServerCandidate> {
-        val html = Net.get("https://$host/", 500_000)?.body ?: return emptyList()
-        return extractor.extract(html, "https://$host/").values.toList()
+    private suspend fun pull(url: String): List<ServerCandidate> {
+        val page = Net.get(url, 500_000) ?: return emptyList()
+        if (page.status !in 200..299) return emptyList()
+        return extractor.extract(page.body, page.finalUrl).values.toList()
     }
 
     /** Expansion only ever fires from an accepted page. */
