@@ -29,8 +29,9 @@ jobs:
           python-version: '3.11'
       - name: Install Python scraper and public-page renderer
         run: |
-          pip install -r requirements-dev.txt
-          python -m playwright install --with-deps chromium
+          set -o pipefail
+          pip install -r requirements-dev.txt 2>&1 | tee "$RUNNER_TEMP/zexxplay-install.log"
+          python -m playwright install --with-deps chromium 2>&1 | tee -a "$RUNNER_TEMP/zexxplay-install.log"
       - name: Test extraction, worker, networking and API
         run: python -m unittest discover -s tests -v
       - name: Start Python app and verify real public HLS media
@@ -95,7 +96,7 @@ jobs:
           const fs = require('fs');
           const base = 'https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY;
           const headers = {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'};
-          const log = ['cloudflared.log','zeroplay-server.log'].map(name => fs.existsSync(process.env.RUNNER_TEMP + '/' + name) ? name + '\n' + fs.readFileSync(process.env.RUNNER_TEMP + '/' + name,'utf8').slice(-7000) : name + ': not started').join('\n');
+          const log = ['zexxplay-install.log','cloudflared.log','zeroplay-server.log'].map(name => fs.existsSync(process.env.RUNNER_TEMP + '/' + name) ? name + '\n' + fs.readFileSync(process.env.RUNNER_TEMP + '/' + name,'utf8').slice(-7000) : name + ': not started').join('\n');
           (async () => {
             const r = await fetch(base + '/deployments', {method:'POST', headers, body:JSON.stringify({ref:process.env.GITHUB_SHA, auto_merge:false, required_contexts:[], environment:'zexxplay-preview-diagnostics', transient_environment:true, production_environment:false, payload:{log}, description:'Temporary preview startup diagnostics'})});
             if(!r.ok) throw Error(await r.text());
