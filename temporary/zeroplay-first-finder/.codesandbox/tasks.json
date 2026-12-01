@@ -1,0 +1,6 @@
+{
+  "setupTasks": [],
+  "tasks": {
+    "start": {"name": "ZeroPlay first finder", "command": "npm start", "runAtStart": true, "preview": {"port": 3000}}
+  }
+}
