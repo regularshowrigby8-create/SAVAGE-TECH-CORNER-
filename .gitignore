@@ -14,3 +14,7 @@ build/
 .env.*.local
 node_modules/
 dist/
+
+# Local zexxplay development environments
+.venv/
+.cache/
