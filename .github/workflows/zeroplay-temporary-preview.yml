@@ -33,7 +33,7 @@ jobs:
             sleep 1
           done
           curl --fail --silent --show-error --max-time 30 'http://localhost:3000/api/extract?mode=json&url=https%3A%2F%2Fv3-cinemeta.strem.io%2Fmanifest.json' > "$RUNNER_TEMP/internet-check.json"
-          node -e 'const x=JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/internet-check.json")); if(!x.ok) throw Error(JSON.stringify(x)); console.log("Backend outbound internet verified via Cinemeta");'
+          node -e 'const x=JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/internet-check.json")); if(!x.id || !x.resources) throw Error("Expected Cinemeta manifest: " + JSON.stringify(x)); console.log("Backend outbound internet verified via Cinemeta");'
       - name: Start cloudflared public tunnel
         run: |
           curl --fail --location --silent --show-error https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-linux-amd64 -o "$RUNNER_TEMP/cloudflared"
@@ -58,7 +58,7 @@ jobs:
         run: |
           curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 3 --max-time 20 "$PREVIEW_URL/healthz"
           curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 30 "$PREVIEW_URL/api/extract?mode=json&url=https%3A%2F%2Fv3-cinemeta.strem.io%2Fmanifest.json" > "$RUNNER_TEMP/public-internet-check.json"
-          node -e 'const x=JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/public-internet-check.json")); if(!x.ok) throw Error(JSON.stringify(x));'
+          node -e 'const x=JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/public-internet-check.json")); if(!x.id || !x.resources) throw Error("Expected Cinemeta manifest: " + JSON.stringify(x));'
           node <<'NODE'
           const fs = require('fs');
           const base = 'https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY;
