@@ -1,0 +1,96 @@
+name: ZeroPlay continuous finder live preview
+on:
+  push:
+    branches: [arena/5c5ab31b-savage-tech-corner]
+    paths: [.github/workflows/zeroplay-continuous-preview.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  deployments: write
+concurrency:
+  group: zeroplay-continuous-finder-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: temporary/zeroplay-continuous-finder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test historical app adapter
+        run: npm test
+      - name: Start server and verify outbound internet
+        run: |
+          node server.cjs > "$RUNNER_TEMP/zeroplay-server.log" 2>&1 &
+          echo "SERVER_PID=$!" >> "$GITHUB_ENV"
+          for i in {1..20}; do
+            curl --fail --silent http://localhost:3000/healthz && break
+            sleep 1
+          done
+          curl --fail --silent --show-error --max-time 30 'http://localhost:3000/api/extract?mode=json&url=https%3A%2F%2Fv3-cinemeta.strem.io%2Fmanifest.json' > "$RUNNER_TEMP/internet-check.json"
+          node -e 'const x=JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/internet-check.json")); if(!x.id || !x.resources) throw Error("Expected Cinemeta manifest: " + JSON.stringify(x)); console.log("Backend outbound internet verified via Cinemeta");'
+      - name: Start cloudflared public tunnel
+        run: |
+          curl --fail --location --silent --show-error https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-linux-amd64 -o "$RUNNER_TEMP/cloudflared"
+          echo '56f13335143ec0e22772963290683a84a04114a35ec64cbc794a4d39ff9bb8cf  '"$RUNNER_TEMP/cloudflared" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/cloudflared"
+          "$RUNNER_TEMP/cloudflared" tunnel --url http://localhost:3000 --no-autoupdate > "$RUNNER_TEMP/cloudflared.log" 2>&1 &
+          echo "TUNNEL_PID=$!" >> "$GITHUB_ENV"
+          for i in {1..60}; do
+            URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$RUNNER_TEMP/cloudflared.log" | head -1 || true)
+            if [ -n "$URL" ]; then
+              echo "PREVIEW_URL=$URL" >> "$GITHUB_ENV"
+              echo "Public URL: $URL"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/cloudflared.log"
+          exit 1
+      - name: Verify public preview and publish live link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 3 --max-time 20 "$PREVIEW_URL/healthz"
+          curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 30 "$PREVIEW_URL/api/extract?mode=json&url=https%3A%2F%2Fv3-cinemeta.strem.io%2Fmanifest.json" > "$RUNNER_TEMP/public-internet-check.json"
+          node -e 'const x=JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/public-internet-check.json")); if(!x.id || !x.resources) throw Error("Expected Cinemeta manifest: " + JSON.stringify(x));'
+          node <<'NODE'
+          const fs = require('fs');
+          const base = 'https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY;
+          const headers = {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'};
+          async function post(path, body) {
+            const r = await fetch(base + path, {method: 'POST', headers, body: JSON.stringify(body)});
+            if (!r.ok) throw Error('GitHub deployment API: ' + r.status + ' ' + await r.text());
+            return r.json();
+          }
+          (async () => {
+            const d = await post('/deployments', {ref: process.env.GITHUB_SHA, auto_merge: false, required_contexts: [], environment: 'zeroplay-continuous-preview', transient_environment: true, production_environment: false, description: 'Continuous finder d650d0e: 30-minute live demo, internet checked'});
+            fs.appendFileSync(process.env.GITHUB_ENV, 'PREVIEW_DEPLOYMENT_ID=' + d.id + '\n');
+            await post('/deployments/' + d.id + '/statuses', {state: 'success', environment_url: process.env.PREVIEW_URL, log_url: process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + process.env.GITHUB_RUN_ID, description: 'Live for 30 minutes; backend internet verified'});
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '# ZeroPlay continuous finder live preview\n\n' + process.env.PREVIEW_URL + '\n\nExpires approximately ' + new Date(Date.now() + 30*60*1000).toISOString() + '. Backend Cinemeta request verified.\n');
+            console.log('LIVE_PREVIEW_URL=' + process.env.PREVIEW_URL);
+          })().catch(e => { console.error(e); process.exitCode = 1; });
+          NODE
+      - name: Temporary interactive smoke-test window (30 minutes)
+        run: |
+          for i in {1..60}; do
+            kill -0 "$SERVER_PID"
+            kill -0 "$TUNNEL_PID"
+            curl --fail --silent --show-error --max-time 10 http://localhost:3000/healthz > /dev/null
+            sleep 30
+          done
+      - name: Shut down temporary preview
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -z "${TUNNEL_PID:-}" ] || kill "$TUNNEL_PID" || true
+          [ -z "${SERVER_PID:-}" ] || kill "$SERVER_PID" || true
+          if [ -n "${PREVIEW_DEPLOYMENT_ID:-}" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/deployments/$PREVIEW_DEPLOYMENT_ID/statuses" -f state=inactive -f description='Temporary preview window ended'
+          fi
