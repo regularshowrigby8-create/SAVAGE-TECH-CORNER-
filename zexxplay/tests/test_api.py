@@ -63,3 +63,47 @@ class APITests(unittest.TestCase):
         with patch('app.main.time.time', return_value=10**12):
             with self.assertRaises(main.HTTPException):
                 main.open_ticket(ticket.rsplit('/', 1)[1])
+
+    def test_paginated_results_counts_and_play_after_first_page(self):
+        def seed():
+            main.store.save_job({'id': 'scale', 'status': 'completed'})
+            for i in range(1005):
+                main.store.result('scale', {'url': f'https://cdn.example/{i}.m3u8'})
+        self.client.portal.call(seed)
+        data = self.client.get('/api/hunts/scale?limit=200&offset=1000').json()
+        self.assertEqual(data['total_results'], 1005)
+        self.assertEqual(len(data['results']), 5)
+        self.assertFalse(data['has_more'])
+        self.assertEqual(self.client.get('/api/hunts/scale?limit=201').status_code, 422)
+        response = self.client.post('/api/hunts/scale/play', json={'url': 'https://cdn.example/1004.m3u8'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(main.open_ticket(response.json()['url'].rsplit('/', 1)[1]), 'https://cdn.example/1004.m3u8')
+
+    def test_tmdb_setup_validates_and_never_returns_credential(self):
+        from unittest.mock import AsyncMock
+        credential = 'a' * 32  # Test-only value; no real TMDB request.
+        with patch('app.main.validate_tmdb_credential', new=AsyncMock()) as validate:
+            result = self.client.post('/api/settings/tmdb', json={'credential': credential})
+        self.assertEqual(result.status_code, 200)
+        validate.assert_awaited_once_with(credential)
+        config = self.client.get('/api/config')
+        self.assertTrue(config.json()['tmdb_configured'])
+        self.assertNotIn(credential, config.text + result.text)
+        self.assertEqual(self.client.portal.call(main.tmdb_credentials), (None, credential))
+        with patch.dict(os.environ, {'TMDB_API_KEY': 'b' * 32}):
+            self.assertEqual(self.client.portal.call(main.tmdb_credentials), (None, 'b' * 32))
+
+    def test_tmdb_setup_failure_does_not_save(self):
+        from unittest.mock import AsyncMock
+        with patch('app.main.validate_tmdb_credential', new=AsyncMock(side_effect=main.HTTPException(422, 'Invalid credential'))):
+            self.assertEqual(self.client.post('/api/settings/tmdb', json={'credential': 'a'*32}).status_code, 422)
+        self.assertFalse(self.client.portal.call(main.store.setting, 'tmdb_credential'))
+
+    def test_tmdb_setup_rejects_invalid_key_format(self):
+        self.assertEqual(self.client.post('/api/settings/tmdb', json={'credential': 'not-a-real-key-'*3}).status_code, 422)
+
+    def test_no_hardcoded_metadata_fallback(self):
+        script = self.client.get('/static/app.js').text
+        self.assertNotIn('const previews', script)
+        self.assertNotIn('The Mentalist', script)
+        self.assertIn('quickHunt', script)

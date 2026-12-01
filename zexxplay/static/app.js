@@ -2,21 +2,7 @@
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const image = (path, size='w780') => /^\/[\w.-]+$/.test(path || '') ? `https://image.tmdb.org/t/p/${size}${path}` : '';
-const state = {config:{}, tab:'home', page:1, query:'', items:[], hero:null, job:null, poll:null, hls:null, admin:'', seeds:localStorage.getItem('zexxplay-seeds') || '', busy:false};
-const previews = [
- {id:1300968,title:'The Hunger Games: Sunrise on the Reaping',media_type:'movie',release_date:'2026',vote_average:7.6,backdrop_path:'/3JCU7NkZeljHmEVgGGhfWouuewP.jpg',poster_path:'/l1QkmF1vuYk65Y3pCNe8K5gJ0Wk.jpg',overview:'Return to the world of Panem, twenty-four years before Katniss Everdeen volunteers. Discover titles with TMDB, then hunt for public HLS sources separately.'},
- {id:5920,name:'The Mentalist',media_type:'tv',first_air_date:'2008',vote_average:8.4,backdrop_path:'/aG0jws8AJpmsRiyUQadCdWziyMw.jpg',poster_path:'/aG0jws8AJpmsRiyUQadCdWziyMw.jpg'},
- {id:2190,name:'South Park',media_type:'tv',first_air_date:'1997',vote_average:8.3,backdrop_path:'/wMbyBgyzhn2eAAt8z9SUcRZVKTJ.jpg',poster_path:'/wMbyBgyzhn2eAAt8z9SUcRZVKTJ.jpg'},
- {id:1421,name:'Modern Family',media_type:'tv',first_air_date:'2009',vote_average:7.9,backdrop_path:'/bDiiWu1QmsHt95tcIULtzarzZfT.jpg',poster_path:'/bDiiWu1QmsHt95tcIULtzarzZfT.jpg'},
- {id:1399,name:'Game of Thrones',media_type:'tv',first_air_date:'2011',vote_average:8.5,backdrop_path:'/hRb50fOGcXic3NO6kUnL9hRXwsg.jpg',poster_path:'/hRb50fOGcXic3NO6kUnL9hRXwsg.jpg'},
- {id:1418,name:'The Big Bang Theory',media_type:'tv',first_air_date:'2007',vote_average:7.9,backdrop_path:'/4o1plAPue8wntFYO8lGZ4qQxQhY.jpg',poster_path:'/4o1plAPue8wntFYO8lGZ4qQxQhY.jpg'},
- {id:124364,name:'FROM',media_type:'tv',first_air_date:'2022',vote_average:8.5,backdrop_path:'/tS8PQabvc5jVTOYPyOQgOiotIK0.jpg',poster_path:'/tS8PQabvc5jVTOYPyOQgOiotIK0.jpg'},
- {id:259909,name:'Dexter: Resurrection',media_type:'tv',first_air_date:'2025',vote_average:8.5,backdrop_path:'/9KIliGHB1FcIS39Ucmn1rLLID9C.jpg',poster_path:'/9KIliGHB1FcIS39Ucmn1rLLID9C.jpg'},
- {id:66732,name:'Stranger Things',media_type:'tv',first_air_date:'2016',vote_average:8.5,backdrop_path:'/89T83vE1ol8wcI879LutCqv7hMa.jpg',poster_path:'/89T83vE1ol8wcI879LutCqv7hMa.jpg'},
- {id:95480,name:'Slow Horses',media_type:'tv',first_air_date:'2022',vote_average:8.1,backdrop_path:'/6VWcSPawl9pSCNJC8G3KNeryVCz.jpg',poster_path:'/6VWcSPawl9pSCNJC8G3KNeryVCz.jpg'},
- {id:79744,name:'The Rookie',media_type:'tv',first_air_date:'2018',vote_average:8.5,backdrop_path:'/3DChAVaTEBsW5l2hllwPsXlJlTI.jpg',poster_path:'/3DChAVaTEBsW5l2hllwPsXlJlTI.jpg'},
- {id:1396,name:'Breaking Bad',media_type:'tv',first_air_date:'2008',vote_average:9.0,backdrop_path:'/hwIAR9FDsKULo8efoOUuxsFtO2u.jpg',poster_path:'/hwIAR9FDsKULo8efoOUuxsFtO2u.jpg'}
-];
+const state = {config:{}, tab:'home', page:1, query:'', items:[], hero:null, job:null, poll:null, hls:null, admin:'', seeds:localStorage.getItem('zexxplay-seeds') || '', busy:false, resultOffset:0, starting:false};
 function title(item){return item.title || item.name || 'Untitled';}
 function year(item){return (item.release_date || item.first_air_date || '').slice(0,4);}
 function isTV(item){return item.media_type === 'tv' || !!item.first_air_date;}
@@ -46,32 +32,32 @@ function paintHero(item){
  $('heroTitle').textContent=title(item);
  $('heroMeta').innerHTML=`<span class="rating">★ ${Number(item.vote_average || 0).toFixed(1)}</span><span>${esc(year(item))}</span><span>${isTV(item)?'TV series':'Movie'}</span><span class="outline-tag">TMDB METADATA</span>`;
  $('heroOverview').textContent=item.overview || 'Find your next watch. Search public websites for HLS sources and inspect verification evidence before playing.';
- $('heroNote').textContent=state.config.tmdb_configured?'METADATA IS NOT PROOF OF STREAM AVAILABILITY.':'LAYOUT PREVIEW · CONNECT TMDB FOR A LIVE CATALOG';
+ $('heroNote').textContent='METADATA IS NOT PROOF OF STREAM AVAILABILITY.';
 }
 async function loadCatalog(append=false){
  const requestedTab=state.tab;state.page=append?state.page+1:1;
  const kind=state.query?'search':({home:'trending',movies:'movies',series:'series'}[state.tab]||'trending');
  if(!state.config.tmdb_configured){
-  state.items=state.query?previews.filter(x=>title(x).toLowerCase().includes(state.query.toLowerCase())):previews.filter(x=>state.tab==='movies'?!isTV(x):state.tab==='series'?isTV(x):true);
-  $('catalogNotice').hidden=false;$('catalogNotice').textContent='Layout preview — these are sample metadata cards, not a live catalog or discovered streams. Set TMDB_ACCESS_TOKEN or TMDB_API_KEY on the server. The Python source hunter works independently.';
-  $('catalogBadge').textContent='PREVIEW METADATA';$('loadMore').hidden=true;
+  state.items=[];
+  $('catalogNotice').hidden=false;$('catalogNotice').textContent='TMDB is not connected. Add your TMDB API key in Settings to load real movie and TV cards. No sample titles are shown. Source hunting works independently.';
+  $('catalogBadge').textContent='TMDB NOT CONNECTED';$('loadMore').hidden=true;
  }else{
   try{
    const data=await api(`/api/catalog?kind=${kind}&page=${state.page}&q=${encodeURIComponent(state.query)}`);
    if(requestedTab!==state.tab)return;
    const items=(data.results||[]).filter(x=>x.media_type!=='person');
    state.items=append?state.items.concat(items):items;$('catalogNotice').hidden=true;$('loadMore').hidden=state.page>=Math.min(data.total_pages||1,100);$('catalogBadge').textContent='LIVE TMDB';
-  }catch(error){toast(error.message);$('catalogNotice').hidden=false;$('catalogNotice').textContent=error.message;return;}
+  }catch(error){state.items=[];toast(error.message);$('catalogNotice').hidden=false;$('catalogNotice').textContent=error.message;$('catalogBadge').textContent='TMDB UNAVAILABLE';$('loadMore').hidden=true;}
  }
  $('trendingHeading').textContent=state.query?`Results for “${state.query}”`:state.tab==='movies'?'Popular movies':state.tab==='series'?'Popular TV shows':'Trending now';
- $('topHeading').textContent=state.config.tmdb_configured?'Popular right now':'Featured preview titles';
- paintCatalog();if(state.items[0]&&!append)paintHero(state.items[0]);
+ $('topHeading').textContent='Popular right now';
+ paintCatalog();if(state.items[0]&&!append)paintHero(state.items[0]);else if(!state.items.length){state.hero=null;$('heroTitle').textContent='Find the stream.';$('heroArt').style.backgroundImage='none';$('heroMeta').textContent='PUBLIC WEB / HLS';$('heroOverview').textContent='Start a public-web HLS hunt now. Connect TMDB in Settings for live movie and TV metadata.';$('heroNote').textContent='NO SAMPLE CARDS. NO INVENTED SOURCES.';}
 }
 function detail(item){
  const art=image(item.backdrop_path||item.poster_path,'w1280');
  $('detailContent').innerHTML=`<div class="detail-art"></div><div class="detail-body"><span class="section-kicker">${isTV(item)?'TV SERIES':'MOVIE'} / ${esc(year(item))}</span><h2>${esc(title(item))}</h2><p class="rating">★ ${Number(item.vote_average||0).toFixed(1)} <span class="muted">TMDB metadata · not a stream match</span></p><p class="muted">${esc(item.overview || 'Look for this title on the public web. Any HLS results will be verified independently; their movie/episode identity is not automatically established.')}</p><button class="primary" id="detailHunt">⌁ Hunt public HLS sources</button></div>`;
  $('detailContent').querySelector('.detail-art').style.backgroundImage=`url("${art}")`;
- $('detailHunt').onclick=()=>{close('detailDialog');showHunter(`${title(item)} ${year(item)}`);};open('detailDialog');
+ $('detailHunt').onclick=()=>{close('detailDialog');quickHunt(`${title(item)} ${year(item)}`);};open('detailDialog');
 }
 async function showHunter(query){
  if(query!==undefined)$('huntQuery').value=query;
@@ -82,7 +68,7 @@ async function recentHunts(){
  try{
   const jobs=await api('/api/hunts');
   $('recentHunts').innerHTML=jobs.slice(0,6).map(j=>`<button class="recent-hunt" data-job="${esc(j.id)}">${esc(j.query || 'URL hunt')} · ${esc(j.status)}</button>`).join('')||'<span class="muted">Your hunts will appear here.</span>';
-  document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{state.job=b.dataset.job;startPoll();});
+  document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{state.job=b.dataset.job;state.resultOffset=0;startPoll();});
   if(!state.job&&jobs[0]){state.job=jobs[0].id;startPoll();}
  }catch(error){toast(error.message);}
 }
@@ -90,16 +76,19 @@ function startPoll(){clearInterval(state.poll);refreshHunt();state.poll=setInter
 async function refreshHunt(){
  if(!state.job || state.busy)return;state.busy=true;
  try{
-  const {job,results,events}=await api(`/api/hunts/${state.job}`);
-  $('huntStatus').textContent=job.status.toUpperCase();$('huntIdentity').textContent=`PASS ${job.cycles} · ${job.query || 'DIRECT URL HUNT'}`;
-  $('metricPages').textContent=job.pages;$('metricCandidates').textContent=job.candidates;$('metricVerified').textContent=results.length;$('metricBlocked').textContent=job.blocked;
-  $('stripStatus').textContent=['running','waiting','queued'].includes(job.status)?'Python hunter active':`${results.length} HLS sources checked`;
+  const {job,results,events,total_results,queue,has_more}=await api(`/api/hunts/${state.job}?limit=100&offset=${state.resultOffset}`);
+  $('huntStatus').textContent=job.status.toUpperCase();$('huntIdentity').textContent=`PASS ${job.cycles} · ${job.query || (job.use_public_directory?'PUBLIC LIVE-TV DISCOVERY':'DIRECT URL HUNT')}`;
+  $('metricPages').textContent=job.pages;$('metricCandidates').textContent=job.candidates;$('metricVerified').textContent=total_results;$('metricBlocked').textContent=job.blocked;
+  $('stripStatus').textContent=['running','waiting','queued'].includes(job.status)?'Python hunter active':`${total_results} HLS URLs checked`;
+  $('queueStatus').textContent=`${total_results} / ${job.target_sources || 1000} verified URL target · ${queue.pending} queued · showing ${results.length?state.resultOffset+1:0}–${state.resultOffset+results.length} of ${total_results}. Different URLs may share a server or channel; title identity is not verified.`;
+  $('previousResults').disabled=state.resultOffset===0;$('nextResults').disabled=!has_more;
+  $('resumeHunt').hidden=['running','waiting','queued','target_reached'].includes(job.status);
   $('stopHunt').hidden=!['running','waiting','queued'].includes(job.status);
   $('huntResults').innerHTML=results.length?results.map((r,i)=>`<article class="result-card"><div class="result-info"><h3>✓ ${esc(new URL(r.url).hostname)}</h3><p>HLS + media sample checked · ${r.variants.length} variants · ${r.segment_count} segments<br><span class="red-text">Title identity not verified</span> · ${r.live?'Live playlist':'On-demand playlist'}</p></div><button class="copy" data-copy="${i}">Copy URL</button><button class="primary" data-play="${i}">▶ Play</button></article>`).join(''):`<div class="empty-state"><span>⌁</span><h3>${['completed','failed','interrupted','stopped'].includes(job.status)?'No verified streams found.':'Following the trail…'}</h3><p>${job.blocked?'Some requests were blocked. See activity below. Try an authorized source URL.':'Only valid HLS playlists with a reachable media sample appear here.'}</p></div>`;
   document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(results[Number(b.dataset.copy)].url);toast('Source URL copied');}catch{toast('Clipboard unavailable in this browser');}});
   document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(results[Number(b.dataset.play)]));
   $('huntEvents').innerHTML=events.map(e=>`<div class="event-line"><b>${esc(new Date(e.time*1000).toLocaleTimeString())} · ${esc(e.kind)}</b><br>${esc(e.message)}</div>`).join('')||'No requests yet.';
-  if(['completed','failed','stopped','interrupted'].includes(job.status))clearInterval(state.poll);
+  if(['completed','failed','stopped','interrupted','target_reached'].includes(job.status))clearInterval(state.poll);
  }catch(error){toast(error.message);clearInterval(state.poll);}finally{state.busy=false;}
 }
 async function play(result){
@@ -125,12 +114,35 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.t
 $('openSearch').onclick=()=>{open('searchDialog');$('searchInput').focus();};
 $('searchForm').onsubmit=e=>{e.preventDefault();state.query=$('searchInput').value.trim();close('searchDialog');loadCatalog();};
 $('openSettings').onclick=()=>{$('savedSeeds').value=state.seeds;$('adminToken').value=state.admin;open('settingsDialog');};
-$('saveSettings').onclick=()=>{state.seeds=$('savedSeeds').value.trim();localStorage.setItem('zexxplay-seeds',state.seeds);state.admin=$('adminToken').value;$('huntSeeds').value=state.seeds;close('settingsDialog');toast('Source settings saved');};
-$('heroHunt').onclick=()=>showHunter(state.hero?`${title(state.hero)} ${year(state.hero)}`:'');
+$('saveSettings').onclick=async()=>{
+ state.seeds=$('savedSeeds').value.trim();localStorage.setItem('zexxplay-seeds',state.seeds);state.admin=$('adminToken').value;$('huntSeeds').value=state.seeds;
+ $('saveSettings').disabled=true;
+ try{if($('tmdbCredential').value.trim()){
+  await api('/api/settings/tmdb',{method:'POST',body:JSON.stringify({credential:$('tmdbCredential').value.trim()})});
+  $('tmdbCredential').value='';state.config=await api('/api/config');await loadCatalog();
+ }close('settingsDialog');toast('Settings saved');}catch(error){toast(error.message);}finally{$('saveSettings').disabled=false;}
+};
+$('heroHunt').onclick=()=>quickHunt(state.hero?`${title(state.hero)} ${year(state.hero)}`:'');
 $('heroInfo').onclick=()=>state.hero?detail(state.hero):document.querySelector('.source-explainer').scrollIntoView({behavior:'smooth'});
 $('stripHunt').onclick=()=>showHunter();
 $('sampleSeed').onclick=()=>{$('huntSeeds').value='https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';$('huntQuery').value='';toast('Public test stream selected. It is not associated with a TMDB title.');};
-$('huntForm').onsubmit=async e=>{e.preventDefault();$('startHunt').disabled=true;try{const job=await api('/api/hunts',{method:'POST',body:JSON.stringify({query:$('huntQuery').value.trim(),seeds:$('huntSeeds').value.split('\n').map(s=>s.trim()).filter(Boolean),continuous:$('continuous').checked,render_js:$('renderJs').checked,max_pages:20,max_depth:2})});state.job=job.id;startPoll();recentHunts();}catch(error){toast(error.message);}finally{$('startHunt').disabled=false;}};
+async function submitHunt(){
+ if(state.starting)return;state.starting=true;$('startHunt').disabled=true;$('heroHunt').disabled=true;
+ try{
+  const query=$('huntQuery').value.trim();
+  const seeds=$('huntSeeds').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const job=await api('/api/hunts',{method:'POST',body:JSON.stringify({query,seeds,continuous:$('continuous').checked,render_js:$('renderJs').checked,max_pages:500,max_depth:3,target_sources:1000,use_public_directory:!query&&!seeds.length})});
+  state.job=job.id;state.resultOffset=0;startPoll();recentHunts();
+ }catch(error){toast(error.message);}finally{state.starting=false;$('startHunt').disabled=false;$('heroHunt').disabled=false;}
+}
+async function quickHunt(query){
+ $('huntQuery').value=query;$('huntSeeds').value=state.seeds;$('continuous').checked=true;
+ open('hunterDialog');await submitHunt();
+}
+$('huntForm').onsubmit=e=>{e.preventDefault();submitHunt();};
+$('previousResults').onclick=()=>{state.resultOffset=Math.max(0,state.resultOffset-100);refreshHunt();};
+$('nextResults').onclick=()=>{state.resultOffset+=100;refreshHunt();};
+$('resumeHunt').onclick=async()=>{try{await api(`/api/hunts/${state.job}/resume`,{method:'POST'});startPoll();}catch(error){toast(error.message);}};
 $('stopHunt').onclick=async()=>{try{await api(`/api/hunts/${state.job}/stop`,{method:'POST'});await refreshHunt();}catch(error){toast(error.message);}};
 $('loadMore').onclick=()=>loadCatalog(true);
 async function init(){try{state.config=await api('/api/config');$('renderJs').disabled=!state.config.browser_enabled;$('settingsStatus').innerHTML=`<div class="settings-row"><span>TMDB metadata</span><b>${state.config.tmdb_configured?'Connected':'Server key required'}</b></div><div class="settings-row"><span>Web search</span><b>${state.config.search==='brave'?'Brave API':'Public HTML · may be blocked'}</b></div><div class="settings-row"><span>Public JS renderer</span><b>${state.config.browser_enabled?'Installed / enabled':'Disabled'}</b></div>`;await loadCatalog();}catch(error){toast(error.message);}}

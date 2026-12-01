@@ -1,4 +1,4 @@
-# zexxplay 0.1
+# zexxplay 0.2
 
 A separate Python-backed public-web HLS hunter. **No addons, Stremio integration,
 torrents, CAPTCHA-solving service or fabricated fallback results.** Existing
@@ -37,7 +37,10 @@ Use a single server worker: job ownership and signing keys are in-process.
 ## TMDB versus web search
 
 - **TMDB:** server-side catalog/search adapter; set `TMDB_ACCESS_TOKEN` or
-  `TMDB_API_KEY`. TMDB is a metadata source, **not** a playable-video source.
+  `TMDB_API_KEY`, or enter your own credential once in Settings. The server validates
+  it with TMDB and saves it in SQLite; it is never included in frontend code or
+  returned by the API. Environment credentials take precedence. TMDB is a
+  metadata source, **not** a playable-video source.
 - **Web search:** optional `BRAVE_SEARCH_API_KEY` enables Brave search. Without
   it, the app attempts DuckDuckGo's public HTML results, subject to robots rules,
   challenges and provider availability. No results are fabricated if it fails.
@@ -46,9 +49,24 @@ Use a single server worker: job ownership and signing keys are in-process.
 - **Public test source:** explicitly selected Mux test stream, not associated with
   the selected movie. It tests the pipeline, not title availability.
 
-Without TMDB credentials the homepage explicitly shows a **layout preview** with
-sample metadata/artwork. This is not passed off as live TMDB data or discovered
-streams. All hunt results come from actual network validation.
+Without TMDB credentials the catalog is empty and shows a configuration message.
+There are **no hardcoded titles or sample artwork fallbacks**. A valid credential
+is required; this repository does not contain one. Set a hosting secret to have
+live cards immediately at startup. Saved server settings survive restarts only
+when the database volume persists; a temporary preview loses them on expiration.
+
+**One-click Hunt sources:** hero and title-detail buttons immediately submit a
+continuous hunt for the selected title with a 1,000 verified-URL target. Without
+a selected title or seeds, the hero starts explicitly labeled public live-TV
+HLS discovery from the iptv-org public web directory. No addon API is involved.
+The directory is never included in a title-specific hunt: unrelated live channels
+must not be presented as movie matches. The Source hunter tab remains available
+for manual queries/seeds.
+
+The target is **not a promise of 1,000 working sources for every title**. The web
+may contain no publicly reachable match at all. Counts represent distinct verified
+URLs, not necessarily independent servers, distinct channels, or title matches.
+No duplicates, unverified candidates, or synthetic results pad the counter.
 
 ## What the Python worker actually does
 
@@ -64,13 +82,21 @@ streams. All hunt results come from actual network validation.
 7. Stores evidence in SQLite and distinguishes errors, challenges and candidates
    from `segment_verified` results. A server-verified sample **does not prove an
    entire film plays or that it matches a TMDB title/episode**.
-8. Continuous mode repeats every 90 seconds in the Python server, independent
-   of the browser tab. Stop it explicitly in the hunter. Jobs become interrupted
-   after a process restart; they do not secretly auto-restart.
+8. Continuous mode drains a persistent SQLite frontier, with bounded retries and
+   new search rounds when needed. It runs independently of the browser tab.
+   Stop it explicitly, or it stops at its target. After a process restart jobs
+   are interrupted; use **Resume saved queue** to continue, not a hidden restart.
 
-Two hunts maximum; four page workers/pass; five total network operations; per-host
-pacing; 40 HLS candidates/pass; configurable bounded page/depth budgets; 2 MB
-crawl bodies; 64 KiB sample reads. Repeated candidates have a five-minute TTL.
+Two hunts maximum; eight task workers; five total network operations; per-host
+pacing. Each hunt can queue up to 50,000 unique URLs and target up to 10,000
+verified URLs (UI default 1,000). Up to 500 tasks per cycle; continuous hunts
+keep draining the queue instead of resetting it. A transient failure is retried
+up to three times with backoff. Page/depth budgets remain bounded. HTML bodies
+are 2 MB, public `.m3u` directories 16 MB, media samples 64 KiB. Results are
+paginated in groups of 100 in the UI; API maximum 200 per request, with total
+counts and offsets. Verified URLs are deduplicated within a job; availability
+can expire after verification. Resume retains previous evidence, not a fresh
+validation of old results.
 Public HLS playback uses short-lived signed same-origin media URLs to avoid
 browser CORS problems. Those URLs can only initially be issued for a stored,
 verified hunt result. Playlists are rewritten to signed child requests. All
@@ -93,13 +119,14 @@ host-specific authentication and unsupported codecs can still prevent playback.
 ## Security / deployment
 
 For a publicly accessible service, set `ZEXXPLAY_ADMIN_TOKEN` and enter it in
-Settings to authorize start/stop/play requests. Do not expose a long-lived
+Settings to authorize writes, including TMDB setup and start/stop/play requests. Do not expose a long-lived
 unprotected crawler to the internet. This prototype's default unauthenticated
 mode is intended for local or short-lived previews. Jobs/results are not private
 multi-user resources. Never enter credentials for streaming sites.
 
 TMDB and Brave credentials are only sent to their fixed API origins and never to
-crawl destinations. Private/reserved destinations (including DNS/redirect forms),
+crawl destinations. Saved TMDB credentials are plaintext in the server database;
+protect the database volume and backups. Never put a real key in Git. Private/reserved destinations (including DNS/redirect forms),
 URL credentials and nonstandard ports are blocked. Robots outages fail closed;
 a missing robots.txt allows crawling. Original media is never stored permanently.
 Use only sources you are legally authorized to access.
@@ -114,7 +141,8 @@ python -m unittest discover -s tests -v
 Tests cover previously missed URL forms, nested iframe discovery, full fixture
 master→rendition→segment verification, fake media rejection, challenge reporting,
 DNS rebinding/private addresses, continuous worker cancellation, signed sessions,
-API validation and honest missing-TMDB behavior. Fixtures are not claimed as
+API validation, honest missing-TMDB behavior, 1,001 fixture HLS validations,
+1,205 persistent/paginated results, retry/resume, and one-click UI behavior. Fixtures are not claimed as
 live-web proof. `scripts/live_smoke.py` performs a separate real network check.
 
 `.github/workflows/zexxplay-preview.yml` installs the Python/Chromium runtime,

@@ -37,3 +37,17 @@ for _ in range(45):
     time.sleep(2)
 else:
     raise SystemExit('Live HLS check timed out')
+
+config = request('/api/config')
+if config['tmdb_configured']:
+    catalog = request('/api/catalog')
+    assert catalog.get('results') and catalog['results'][0].get('id')
+    print('LIVE TMDB VERIFIED: catalog returned actual API titles')
+else:
+    import urllib.error
+    try:
+        request('/api/catalog')
+        raise AssertionError('An unconfigured catalog must not return placeholder cards')
+    except urllib.error.HTTPError as exc:
+        assert exc.code == 503
+    print('TMDB NOT CONFIGURED: explicit 503, no placeholder catalog')

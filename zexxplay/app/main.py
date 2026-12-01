@@ -38,7 +38,7 @@ async def lifespan(app):
     await web.close()
     store.close()
 
-app = FastAPI(title='zexxplay', version='0.1.0', lifespan=lifespan)
+app = FastAPI(title='zexxplay', version='0.2.0', lifespan=lifespan)
 
 @app.middleware('http')
 async def boundaries(request: Request, call_next):
@@ -60,8 +60,10 @@ class HuntRequest(BaseModel):
     seeds: list[str] = Field(default_factory=list, max_length=15)
     continuous: bool = False
     render_js: bool = False
-    max_pages: int = Field(default=20, ge=1, le=60)
-    max_depth: int = Field(default=2, ge=0, le=3)
+    max_pages: int = Field(default=100, ge=1, le=500)
+    target_sources: int = Field(default=1000, ge=1, le=10000)
+    use_public_directory: bool = False
+    max_depth: int = Field(default=3, ge=0, le=5)
 
     @field_validator('seeds')
     @classmethod
@@ -73,11 +75,12 @@ class HuntRequest(BaseModel):
 
 @app.get('/healthz')
 async def health():
-    return {'ok': True, 'app': 'zexxplay', 'version': '0.1.0'}
+    return {'ok': True, 'app': 'zexxplay', 'version': '0.2.0'}
 
 @app.get('/api/config')
 async def config():
-    return {'tmdb_configured': bool(os.getenv('TMDB_ACCESS_TOKEN') or os.getenv('TMDB_API_KEY')),
+    return {'tmdb_configured': bool(any(tmdb_credentials())),
+            'tmdb_source': 'environment' if os.getenv('TMDB_ACCESS_TOKEN') or os.getenv('TMDB_API_KEY') else 'saved_server' if any(tmdb_credentials()) else 'unconfigured',
             'search': 'brave' if os.getenv('BRAVE_SEARCH_API_KEY') else 'public_html',
             'browser_enabled': os.getenv('ZEXXPLAY_BROWSER', '0') == '1',
             'admin_required': bool(os.getenv('ZEXXPLAY_ADMIN_TOKEN')),
@@ -85,7 +88,7 @@ async def config():
 
 @app.post('/api/hunts', status_code=202)
 async def create_hunt(body: HuntRequest):
-    if not body.query.strip() and not body.seeds:
+    if not body.query.strip() and not body.seeds and not body.use_public_directory:
         raise HTTPException(422, 'Enter a search query or at least one public source URL')
     if body.render_js and os.getenv('ZEXXPLAY_BROWSER', '0') != '1':
         raise HTTPException(422, 'Browser rendering is disabled. Install Chromium and set ZEXXPLAY_BROWSER=1.')
@@ -99,11 +102,16 @@ async def hunts():
     return store.jobs()
 
 @app.get('/api/hunts/{ident}')
-async def hunt(ident: str):
+async def hunt(ident: str, limit: int = 100, offset: int = 0):
     job = store.job(ident)
     if not job:
         raise HTTPException(404, 'Hunt not found')
-    return {'job': job, 'results': store.results(ident), 'events': store.events(ident)}
+    if not 1 <= limit <= 200 or offset < 0:
+        raise HTTPException(422, 'Invalid result pagination')
+    total = store.result_count(ident)
+    return {'job': job, 'results': store.results(ident, limit, offset), 'events': store.events(ident),
+            'total_results': total, 'queue': store.queue_stats(ident), 'limit': limit, 'offset': offset,
+            'has_more': offset + limit < total}
 
 @app.post('/api/hunts/{ident}/stop')
 async def stop(ident: str):
@@ -112,13 +120,62 @@ async def stop(ident: str):
         raise HTTPException(404, 'Hunt not found')
     return result
 
+@app.post('/api/hunts/{ident}/resume')
+async def resume(ident: str):
+    try:
+        return await hunter.resume(ident)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from None
+
+
+def tmdb_credentials():
+    token, key = os.getenv('TMDB_ACCESS_TOKEN') or None, os.getenv('TMDB_API_KEY') or None
+    if token or key:
+        return token, key
+    saved = store.setting('tmdb_credential') if store else ''
+    return (saved, None) if saved.startswith('eyJ') else (None, saved or None)
+
+
+class TmdbSetup(BaseModel):
+    credential: str = Field(min_length=32, max_length=2048)
+
+
+async def validate_tmdb_credential(credential):
+    import aiohttp
+    token = credential.startswith('eyJ')
+    if not token and not re.fullmatch(r'[a-fA-F0-9]{32}', credential):
+        raise HTTPException(422, 'Enter a TMDB v3 API key or v4 read-access token')
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=12), trust_env=False) as session:
+            async with session.get('https://api.themoviedb.org/3/configuration',
+                                   params={} if token else {'api_key': credential},
+                                   headers={'Authorization': 'Bearer ' + credential} if token else {},
+                                   allow_redirects=False) as response:
+                if response.status != 200:
+                    raise HTTPException(422, f'TMDB rejected the credential (HTTP {response.status})')
+                data = await response.json()
+                if not data.get('images'):
+                    raise HTTPException(502, 'TMDB configuration response could not be validated')
+    except (aiohttp.ClientError, asyncio.TimeoutError):
+        raise HTTPException(502, 'Could not validate the TMDB credential; nothing was saved') from None
+
+
+@app.post('/api/settings/tmdb')
+async def setup_tmdb(body: TmdbSetup):
+    credential = body.credential.strip()
+    await validate_tmdb_credential(credential)
+    store.set_setting('tmdb_credential', credential)
+    TMDB_CACHE.clear()
+    return {'ok': True, 'message': 'Validated and saved on the server; catalog cards now use live TMDB. Credentials are never returned to clients.'}
+
+
 TMDB_CACHE = {}
 @app.get('/api/catalog')
 async def catalog(kind: str = 'trending', q: str = '', page: int = 1):
     routes = {'trending': '/trending/all/day', 'movies': '/movie/popular', 'series': '/tv/popular', 'top': '/movie/top_rated', 'search': '/search/multi'}
     if kind not in routes or not 1 <= page <= 100 or len(q) > 160:
         raise HTTPException(422, 'Invalid catalog request')
-    token, key = os.getenv('TMDB_ACCESS_TOKEN'), os.getenv('TMDB_API_KEY')
+    token, key = tmdb_credentials()
     if not token and not key:
         raise HTTPException(503, 'TMDB is installed but needs TMDB_ACCESS_TOKEN or TMDB_API_KEY on the server. TMDB supplies metadata, not video streams.')
     cache_key = (kind, q, page)
@@ -167,10 +224,10 @@ class PlayRequest(BaseModel):
 
 @app.post('/api/hunts/{ident}/play')
 async def play(ident: str, body: PlayRequest):
-    found = next((r for r in store.results(ident) if r['url'] == body.url), None)
+    found = store.has_result(ident, body.url)
     if not found:
         raise HTTPException(404, 'Only a result verified by this hunt can be played')
-    return {'url': media_ticket(found['url'])}
+    return {'url': media_ticket(body.url)}
 
 @app.get('/api/media/{ticket}')
 async def media(ticket: str):

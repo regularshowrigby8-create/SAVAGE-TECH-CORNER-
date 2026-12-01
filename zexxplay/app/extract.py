@@ -19,7 +19,16 @@ def candidates(text, base, content_type='text/html'):
         except FetchError:
             pass
     if normalized.lstrip().startswith('#EXTM3U'):
-        return {base}, set()
+        if '#EXT-X-STREAM-INF:' in normalized or '#EXT-X-TARGETDURATION:' in normalized:
+            return {base}, set()
+        # A public M3U channel directory is a list of candidates, not itself
+        # a verified HLS stream. Do not label or count the directory as media.
+        for line in normalized.splitlines():
+            if line.strip() and not line.lstrip().startswith('#'):
+                add(line.strip(), media)
+                if len(media) >= 20000:
+                    break
+        return media, set()
     soup = BeautifulSoup(normalized, 'html.parser')
     for tag in soup.find_all(['source', 'video', 'audio', 'iframe', 'a']):
         for attr in ('src', 'href', 'data-src', 'data-url', 'data-video', 'data-player', 'data-embed'):
@@ -56,7 +65,7 @@ def candidates(text, base, content_type='text/html'):
             visit(json.loads(text))
         except (ValueError, RecursionError):
             pass
-    return set(sorted(media)[:40]), set(sorted(pages)[:100])
+    return set(sorted(media)[:20000]), set(sorted(pages)[:500])
 
 def playlist(text, base):
     lines = [s.strip() for s in text.lstrip('\ufeff').strip().splitlines() if s.strip()]

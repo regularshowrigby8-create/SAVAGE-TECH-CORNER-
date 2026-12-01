@@ -80,7 +80,7 @@ jobs:
             return r.json();
           }
           (async () => {
-            const d = await post('/deployments', {ref: process.env.GITHUB_SHA, auto_merge: false, required_contexts: [], environment: 'zexxplay-preview', transient_environment: true, production_environment: false, description: 'zexxplay 0.1: real HLS verified; 30-minute preview'});
+            const d = await post('/deployments', {ref: process.env.GITHUB_SHA, auto_merge: false, required_contexts: [], environment: 'zexxplay-preview', transient_environment: true, production_environment: false, description: 'zexxplay 0.2: one-click hunt; 30-minute preview'});
             fs.appendFileSync(process.env.GITHUB_ENV, 'PREVIEW_DEPLOYMENT_ID=' + d.id + '\n');
             await post('/deployments/' + d.id + '/statuses', {state: 'success', environment_url: process.env.PREVIEW_URL, log_url: process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + process.env.GITHUB_RUN_ID, description: 'Live for 30 minutes; real HLS sample verified'});
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '# zexxplay public-web HLS preview\n\n' + process.env.PREVIEW_URL + '\n\nExpires approximately ' + new Date(Date.now() + 30*60*1000).toISOString() + '. Public HLS master, rendition and media sample verified.\n');
