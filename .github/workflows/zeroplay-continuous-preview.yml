@@ -36,22 +36,43 @@ jobs:
           node -e 'const x=JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/internet-check.json")); if(!x.id || !x.resources) throw Error("Expected Cinemeta manifest: " + JSON.stringify(x)); console.log("Backend outbound internet verified via Cinemeta");'
       - name: Start cloudflared public tunnel
         run: |
-          curl --fail --location --silent --show-error https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-linux-amd64 -o "$RUNNER_TEMP/cloudflared"
+          curl --retry 3 --retry-all-errors --connect-timeout 15 --max-time 90 --fail --location --silent --show-error https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-linux-amd64 -o "$RUNNER_TEMP/cloudflared"
           echo '56f13335143ec0e22772963290683a84a04114a35ec64cbc794a4d39ff9bb8cf  '"$RUNNER_TEMP/cloudflared" | sha256sum --check
           chmod +x "$RUNNER_TEMP/cloudflared"
-          "$RUNNER_TEMP/cloudflared" tunnel --url http://localhost:3000 --no-autoupdate > "$RUNNER_TEMP/cloudflared.log" 2>&1 &
-          echo "TUNNEL_PID=$!" >> "$GITHUB_ENV"
-          for i in {1..60}; do
-            URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$RUNNER_TEMP/cloudflared.log" | head -1 || true)
-            if [ -n "$URL" ]; then
-              echo "PREVIEW_URL=$URL" >> "$GITHUB_ENV"
-              echo "Public URL: $URL"
-              exit 0
-            fi
-            sleep 2
+          for attempt in {1..3}; do
+            "$RUNNER_TEMP/cloudflared" tunnel --protocol http2 --url http://localhost:3000 --no-autoupdate > "$RUNNER_TEMP/cloudflared.log" 2>&1 &
+            TUNNEL_PID=$!
+            for i in {1..30}; do
+              URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$RUNNER_TEMP/cloudflared.log" | head -1 || true)
+              if [ -n "$URL" ]; then
+                echo "TUNNEL_PID=$TUNNEL_PID" >> "$GITHUB_ENV"
+                echo "PREVIEW_URL=$URL" >> "$GITHUB_ENV"
+                echo "Public URL: $URL"
+                exit 0
+              fi
+              kill -0 "$TUNNEL_PID" 2>/dev/null || break
+              sleep 2
+            done
+            cat "$RUNNER_TEMP/cloudflared.log"
+            kill "$TUNNEL_PID" 2>/dev/null || true
+            sleep 5
           done
-          cat "$RUNNER_TEMP/cloudflared.log"
           exit 1
+      - name: Publish startup diagnostics if needed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const base = 'https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY;
+          const headers = {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'};
+          const log = fs.existsSync(process.env.RUNNER_TEMP + '/cloudflared.log') ? fs.readFileSync(process.env.RUNNER_TEMP + '/cloudflared.log', 'utf8').slice(-12000) : 'No cloudflared log';
+          (async () => {
+            const r = await fetch(base + '/deployments', {method:'POST', headers, body:JSON.stringify({ref:process.env.GITHUB_SHA, auto_merge:false, required_contexts:[], environment:'zeroplay-preview-diagnostics', transient_environment:true, production_environment:false, payload:{log}, description:'Temporary preview startup diagnostics'})});
+            if(!r.ok) throw Error(await r.text());
+          })().catch(e => {console.error(e);process.exitCode=1;});
+          NODE
       - name: Verify public preview and publish live link
         env:
           GH_TOKEN: ${{ github.token }}
