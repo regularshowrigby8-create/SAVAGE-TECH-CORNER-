@@ -1,0 +1,13 @@
+{
+  "name": "zeroplay-title-finder-temporary",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test server.test.cjs && node tests/crawler.test.cjs && node tests/discovery-identity.test.cjs && node tests/regressions.test.cjs && node tests/tv-player.test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
