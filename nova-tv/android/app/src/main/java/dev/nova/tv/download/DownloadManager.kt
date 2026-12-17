@@ -376,7 +376,7 @@ class DownloadManager(
                                 val room = (end - offset + 1).coerceAtMost(buffer.size.toLong()).toInt()
                                 val read = input.read(buffer, 0, room)
                                 if (read < 0) break
-                                writeFullyAt(channel, ByteBuffer.wrap(buffer, 0, read), offset)
+                                writeFullyAt(file.channel, ByteBuffer.wrap(buffer, 0, read), offset)
                                 offset += read
                                 written.addAndGet(i, read.toLong())
                                 publishProgress(job, written, lastPublish)
