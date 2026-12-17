@@ -17,7 +17,7 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
     data class Settings(
         val addonUrls: List<String> = emptyList(),
         val autoplayNext: Boolean = true,
-        /** Standard play starts at 720p: less buffering than 1080p or 4K. */
+        /** Standard play prefers 720p; higher qualities remain available on request. */
         val preferredQuality: String = "720p",
         val subtitleSize: Int = 100,
         /** Caption box opacity and lift off the bottom edge, see [SubtitleStyle]. */

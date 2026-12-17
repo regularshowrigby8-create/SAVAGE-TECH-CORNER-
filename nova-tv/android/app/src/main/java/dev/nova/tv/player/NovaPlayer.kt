@@ -192,8 +192,11 @@ class NovaPlayer(
     fun appendSources(more: List<Stream>) {
         val current = _session.value
         if (current.sources.isEmpty()) return
-        val known = current.sources.mapNotNull { it.url }.toHashSet()
-        val fresh = more.filter { it.isPlayable && it.url !in known }
+        val known = current.sources.map { StreamProbe.identityKey(it) }.toHashSet()
+        val fresh = more.asSequence()
+            .filter { it.isPlayable && StreamProbe.identityKey(it) !in known }
+            .distinctBy { StreamProbe.identityKey(it) }
+            .toList()
         if (fresh.isEmpty()) return
         _session.value = current.copy(sources = current.sources + fresh)
         // Every source had failed; the first new one gets its turn.
@@ -366,18 +369,22 @@ class NovaPlayer(
     }
 
     private fun clearQualityCeiling() {
-        runCatching {
-            exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
-                .setMaxVideoBitrate(Integer.MAX_VALUE)
-                .build()
-        }
+        qualityCap = 0
+        exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+            .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
+            .setMaxVideoBitrate(Integer.MAX_VALUE)
+            .build()
     }
 
     private fun prewarmNext() {
         val s = _session.value
         val upcoming = generateSequence(s.index) { i ->
             nextFailoverIndex(s.sources, i, s.tried + i).takeIf { it >= 0 && it != s.index }
-        }.drop(1).take(PREWARM_COUNT).mapNotNull { s.sources.getOrNull(it) }.toList()
+        }.drop(1)
+            .mapNotNull { s.sources.getOrNull(it) }
+            .filter { HostHealth.score(it.url) > PREWARM_HOST_SCORE_FLOOR }
+            .take(PREWARM_COUNT)
+            .toList()
         scope.launch { upcoming.forEach { probe.prewarm(it) } }
     }
 
@@ -654,6 +661,7 @@ class NovaPlayer(
         /** ARVIO uses 20 s; with probed sources a dead start is obvious sooner. */
         const val STARTUP_TIMEOUT_MS = 15_000L
         private const val PREWARM_COUNT = 2
+        private const val PREWARM_HOST_SCORE_FLOOR = -40
         private const val SEEK_GRACE_MS = 4_000L
         private const val NOTICE_MS = 4_000L
         private const val PRELOAD_TICK_MS = 500L

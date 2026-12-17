@@ -17,9 +17,9 @@ import dev.nova.tv.finder.FinderRules
  *     (size x 8 / runtime). Under 1.3x will stall; it goes to the bottom.
  *  3. The source family that worked last time (bingeGroup, then addon) --
  *     WuPlay and ARVIO both continue a series on the same source.
- *  4. Quality, with 720p as the standard: it buffers less than 1080p on a
- *     phone or a TV stick. 1080p is the ceiling and is still offered, ranked
- *     below the preferred quality; 2160p/4K is filtered out entirely.
+ *  4. Quality follows the viewer preference (720p by default). Higher
+ *     renditions rank below the preferred one, but remain available when they
+ *     are the only working option or the viewer selects them in the player.
  *  5. Adaptive streams (HLS/DASH) get a small bonus: they step down instead
  *     of stalling when the network dips.
  */
@@ -44,30 +44,26 @@ object StreamRanker {
         if (!stream.isPlayable) return false
         if (probe != null && !probe.ok) return false
         if (probe != null && probe.totalBytes > FinderRules.MAX_FILE_BYTES) return false
-        // 1080p is the ceiling, not a preference. A 4K rendition costs four
-        // times the bandwidth for no visible gain on a phone or a TV stick,
-        // and on a metered link it is the difference between a film and a
-        // buffering ring. Unknown quality (rank 0) is still allowed through.
-        if (FinderRules.qualityRank(stream.quality) > MAX_QUALITY_RANK) return false
         return true
     }
 
     fun rank(streams: List<Stream>, ctx: Context): List<Stream> =
         streams
-            .distinctBy { it.url.orEmpty().trim() to it.requestHeaders }
-            .filter { eligible(it, ctx.probes[it.url]) }
+            .distinctBy { StreamProbe.identityKey(it) }
+            .filter { eligible(it, ctx.probes[StreamProbe.identityKey(it)]) }
             .map { it to score(it, ctx) }
             .sortedByDescending { it.second }
             .map { it.first }
 
     fun score(stream: Stream, ctx: Context): Int {
-        val probe = ctx.probes[stream.url]
+        val probe = ctx.probes[StreamProbe.identityKey(stream)]
         var score = qualityScore(stream.quality)
         if (ctx.preferredQuality.isNotBlank() && !ctx.preferredQuality.equals("auto", ignoreCase = true)) {
             score += qualityPreference(stream.quality, ctx.preferredQuality)
         }
         val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
-        if (kind == FinderRules.StreamKind.HLS || kind == FinderRules.StreamKind.DASH) score += 15
+        val adaptive = kind == FinderRules.StreamKind.HLS || kind == FinderRules.StreamKind.DASH
+        if (adaptive) score += 15
 
         // A host that answers DNS quickly is the one whose first frame arrives
         // quickly. Measured before playback, so it ranks even unprobed sources.
@@ -75,6 +71,7 @@ object StreamRanker {
 
         val size = maxOf(stream.sizeBytes, probe?.totalBytes ?: 0)
         val headroom = headroom(size, ctx.runtimeSeconds, probe?.bytesPerSecond ?: -1)
+        if (adaptive && headroom != null && headroom >= 2.0) score += 10
         score += when {
             headroom == null -> 0
             headroom >= 3.0 -> 60
@@ -150,8 +147,5 @@ object StreamRanker {
     }
 
     const val DEFAULT_QUALITY = "720p"
-    /** Absolute ceiling. 2160p/4K is never offered, whatever the setting says. */
-    const val MAX_QUALITY = "1080p"
-    const val MAX_QUALITY_RANK = 1080
     const val MIN_HEADROOM = 1.3
 }

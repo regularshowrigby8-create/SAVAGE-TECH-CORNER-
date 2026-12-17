@@ -468,8 +468,8 @@ private fun DownloadSheet(detail: DetailState, state: NovaState, viewModel: Nova
     }
 }
 
-/** Quality targets offered in the Sources and Download sheets. 1080p is the ceiling. */
-private val QUALITY_CHOICES = listOf("720p", "1080p", "auto")
+/** Quality preferences offered in the Sources and Download sheets. */
+private val QUALITY_CHOICES = listOf("720p", "1080p", "2160p", "auto")
 
 /** Chips that change the viewer's quality target from inside a sheet. */
 @Composable

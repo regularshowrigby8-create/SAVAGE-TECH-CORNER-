@@ -1,6 +1,7 @@
 package dev.nova.tv.player
 
 import dev.nova.tv.data.model.Stream
+import dev.nova.tv.data.model.ProxyHeaders
 import dev.nova.tv.data.model.StreamHints
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -11,17 +12,29 @@ import org.junit.Test
 /** Anti-buffering: rank by whether the host can keep up, not just by resolution. */
 class StreamRankerTest {
 
-    private fun s(url: String, title: String, group: String? = null) =
-        Stream(url = url, title = title, behaviorHints = group?.let { StreamHints(bingeGroup = it) })
+    private fun s(
+        url: String,
+        title: String,
+        group: String? = null,
+        headers: Map<String, String> = emptyMap()
+    ) = Stream(
+        url = url,
+        title = title,
+        behaviorHints = if (group != null || headers.isNotEmpty()) {
+            StreamHints(bingeGroup = group, proxyHeaders = ProxyHeaders(headers))
+        } else {
+            null
+        }
+    )
 
     @Test
     fun `a host that cannot keep up drops below a slower-looking one that can`() {
         val fast = s("https://a.example/720.mp4", "720p 1.0 GB")
         val slow = s("https://b.example/1080.mp4", "1080p 4.0 GB")
         val probes = mapOf(
-            fast.url!! to ProbeResult(ok = true, ttfbMs = 200, bytesPerSecond = 2_000_000),
+            StreamProbe.identityKey(fast) to ProbeResult(ok = true, ttfbMs = 200, bytesPerSecond = 2_000_000),
             // 4 GB over 2 h needs ~555 KB/s; this host gives 400 KB/s.
-            slow.url!! to ProbeResult(ok = true, ttfbMs = 200, bytesPerSecond = 400_000)
+            StreamProbe.identityKey(slow) to ProbeResult(ok = true, ttfbMs = 200, bytesPerSecond = 400_000)
         )
         val ranked = StreamRanker.rank(listOf(slow, fast), StreamRanker.Context(probes = probes, runtimeSeconds = 7200))
         assertEquals(fast.url, ranked.first().url)
@@ -33,8 +46,8 @@ class StreamRankerTest {
         val huge = s("https://b.example/y.mp4", "1080p")
         val ok = s("https://c.example/z.mp4", "1080p")
         val probes = mapOf(
-            dead.url!! to ProbeResult(ok = false, status = 404),
-            huge.url!! to ProbeResult(ok = true, totalBytes = 7L * 1024 * 1024 * 1024)
+            StreamProbe.identityKey(dead) to ProbeResult(ok = false, status = 404),
+            StreamProbe.identityKey(huge) to ProbeResult(ok = true, totalBytes = 7L * 1024 * 1024 * 1024)
         )
         val ranked = StreamRanker.rank(listOf(dead, huge, ok), StreamRanker.Context(probes = probes))
         assertEquals(listOf(ok.url), ranked.map { it.url })
@@ -93,14 +106,47 @@ class StreamRankerTest {
     }
 
     @Test
-    fun `4K is never offered even when 1080p is requested`() {
+    fun `4K remains available but ranks below preferred 1080p`() {
         val uhd = s("https://a.example/4k.mp4", "2160p")
         val hd = s("https://b.example/1080.mp4", "1080p")
         val ranked = StreamRanker.rank(
             listOf(uhd, hd),
             StreamRanker.Context(preferredQuality = "1080p")
         )
-        assertEquals(listOf(hd.url), ranked.map { it.url })
+        assertEquals(listOf(hd.url, uhd.url), ranked.map { it.url })
+        assertEquals(listOf(uhd.url), StreamRanker.rank(listOf(uhd), StreamRanker.Context()).map { it.url })
+        assertEquals(
+            listOf(uhd.url, hd.url),
+            StreamRanker.rank(listOf(hd, uhd), StreamRanker.Context(preferredQuality = "2160p")).map { it.url }
+        )
+    }
+
+    @Test
+    fun `same URL with different headers uses its own probe result`() {
+        val url = "https://cdn.example/video"
+        val unauthorized = s(url, "1080p", headers = mapOf("Authorization" to "Bearer bad"))
+        val authorized = s(url, "1080p", headers = mapOf("Authorization" to "Bearer good"))
+        val probes = mapOf(
+            StreamProbe.identityKey(unauthorized) to ProbeResult(ok = false, status = 403),
+            StreamProbe.identityKey(authorized) to ProbeResult(ok = true, status = 206, bytesPerSecond = 2_000_000)
+        )
+        val ranked = StreamRanker.rank(listOf(unauthorized, authorized), StreamRanker.Context(probes = probes))
+        assertEquals(listOf(authorized), ranked)
+    }
+
+    @Test
+    fun `adaptive source gets fit bonus only when headroom is sufficient`() {
+        val direct = s("https://a.example/video.mp4", "1080p 1 GB")
+        val adaptive = s("https://b.example/master.m3u8", "1080p 1 GB")
+        val probes = mapOf(
+            StreamProbe.identityKey(direct) to ProbeResult(ok = true, bytesPerSecond = 500_000),
+            StreamProbe.identityKey(adaptive) to ProbeResult(ok = true, bytesPerSecond = 500_000)
+        )
+        val ranked = StreamRanker.rank(
+            listOf(direct, adaptive),
+            StreamRanker.Context(probes = probes, runtimeSeconds = 7_200)
+        )
+        assertEquals(adaptive.url, ranked.first().url)
     }
 
     @Test
@@ -115,6 +161,21 @@ class StreamRankerTest {
         assertNotEquals(first, otherCredentials)
         assertNotEquals(first, otherHeader)
         assertNotEquals(first, StreamProbe.cacheIdentity("https://cdn.example/other", linkedMapOf("Authorization" to "Bearer alpha", "Referer" to "https://a.example")))
+    }
+
+    @Test
+    fun `host reputation decays so recovered hosts can re-enter prewarm order`() {
+        val url = "https://recovered.example/video.mp4"
+        HostHealth.reset()
+        try {
+            repeat(3) { HostHealth.noteFailure(url) }
+            assertEquals(-60, HostHealth.score(url))
+            val now = System.nanoTime() / 1_000_000L
+            assertEquals(-25, HostHealth.scoreAt(url, now + 6L * 60 * 60 * 1_000 + 1_000))
+            assertEquals(0, HostHealth.scoreAt(url, now + 48L * 60 * 60 * 1_000))
+        } finally {
+            HostHealth.reset()
+        }
     }
 
     @Test

@@ -78,12 +78,17 @@ class StreamProbe(baseClient: OkHttpClient) {
         return result
     }
 
-    /** Probe the first [limit] streams, [CONCURRENCY] at a time. */
+    /** Probe unique requests, [CONCURRENCY] at a time; results use [identityKey]. */
     suspend fun probeAll(streams: List<Stream>, limit: Int = DEFAULT_LIMIT): Map<String, ProbeResult> = coroutineScope {
         val gate = Semaphore(CONCURRENCY)
-        streams.take(limit).mapNotNull { s -> s.url?.let { it to s } }.distinctBy { it.first }
-            .map { (url, s) -> async { url to gate.withPermit { probe(s) } } }
-            .awaitAll().toMap()
+        streams.asSequence()
+            .filter { it.url != null }
+            .distinctBy { identityKey(it) }
+            .take(limit.coerceAtLeast(0))
+            .toList()
+            .map { stream -> async { identityKey(stream) to gate.withPermit { probe(stream) } } }
+            .awaitAll()
+            .toMap()
     }
 
     /**
@@ -119,9 +124,14 @@ class StreamProbe(baseClient: OkHttpClient) {
                 val contentType = response.header("Content-Type").orEmpty().trim().lowercase()
                 if (adaptive) {
                     // A playlist is small and says nothing about segment speed;
-                    // being alive and quick to answer is what matters.
+                    // still sniff its prefix so a missing/misreported Content-Type
+                    // cannot turn a CDN challenge page into an apparently live playlist.
                     val kind = StreamSignals.mediaKind(contentType)
-                    val ok = kind != StreamSignals.MediaKind.HTML
+                    val sniffBytes = minOf(body.contentLength().takeIf { it > 0L } ?: 256L, 256L)
+                    source.request(sniffBytes.coerceAtLeast(1L))
+                    val prefix = source.buffer.clone().readUtf8(minOf(source.buffer.size, 256L).toLong())
+                    val looksHtml = StreamSignals.looksLikeHtml(prefix)
+                    val ok = kind != StreamSignals.MediaKind.HTML && !looksHtml
                     return@use ProbeResult(ok = ok, status = status, ttfbMs = ttfb, contentType = contentType)
                 }
                 if (StreamSignals.mediaKind(contentType) == StreamSignals.MediaKind.HTML) {
@@ -159,14 +169,23 @@ class StreamProbe(baseClient: OkHttpClient) {
          * Stable identity for the request that was actually probed. Header names
          * are HTTP case-insensitive; values and the URL remain significant. Length
          * prefixes prevent delimiter ambiguity, and hashing keeps credentials out
-         * of cache-key dumps. The public finder result map is still URL-keyed.
+         * of cache-key dumps. This identity is shared by the probe cache, result
+         * map, ranker, and finder snapshots so same-URL/header variants stay separate.
          */
+        fun identityKey(stream: Stream): String =
+            cacheIdentity(stream.url.orEmpty(), stream.requestHeaders)
+
         internal fun cacheIdentity(url: String, headers: Map<String, String>): String {
-            val normalized = headers.entries
-                .map { it.key.lowercase(Locale.ROOT) to it.value }
+            val requestUrl = url.trim()
+            val normalizedHeaders = linkedMapOf<String, String>()
+            headers.safePlaybackHeaders().forEach { (name, value) ->
+                normalizedHeaders[name.lowercase(Locale.ROOT)] = value
+            }
+            val normalized = normalizedHeaders.entries
+                .map { it.key to it.value }
                 .sortedWith(compareBy<Pair<String, String>>({ it.first }, { it.second }))
             val canonical = buildString {
-                append(url.length).append(':').append(url)
+                append(requestUrl.length).append(':').append(requestUrl)
                 normalized.forEach { (name, value) ->
                     append(name.length).append(':').append(name)
                     append(value.length).append(':').append(value)
@@ -205,28 +224,70 @@ class StreamProbe(baseClient: OkHttpClient) {
  * failed is tried later; one that started cleanly is tried first.
  */
 object HostHealth {
-    private data class Record(var ok: Int = 0, var failed: Int = 0, var stalled: Int = 0)
+    private data class Record(
+        var ok: Int = 0,
+        var failed: Int = 0,
+        var stalled: Int = 0,
+        var lastDecayAtMs: Long
+    )
 
     private val hosts = ConcurrentHashMap<String, Record>()
 
     fun host(url: String?): String =
         runCatching { java.net.URI(url ?: "").host?.lowercase()?.removePrefix("www.") }.getOrNull().orEmpty()
 
-    private fun record(url: String?) = hosts.getOrPut(host(url)) { Record() }
+    private fun record(url: String?, nowMs: Long): Record =
+        hosts.getOrPut(host(url)) { Record(lastDecayAtMs = nowMs) }
 
-    fun noteSuccess(url: String?) = synchronized(this) { record(url).ok++ }
-    fun noteFailure(url: String?) = synchronized(this) { record(url).failed++ }
-    fun noteStall(url: String?) = synchronized(this) { record(url).stalled++ }
+    private fun decay(record: Record, nowMs: Long) {
+        val windows = ((nowMs - record.lastDecayAtMs) / DECAY_WINDOW_MS).coerceAtLeast(0L)
+        if (windows == 0L) return
+        if (windows >= MAX_DECAY_WINDOWS) {
+            record.ok = 0
+            record.failed = 0
+            record.stalled = 0
+        } else {
+            repeat(windows.toInt()) {
+                record.ok /= 2
+                record.failed /= 2
+                record.stalled /= 2
+            }
+        }
+        record.lastDecayAtMs += windows * DECAY_WINDOW_MS
+    }
+
+    fun noteSuccess(url: String?) = synchronized(this) {
+        val now = elapsedRealtimeMs()
+        record(url, now).also { decay(it, now) }.ok++
+    }
+
+    fun noteFailure(url: String?) = synchronized(this) {
+        val now = elapsedRealtimeMs()
+        record(url, now).also { decay(it, now) }.failed++
+    }
+
+    fun noteStall(url: String?) = synchronized(this) {
+        val now = elapsedRealtimeMs()
+        record(url, now).also { decay(it, now) }.stalled++
+    }
 
     fun noteProbe(url: String, result: ProbeResult) {
         if (!result.ok) noteFailure(url)
     }
 
-    /** Positive is good. Bounded, so one host cannot dominate the ranking forever. */
-    fun score(url: String?): Int = synchronized(this) {
+    /** Positive is good. Evidence halves every 6 hours and eventually expires. */
+    fun score(url: String?): Int = scoreAt(url, elapsedRealtimeMs())
+
+    internal fun scoreAt(url: String?, nowMs: Long): Int = synchronized(this) {
         val r = hosts[host(url)] ?: return 0
+        decay(r, nowMs)
         (r.ok * 10 - r.failed * 25 - r.stalled * 15).coerceIn(-60, 30)
     }
 
-    fun reset() = hosts.clear()
+    fun reset() = synchronized(this) { hosts.clear() }
+
+    private fun elapsedRealtimeMs(): Long = System.nanoTime() / 1_000_000L
+
+    private const val DECAY_WINDOW_MS = 6 * 60 * 60 * 1_000L
+    private const val MAX_DECAY_WINDOWS = 16L
 }

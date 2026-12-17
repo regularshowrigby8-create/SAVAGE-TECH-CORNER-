@@ -91,7 +91,9 @@ data class SourceSnapshot(
     val routes: List<RouteStatus> = emptyList()
 ) {
     /** bits/s to seed the player with, from the top source's probe. */
-    val bandwidthEstimate: Long get() = StreamRanker.bandwidthEstimate(streams.firstOrNull()?.url?.let { probes[it] })
+    val bandwidthEstimate: Long get() = streams.firstOrNull()?.let { stream ->
+        StreamRanker.bandwidthEstimate(probes[StreamProbe.identityKey(stream)])
+    } ?: 0L
 
     /** "A: ok · B: empty · C: skipped · D: ok" for the UI. */
     val routeLine: String get() = RouteStatus.line(routes)
@@ -908,7 +910,7 @@ class SourceEngine(
                     )
                 ) continue
                 matched = true
-                streams.putIfAbsent(url + "|" + s.requestHeaders.hashCode(), s)
+                streams.putIfAbsent(StreamProbe.identityKey(s), s)
             }
             matched
         }
@@ -944,7 +946,7 @@ class SourceEngine(
         suspend fun probe(probe: StreamProbe, ping: suspend (String) -> Long) {
             val todo = synchronized(lock) {
                 StreamRanker.rank(streams.values.toList(), ctx.copy(probes = probes.toMap(), pings = pings.toMap()))
-                    .filter { it.url !in probes }.take(StreamProbe.DEFAULT_LIMIT)
+                    .filter { StreamProbe.identityKey(it) !in probes }.take(StreamProbe.DEFAULT_LIMIT)
             }
             if (todo.isEmpty()) return
             // Resolve the hosts of the candidates first: the ranker's ping
@@ -957,7 +959,11 @@ class SourceEngine(
             val results = probe.probeAll(todo)
             synchronized(lock) {
                 probes.putAll(results)
-                results.forEach { (url, result) -> if (result.dnsMs >= 0) pings[url] = result.dnsMs }
+                todo.forEach { stream ->
+                    val url = stream.url ?: return@forEach
+                    val result = results[StreamProbe.identityKey(stream)] ?: return@forEach
+                    if (result.dnsMs >= 0) pings[url] = result.dnsMs
+                }
             }
         }
 
@@ -970,7 +976,7 @@ class SourceEngine(
          */
         private fun passesMerge(stream: Stream, probes: Map<String, ProbeResult>): Boolean {
             val url = stream.url ?: return false
-            val result = probes[url]
+            val result = probes[StreamProbe.identityKey(stream)]
             if (result != null) {
                 return StreamSignals.mergeRejection(url, true, result.ok, result.contentType) == null
             }
@@ -984,7 +990,7 @@ class SourceEngine(
             // "Only ones that work": once anything has been probed, a stream
             // that failed its probe is not shown. Before the first probe there
             // is nothing to filter by, so the discoverable list stays live.
-            val working = ranked.filter { p[it.url]?.ok == true }
+            val working = ranked.filter { p[StreamProbe.identityKey(it)]?.ok == true }
             SourceSnapshot(
                 streams = (if (working.isNotEmpty()) working else ranked).take(MAX_SHOWN),
                 probes = p,

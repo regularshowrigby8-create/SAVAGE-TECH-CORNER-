@@ -344,7 +344,7 @@ fun SettingsScreen(state: NovaState, viewModel: NovaViewModel) {
         FocusableRow(
             onClick = viewModel::cycleQuality,
             modifier = Modifier.focusColumnRow(3, rows),
-            trailing = { Text("${state.preferredQuality}  ·  1080p max", style = NovaType.meta) }
+            trailing = { Text("${state.preferredQuality}  ·  quality preference", style = NovaType.meta) }
         ) { Text("Playback quality", style = NovaType.body) }
         FocusableRow(
             onClick = viewModel::cycleDns,

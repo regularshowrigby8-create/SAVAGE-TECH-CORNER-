@@ -2,9 +2,13 @@ package dev.nova.tv.download
 
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import java.nio.file.Files
 
 /** A download that stops must continue from where it stopped, not from zero. */
 class DownloadResumeTest {
@@ -24,6 +28,43 @@ class DownloadResumeTest {
     fun `offsets outside the slice are clamped`() {
         assertEquals(1000L, DownloadManager.resumeOffset(1000L, 1999L, -5L))
         assertEquals(2000L, DownloadManager.resumeOffset(1000L, 1999L, 99_999L))
+    }
+
+    @Test
+    fun `storage preflight includes a reserve and known remaining size`() {
+        val reserve = 64L * 1024 * 1024
+        assertTrue(DownloadManager.hasStorageHeadroom(reserve, 0L))
+        assertTrue(DownloadManager.hasStorageHeadroom(reserve + 1_000L, 1_000L))
+        assertEquals(false, DownloadManager.hasStorageHeadroom(reserve + 999L, 1_000L))
+        assertEquals(false, DownloadManager.hasStorageHeadroom(reserve - 1L, 0L))
+        assertEquals(false, DownloadManager.hasStorageHeadroom(Long.MAX_VALUE, Long.MAX_VALUE))
+    }
+
+    @Test
+    fun `content range parser rejects inconsistent and unknown totals`() {
+        assertEquals(DownloadManager.ByteRange(0L, 0L, 12345L), DownloadManager.parseContentRange("bytes 0-0/12345"))
+        assertEquals(DownloadManager.ByteRange(100L, 199L, 1000L), DownloadManager.parseContentRange("Bytes 100-199/1000"))
+        assertEquals(null, DownloadManager.parseContentRange("bytes 0-0/*"))
+        assertEquals(null, DownloadManager.parseContentRange("bytes 5-4/10"))
+        assertEquals(null, DownloadManager.parseContentRange("bytes 0-10/10"))
+        assertEquals(null, DownloadManager.parseContentRange("bytes 100-199/1000, 0-99/1000"))
+    }
+
+    @Test
+    fun `positional writes preserve both disjoint slice offsets`() {
+        val path = Files.createTempFile("nova-range-write", ".bin")
+        try {
+            RandomAccessFile(path.toFile(), "rw").use { file ->
+                DownloadManager.writeFullyAt(file.channel, ByteBuffer.wrap(byteArrayOf(4, 5, 6)), 4L)
+                DownloadManager.writeFullyAt(file.channel, ByteBuffer.wrap(byteArrayOf(1, 2)), 0L)
+                file.seek(0L)
+                val actual = ByteArray(7)
+                file.readFully(actual)
+                assertArrayEquals(byteArrayOf(1, 2, 0, 0, 4, 5, 6), actual)
+            }
+        } finally {
+            Files.deleteIfExists(path)
+        }
     }
 
     @Test

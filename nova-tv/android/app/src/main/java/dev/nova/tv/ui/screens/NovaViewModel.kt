@@ -10,6 +10,8 @@ import dev.nova.tv.data.model.SubtitleRef
 import dev.nova.tv.data.model.Video
 import dev.nova.tv.data.repo.WatchProgress
 import dev.nova.tv.download.DownloadJob
+import dev.nova.tv.download.DownloadStartError
+import dev.nova.tv.download.DownloadStartResult
 import dev.nova.tv.data.remote.DnsProvider
 import dev.nova.tv.data.remote.NovaDns
 import dev.nova.tv.finder.DualAudio
@@ -692,7 +694,7 @@ class NovaViewModel : ViewModel() {
     /** Keep title-finder hits visible in the normal source picker and Play flow. */
     private fun mergeSourceSnapshots(primary: SourceSnapshot, extra: SourceSnapshot): SourceSnapshot {
         val streams = (primary.streams + extra.streams)
-            .distinctBy { "${it.url.orEmpty()}|${it.requestHeaders.hashCode()}" }
+            .distinctBy { dev.nova.tv.player.StreamProbe.identityKey(it) }
             .take(48)
         return SourceSnapshot(
             streams = streams,
@@ -1275,9 +1277,23 @@ class NovaViewModel : ViewModel() {
             return
         }
         val label = if (detail.isSeries) "${detail.title.name}  S${detail.season} E${detail.episode}" else detail.title.name
-        val id = app.downloads.start(detail.title.name, label, url, stream.requestHeaders)
+        val result = app.downloads.start(
+            detail.title.name,
+            label,
+            url,
+            stream.requestHeaders,
+            expectedBytes = stream.sizeBytes
+        )
         _state.update { s -> s.copy(detail = s.detail?.copy(showDownload = false)) }
-        toast(if (id == null) "Already downloading" else "Download started")
+        toast(when (result) {
+            is DownloadStartResult.Started -> "Download started"
+            is DownloadStartResult.Rejected -> when (result.reason) {
+                DownloadStartError.INVALID_URL -> "This source has an invalid download URL"
+                DownloadStartError.DUPLICATE -> "Already downloading"
+                DownloadStartError.INSUFFICIENT_SPACE -> "Not enough free storage for this download"
+                DownloadStartError.STORAGE_UNAVAILABLE -> "Download storage is unavailable"
+            }
+        })
     }
 
     fun pauseDownload(id: String) = app.downloads.pause(id)
@@ -1286,13 +1302,9 @@ class NovaViewModel : ViewModel() {
 
     fun removeDownload(id: String) = app.downloads.remove(id)
 
-    /**
-     * 720p is the standard; 1080p is the absolute limit. 4K is deliberately
-     * not an option: it is four times the bandwidth for no visible gain on a
-     * phone or a TV stick, and it is the first thing to stall on a weak link.
-     */
+    /** Cycle the preferred source quality; 720p stays the conservative default. */
     fun cycleQuality() {
-        val options = listOf("720p", "1080p", "auto")
+        val options = listOf("720p", "1080p", "2160p", "auto")
         val next = options[(options.indexOf(_state.value.preferredQuality).coerceAtLeast(0) + 1) % options.size]
         setQuality(next)
     }

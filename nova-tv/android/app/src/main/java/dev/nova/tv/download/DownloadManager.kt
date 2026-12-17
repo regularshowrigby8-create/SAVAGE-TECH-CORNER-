@@ -1,6 +1,8 @@
 package dev.nova.tv.download
 
 import dev.nova.tv.finder.FinderRules
+import dev.nova.tv.player.StreamProbe
+import dev.nova.tv.player.engine.safePlaybackHeaders
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,12 +24,21 @@ import okhttp3.Request
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicLongArray
 
 enum class DownloadStatus { QUEUED, RUNNING, PAUSED, DONE, FAILED }
+
+enum class DownloadStartError { INVALID_URL, DUPLICATE, INSUFFICIENT_SPACE, STORAGE_UNAVAILABLE }
+
+sealed interface DownloadStartResult {
+    data class Started(val id: String) : DownloadStartResult
+    data class Rejected(val reason: DownloadStartError) : DownloadStartResult
+}
 
 /**
  * One offline download. [connections] is how many HTTP range requests were
@@ -101,10 +112,30 @@ class DownloadManager(
 
     init { restore() }
 
-    /** Returns the new job id, or null for a duplicate or non-HTTP url. */
-    fun start(title: String, subtitle: String, url: String, headers: Map<String, String>): String? {
-        if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) return null
-        if (_jobs.value.any { it.url == url && it.status != DownloadStatus.DONE }) return null
+    /** Start only when the request is valid, unique, and storage headroom is known. */
+    fun start(
+        title: String,
+        subtitle: String,
+        url: String,
+        headers: Map<String, String>,
+        expectedBytes: Long = 0L
+    ): DownloadStartResult {
+        if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) {
+            return DownloadStartResult.Rejected(DownloadStartError.INVALID_URL)
+        }
+        val identity = StreamProbe.cacheIdentity(url, headers)
+        if (_jobs.value.any {
+                it.status != DownloadStatus.DONE && StreamProbe.cacheIdentity(it.url, it.headers) == identity
+            }
+        ) return DownloadStartResult.Rejected(DownloadStartError.DUPLICATE)
+        if (!dir.isDirectory && !dir.mkdirs() && !dir.isDirectory) {
+            return DownloadStartResult.Rejected(DownloadStartError.STORAGE_UNAVAILABLE)
+        }
+        val availableBytes = runCatching { android.os.StatFs(dir.path).availableBytes }.getOrNull()
+            ?: return DownloadStartResult.Rejected(DownloadStartError.STORAGE_UNAVAILABLE)
+        if (!hasStorageHeadroom(availableBytes, expectedBytes)) {
+            return DownloadStartResult.Rejected(DownloadStartError.INSUFFICIENT_SPACE)
+        }
         val id = UUID.randomUUID().toString().take(8)
         val job = DownloadJob(
             id = id,
@@ -117,7 +148,7 @@ class DownloadManager(
         _jobs.update { it + job }
         save(force = true)
         launch(job)
-        return id
+        return DownloadStartResult.Started(id)
     }
 
     fun pause(id: String) {
@@ -218,15 +249,43 @@ class DownloadManager(
             rangeDownload(job, part, total, slices)
         } else {
             // A previous ranged attempt pre-allocated the file to its full
-            // length; a single stream must resume from the real bytes.
+            // length; a single stream must resume from its actual completed bytes.
             if (job.connections > 1 && part.isFile) {
                 RandomAccessFile(part, "rw").use { it.setLength(job.slices.sum()) }
             }
             streamDownload(job, part)
         }
-        if (!part.renameTo(target)) {
-            part.copyTo(target, overwrite = true)
+
+        val latest = _jobs.value.firstOrNull { it.id == job.id } ?: job
+        val expected = total.takeIf { it > 0L } ?: latest.totalBytes.takeIf { it > 0L } ?: job.totalBytes
+        val actual = part.length()
+        if (actual <= 0L) throw IOException("Downloaded file is empty")
+        if (expected > 0L && actual != expected) {
+            throw IOException("Incomplete file: $actual/$expected bytes")
+        }
+        promoteCompleteFile(part, target, expected)
+    }
+
+    /** Promote only a verified complete `.part` file; never expose a partial copy. */
+    private fun promoteCompleteFile(part: File, target: File, expectedBytes: Long) {
+        val actualBytes = part.length()
+        if (actualBytes <= 0L || (expectedBytes > 0L && actualBytes != expectedBytes)) {
+            throw IOException("Refusing incomplete download: $actualBytes/$expectedBytes bytes")
+        }
+        if (part.renameTo(target)) return
+
+        val staging = File(target.path + ".promoting")
+        try {
+            part.copyTo(staging, overwrite = true)
+            val copiedBytes = staging.length()
+            if (copiedBytes != actualBytes || (expectedBytes > 0L && copiedBytes != expectedBytes)) {
+                throw IOException("Incomplete copy: $copiedBytes/$actualBytes bytes")
+            }
+            if (target.exists() && !target.delete()) throw IOException("Could not replace existing download")
+            if (!staging.renameTo(target)) throw IOException("Could not publish completed download")
             part.delete()
+        } finally {
+            if (staging.exists()) staging.delete()
         }
     }
 
@@ -248,15 +307,21 @@ class DownloadManager(
             val request = request(job).header("Range", "bytes=0-0").build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return job.totalBytes.coerceAtLeast(0L) to false
-                val fromRange = totalFrom(response.header("Content-Range"))
-                val total = fromRange ?: response.body?.contentLength() ?: -1L
+                val contentRange = parseContentRange(response.header("Content-Range"))
+                val validProbeRange = response.code == 206 &&
+                    contentRange?.start == 0L && contentRange?.endInclusive == 0L
+                val total = when {
+                    validProbeRange -> contentRange!!.total
+                    response.code == 200 -> response.body?.contentLength() ?: -1L
+                    else -> -1L
+                }
                 // The same 5 GB ceiling the finders enforce: an offline copy of
                 // a file Nova would refuse to stream is just wasted storage.
                 if (total > FinderRules.MAX_FILE_BYTES) {
                     throw IOException("File is larger than 5 GB")
                 }
                 // 206 means the range was honoured; a 200 means it was not.
-                (if (total > 0) total else 0L) to (response.code == 206 && total > 0)
+                (if (total > 0) total else 0L) to (validProbeRange && total > 0)
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -295,6 +360,11 @@ class DownloadManager(
                         // later range with the whole file. Writing that body here
                         // would corrupt the download and still mark it DONE.
                         if (response.code != 206) throw IOException("Range ignored (HTTP ${response.code})")
+                        val range = parseContentRange(response.header("Content-Range"))
+                            ?: throw IOException("Missing or invalid Content-Range")
+                        if (range.start != from || range.endInclusive != end || range.total != total) {
+                            throw IOException("Unexpected Content-Range ${range.start}-${range.endInclusive}/${range.total}")
+                        }
                         val body = response.body ?: throw IOException("Empty body")
                         val expected = end - from + 1
                         body.byteStream().use { input ->
@@ -306,10 +376,7 @@ class DownloadManager(
                                 val room = (end - offset + 1).coerceAtMost(buffer.size.toLong()).toInt()
                                 val read = input.read(buffer, 0, room)
                                 if (read < 0) break
-                                synchronized(file) {
-                                    file.seek(offset)
-                                    file.write(buffer, 0, read)
-                                }
+                                writeFullyAt(channel, ByteBuffer.wrap(buffer, 0, read), offset)
                                 offset += read
                                 written.addAndGet(i, read.toLong())
                                 publishProgress(job, written, lastPublish)
@@ -335,10 +402,19 @@ class DownloadManager(
         client.newCall(builder.build()).execute().use { response ->
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
             val body = response.body ?: throw IOException("Empty body")
-            // 206 means the bytes on disk were kept; 200 means the host ignored
-            // the range and the file starts again from zero.
+            // 206 means the bytes on disk were kept; verify the byte offset before
+            // appending. A 200 means the host ignored Range and starts from zero.
             val resuming = have > 0 && response.code == 206
-            val total = totalFrom(response.header("Content-Range"))
+            val contentRange = if (response.code == 206) {
+                parseContentRange(response.header("Content-Range"))
+                    ?: throw IOException("Missing or invalid Content-Range")
+            } else {
+                null
+            }
+            if (contentRange != null && (contentRange.start != have || contentRange.endInclusive + 1L != contentRange.total)) {
+                throw IOException("Unexpected resume Content-Range ${contentRange.start}-${contentRange.endInclusive}/${contentRange.total}")
+            }
+            val total = contentRange?.total
                 ?: body.contentLength().takeIf { it > 0 }?.plus(if (resuming) have else 0L)
                 ?: -1L
             if (total > FinderRules.MAX_FILE_BYTES) throw IOException("File is larger than 5 GB")
@@ -383,7 +459,7 @@ class DownloadManager(
 
     private fun request(job: DownloadJob): Request.Builder {
         val builder = Request.Builder().url(job.url).header("User-Agent", USER_AGENT)
-        job.headers.forEach { (key, value) -> runCatching { builder.header(key, value) } }
+        job.headers.safePlaybackHeaders().forEach { (key, value) -> builder.header(key, value) }
         return builder
     }
 
@@ -477,15 +553,53 @@ class DownloadManager(
         /** 1s, 2s, 4s, 8s, 16s, capped at 30s. */
         fun retryDelayMs(attempt: Int): Long = (1_000L shl (attempt - 1).coerceIn(0, 4)).coerceAtMost(30_000L)
 
+        /** Keep a small reserve for app/device operation after starting a download. */
+        private const val REQUIRED_FREE_RESERVE = 64L * 1024 * 1024
+
         /**
-         * Where slice [sliceStart]..[sliceEnd] must restart, given [done] bytes
-         * already written. [sliceEnd] + 1 means the slice is complete.
+         * Verify known expected bytes fit while preserving a reserve. Unknown
+         * lengths still require the reserve; later transfer size limits apply.
          */
+        fun hasStorageHeadroom(availableBytes: Long, expectedBytes: Long): Boolean =
+            availableBytes >= REQUIRED_FREE_RESERVE &&
+                (expectedBytes <= 0L || expectedBytes <= availableBytes - REQUIRED_FREE_RESERVE)
+
+        /** One validated HTTP byte range: inclusive endpoints, known total size. */
+        data class ByteRange(val start: Long, val endInclusive: Long, val total: Long)
+
+        private val CONTENT_RANGE = Regex("(?i)^bytes\\s+(\\d+)-(\\d+)/(\\d+)$")
+
+        /** Parse only a complete, internally consistent Content-Range header. */
+        fun parseContentRange(header: String?): ByteRange? {
+            val match = CONTENT_RANGE.matchEntire(header?.trim().orEmpty()) ?: return null
+            val start = match.groupValues[1].toLongOrNull() ?: return null
+            val end = match.groupValues[2].toLongOrNull() ?: return null
+            val total = match.groupValues[3].toLongOrNull() ?: return null
+            if (start > end || total <= end) return null
+            return ByteRange(start, end, total)
+        }
+
+        /** Write every byte at the requested file position, handling legal short writes. */
+        fun writeFullyAt(channel: FileChannel, source: ByteBuffer, position: Long) {
+            var offset = position
+            var emptyWrites = 0
+            while (source.hasRemaining()) {
+                val written = channel.write(source, offset)
+                if (written < 0) throw IOException("File channel closed during write")
+                if (written == 0) {
+                    emptyWrites++
+                    if (emptyWrites >= 100) throw IOException("File channel made no write progress")
+                    Thread.yield()
+                } else {
+                    offset += written
+                    emptyWrites = 0
+                }
+            }
+        }
+
+        /** Where slice [sliceStart]..[sliceEnd] restarts, given [done] bytes. */
         fun resumeOffset(sliceStart: Long, sliceEnd: Long, done: Long): Long =
             sliceStart + done.coerceIn(0L, sliceEnd - sliceStart + 1)
 
-        /** "bytes 0-0/12345" -> 12345. */
-        fun totalFrom(contentRange: String?): Long? =
-            contentRange?.substringAfterLast('/')?.trim()?.toLongOrNull()?.takeIf { it > 0 }
     }
 }
