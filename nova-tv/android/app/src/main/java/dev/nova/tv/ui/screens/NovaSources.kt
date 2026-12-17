@@ -97,7 +97,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                     }
                 }
             }
-            items(FinderKind.entries, key = { it.name }) { kind ->
+            items(FinderKind.entries.filter { it != FinderKind.TITLE }, key = { it.name }) { kind ->
                 val on = kind in state.finders
                 val running = kind in state.finderRunning
                 val found = state.finderReports[kind]?.candidates?.size
@@ -108,8 +108,8 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             when {
                                 running -> Text("Searching", style = NovaType.meta, color = NovaPalette.accent)
-                                kind == FinderKind.ZEROPLAY -> Text("${state.sitePool.size} sites", style = NovaType.meta)
-                                kind == FinderKind.STREMIO -> Text("${state.pool.size} servers", style = NovaType.meta)
+                                kind == FinderKind.ZEROPLAY -> Text(if (state.seedlessServers.running) "Searching" else "${state.seedlessServers.added} added", style = NovaType.meta)
+                                kind == FinderKind.STREMIO -> Text(if (state.seedlessAddons.running) "Searching" else "${state.seedlessAddons.added} addons", style = NovaType.meta)
                                 found != null -> Text("$found found", style = NovaType.meta)
                             }
                             Toggle(on)
@@ -148,8 +148,8 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                     }
                 ) {
                     Column {
-                        Text("Addon pool", style = NovaType.body)
-                        Text("${state.workingServers.size} working · Stremio addons", style = NovaType.meta)
+                        Text("Seedless addon pool", style = NovaType.body)
+                        Text("${if (state.seedlessAddons.running) "Searching" else "${state.seedlessAddons.added} added · ${state.seedlessAddons.streams} streams"}", style = NovaType.meta)
                     }
                 }
             }
@@ -165,15 +165,15 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                     }
                 ) {
                     Column {
-                        Text("Website pool", style = NovaType.body)
-                        Text("${state.sitePool.working} working · sites like Add website", style = NovaType.meta)
+                        Text("Seedless server pool", style = NovaType.body)
+                        Text("${if (state.seedlessServers.running) "Searching" else "${state.seedlessServers.added} added · ${state.seedlessServers.probed} probed"}", style = NovaType.meta)
                     }
                 }
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 6.dp)) {
-                    SecondaryButton("Find websites", icon = Icons.Filled.Refresh, onClick = viewModel::findWebsites)
-                    SecondaryButton("Scramble addons", icon = Icons.Filled.Refresh, onClick = viewModel::scrambleServers)
+                    SecondaryButton("Run server lane", icon = Icons.Filled.Refresh, onClick = viewModel::findWebsites)
+                    SecondaryButton("Run addon lane", icon = Icons.Filled.Refresh, onClick = viewModel::scrambleServers)
                     if (state.pool.canRevert) SecondaryButton("Revert", onClick = viewModel::revertServers)
                 }
             }

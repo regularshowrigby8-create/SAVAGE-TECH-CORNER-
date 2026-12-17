@@ -1,5 +1,7 @@
 package dev.nova.tv.ui.screens
 
+import android.content.Intent
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.nova.tv.NovaApplication
@@ -46,7 +48,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Calendar
 
@@ -147,6 +151,15 @@ data class PlaybackRequest(
 /** The up-next card at the end of an episode. */
 data class UpNext(val season: Int, val episode: Int, val label: String, val thumbnail: String?)
 
+data class SeedlessLaneState(
+    val running: Boolean = false,
+    val added: Int = 0,
+    val probed: Int = 0,
+    val streams: Int = 0,
+    val entered: Int = 0,
+    val error: String? = null
+)
+
 data class NovaState(
     val route: Route = Route.HOME,
     val homeLoading: Boolean = true,
@@ -202,7 +215,9 @@ data class NovaState(
     val dualShelves: List<Shelf> = emptyList(),
     val dualLoading: Boolean = false,
     val pool: PoolState = PoolState(),
-    val poolBusy: Boolean = false
+    val poolBusy: Boolean = false,
+    val seedlessServers: SeedlessLaneState = SeedlessLaneState(),
+    val seedlessAddons: SeedlessLaneState = SeedlessLaneState()
 ) {
     val opened: MetaPreview? get() = detail?.meta
 }
@@ -1009,6 +1024,10 @@ class NovaViewModel : ViewModel() {
             runTitleFinder()
             return
         }
+        // The old website/addon discovery implementations are retired. The new
+        // independent lanes own harvesting, probing, persistence, and handoff.
+        runSeedlessLane(kind)
+        return
         val initial = _state.value
         if (kind in initial.finderRunning) return
         val detail = initial.detail
@@ -1077,10 +1096,6 @@ class NovaViewModel : ViewModel() {
         val detail = initial.detail
         if (detail == null) {
             toast("Open a title before running the Title finder")
-            return
-        }
-        if (FinderKind.TITLE !in initial.finders) {
-            toast("Enable the Title finder on the Sources screen first")
             return
         }
         if (detail.titleFinder.running || detail.resolving) return
@@ -1383,8 +1398,47 @@ class NovaViewModel : ViewModel() {
         }
     }
 
+    private fun runSeedlessLane(kind: FinderKind) {
+        val isServer = kind == FinderKind.ZEROPLAY
+        val current = if (isServer) _state.value.seedlessServers else _state.value.seedlessAddons
+        if (current.running) return
+        val initial = SeedlessLaneState(running = true)
+        _state.update {
+            if (isServer) it.copy(seedlessServers = initial, poolBusy = true)
+            else it.copy(seedlessAddons = initial, poolBusy = true)
+        }
+        viewModelScope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    val service = Intent(app, dev.nova.finder.server.FinderService::class.java)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) app.startForegroundService(service) else app.startService(service)
+                    try {
+                        if (isServer) {
+                            val r = app.seedlessServerFinder.run()
+                            SeedlessLaneState(added = r.added, probed = r.probed, entered = r.entered)
+                        } else {
+                            val r = app.seedlessAddonFinder.run()
+                            SeedlessLaneState(added = r.addons, probed = r.streamUrls, streams = r.streamUrls, entered = r.entered)
+                        }
+                    } finally {
+                        app.stopService(service)
+                    }
+                }
+            }
+            val finished = result.getOrElse { SeedlessLaneState(error = it.message ?: it.javaClass.simpleName) }
+            _state.update {
+                if (isServer) it.copy(seedlessServers = finished, poolBusy = false)
+                else it.copy(seedlessAddons = finished, poolBusy = false)
+            }
+            val label = if (isServer) "server" else "addon"
+            toast(if (finished.error == null) "$label lane added ${finished.added}" else "$label lane failed: ${finished.error}")
+        }
+    }
+
     /** One website-discovery round from the Sources screen. */
     fun findWebsites() {
+        runSeedlessLane(FinderKind.ZEROPLAY)
+        return
         if (_state.value.poolBusy) return
         _state.update { it.copy(poolBusy = true) }
         viewModelScope.launch {
@@ -1421,7 +1475,8 @@ class NovaViewModel : ViewModel() {
     // -- server pool ------------------------------------------------------------------
 
     fun scrambleServers() {
-        if (_state.value.poolBusy) return
+        runSeedlessLane(FinderKind.STREMIO)
+        return
         _state.update { it.copy(poolBusy = true) }
         viewModelScope.launch {
             val added = runCatching { engine.scramblePool() }.getOrDefault(0)
@@ -1431,7 +1486,8 @@ class NovaViewModel : ViewModel() {
     }
 
     fun fillServers() {
-        if (_state.value.poolBusy) return
+        runSeedlessLane(FinderKind.STREMIO)
+        return
         _state.update { it.copy(poolBusy = true) }
         viewModelScope.launch {
             val added = runCatching { engine.fillPool() }.getOrDefault(0)

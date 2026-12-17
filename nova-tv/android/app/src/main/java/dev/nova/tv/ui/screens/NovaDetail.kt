@@ -249,14 +249,13 @@ private fun Actions(detail: DetailState, viewModel: NovaViewModel, primary: Focu
 /** The clicked card's query, progress and matches stay with its detail page. */
 @Composable
 private fun TitleFinderPanel(detail: DetailState, state: NovaState, viewModel: NovaViewModel) {
-    val enabled = FinderKind.TITLE in state.finders
+    val enabled = true
     val explicit = detail.titleFinder
     val results = (detail.sources.streams + explicit.snapshot?.streams.orEmpty())
         .distinctBy { "${it.url.orEmpty()}|${it.requestHeaders.hashCode()}" }
     val searching = explicit.running || (detail.resolving && enabled)
     val active = if (explicit.running) explicit.snapshot?.running.orEmpty() else detail.sources.running
     val status = when {
-        !enabled -> "Off · enable the Title finder on the Sources screen."
         searching -> if (active.isEmpty()) "Searching this title…" else "Searching · ${active.joinToString(" · ")}."
         explicit.error != null -> explicit.error
         results.isNotEmpty() -> "${results.size} source result${if (results.size == 1) "" else "s"} found for this title."
@@ -309,8 +308,7 @@ private fun TitleFinderPanel(detail: DetailState, state: NovaState, viewModel: N
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (enabled) {
-                SecondaryButton(
+            SecondaryButton(
                     label = when {
                         searching -> "Searching…"
                         explicit.searched || detail.sources.done -> "Search again"
@@ -319,7 +317,6 @@ private fun TitleFinderPanel(detail: DetailState, state: NovaState, viewModel: N
                     icon = if (searching) null else Icons.Filled.Refresh,
                     onClick = { viewModel.runFinder(FinderKind.TITLE) }
                 )
-            }
             if (detail.sources.streams.isNotEmpty()) {
                 SecondaryButton(
                     "View sources  ${detail.sources.streams.size}",
