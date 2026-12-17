@@ -2,9 +2,7 @@ package dev.nova.finder.server
 
 import android.content.Context
 import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
-import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 
 class Harvester(private val ctx: Context, private val pool: ServerPool) {

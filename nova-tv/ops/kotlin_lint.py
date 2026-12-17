@@ -444,12 +444,14 @@ def main(argv: list[str] | None = None) -> int:
         problems.extend(check_compile_shapes(path, raw, code))
 
         for name in CLASS_RE.findall(code):
-            declared.setdefault(name, []).append(path.name)
+            # Same-named declarations are legal across the deliberately isolated
+            # finder-server and finder-addon packages; only same-package repeats
+            # are an error.
+            declared.setdefault((actual_pkg, name), []).append(path.name)
 
-    for name, where in declared.items():
+    for (package, name), where in declared.items():
         if len(where) > 1 and name not in {"Companion"}:
-            # Same-named classes in different packages are legal; same package is not.
-            problems.append(f"class '{name}' declared {len(where)} times: {', '.join(where)}")
+            problems.append(f"class '{name}' declared {len(where)} times in {package}: {', '.join(where)}")
 
     # Unused imports: a cheap signal that a file was edited carelessly.
     #

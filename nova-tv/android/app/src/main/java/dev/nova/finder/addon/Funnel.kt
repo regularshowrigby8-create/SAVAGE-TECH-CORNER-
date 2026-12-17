@@ -1,0 +1,54 @@
+package dev.nova.finder.addon
+
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
+
+/** Per-run outcome ledger for the addon lane. */
+class Funnel(val runId: String) {
+    private val entered = AtomicInteger(0)
+    private val arrivals = ConcurrentHashMap<String, AtomicInteger>()
+    private val outcomes = ConcurrentHashMap<String, ConcurrentHashMap<String, AtomicInteger>>()
+
+    fun admit() = entered.incrementAndGet()
+    fun arrive(stage: String) = arrivals.getOrPut(stage) { AtomicInteger() }.incrementAndGet()
+    fun record(stage: String, outcome: String) {
+        arrive(stage)
+        outcomes.getOrPut(stage) { ConcurrentHashMap() }
+            .getOrPut(outcome) { AtomicInteger() }.incrementAndGet()
+    }
+
+    data class Audit(val entered: Int, val sum: Int, val ok: Boolean, val survival: List<Double>, val missing: Int)
+
+    fun estimateFunnel(): Audit {
+        val inCount = entered.get()
+        val termSum = TERMINAL.sumOf { key -> outcomes.values.sumOf { it[key]?.get() ?: 0 } }
+        val missing = inCount - termSum
+        val survival = STAGES.map { stage ->
+            val hit = arrivals[stage]?.get() ?: 0
+            if (inCount == 0) 0.0 else (hit.toDouble() / inCount).coerceAtMost(1.0)
+        }
+        return Audit(inCount, termSum, missing == 0 && termSum == inCount, survival, missing)
+    }
+
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("runId", runId); put("entered", entered.get())
+        put("stages", JSONObject().apply {
+            outcomes.forEach { (stage, values) ->
+                put(stage, JSONObject().apply { values.forEach { (outcome, count) -> put(outcome, count.get()) } })
+            }
+        })
+        val audit = estimateFunnel()
+        put("audit", JSONObject().apply {
+            put("sum", audit.sum); put("missing", audit.missing); put("ok", audit.ok)
+            put("survival", JSONArray(audit.survival))
+        })
+        if (!audit.ok) put("unaccounted", audit.missing)
+    }
+
+    private companion object {
+        val STAGES = listOf("harvest", "gate", "probe", "pool")
+        val TERMINAL = setOf("gate.rejected:shape", "gate.rejected:scheme", "manifest.bad", "stream.dead", "pool.add", "pool.dup", "budget.exhausted")
+    }
+}
