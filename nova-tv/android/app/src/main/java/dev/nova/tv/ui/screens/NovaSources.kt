@@ -22,6 +22,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.ui.platform.LocalContext
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -84,6 +87,33 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
             verticalArrangement = Arrangement.spacedBy(NovaSpace.listGap)
         ) {
             item { Text("Sources", style = NovaType.display) }
+            item {
+                val context = LocalContext.current
+                val log = state.finderDiagnostics
+                Column(
+                    Modifier.fillMaxWidth().background(NovaPalette.surface, RoundedCornerShape(14.dp)).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("Finder diagnostics", style = NovaType.sectionTitle)
+                    Text(
+                        if (log.isEmpty()) "Run either lane to capture its complete execution trace." else "${log.size} events recorded · latest: ${log.last().lane} / ${log.last().stage}",
+                        style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis
+                    )
+                    if (log.isNotEmpty()) {
+                        log.takeLast(8).forEach { event ->
+                            Text(event.line(), style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SecondaryButton("Copy diagnostics", onClick = {
+                            val clipboard = context.getSystemService(ClipboardManager::class.java)
+                            clipboard?.setPrimaryClip(ClipData.newPlainText("Nova finder diagnostics", viewModel.diagnosticsText()))
+                            viewModel.recordFinderDiagnostic("ui", "copy", "diagnostics copied to clipboard")
+                        })
+                        if (log.isNotEmpty()) SecondaryButton("Clear", onClick = viewModel::clearFinderDiagnostics)
+                    }
+                }
+            }
             item { SectionLabel("Finders") }
             // What the last title resolve checked, and which lane answered:
             // "Checked 52 sources · 3 playable · 41 torrent · 6 need setup · 2 blocked"
