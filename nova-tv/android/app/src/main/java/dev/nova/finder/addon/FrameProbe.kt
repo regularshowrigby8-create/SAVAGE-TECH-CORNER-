@@ -46,7 +46,7 @@ class FrameProbe(private val ctx: Context) {
                             RawCandidate(
                                 u, RawCandidate.Kind.HLS,
                                 headers + mapOf("Referer" to frameUrl, "Origin" to "https://$host"),
-                                frameUrl, frameUrl,
+                                frameUrl,
                             ),
                         )
                         latch.countDown()
