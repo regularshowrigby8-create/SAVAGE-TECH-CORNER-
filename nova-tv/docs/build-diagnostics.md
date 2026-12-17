@@ -1,39 +1,71 @@
 # nova-tv build diagnostics
 
 Written automatically by the "nova-tv Android" workflow.
-Run: 50063682608  Commit: 8d8efe89baed3a40e2d75f9e9e79cd9e8afcede9
+Run: 50064491084  Commit: a15016b72f01fdbc2f635e1a612e5321ae7f0013
 Log: build.log
 
 ## errors
 ```
-48:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/addon/AddonFinder.kt:46:30 Unresolved reference 'validate'.
-49:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/addon/AddonFinder.kt:48:30 Unresolved reference 'validate'.
-50:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/addon/AddonFinder.kt:51:38 Unresolved reference 'score'.
-51:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/addon/FrameProbe.kt:49:43 Too many arguments for 'constructor(url: String, kind: RawCandidate.Kind, replay: Map<String, String>, page: String): RawCandidate'.
-52:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/addon/Manifest.kt:28:5 Only one companion object is allowed per class.
-53:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/addon/Manifest.kt:42:64 Unresolved reference 'strings'.
-54:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/addon/Manifest.kt:43:29 Unresolved reference 'strings'.
-55:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/addon/Manifest.kt:51:25 Unresolved reference 'strings'.
-56:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/addon/Manifest.kt:68:29 Unresolved reference 'strings'.
-57:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/addon/ManifestClient.kt:26:30 Unresolved reference 'parse'.
-58:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/addon/ManifestClient.kt:33:29 Unresolved reference 'parse'.
-59:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:31:54 Unresolved reference 'unpackFile'.
-60:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:36:60 Unresolved reference 'unpackFile'.
-61:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:41:60 Unresolved reference 'unpackFile'.
-62:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRules.kt:41:20 Assignment type mismatch: actual type is 'kotlin.collections.List<kotlin.String?>', but 'kotlin.collections.List<kotlin.String>' was expected.
-63:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/SiblingSwap.kt:14:75 Function invocation 'currentPath(...)' expected.
-64:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/SiblingSwap.kt:15:81 Function invocation 'currentPath(...)' expected.
-65:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/SiblingSwap.kt:17:84 Unresolved reference 'ok'.
-66:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/StreamProbe.kt:26:39 Operator '==' cannot be applied to 'kotlin.Char' and 'kotlin.Byte'.
-67:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/WebDriver.kt:23:35 Unresolved reference 'isAlive'.
-68:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/WebDriver.kt:39:37 Unresolved reference 'WebSettings'.
-70:> Task :app:compileMobileDebugKotlin FAILED
-73:FAILURE: Build failed with an exception.
-75:* What went wrong:
-76:Execution failed for task ':app:compileMobileDebugKotlin'.
-86:org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileMobileDebugKotlin'.
-148:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-307:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+48:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/addon/FrameProbe.kt:49:43 Too many arguments for 'constructor(url: String, kind: RawCandidate.Kind, replay: Map<String, String>, page: String): RawCandidate'.
+49:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:1:58 Unresolved reference 'RawCandidate'.
+50:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:2:16 Unresolved reference 'RawCandidate'.
+51:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:2:35 Unresolved reference 'RawCandidate'.
+52:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:3:12 Unresolved reference 'StreamSniffer'.
+53:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:6:1 Syntax error: Expecting a top level declaration.
+54:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:6:9 Syntax error: Expecting a top level declaration.
+55:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:6:12 Syntax error: Expecting a top level declaration.
+56:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:6:13 Syntax error: Expecting a top level declaration.
+57:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:6:17 Syntax error: Expecting a top level declaration.
+58:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:6:18 Syntax error: Expecting a top level declaration.
+59:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:6:24 Syntax error: Expecting a top level declaration.
+60:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:6:25 Syntax error: Expecting a top level declaration.
+61:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:12:55 Unresolved reference 'RawCandidate'.
+62:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:17:24 Unresolved reference 'ExtractorRules'.
+63:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:20:60 Unresolved reference 'ExtractorRules'.
+64:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:24:32 Unresolved reference 'ExtractorRules'.
+65:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:24:62 Unresolved reference 'forHost'.
+66:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:27:68 Unresolved reference 'RawCandidate'.
+67:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:24 Cannot infer type for this parameter. Please specify it explicitly.
+68:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:24 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+74:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:30 Cannot infer type for this parameter. Please specify it explicitly.
+75:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:42 Cannot infer type for this parameter. Please specify it explicitly.
+76:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:51 Too many arguments for 'fun <T> T.apply(block: T.() -> Unit): T
+81:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:58 Cannot infer type for this parameter. Please specify it explicitly.
+82:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:58 Not enough information to infer type argument for 'T'.
+83:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:65 Cannot infer type for this parameter. Please specify it explicitly.
+84:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:70 Overload resolution ambiguity between candidates:
+97:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:86 Cannot infer type for this parameter. Please specify it explicitly.
+98:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:86 Not enough information to infer type argument for 'T'.
+99:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:86 Not enough information to infer type argument for 'R'.
+100:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:90 Cannot infer type for this parameter. Please specify it explicitly.
+101:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:28:92 'return' is prohibited here.
+102:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:29:69 Cannot infer type for this parameter. Please specify it explicitly.
+103:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:29:69 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+105:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:30:16 Unresolved reference 'StreamSniffer'.
+106:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:36:13 Unresolved reference 'StreamSniffer'.
+107:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:41:22 Return type of 'extract' is not a subtype of the return type of the overridden member 'fun extract(page: String, html: String): List<ERROR CLASS: Symbol not found for RawCandidate>' defined in '/ExtractorRegistry.Module'.
+108:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:46:22 Return type of 'extract' is not a subtype of the return type of the overridden member 'fun extract(page: String, html: String): List<ERROR CLASS: Symbol not found for RawCandidate>' defined in '/ExtractorRegistry.Module'.
+109:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:51:59 Return type of 'extract' is not a subtype of the return type of the overridden member 'fun extract(page: String, html: String): List<ERROR CLASS: Symbol not found for RawCandidate>' defined in '/ExtractorRegistry.Module'.
+110:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:51:64 Unresolved reference 'RawCandidate'.
+111:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:52:98 Cannot infer type for this parameter. Please specify it explicitly.
+112:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:52:98 Not enough information to infer type argument for 'T'.
+113:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:53:101 Cannot infer type for this parameter. Please specify it explicitly.
+114:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:53:101 Not enough information to infer type argument for 'T'.
+115:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:55:26 Unresolved reference 'Http'.
+116:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:55:67 Unresolved reference 'body'.
+117:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:56:72 Cannot infer type for this parameter. Please specify it explicitly.
+118:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:56:72 Not enough information to infer type argument for 'T'.
+119:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:57:20 Cannot infer type for this parameter. Please specify it explicitly.
+120:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:57:27 Unresolved reference 'RawCandidate'.
+121:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:57:56 Unresolved reference 'RawCandidate'.
+122:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:63:60 Unresolved reference 'StreamSniffer'.
+123:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:68:59 Return type of 'extract' is not a subtype of the return type of the overridden member 'fun extract(page: String, html: String): List<ERROR CLASS: Symbol not found for RawCandidate>' defined in '/ExtractorRegistry.Module'.
+124:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:68:64 Unresolved reference 'RawCandidate'.
+125:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:69:90 Cannot infer type for this parameter. Please specify it explicitly.
+126:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:69:90 Not enough information to infer type argument for 'T'.
+127:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:71:97 Cannot infer type for this parameter. Please specify it explicitly.
+128:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:71:97 Not enough information to infer type argument for 'T'.
+129:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/finder/server/ExtractorRegistry.kt:73:20 Cannot infer type for this parameter. Please specify it explicitly.
 ```
 
 ## last 80 lines
@@ -116,6 +148,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 2m 15s
+BUILD FAILED in 2m 53s
 24 actionable tasks: 24 executed
 ```
