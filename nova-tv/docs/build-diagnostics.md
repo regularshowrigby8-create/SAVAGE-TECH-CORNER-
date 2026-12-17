@@ -1,29 +1,19 @@
 # nova-tv build diagnostics
 
 Written automatically by the "nova-tv Android" workflow.
-Run: 49962646367  Commit: 130336fb7a2a89b97d66e6c14a909e8440e190f0
+Run: 50032722278  Commit: ea2a11959b2ca117099077207ef3d0c4a1479967
 Log: build.log
 
 ## errors
 ```
-45:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/servers/Servers.kt:98:22 Unresolved reference 'SeedRules'.
-46:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/servers/Servers.kt:99:45 Cannot infer type for this parameter. Please specify it explicitly.
-47:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/servers/Servers.kt:99:61 Cannot infer type for this parameter. Please specify it explicitly.
-48:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/servers/Servers.kt:99:65 Cannot infer type for this parameter. Please specify it explicitly.
-49:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/servers/Servers.kt:99:67 Unresolved reference 'SeedRules'.
-50:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/servers/Servers.kt:99:95 Cannot infer type for this parameter. Please specify it explicitly.
-51:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/servers/Servers.kt:99:95 Not enough information to infer type argument for 'T'.
-52:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/servers/Servers.kt:99:95 Not enough information to infer type argument for 'R'.
-53:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/servers/Servers.kt:99:99 Cannot infer type for this parameter. Please specify it explicitly.
-54:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/servers/Servers.kt:99:104 Unresolved reference 'url'.
-55:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/servers/Servers.kt:100:16 Unresolved reference 'SeedHealth'.
-57:> Task :app:compileMobileDebugKotlin FAILED
-61:FAILURE: Build failed with an exception.
-63:* What went wrong:
-64:Execution failed for task ':app:compileMobileDebugKotlin'.
-74:org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileMobileDebugKotlin'.
-136:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-295:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+47:> Task :app:compileMobileDebugKotlin FAILED
+48:e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/download/DownloadManager.kt:379:46 Unresolved reference 'channel'.
+51:FAILURE: Build failed with an exception.
+53:* What went wrong:
+54:Execution failed for task ':app:compileMobileDebugKotlin'.
+64:org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileMobileDebugKotlin'.
+126:Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+285:Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
 ```
 
 ## last 80 lines
@@ -106,6 +96,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 1m 58s
+BUILD FAILED in 2m 37s
 24 actionable tasks: 24 executed
 ```
