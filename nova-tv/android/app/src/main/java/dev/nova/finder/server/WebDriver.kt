@@ -7,6 +7,7 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import android.view.View
 import android.webkit.WebView
+import android.webkit.WebSettings
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -20,7 +21,7 @@ class WebDriver(private val ctx: Context, private val transport: Transport) {
 
     private fun looper(): Handler {
         val h = handler
-        if (h != null && h.looper.isAlive) return h
+        if (h != null && h.looper.thread.isAlive) return h
         synchronized(this) {
             val t = thread ?: HandlerThread("nova-driver").also { it.start(); thread = it }
             val nh = Handler(t.looper)

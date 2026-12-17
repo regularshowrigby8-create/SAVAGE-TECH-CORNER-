@@ -1,3 +1,8 @@
+private fun unpackFile(html: String, page: String): List<RawCandidate> {
+    val fake = RawCandidate(page, RawCandidate.Kind.HLS, mapOf("Referer" to page), page, page, html)
+    return StreamSniffer().unpack(fake).drop(1)
+}
+
 package dev.nova.finder.server
 
 class ExtractorRegistry {
@@ -69,8 +74,4 @@ class ExtractorRegistry {
         }
     }
 
-    private fun unpackFile(html: String, page: String): List<RawCandidate> {
-        val fake = RawCandidate(page, RawCandidate.Kind.HLS, mapOf("Referer" to page), page, page, html)
-        return StreamSniffer().unpack(fake).drop(1)
-    }
 }

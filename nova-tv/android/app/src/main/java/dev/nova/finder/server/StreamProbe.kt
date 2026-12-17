@@ -23,7 +23,7 @@ class StreamProbe {
     private fun plausibleSegment(bytes: String): Boolean {
         if (bytes.startsWith("#EXTM3U")) return true
         if (bytes.length >= 8 && bytes.substring(4, 8) == "ftyp") return true
-        return bytes.isNotEmpty() && (bytes[0] == 0x47.toByte() || bytes.contains("\u0047\u0040"))
+        return bytes.isNotEmpty() && (bytes[0] == 'G' || bytes.contains("\u0047\u0040"))
     }
 
     private fun resolve(base: String, ref: String): String? = runCatching {

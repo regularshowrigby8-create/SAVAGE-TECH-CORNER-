@@ -11,10 +11,10 @@ class SiblingSwap(private val history: HostHistory, private val gate: HostGate) 
         val out = mutableListOf<String>()
 
         for (tpl in PATH_TEMPLATES) out += "https://$host$tpl".replace("{id}", id)
-        for (alt in history.hostsFor(label).take(6)) out += "https://$alt$currentPath(u, id)"
-        for (tld in history.tldsFor(label).take(4)) out += "https://$label.$tld$currentPath(u, id)"
+        for (alt in history.hostsFor(label).take(6)) out += "https://$alt${currentPath(u, id)}"
+        for (tld in history.tldsFor(label).take(4)) out += "https://$label.$tld${currentPath(u, id)}"
 
-        return out.distinct().filter { gate.admit(java.net.URI(it).host.orEmpty()).ok }.take(12)
+        return out.distinct().filter { gate.admit(java.net.URI(it).host.orEmpty()).pass }.take(12)
     }
 
     private fun idOf(u: java.net.URI): String? {
