@@ -4,6 +4,7 @@ import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.model.StreamHints
 import dev.nova.tv.data.model.ProxyHeaders
 import dev.nova.tv.data.remote.HttpClient
+import dev.nova.tv.finder.FinderBlockClassifier
 import dev.nova.tv.finder.FinderRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -108,7 +109,43 @@ class WebsiteFinder(private val http: HttpClient) {
             .replace(Regex("""\s+[-|–—].*$"""), "")
             .take(40)
             .ifBlank { safe.host.removePrefix("www.") }
-        return SavedWebsite(url = base, name = name, templates = templates.take(5))
+        // A homepage that answers with a CAPTCHA/browser challenge is saved
+        // anyway (the viewer asked for it), but it is not presented as working:
+        // the warning travels with the saved site so the screen can say why it
+        // will probably return nothing. Never bypassed, only reported.
+        val warning = doc?.let { blockWarning(it.text, it.finalUrl) }.orEmpty()
+        lastAddWarning = warning
+        val site = SavedWebsite(url = base, name = name, templates = templates.take(5))
+        if (warning.isNotEmpty()) pendingWarnings[hostKey(base)] = warning
+        return site
+    }
+
+    /** The reason the last [profile] call looked bot-walled, or "". */
+    @Volatile
+    var lastAddWarning: String = ""
+        private set
+
+    private val pendingWarnings = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** The add-site warning for [url] when its homepage challenged a bot, else "". */
+    fun warningFor(url: String): String = pendingWarnings[hostKey(url)].orEmpty()
+
+    private fun hostKey(url: String): String = runCatching {
+        java.net.URI(url).host?.removePrefix("www.")?.lowercase().orEmpty().ifEmpty { url.trimEnd('/').lowercase() }
+    }.getOrDefault(url.trimEnd('/').lowercase())
+
+    /**
+     * `FinderBlockClassifier` on the page the profile actually read: a
+     * challenge is only reported when the body carried the markers, never
+     * guessed from the status code alone (a plain 403 on a CDN front page is
+     * not a CAPTCHA).
+     */
+    private fun blockWarning(html: String, finalUrl: String): String {
+        val reason = FinderBlockClassifier.classify(200, emptyMap(), html)
+            ?: FinderBlockClassifier.classify(403, emptyMap(), html)
+            ?: return ""
+        val host = runCatching { java.net.URI(finalUrl).host }.getOrNull().orEmpty()
+        return "Blocks automated access (${reason.name.lowercase().replace('_', ' ')}): $host may not work"
     }
 
     /**

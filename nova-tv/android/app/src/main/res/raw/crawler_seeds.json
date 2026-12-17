@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-17",
+  "note": "Seed health record for Nova's addon and website finders. Probed live by python/scripts/finder_effectiveness_checker.py; a seed marked retired is never offered again until a probe clears it. Raw content is read by nova.tv/NovaApplication and mirrored as the embedded fallback in the finder sources.",
+  "probes": {
+    "method": "GET, 8 s timeout, browser UA, from the sandbox on 2026-12-17 and again on the release host",
+    "gitHubApi": "api.github.com answered 200 (topic:stremio-addon resolved 233-370 repositories across queries)",
+    "rawGitHub": "raw.githubusercontent.com failed TLS from the probe sandbox this run (SSL_ERROR_SYSCALL); liveness taken from api.github.com/repos/<owner>/<repo> and /contents/README.md, which both answered 200"
+  },
+  "list_pages": [
+    {
+      "url": "https://raw.githubusercontent.com/Stremio/stremio-addons-list/main/README.md",
+      "label": "Stremio/stremio-addons-list main",
+      "status": "retired",
+      "reason": "repo 404 on api.github.com (owner/name does not exist)"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Stremio/stremio-addons-list/master/README.md",
+      "label": "Stremio/stremio-addons-list master",
+      "status": "retired",
+      "reason": "repo 404 on api.github.com (owner/name does not exist)"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/varun-raj/awesome-stremio-addons/main/README.md",
+      "label": "varun-raj/awesome-stremio-addons",
+      "status": "retired",
+      "reason": "repo 404 on api.github.com"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/itsmepvr/awesome-stremio/master/README.md",
+      "label": "itsmepvr/awesome-stremio",
+      "status": "retired",
+      "reason": "repo 404 on api.github.com"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mrcanelas/tmdb-addon/main/README.md",
+      "label": "mrcanelas/tmdb-addon",
+      "status": "live",
+      "reason": "repo 200, default branch main, README 10212 bytes, mentions manifest.json; kept as the catalog-addon reference"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Stremio/addon-helloworld/master/README.md",
+      "label": "Stremio/addon-helloworld",
+      "status": "live",
+      "reason": "repo 200, default branch master, README 7654 bytes; official example patterns"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/doingodswork/awesome-stremio/master/README.md",
+      "label": "doingodswork/awesome-stremio",
+      "status": "live",
+      "reason": "repo 200, default branch master, 9638 bytes, 821 stars; README lists addons (replaces the three dead lists)"
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=topic%3Astremio-addon+in%3Areadme+manifest.json&sort=updated&order=desc&per_page=100",
+      "label": "GitHub topic:stremio-addon + manifest.json",
+      "status": "live",
+      "reason": "HTTP 200, total_count 233; repos whose README names manifest.json"
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=topic%3Astremio-addon&sort=stars&order=desc&per_page=100",
+      "label": "GitHub topic:stremio-addon by stars",
+      "status": "live",
+      "reason": "HTTP 200, total_count 370"
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=stremio+addon+in%3Aname%2Cdescription&sort=stars&order=desc&per_page=100",
+      "label": "GitHub stremio addon in name/description",
+      "status": "live",
+      "reason": "HTTP 200"
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=manifest.json+stream+addon&sort=stars&order=desc&per_page=100",
+      "label": "GitHub manifest.json stream addon",
+      "status": "live",
+      "reason": "HTTP 200"
+    }
+  ],
+  "web_search": {
+    "default_enabled": false,
+    "reason": "DuckDuckGo HTML answered a 202 challenge page with zero result links, and Yandex is the same class of bot wall; room for an explicit debug flag only, never production crawl"
+  },
+  "server_seeds": [
+    {
+      "url": "https://hianime.to",
+      "label": "hianime.to",
+      "status": "retired",
+      "reason": "timeout with no response in both probe runs"
+    },
+    {
+      "url": "https://hianime.bz",
+      "label": "hianime.bz",
+      "status": "retired",
+      "reason": "page fetch failed (no response)"
+    },
+    {
+      "url": "https://aniwatchtv.to",
+      "label": "aniwatchtv.to",
+      "status": "retired",
+      "reason": "timeout"
+    },
+    {
+      "url": "https://9animetv.to",
+      "label": "9animetv.to",
+      "status": "retired",
+      "reason": "timeout"
+    },
+    {
+      "url": "https://aniwatch.to",
+      "label": "aniwatch.to",
+      "status": "retired",
+      "reason": "HTTP 404"
+    },
+    {
+      "url": "https://kaido.to",
+      "label": "kaido.to",
+      "status": "retired",
+      "reason": "timeout"
+    },
+    {
+      "url": "https://gogoanime.tel",
+      "label": "gogoanime.tel",
+      "status": "retired",
+      "reason": "timeout"
+    },
+    {
+      "url": "https://animekai.to",
+      "label": "animekai.to",
+      "status": "retired",
+      "reason": "parked domain: page says 'animekai.to may be for sale'"
+    },
+    {
+      "url": "https://anikai.to",
+      "label": "anikai.to",
+      "status": "retired",
+      "reason": "page fetch failed (no response)"
+    },
+    {
+      "url": "https://zoroxtv.to",
+      "label": "zoroxtv.to",
+      "status": "retired",
+      "reason": "redirects to an unrelated domain (searchandhelp.com article)"
+    },
+    {
+      "url": "https://9anime.pl",
+      "label": "9anime.pl",
+      "status": "retired",
+      "reason": "redirects to an unrelated adult webcam site"
+    },
+    {
+      "url": "https://9anime.org.lv",
+      "label": "9anime.org.lv",
+      "status": "live",
+      "reason": "HTTP 200, WordPress anime catalogue (app.9anime.org.lv), the only seed in the set that answered in both runs"
+    }
+  ],
+  "report": {
+    "seed_reachability": "1 of 12 embedded server seeds answers; the other 11 are retired with a reason and skipped by SeedHealth until a probe clears them",
+    "curated_http": "0 live providers: fenixflix.fenixhub.online returned 5 https URLs for tt0111161 but every stream carried behaviorHints.notWebReady=true, which classifyStream rejects; listed as a rejected candidate in docs/SOURCES.md and excluded from the allowlist"
+  }
+}

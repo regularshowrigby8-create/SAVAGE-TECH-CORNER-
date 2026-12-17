@@ -58,8 +58,22 @@ class NovaApplication : Application(), ImageLoaderFactory {
             SubtitleFinder(http, File(cacheDir, "subtitles"))
         )
     }
+    /**
+     * The checked-in seed file, read from `res/raw` once and cached. The
+     * crawler's embedded `LIST_PAGES` is the fallback if the asset is missing
+     * or malformed (see `SeedRules.parseCrawlerSeeds`), and the HTML search
+     * engines stay off unless `allowSearchEngines` is flipped for a debug run.
+     */
+    private val crawlerSeeds: String? by lazy {
+        runCatching {
+            resources.openRawResource(dev.nova.tv.R.raw.crawler_seeds).bufferedReader().use { it.readText() }
+        }.getOrNull()
+    }
+
     /** One crawler shared by the ZeroPlay finder and the pool harvester. */
-    val webCrawler: dev.nova.tv.finder.WebCrawler by lazy { dev.nova.tv.finder.WebCrawler(http) }
+    val webCrawler: dev.nova.tv.finder.WebCrawler by lazy {
+        dev.nova.tv.finder.WebCrawler(http, seedAsset = { crawlerSeeds })
+    }
     val zeroPlayFinder: SourceFinder by lazy { SourceFinder(http, addonClient, webCrawler) }
     val stremioFinder: StremioFinder by lazy { StremioFinder(http) }
     val websiteFinder: WebsiteFinder by lazy { WebsiteFinder(http) }
@@ -180,7 +194,11 @@ class NovaApplication : Application(), ImageLoaderFactory {
             repository, stremioFinder, websiteFinder, zeroPlayFinder, library, probe,
             pool = serverPool, harvester = addonFinderHarvester,
             websitePool = websitePool, spider = serverFinderHarvester,
-            discovery = serverDiscovery
+            discovery = serverDiscovery,
+            // Website seeds are health-gated through the same asset the crawler
+            // reads: retired mirrors never reach discovery.
+            seedProvider = { ServerSeeds.liveSeeds(seedAsset = { crawlerSeeds }) },
+            http = http
         )
     }
 

@@ -48,7 +48,15 @@ class FinderRegressionTest(private val scenario: String) {
             "manifest-field-types",
             "site-detail-embed",
             "site-pagination",
-            "relative-redirect"
+            "relative-redirect",
+            "stream-classification-parity",
+            "redundant-name-token-precision",
+            "filter-tally-summary",
+            "route-status-line",
+            "candidate-score-order",
+            "curated-http-sources",
+            "seed-file-and-health-gate",
+            "stream-signals-content-type"
         ).map { arrayOf(it) }
     }
 }

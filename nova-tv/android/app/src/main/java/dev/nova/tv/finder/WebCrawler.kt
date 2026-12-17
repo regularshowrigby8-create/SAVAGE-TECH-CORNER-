@@ -36,10 +36,33 @@ import java.net.URLEncoder
  * is time-boxed, so one dead host cannot hold up the round. Nothing here is
  * Stremio-directory specific: stremio-addons.net and the `addon_catalog` graph
  * belong to [StremioFinder] and are deliberately not repeated.
+ *
+ * Seed hygiene (2026-12-17): the list pages come from `res/raw/crawler_seeds.json`
+ * through [seedAsset], the same file the effectiveness checker validates. A seed
+ * the file marks retired is never fetched, a seed that fails [SeedHealth.MAX_FAILURES]
+ * rounds in a row is skipped until the process restarts, and HTML search engines
+ * (DuckDuckGo/Yandex) are **off by default**: both answered a bot wall with zero
+ * result links. [allowSearchEngines] exists only for a deliberate debug run.
  */
-class WebCrawler(private val http: HttpClient) {
+class WebCrawler(
+    private val http: HttpClient,
+    /** Reads `res/raw/crawler_seeds.json`; null falls back to the embedded live list. */
+    private val seedAsset: () -> String? = { null },
+    /** Debug only: re-enable the HTML search engines that answered a challenge page. */
+    private val allowSearchEngines: Boolean = false
+) {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    /** Consecutive failed fetches per seed URL, this process only. */
+    private val seedFailures = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    /** The seeds this round should try: live in the asset, under the failure ceiling. */
+    internal fun liveSeedPages(): List<String> {
+        val parsed = SeedRules.parseCrawlerSeeds(runCatching { seedAsset() }.getOrNull())
+        val pages = parsed.liveListPages.ifEmpty { LIST_PAGES }
+        return SeedHealth.liveSeeds(pages, parsed.retiredListPages, seedFailures)
+    }
 
     /** One crawl round. [round] rotates the pages and queries so repeats reach new ground. */
     suspend fun crawl(round: Int, budgetMs: Long = BUDGET_MS): List<FinderCandidate> = coroutineScope {
@@ -74,14 +97,21 @@ class WebCrawler(private val http: HttpClient) {
 
     private class Page(val url: String, val text: String)
 
-    /** Pages that are likely to list addons, fetched in parallel. */
+    /**
+     * Pages that are likely to list addons, fetched in parallel. Seeds come
+     * from the health-gated list; the HTML search engines are not part of a
+     * production round (see the class KDoc).
+     */
     private suspend fun seedPages(round: Int): List<Page> = coroutineScope {
-        val urls = (LIST_PAGES + searchPages(round)).distinct()
+        val urls = (liveSeedPages() + if (allowSearchEngines) searchPages(round) else emptyList()).distinct()
         urls.map { url ->
             async {
-                runCatching {
+                val key = SeedRules.normalize(url)
+                val page = runCatching {
                     Page(url, http.get(url, headers = BROWSER_HEADERS, attempts = 1, limitBytes = MAX_PAGE_BYTES))
                 }.getOrNull()
+                seedFailures[key] = SeedHealth.afterAttempt(seedFailures[key] ?: 0, page != null)
+                page
             }
         }.awaitAll().filterNotNull()
     }
@@ -278,16 +308,20 @@ class WebCrawler(private val http: HttpClient) {
         )
 
         /**
-         * Public lists that enumerate addons. Each is plain text or HTML, so a
-         * single GET is enough; failures are ignored.
+         * Embedded fallback list, used only when `res/raw/crawler_seeds.json`
+         * is missing or unreadable.
+         *
+         * The three lists that used to be here (`Stremio/stremio-addons-list`,
+         * `varun-raj/awesome-stremio-addons`, `itsmepvr/awesome-stremio`) both
+         * 404 on `api.github.com`: the repositories do not exist. They are
+         * recorded as retired in the seed asset and removed from this list.
+         * `doingodswork/awesome-stremio` (821 stars) replaces them.
          */
-        private val LIST_PAGES = listOf(
-            "https://raw.githubusercontent.com/Stremio/stremio-addons-list/main/README.md",
-            "https://raw.githubusercontent.com/Stremio/stremio-addons-list/master/README.md",
-            "https://raw.githubusercontent.com/varun-raj/awesome-stremio-addons/main/README.md",
-            "https://raw.githubusercontent.com/itsmepvr/awesome-stremio/master/README.md",
+        internal val LIST_PAGES = listOf(
             "https://raw.githubusercontent.com/mrcanelas/tmdb-addon/main/README.md",
             "https://raw.githubusercontent.com/Stremio/addon-helloworld/master/README.md",
+            "https://raw.githubusercontent.com/doingodswork/awesome-stremio/master/README.md",
+            "https://api.github.com/search/repositories?q=topic%3Astremio-addon+in%3Areadme+manifest.json&sort=updated&order=desc&per_page=100",
             "https://api.github.com/search/repositories?q=topic%3Astremio-addon&sort=stars&order=desc&per_page=100",
             "https://api.github.com/search/repositories?q=stremio+addon+in%3Aname%2Cdescription&sort=stars&order=desc&per_page=100",
             "https://api.github.com/search/repositories?q=manifest.json+stream+addon&sort=stars&order=desc&per_page=100"

@@ -19,6 +19,9 @@ import dev.nova.tv.finder.pool.WebsitePoolState
 import dev.nova.tv.data.remote.SubtitleProvider
 import dev.nova.tv.player.preload.PreloadMode
 import dev.nova.tv.finder.FinderReport
+import dev.nova.tv.finder.RouteId
+import dev.nova.tv.finder.RouteState
+import dev.nova.tv.finder.RouteStatus
 import dev.nova.tv.finder.FinderRules
 import dev.nova.tv.finder.SourceSnapshot
 import dev.nova.tv.finder.TitleRequest
@@ -697,8 +700,36 @@ class NovaViewModel : ViewModel() {
             pings = primary.pings + extra.pings,
             running = primary.running + extra.running,
             installed = (primary.installed + extra.installed).distinct(),
-            done = primary.done && extra.done
+            done = primary.done && extra.done,
+            // The title-finder snapshot is the newer one here, and its tally /
+            // route line are what the Sources screen shows.
+            tally = extra.tally.takeIf { it.candidates > 0 } ?: primary.tally,
+            routes = mergeRoutes(primary.routes, extra.routes)
         )
+    }
+
+    /** Per route: the state from whichever side actually ran it, counts summed. */
+    private fun mergeRoutes(primary: List<RouteStatus>, extra: List<RouteStatus>): List<RouteStatus> =
+        RouteId.entries.map { id ->
+            val a = primary.firstOrNull { it.route == id }
+            val b = extra.firstOrNull { it.route == id }
+            val chosen = listOfNotNull(a, b).maxByOrNull { routeRank(it.state) }
+            RouteStatus(
+                route = id,
+                state = chosen?.state ?: RouteState.IDLE,
+                playable = (a?.playable ?: 0) + (b?.playable ?: 0),
+                candidates = (a?.candidates ?: 0) + (b?.candidates ?: 0),
+                error = chosen?.error.orEmpty()
+            )
+        }
+
+    private fun routeRank(state: RouteState): Int = when (state) {
+        RouteState.RUNNING -> 5
+        RouteState.OK -> 4
+        RouteState.ERROR -> 3
+        RouteState.EMPTY -> 2
+        RouteState.SKIPPED -> 1
+        RouteState.IDLE -> 0
     }
 
     /** Start (or restart) the source engine for the clicked title and episode. */
@@ -1152,7 +1183,11 @@ class NovaViewModel : ViewModel() {
             }
             library.addWebsite(site)
             _state.update { it.copy(websites = library.websites.value) }
-            toast("Added ${site.name}")
+            // A site that answers with CAPTCHA / browser-challenge HTML will
+            // never give streams: say so at the moment it is added, not a week
+            // later as "no sources". Stored via saveWebsite above either way.
+            val warning = app.websiteFinder.warningFor(draft)
+            toast(if (warning.isNotEmpty()) "${site.name}: $warning" else "Added ${site.name}")
         }
     }
 

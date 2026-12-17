@@ -85,6 +85,18 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
         ) {
             item { Text("Sources", style = NovaType.display) }
             item { SectionLabel("Finders") }
+            // What the last title resolve checked, and which lane answered:
+            // "Checked 52 sources · 3 playable · 41 torrent · 6 need setup · 2 blocked"
+            // and "A: ok · B: empty · C: skipped · D: ok". Without it an empty
+            // list cannot say whether anything was tried at all.
+            state.detail?.sources?.takeIf { it.tally.candidates > 0 }?.let { snap ->
+                item {
+                    Column {
+                        Text(snap.tally.summary(), style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(snap.routeLine, style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
             items(FinderKind.entries, key = { it.name }) { kind ->
                 val on = kind in state.finders
                 val running = kind in state.finderRunning

@@ -3,6 +3,7 @@ package dev.nova.tv.player
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.remote.NovaDns
 import dev.nova.tv.finder.FinderRules
+import dev.nova.tv.finder.StreamSignals
 import dev.nova.tv.player.engine.safePlaybackHeaders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -33,7 +34,9 @@ data class ProbeResult(
     /** From Content-Range / Content-Length; 0 when the server did not say. */
     val totalBytes: Long = 0,
     /** DNS resolution latency for the stream's host; -1 when unresolved. */
-    val dnsMs: Long = -1
+    val dnsMs: Long = -1,
+    /** Response Content-Type, lower-cased and reduced to its media type; "" when absent. */
+    val contentType: String = ""
 )
 
 /**
@@ -105,24 +108,36 @@ class StreamProbe(baseClient: OkHttpClient) {
                 if (!source.request(1)) return@use ProbeResult(ok = false, status = status)
                 val firstByteAt = System.nanoTime()
                 val ttfb = (firstByteAt - started) / 1_000_000
+                // Content-Type decides before path or body does: a .mp4 that
+                // answers text/html is a page, and an extensionless CDN URL
+                // only counts as media when the response says so.
+                val contentType = response.header("Content-Type").orEmpty().trim().lowercase()
                 if (adaptive) {
                     // A playlist is small and says nothing about segment speed;
                     // being alive and quick to answer is what matters.
-                    return@use ProbeResult(ok = true, status = status, ttfbMs = ttfb)
+                    val kind = StreamSignals.mediaKind(contentType)
+                    val ok = kind != StreamSignals.MediaKind.HTML
+                    return@use ProbeResult(ok = ok, status = status, ttfbMs = ttfb, contentType = contentType)
                 }
-                val contentType = response.header("Content-Type").orEmpty().lowercase()
-                if (contentType.startsWith("text/html")) return@use ProbeResult(ok = false, status = status, ttfbMs = ttfb)
+                if (StreamSignals.mediaKind(contentType) == StreamSignals.MediaKind.HTML) {
+                    return@use ProbeResult(ok = false, status = status, ttfbMs = ttfb, contentType = contentType)
+                }
                 val wanted = if (status == 206) SAMPLE_BYTES.toLong() else minOf(SAMPLE_BYTES.toLong(), body.contentLength().takeIf { it > 0 } ?: SAMPLE_BYTES.toLong())
                 source.request(wanted)
                 val read = minOf(source.buffer.size, wanted)
                 val elapsedNs = (System.nanoTime() - firstByteAt).coerceAtLeast(1_000_000)
                 val total = totalFrom(response.header("Content-Range"), if (status == 200) body.contentLength() else -1)
+                // Some hosts omit or mislabel Content-Type, so a body that is
+                // plainly an HTML document is refused on its own evidence.
+                val head = if (read > 0) source.buffer.clone().readUtf8(minOf(read, 256).toLong()) else ""
+                val html = StreamSignals.looksLikeHtml(head)
                 ProbeResult(
-                    ok = true,
+                    ok = !html,
                     status = status,
                     ttfbMs = ttfb,
                     bytesPerSecond = if (read >= MIN_SAMPLE_BYTES) read * 1_000_000_000 / elapsedNs else -1,
-                    totalBytes = total
+                    totalBytes = total,
+                    contentType = contentType
                 )
             }
         }.getOrElse { ProbeResult(ok = false) }

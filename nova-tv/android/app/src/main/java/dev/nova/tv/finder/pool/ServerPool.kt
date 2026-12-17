@@ -19,16 +19,41 @@ data class PoolEntry(
     val stars: Int = 0,
     val from: String = "",
     val hits: Int = 0,
-    val misses: Int = 0
+    val misses: Int = 0,
+    /** Last time this source produced a stream that actually played (0 = never). */
+    val lastHitAt: Long = 0
 ) {
     fun toCandidate() = FinderCandidate(
         manifestUrl = manifestUrl, baseUrl = baseUrl, name = name, description = "", version = "",
         types = types, idPrefixes = idPrefixes, searchable = false, stars = stars, from = from
     )
+
+    /** Proven recently enough to be tried first. */
+    fun playedWithin(now: Long, windowMs: Long = ServerPool.PLAYED_WINDOW_MS): Boolean =
+        lastHitAt > 0 && now - lastHitAt in 0..windowMs
+
+    /**
+     * Failed [ServerPool.COLD_AFTER_FAILS] times with no hit: deprioritised for
+     * [ServerPool.COLD_WINDOW_MS] rather than deleted, so a host that comes
+     * back is used again after the window. A hit clears the miss count, so a
+     * previously working host cannot go cold on old misses.
+     */
+    fun coldAt(now: Long): Boolean {
+        val since = now - lastHitAt
+        return hits == 0 && misses >= ServerPool.COLD_AFTER_FAILS && since >= ServerPool.COLD_WINDOW_MS
+    }
 }
 
 @Serializable
 private data class Snapshot(val generation: Int, val entries: List<PoolEntry>)
+
+/** Scheme-less host without `www.`, used for host-level learning. */
+internal object FinderCandidateHost {
+    fun of(baseUrl: String): String = runCatching {
+        java.net.URI(baseUrl.trim().let { if (it.contains("://")) it else "https://$it" }).host
+            ?.lowercase()?.removePrefix("www.").orEmpty()
+    }.getOrDefault("")
+}
 
 @Serializable
 private data class Persisted(
@@ -108,19 +133,45 @@ class ServerPool(private val store: PoolStore, private val random: Random = Rand
     /**
      * The next [size] servers to ask for one title: proven ones first, then
      * untried, then the rest; [skip] removes ones this title already asked.
+     *
+     * Pool learning: a host that played within [PLAYED_WINDOW_MS] sorts above a
+     * merely-proven one, a host that failed [COLD_AFTER_FAILS] times without a
+     * hit sorts below everything else for [COLD_WINDOW_MS], and a host that
+     * played brings the servers on the same host along (`hostBoosted`).
      */
     fun batch(size: Int, skip: (String) -> Boolean): List<FinderCandidate> = synchronized(lock) {
+        val now = System.currentTimeMillis()
+        val warmHosts = hostKeys().filter { host ->
+            data.entries.any { FinderCandidateHost.of(it.baseUrl) == host && it.playedWithin(now) }
+        }.toSet()
         data.entries
             .filterNot { skip(it.baseUrl) }
-            .sortedWith(compareByDescending<PoolEntry> { it.hits }.thenBy { it.misses }.thenByDescending { it.stars })
+            .sortedWith(
+                compareBy<PoolEntry> { it.coldAt(now) }
+                    .thenByDescending { it.lastHitAt }
+                    .thenByDescending { if (FinderCandidateHost.of(it.baseUrl) in warmHosts) 1 else 0 }
+                    .thenByDescending { it.hits }
+                    .thenBy { it.misses }
+                    .thenByDescending { it.stars }
+            )
             .take(size)
             .map { it.toCandidate() }
     }
 
+    /** Distinct hosts represented in the pool. */
+    private fun hostKeys(): List<String> = data.entries.map { FinderCandidateHost.of(it.baseUrl) }.filter { it.isNotEmpty() }.distinct()
+
     fun noteResult(baseUrl: String, hit: Boolean) = synchronized(lock) {
         val k = key(baseUrl)
+        val now = System.currentTimeMillis()
         val updated = data.entries.map {
-            if (key(it.baseUrl) != k) it else if (hit) it.copy(hits = it.hits + 1) else it.copy(misses = it.misses + 1)
+            when {
+                key(it.baseUrl) != k -> it
+                // A hit clears the miss count and stamps the play time, so the
+                // next title tries this host first instead of re-learning it.
+                hit -> it.copy(hits = it.hits + 1, misses = 0, lastHitAt = now)
+                else -> it.copy(misses = it.misses + 1)
+            }
         }
         // A server that has failed [RETIRE_AFTER_MISSES] times and never once
         // answered is dead: drop it now, and remember it so it is never
@@ -256,6 +307,12 @@ class ServerPool(private val store: PoolStore, private val random: Random = Rand
         const val CAPACITY = 6000
         const val PER_HOST = 8
         const val RETIRE_AFTER_MISSES = 2
+        /** Misses without a hit before a server is cold for a day. */
+        const val COLD_AFTER_FAILS = 2
+        /** A play keeps a host warm for this long. */
+        const val PLAYED_WINDOW_MS = 24 * 60 * 60 * 1000L
+        /** A cold host is deprioritised for this long, then tried again. */
+        const val COLD_WINDOW_MS = 24 * 60 * 60 * 1000L
         private const val MAX_HISTORY = 3
         private const val MAX_RETIRED = 20_000
 

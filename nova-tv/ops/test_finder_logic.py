@@ -45,8 +45,13 @@ class FinderLogicTest(unittest.TestCase):
                    str(source / "Admission.kt"), str(source / "UrlIdentity.kt"), str(source / "Verifier.kt"),
                    str(source.parents[1] / "data/remote/UrlSafety.kt"),
                    str(source.parent / "website/WebsiteRules.kt"),
+                   str(source.parent / "StreamRules.kt"), str(source.parent / "RedundantNameRules.kt"),
+                   str(source.parent / "FilterTally.kt"), str(source.parent / "ScoreRules.kt"),
+                   str(source.parent / "CuratedHttpSources.kt"), str(source.parent / "SeedRules.kt"),
+                   str(source.parent / "StreamSignals.kt"), str(source.parent / "FinderLog.kt"),
                    str(NOVA / "android/app/src/test/java/dev/nova/tv/finder/regressions/AdmissionScenarios.kt"),
                    str(NOVA / "android/app/src/test/java/dev/nova/tv/finder/regressions/VerifierScenarios.kt"),
+                   str(NOVA / "android/app/src/test/java/dev/nova/tv/finder/regressions/EffectivenessScenarios.kt"),
                    str(NOVA / "android/app/src/test/java/dev/nova/tv/finder/regressions/RoundLogScenarios.kt")]
         result = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=120, check=False)
@@ -169,6 +174,35 @@ class FinderLogicTest(unittest.TestCase):
 
     def test_relative_redirect_preserves_path(self):
         self.scenario("relative-redirect")
+
+    # -- finder effectiveness / backup-routes rules (EffectivenessScenarios) --
+
+    def test_stream_classification_is_shared_with_the_finder(self):
+        self.scenario("stream-classification-parity")
+
+    def test_redundant_name_tokens_do_not_hit_real_addons(self):
+        self.scenario("redundant-name-token-precision")
+
+    def test_filter_tally_has_the_ui_summary_shape(self):
+        self.scenario("filter-tally-summary")
+
+    def test_route_status_line_lists_all_four_routes(self):
+        self.scenario("route-status-line")
+
+    def test_candidates_are_scored_before_verify(self):
+        self.scenario("candidate-score-order")
+
+    def test_curated_http_allowlist_stays_strict(self):
+        self.scenario("curated-http-sources")
+
+    def test_seed_file_retires_dead_mirrors(self):
+        self.scenario("seed-file-and-health-gate")
+
+    def test_content_type_beats_extension_at_merge(self):
+        self.scenario("stream-signals-content-type")
+
+    def test_structured_log_line_per_title(self):
+        self.scenario("structured-log-line")
 
 
 if __name__ == "__main__":

@@ -62,7 +62,15 @@ object ServerSeeds {
     const val MAX_CATALOGUE = 250_000
     const val FAILS_TO_DEAD = 2
 
-    /** Entry points. Only the engine and the cap are hardcoded. */
+    /**
+     * Embedded entry points, as the authored set. Keep the 12 names: the
+     * audit pins the count and the two canaries (`hianime.to`, `9anime.pl`)
+     * so a future edit cannot quietly drop seeds. **Do not crawl this list
+     * directly**: it is the full historical set, and on 2026-12-17 only one of
+     * the twelve answered (9anime.org.lv); the other eleven are recorded
+     * retired with a reason in `res/raw/crawler_seeds.json`, and
+     * [liveSeeds] filters them out.
+     */
     val SEEDS = listOf(
         "https://hianime.to",
         "https://hianime.bz",
@@ -77,6 +85,20 @@ object ServerSeeds {
         "https://animekai.to",
         "https://9anime.pl"
     )
+
+    /**
+     * The seeds a crawl may actually offer: the embedded set minus the ones
+     * the seed asset retires, minus seeds that failed [SeedHealth.MAX_FAILURES]
+     * probes in this process. With the default asset that is `9anime.org.lv`
+     * only; a caller that supplies the asset (NovaApplication does) gets
+     * whatever the file marks live, and an empty result means "no website
+     * seeds right now" rather than a crawl of dead hosts.
+     */
+    fun liveSeeds(seedAsset: () -> String? = { null }, failures: Map<String, Int> = emptyMap()): List<String> {
+        val parsed = SeedRules.parseCrawlerSeeds(runCatching { seedAsset() }.getOrNull())
+        val candidates = parsed.serverSeeds.ifEmpty { SEEDS.map { SeedRules.SeedEntry(it) } }.map { it.url }
+        return SeedHealth.liveSeeds(candidates, parsed.retiredServerSeeds, failures)
+    }
 
     val IFRAME = Regex("<(?:iframe|embed|source)[^>]+(?:src|data-src|data-file|file)\\s*=\\s*[\"']([^\"']+)[\"']", RegexOption.IGNORE_CASE)
     val JS_SRC = Regex("(?:file|source|src|url|link)\\s*:\\s*[\"']((?:https?:)?//[^\"'\\\\ ]+)[\"']", RegexOption.IGNORE_CASE)

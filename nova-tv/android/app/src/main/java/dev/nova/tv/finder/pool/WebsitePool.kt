@@ -19,9 +19,17 @@ data class SiteEntry(
     val templates: List<String> = emptyList(),
     val hits: Int = 0,
     val misses: Int = 0,
-    val from: String = ""
+    val from: String = "",
+    /** Last time this site produced a stream that played (0 = never). */
+    val lastHitAt: Long = 0
 ) {
     fun toSite() = SavedWebsite(url = url, name = name, templates = templates)
+
+    fun playedWithin(now: Long, windowMs: Long = WebsitePool.PLAYED_WINDOW_MS): Boolean =
+        lastHitAt > 0 && now - lastHitAt in 0..windowMs
+
+    fun coldAt(now: Long): Boolean =
+        hits == 0 && misses >= WebsitePool.COLD_AFTER_FAILS && now - lastHitAt >= WebsitePool.COLD_WINDOW_MS
 }
 
 data class WebsitePoolState(
@@ -96,23 +104,31 @@ class WebsitePool(private val store: PoolStore) {
     }
 
     /**
-     * The next [size] sites to search for one title: proven ones first, then
-     * the rest in discovery order. [skip] removes hosts already handled.
+     * The next [size] sites to search for one title: the site that played
+     * most recently first, cold sites (failed [COLD_AFTER_FAILS] times in a
+     * day) last. [skip] removes hosts already handled.
      */
     fun batch(size: Int, skip: (String) -> Boolean): List<SavedWebsite> = synchronized(lock) {
+        val now = System.currentTimeMillis()
         data.entries
             .filterNot { skip(it.url) }
-            .sortedWith(compareByDescending<SiteEntry> { it.hits }.thenBy { it.misses })
+            .sortedWith(
+                compareBy<SiteEntry> { it.coldAt(now) }
+                    .thenByDescending { it.lastHitAt }
+                    .thenByDescending { it.hits }
+                    .thenBy { it.misses }
+            )
             .take(size)
             .map { it.toSite() }
     }
 
     fun noteResult(url: String, hit: Boolean) = synchronized(lock) {
         val k = key(url)
+        val now = System.currentTimeMillis()
         var dead = false
         val updated = data.entries.map { entry ->
             if (key(entry.url) != k) entry
-            else if (hit) entry.copy(hits = entry.hits + 1)
+            else if (hit) entry.copy(hits = entry.hits + 1, misses = 0, lastHitAt = now)
             else entry.copy(misses = entry.misses + 1).also { if (it.hits == 0 && it.misses >= RETIRE_AFTER_MISSES) dead = true }
         }
         if (dead) {
@@ -176,6 +192,10 @@ class WebsitePool(private val store: PoolStore) {
         /** Same 6000-slot ceiling as the addon pool, so neither is the bottleneck. */
         const val CAPACITY = 6000
         const val RETIRE_AFTER_MISSES = 2
+        /** Misses without a hit before a site is cold for a day. */
+        const val COLD_AFTER_FAILS = 2
+        const val PLAYED_WINDOW_MS = 24 * 60 * 60 * 1000L
+        const val COLD_WINDOW_MS = 24 * 60 * 60 * 1000L
         private const val MAX_RETIRED = 20_000
 
         /** "https://www.example.com/watch?a=1" -> "example.com". */

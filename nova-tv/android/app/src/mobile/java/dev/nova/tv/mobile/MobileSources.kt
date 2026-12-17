@@ -150,6 +150,16 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                     )
                 }
             }
+            // The per-title check line, same wording as the TV Sources screen.
+            state.detail?.sources?.takeIf { it.tally.candidates > 0 }?.let { snap ->
+                item {
+                    Text(
+                        "Checked: ${snap.tally.summary()}\n${snap.routeLine}",
+                        style = MType.meta.copy(color = NovaPalette.textMuted),
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                }
+            }
             item {
                 SettingRow("Websites working", onClick = null) {
                     Text("${state.sitePool.working}", style = MType.meta)

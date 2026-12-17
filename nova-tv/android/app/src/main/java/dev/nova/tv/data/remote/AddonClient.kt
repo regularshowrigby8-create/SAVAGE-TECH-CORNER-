@@ -86,7 +86,16 @@ class AddonClient(private val http: HttpClient) {
         // The id goes through streamSegment: `tt0903747:1:2` must keep its
         // colons, but anything else odd in an id is still encoded.
         val url = normalise(addon.baseUrl) + "/stream/$type/${FinderRules.streamSegment(id)}.json"
-        val raw = runCatching { http.get(url, attempts = 2) }.getOrElse { return emptyList() }
+        val raw = try {
+            http.get(url, attempts = 2)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            // A failed request is not "this addon has no streams for this
+            // title": record why, and let callers that care read it.
+            noteFailure(addon.name, "streams", error.message ?: error.javaClass.simpleName)
+            return emptyList()
+        }
         return runCatching {
             val obj = json.parseToJsonElement(raw).jsonObject
             val array = obj["streams"] as? JsonArray ?: return emptyList()
@@ -94,16 +103,47 @@ class AddonClient(private val http: HttpClient) {
                 runCatching { json.decodeFromJsonElement(Stream.serializer(), entry.jsonObject) }.getOrNull()
                     ?.copy(sourceName = addon.name, sourceBase = addon.baseUrl)
             }
-        }.getOrElse { emptyList() }
+        }.getOrElse { error ->
+            noteFailure(addon.name, "streams-parse", error.message ?: error.javaClass.simpleName)
+            emptyList()
+        }
     }
 
+    /**
+     * Subtitles for one title. This used to be the one call with no guard at
+     * all: a single addon without a `subtitles` handler returned 404, the
+     * exception escaped `CatalogRepository.loadSubtitles`'s parallel `async`
+     * block and every other provider's subtitles were lost with it.
+     */
     suspend fun fetchSubtitles(addon: NovaAddon, type: String, id: String): List<dev.nova.tv.data.model.SubtitleRef> {
         val url = normalise(addon.baseUrl) + "/subtitles/$type/${FinderRules.streamSegment(id)}.json"
-        val raw = http.get(url, attempts = 1)
-        return json.decodeFromString(dev.nova.tv.data.model.SubtitleResponse.serializer(), raw)
-            .subtitles.filter { HttpClient.isAllowedUrl(it.url) }
-            .take(40)
+        val raw = try {
+            http.get(url, attempts = 1)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            noteFailure(addon.name, "subtitles", error.message ?: error.javaClass.simpleName)
+            return emptyList()
+        }
+        return runCatching {
+            json.decodeFromString(dev.nova.tv.data.model.SubtitleResponse.serializer(), raw)
+                .subtitles.filter { HttpClient.isAllowedUrl(it.url) }
+                .take(40)
+        }.getOrElse { error ->
+            noteFailure(addon.name, "subtitles-parse", error.message ?: error.javaClass.simpleName)
+            emptyList()
+        }
     }
+
+    /** Most recent addon failures, newest last; shown on Sources so a silent addon is visible. */
+    private val failures = java.util.concurrent.ConcurrentLinkedDeque<String>()
+
+    private fun noteFailure(addon: String, call: String, reason: String) {
+        failures.addLast("${addon.ifBlank { "Addon" }} · $call: ${reason.take(80)}")
+        while (failures.size > MAX_FAILURES) failures.pollFirst()
+    }
+
+    fun recentFailures(): List<String> = failures.toList()
 
     /**
      * Server-side search, for addons whose catalogue declares a `search`
@@ -122,6 +162,7 @@ class AddonClient(private val http: HttpClient) {
         base.trim().trimEnd('/').replace(Regex("""/manifest\.json$""", RegexOption.IGNORE_CASE), "")
 
     companion object {
+        private const val MAX_FAILURES = 8
         private const val CINEMETA_HOST = "v3-cinemeta.strem.io"
         private const val CINEMETA_CATALOGS = "https://cinemeta-catalogs.strem.io"
 

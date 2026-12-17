@@ -2,6 +2,7 @@ package dev.nova.tv.finder
 
 import dev.nova.tv.data.model.MetaPreview
 import dev.nova.tv.data.model.Stream
+import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.data.repo.CatalogRepository
 import dev.nova.tv.data.repo.LibraryStore
 import dev.nova.tv.finder.servers.ServerFinder
@@ -83,10 +84,17 @@ data class SourceSnapshot(
     val pings: Map<String, Long> = emptyMap(),
     val running: Set<String> = emptySet(),
     val installed: List<String> = emptyList(),
-    val done: Boolean = false
+    val done: Boolean = false,
+    /** Why candidates were kept or dropped: one line on the Sources screen. */
+    val tally: FilterTally = FilterTally(),
+    /** Per-route outcome for this title: `A: ok · B: empty · C: skipped · D: empty`. */
+    val routes: List<RouteStatus> = emptyList()
 ) {
     /** bits/s to seed the player with, from the top source's probe. */
     val bandwidthEstimate: Long get() = StreamRanker.bandwidthEstimate(streams.firstOrNull()?.url?.let { probes[it] })
+
+    /** "A: ok · B: empty · C: skipped · D: ok" for the UI. */
+    val routeLine: String get() = RouteStatus.line(routes)
 }
 
 /**
@@ -125,8 +133,19 @@ class SourceEngine(
      */
     private val discovery: ServerFinder? = null,
     /** DNS latency per host, injectable so the engine stays testable. */
-    private val ping: suspend (String) -> Long = { host -> dev.nova.tv.data.remote.NovaDns.pingMs(host) }
+    private val ping: suspend (String) -> Long = { host -> dev.nova.tv.data.remote.NovaDns.pingMs(host) },
+    /**
+     * Health-gated website seeds. Defaults to the embedded set minus the
+     * embedded retirement list; NovaApplication passes the asset-backed one.
+     */
+    private val seedProvider: () -> List<String> = { ServerSeeds.liveSeeds() },
+    /** Structured log sink, one line per title (Fix 10). Injectable for tests. */
+    private val log: (String) -> Unit = { line -> android.util.Log.i(FinderLog.TAG, line) },
+    /** Shared HTTP client for route C; a private one is created only when absent. */
+    private val http: HttpClient? = null
 ) {
+    private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; isLenient = true }
+    private var fallbackHttp: HttpClient? = null
     /** At most [PARALLELISM] network calls at once, across every finder. */
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
     private val background = CoroutineScope(SupervisorJob() + io)
@@ -216,7 +235,7 @@ class SourceEngine(
             // The engine owns the seed list; Discovery owns the frontier from
             // here on. Offering the seeds once is what removes the re-read of
             // the same pages every round.
-            ServerSeeds.SEEDS.forEach { precision.discovery.offer(it, Source.SITELINKS) }
+            seedProvider().forEach { precision.discovery.offer(it, Source.SITELINKS) }
             var failures = 0
             while (currentCoroutineContext().isActive && sites.state.value.size < WebsitePool.CAPACITY) {
                 val before = sites.state.value.size
@@ -269,7 +288,7 @@ class SourceEngine(
         val sites = websitePool ?: return 0
         val precision = discovery
         if (precision != null) {
-            ServerSeeds.SEEDS.forEach { precision.discovery.offer(it, Source.SITELINKS) }
+            seedProvider().forEach { precision.discovery.offer(it, Source.SITELINKS) }
             val report = finderAttempt {
                 precision.runRound(WEBSITE_ROUND_BUDGET_MS, WEBSITE_ROUND_CAP)
             }.getOrNull()
@@ -423,6 +442,7 @@ class SourceEngine(
      * that every remote source is reachable or every returned stream will decode.
      */
     fun resolve(request: TitleRequest): Flow<SourceSnapshot> = channelFlow {
+        val startedAt = System.currentTimeMillis()
         val state = EngineState(request)
         val last = library.lastSource(request.meta.id)
         state.ctx = StreamRanker.Context(
@@ -434,10 +454,33 @@ class SourceEngine(
             preferredQuality = request.preferredQuality
         )
 
+        // The backup-routes design: A (Stremio directories), B (GitHub + lists),
+        // C (curated HTTP) and D (websites/servers) each run in their own launch
+        // with their own budget and error isolation, so one dying does not cancel
+        // the others. Nothing is chained behind "only if the main path failed".
         coroutineScope {
-            // 1. Installed addons: the fast path. They belong to the addon
-            //    pool, so switching the addon finder off leaves a website-only
-            //    source list instead of quietly serving addon streams anyway.
+            // First snapshot rule: the UI gets an update as soon as anything is
+            // playable (every route publishes on a hit) or 2.5 s in, whichever
+            // comes first, so "Finding sources" is never an indefinite blank.
+            launch {
+                delay(FIRST_SNAPSHOT_MS)
+                publish(state)
+            }
+
+            // Route C — curated keyless HTTP. Wave 0: it is the fastest path to
+            // Play and does not depend on any directory. An empty allowlist is
+            // reported as `skipped`, not as an error.
+            if (FinderKind.TITLE in request.finders) {
+                launch {
+                    routeC(state)
+                    publish(state)
+                }
+            }
+
+            // Installed addons: the fast path for an addon the viewer already
+            // has. They belong to the addon pool, so switching the addon finder
+            // off leaves a website-only source list instead of quietly serving
+            // addon streams anyway.
             if (FinderKind.STREMIO in request.finders) {
                 launch {
                     state.track("addons") {
@@ -450,58 +493,81 @@ class SourceEngine(
                 }
             }
 
-            // 2. Website finder: search the website pool for this title. These
-            //    are ordinary sites -- the same kind "Add website" saves.
+            // Route D1/D2 — website pool and the viewer's own sites. Saved sites
+            // are never gated on Stremio or GitHub being up.
             if (FinderKind.ZEROPLAY in request.finders) {
                 launch {
                     state.track(FinderKind.ZEROPLAY.label) { searchSites(state, websitePool) }
                     publish(state)
                 }
             }
+            for (site in library.websites.value) {
+                launch {
+                    state.track(site.name) {
+                        if (!state.claim(site.url)) return@track
+                        val found = websites.findStreams(site, state.websiteQuery()).filter { it.url != null }
+                        if (found.isNotEmpty() && state.add(found)) {
+                            state.tallyPlayable(found.size)
+                            state.route(RouteId.D, RouteState.OK, playable = found.size)
+                        } else {
+                            state.touchRoute(RouteId.D, candidates = 1)
+                        }
+                        publish(state)
+                    }
+                }
+            }
 
-            // 3. Addon finder: discover Stremio manifests, then verify this id.
+            // Route A — Stremio directories (the main path).
             if (FinderKind.STREMIO in request.finders) {
                 launch {
                     state.track(FinderKind.STREMIO.label) {
-                        val report = withTimeoutOrNull(DISCOVERY_BUDGET_MS) { discover(FinderKind.STREMIO) }
-                        if (report != null) verifyInto(state, report.candidates)
+                        val report = withTimeoutOrNull(ROUTE_A_SOFT_MS) { discover(FinderKind.STREMIO) }
+                        if (report == null) {
+                            state.route(RouteId.A, RouteState.ERROR, error = "timeout")
+                        } else {
+                            verifyInto(state, report.candidates, ROUTE_A_VERIFY, RouteId.A)
+                        }
                     }
                     publish(state)
                 }
             }
 
-            // 4. Title finder: every candidate any finder has ever seen, against
-            //    the exact title and episode, plus the user's websites.
-            if (FinderKind.TITLE in request.finders) {
+            // Route B — GitHub + the checked-in list seeds, through the source
+            // finder's `web` lane. Independent of stremio-addons.net/api.strem.io.
+            if (FinderKind.STREMIO in request.finders && FinderKind.TITLE in request.finders) {
                 launch {
-                    state.track(FinderKind.TITLE.label) {
-                        // Cached addon candidates are already filtered to the
-                        // finder that is on, and the addon pool is only worth
-                        // asking while the addon finder is enabled.
-                        verifyInto(state, cachedCandidates())
-                        if (FinderKind.STREMIO in request.finders) {
-                            pool?.let { verifyInto(state, it.batch(POOL_BATCH) { base -> state.isClaimed(base) }, POOL_BATCH) }
+                    state.track(ROUTE_B_LABEL) {
+                        val report = withTimeoutOrNull(ROUTE_B_SOFT_MS) { verifier.find(listOf("web"), FinderRules.MAX_PER_SOURCE, repo.addons.value.map { it.baseUrl }.toSet()) }
+                        if (report == null) {
+                            state.route(RouteId.B, RouteState.ERROR, error = "timeout")
+                        } else {
+                            val failed = report.sources.all { it.status == FinderSourceReport.Status.FAILED }
+                            verifyInto(
+                                state, report.candidates, ROUTE_B_VERIFY, RouteId.B,
+                                failedError = if (failed) report.sources.firstOrNull()?.error.orEmpty() else ""
+                            )
                         }
                     }
                     publish(state)
                 }
-                // The viewer's own websites are always searched: they added them
-                // by hand, so no finder switch should silently drop them.
-                for (site in library.websites.value) {
-                    launch {
-                        state.track(site.name) {
-                            val query = WebsiteRules.Query(
-                                titles = listOfNotNull(request.meta.name),
-                                type = request.type,
-                                year = request.meta.year.orEmpty().take(4),
-                                season = request.season.coerceAtLeast(1),
-                                episode = request.episode.coerceAtLeast(1),
-                                imdb = request.meta.id.substringBefore(':')
-                            )
-                            state.add(websites.findStreams(site, query).filter { it.url != null })
+            }
+
+            // Route D3 — title finder: every candidate any finder has ever seen,
+            // the addon pool, and the user's websites (handled above).
+            if (FinderKind.TITLE in request.finders) {
+                launch {
+                    state.track(FinderKind.TITLE.label) {
+                        verifyInto(state, cachedCandidates(), MAX_VERIFY, RouteId.A)
+                        if (FinderKind.STREMIO in request.finders) {
+                            pool?.let {
+                                verifyInto(
+                                    state, it.batch(POOL_BATCH) { base -> state.claim(base) },
+                                    POOL_BATCH, RouteId.D
+                                )
+                            }
                         }
-                        publish(state)
                     }
+                    publish(state)
                 }
             }
         }
@@ -510,14 +576,119 @@ class SourceEngine(
             state.track(SCRAMBLE_LABEL) {
                 publish(state)
                 scramblePool()
-                verifyInto(state, pool.batch(POOL_BATCH) { base -> state.isClaimed(base) }, POOL_BATCH)
+                verifyInto(state, pool.batch(POOL_BATCH) { base -> state.claim(base) }, POOL_BATCH, RouteId.D)
             }
         }
         pool?.flush()
         // Everything has answered: probe whatever is now on top, then finish.
         state.probe(probe, ping)
-        send(state.snapshot(done = true))
+        val final = state.snapshot(done = true)
+        log(
+            FinderLog.titleLine(
+                titleId = request.meta.id,
+                type = request.type,
+                finders = request.finders.map { it.name },
+                tally = final.tally,
+                routes = final.routes,
+                firstPlayableMs = state.firstPlayableMs(startedAt),
+                elapsedMs = System.currentTimeMillis() - startedAt,
+                installed = final.installed.size,
+                streams = final.streams.size
+            )
+        )
+        send(final)
     }.flowOn(io)
+
+    /**
+     * Route C: the curated allowlist, tried first. Each base is asked at
+     * `{base}/stream/{type}/{id}.json` with the short per-request timeout; the
+     * wave is bounded by [CuratedHttpSources.SOFT_BUDGET_MS] so an allowlist
+     * entry that hangs never delays the first snapshot past 4 s. Rejections
+     * from the same classify rule as every other route are counted, so a
+     * curated base that starts serving torrents shows up in the tally.
+     */
+    private suspend fun ProducerScope<SourceSnapshot>.routeC(state: EngineState) {
+        val bases = CuratedHttpSources.MANIFEST_BASES
+        if (bases.isEmpty()) {
+            state.route(RouteId.C, RouteState.SKIPPED, error = "no curated providers verified")
+            return
+        }
+        val request = state.request
+        state.route(RouteId.C, RouteState.RUNNING)
+        // Each base is handled in its own coroutine; the outcome is returned,
+        // not accumulated in a shared var, so nothing races between them.
+        val outcomes = withTimeoutOrNull(CuratedHttpSources.SOFT_BUDGET_MS) {
+            coroutineScope {
+                bases.map { base ->
+                    async { curatedBase(state, base, request.type, request.streamId) }
+                }.awaitAll()
+            }
+        }.orEmpty()
+        val playable = outcomes.sumOf { it.playable }
+        val candidates = outcomes.sumOf { it.candidates }
+        val firstError = outcomes.firstOrNull { it.error.isNotEmpty() }?.error.orEmpty()
+        // Soft-budget expiry is not an error: whatever was collected counts.
+        state.route(
+            RouteId.C,
+            when {
+                playable > 0 -> RouteState.OK
+                firstError.isNotEmpty() -> RouteState.ERROR
+                else -> RouteState.EMPTY
+            },
+            playable = playable,
+            candidates = candidates,
+            error = if (playable == 0) firstError else ""
+        )
+    }
+
+    /** One curated base: fetch, classify, merge, and report what it gave. */
+    private suspend fun curatedBase(state: EngineState, base: String, type: String, id: String): CuratedOutcome {
+        if (!state.claim(base)) return CuratedOutcome(0, 0, "")
+        val fetched: Result<List<Stream>>? = withTimeoutOrNull(CuratedHttpSources.VERIFY_TIMEOUT_MS) {
+            runCatching { curatedStreams(base, type, id) }
+        }
+        if (fetched == null) return CuratedOutcome(0, 1, "timeout")
+        val streams = fetched.getOrElse { error ->
+            return CuratedOutcome(0, 1, error.message ?: error.javaClass.simpleName)
+        }
+        if (streams.isEmpty()) return CuratedOutcome(0, 1, "empty")
+        var rejected = 0
+        val playable = streams.filter { stream ->
+            val verdict = FinderRules.classifyStream(stream)
+            if (verdict !is FinderRules.Verdict.Playable) {
+                rejected += 1
+                state.countRejection((verdict as? FinderRules.Verdict.Rejected)?.reason ?: "other")
+            }
+            verdict is FinderRules.Verdict.Playable
+        }
+        if (playable.isEmpty()) return CuratedOutcome(0, streams.size, "not-web-ready")
+        if (!state.add(playable)) {
+            state.countRejection("wrong-title")
+            return CuratedOutcome(0, 1, "wrong-title")
+        }
+        state.tallyPlayable(playable.size)
+        return CuratedOutcome(playable.size, rejected + 1, "")
+    }
+
+    private data class CuratedOutcome(val playable: Int = 0, val candidates: Int = 0, val error: String = "")
+
+    /** Curated bases are plain Stremio manifests; ask them directly with the short timeout. */
+    private suspend fun curatedStreams(base: String, type: String, id: String): List<Stream> {
+        val url = CuratedHttpSources.streamUrl(base, type, id)
+        if (url.isEmpty()) return emptyList()
+        val client = http ?: HttpClient().also { fallbackHttp = it }
+        val raw = client.get(url, attempts = 1, limitBytes = FinderRules.MAX_JSON_BYTES)
+        val obj = json.parseToJsonElement(raw) as? kotlinx.serialization.json.JsonObject ?: return emptyList()
+        val array = obj["streams"] as? kotlinx.serialization.json.JsonArray ?: return emptyList()
+        return array.mapNotNull { entry ->
+            runCatching {
+                json.decodeFromJsonElement(
+                    Stream.serializer(),
+                    entry as kotlinx.serialization.json.JsonObject
+                ).copy(sourceName = base.substringAfter("://").substringBefore('/'), sourceBase = base)
+            }.getOrNull()
+        }
+    }
 
     private suspend fun ProducerScope<SourceSnapshot>.publish(state: EngineState) {
         send(state.snapshot(done = false))
@@ -527,36 +698,78 @@ class SourceEngine(
      * Ask candidates for this exact id, [VERIFY_CONCURRENCY] at a time; every
      * hit is merged immediately and the best few are installed so the next
      * title does not need a finder at all.
+     *
+     * Order is [CandidateScorer]'s, not star count: configuration-required
+     * sinks, a previously playable or curated source rises, and once
+     * [CandidateScorer.TARGET_PLAYABLE] playable streams exist the remaining
+     * queue is skipped instead of spending the whole budget.
      */
     private suspend fun ProducerScope<SourceSnapshot>.verifyInto(
         state: EngineState,
         candidates: List<FinderCandidate>,
-        limit: Int = MAX_VERIFY
+        limit: Int = MAX_VERIFY,
+        route: RouteId,
+        failedError: String = ""
     ) {
         val request = state.request
+        val lastPlayed = library.lastSource(request.meta.id)?.sourceBase.orEmpty()
         val todo = candidates
             .filter { it.acceptsImdbIds && FinderRules.manifestSupports(listOf("stream"), it.types, request.type) }
             .filterNot { repo.isInstalled(it.baseUrl) }
             .filter { state.claim(it.baseUrl) }
-            .sortedByDescending { it.stars }
+            .sortedByDescending { candidate ->
+                candidate.verifyScore(
+                    previouslyPlayable = lastPlayed.isNotEmpty() && candidate.baseUrl.startsWith(lastPlayed)
+                )
+            }
             .take(limit)
+        if (todo.isEmpty()) {
+            state.touchRoute(route, candidates = 0)
+            if (failedError.isNotEmpty()) state.route(route, RouteState.ERROR, error = failedError)
+            return
+        }
         val gate = Semaphore(VERIFY_CONCURRENCY)
-        coroutineScope {
+        val playableBefore = state.playableCount()
+        // 12 s verify wall: a slow candidate cannot hold the whole route open.
+        // Results already merged stay merged; the rest are simply not waited for.
+        withTimeoutOrNull(VERIFY_WALL_MS) {
+            coroutineScope {
             todo.map { candidate ->
                 async {
                     gate.withPermit {
-                        val hit = verifier.verify(listOf(candidate), request.type, request.streamId).firstOrNull()
-                        val titleMatch = hit?.let { state.add(it.streams) } == true
-                        this@SourceEngine.pool?.noteResult(candidate.baseUrl, titleMatch)
+                        if (state.playableCount() - playableBefore >= CandidateScorer.TARGET_PLAYABLE) return@withPermit
+                        val result = verifier.verifyDetailed(listOf(candidate), request.type, request.streamId).firstOrNull()
+                            ?: return@withPermit
+                        var titleMatch = false
+                        if (result.playable.isNotEmpty()) {
+                            titleMatch = state.add(result.playable)
+                            // A stream that passed classification can still be the
+                            // wrong film: count it as wrong-title, not playable.
+                            if (!titleMatch) state.countRejection("wrong-title")
+                            else state.tallyPlayable(result.playable.size)
+                        } else {
+                            state.countRejection(result.rejection)
+                        }
+                        pool?.noteResult(candidate.baseUrl, titleMatch)
                         if (titleMatch) {
+                            state.route(route, RouteState.OK, playable = result.playable.size)
                             if (state.reserveInstall()) {
                                 repo.add(candidate.baseUrl).onSuccess { state.noteInstalled(it.name) }
                             }
                             publish(state)
+                        } else {
+                            state.touchRoute(route, candidates = 1)
                         }
                     }
                 }
             }.awaitAll()
+            }
+        }
+        val produced = state.playableCount() - playableBefore
+        if (failedError.isNotEmpty() && produced == 0) {
+            state.route(route, RouteState.ERROR, error = failedError)
+        } else {
+            state.finishRoute(route, produced)
         }
     }
 
@@ -588,9 +801,12 @@ class SourceEngine(
                         if (streams != null) {
                             val playable = streams.filter { it.url != null }
                             pool.noteResult(site.url, playable.isNotEmpty())
-                            if (playable.isNotEmpty()) {
-                                state.add(playable)
+                            if (playable.isNotEmpty() && state.add(playable)) {
+                                state.tallyPlayable(playable.size)
+                                state.route(RouteId.D, RouteState.OK, playable = playable.size)
                                 publish(state)
+                            } else {
+                                state.touchRoute(RouteId.D, candidates = 1)
                             }
                         }
                     }
@@ -611,6 +827,69 @@ class SourceEngine(
         @Volatile var ctx = StreamRanker.Context()
         /** URL -> DNS resolution latency, measured before probing. */
         private val pings = HashMap<String, Long>()
+        /** Why candidates were kept or dropped, for the Sources line and the log. */
+        private var tally = FilterTally()
+        /** Per-route outcome, kept in RouteId order. */
+        private var routes = RouteId.entries.associateWith { RouteStatus(it, RouteState.IDLE) }
+        /** Epoch ms of the first title-matched playable stream, 0 until then. */
+        private var firstPlayableAt = 0L
+        /** Serialises the few unlocked reads route C does beside its own block. */
+        val notesLock = Any()
+
+        fun countRejection(reason: String) = synchronized(lock) {
+            tally = tally.reject(reason)
+        }
+
+        fun tallyPlayable(count: Int) = synchronized(lock) {
+            repeat(count.coerceAtLeast(0)) { tally = tally.playableHit() }
+            if (firstPlayableAt == 0L) firstPlayableAt = System.currentTimeMillis()
+        }
+
+        /** First error reason seen on a route, recorded once under the state lock. */
+        fun noteFirstError(record: () -> Unit) = synchronized(notesLock) { record() }
+
+        fun route(route: RouteId, state: RouteState, playable: Int = 0, candidates: Int = 0, error: String = "") =
+            synchronized(lock) {
+                val previous = routes[route] ?: RouteStatus(route)
+                routes = routes + (route to RouteStatus(
+                    route = route,
+                    state = when {
+                        state == RouteState.RUNNING -> RouteState.RUNNING
+                        playable > 0 -> RouteState.OK
+                        previous.playable > 0 -> RouteState.OK
+                        else -> state
+                    },
+                    playable = previous.playable + playable,
+                    candidates = previous.candidates + candidates,
+                    error = if (playable > 0) "" else error
+                ))
+            }
+
+        /** Record examined candidates on a route without changing its state. */
+        fun touchRoute(route: RouteId, candidates: Int) = synchronized(lock) {
+            val previous = routes[route] ?: RouteStatus(route)
+            routes = routes + (route to previous.copy(
+                candidates = previous.candidates + candidates,
+                state = if (previous.state == RouteState.IDLE) RouteState.RUNNING else previous.state
+            ))
+        }
+
+        /** A route finished a verify pass: ok when it produced, else empty. */
+        fun finishRoute(route: RouteId, produced: Int) = synchronized(lock) {
+            val previous = routes[route] ?: RouteStatus(route)
+            routes = routes + (route to previous.copy(
+                state = if (previous.playable + produced > 0) RouteState.OK
+                else if (previous.state == RouteState.ERROR) RouteState.ERROR else RouteState.EMPTY,
+                playable = previous.playable + produced
+            ))
+        }
+
+        fun playableCount(): Int = synchronized(lock) { streams.size }
+
+        /** Milliseconds from [startedAt] to the first playable stream, or -1. */
+        fun firstPlayableMs(startedAt: Long): Long = synchronized(lock) {
+            if (firstPlayableAt == 0L) -1L else (firstPlayableAt - startedAt).coerceAtLeast(0L)
+        }
 
         /** Add playable, title-matched streams and report whether this source was a real hit. */
         fun add(found: List<Stream>): Boolean = synchronized(lock) {
@@ -682,9 +961,26 @@ class SourceEngine(
             }
         }
 
+        /**
+         * Content-Type over path, at the merge boundary (defence in depth):
+         *  - a probed stream whose Content-Type is HTML, or whose body was HTML,
+         *    never reaches the list whatever its extension claimed;
+         *  - an extensionless CDN URL is not shown until a probe has confirmed
+         *    media bytes, so a JSON/HTML error page cannot appear as "playable".
+         */
+        private fun passesMerge(stream: Stream, probes: Map<String, ProbeResult>): Boolean {
+            val url = stream.url ?: return false
+            val result = probes[url]
+            if (result != null) {
+                return StreamSignals.mergeRejection(url, true, result.ok, result.contentType) == null
+            }
+            return !StreamRules.isExtensionless(url)
+        }
+
         fun snapshot(done: Boolean): SourceSnapshot = synchronized(lock) {
             val p = probes.toMap()
             val ranked = StreamRanker.rank(streams.values.toList(), ctx.copy(probes = p, pings = pings.toMap()))
+                .filter { passesMerge(it, p) }
             // "Only ones that work": once anything has been probed, a stream
             // that failed its probe is not shown. Before the first probe there
             // is nothing to filter by, so the discoverable list stays live.
@@ -695,7 +991,9 @@ class SourceEngine(
                 pings = pings.toMap(),
                 running = running.toSet(),
                 installed = installed.toList(),
-                done = done
+                done = done,
+                tally = tally,
+                routes = RouteId.entries.map { routes[it] ?: RouteStatus(it, RouteState.SKIPPED) }
             )
         }
     }
@@ -721,10 +1019,29 @@ class SourceEngine(
         private const val WEBSITE_MAX_FAILURES = 3
         const val SCRAMBLE_LABEL = "New servers"
         private const val MAX_VERIFY = 120
+        /** First progressive snapshot is emitted by this deadline regardless. */
+        const val FIRST_SNAPSHOT_MS = 2_500L
+        /** Hard wall for one verify pass; merged hits stay merged. */
+        const val VERIFY_WALL_MS = 12_000L
         /** The source sheet lists at most this many entries; the rest add noise. */
         private const val MAX_SHOWN = 24
         private const val MAX_AUTO_INSTALL = 3
         private const val DISCOVERY_TTL_MS = 30 * 60_000L
-        private const val DISCOVERY_BUDGET_MS = 30_000L
+        /** Route B's display label while its crawl is running. */
+        private const val ROUTE_B_LABEL = "GitHub + lists"
+        /**
+         * Backup-routes budgets (design table):
+         *   A Stremio directories   20 s soft / 45 s hard
+         *   B GitHub + lists        15 s soft / 30 s hard
+         *   C curated HTTP           4 s soft /  6 s hard (CuratedHttpSources)
+         *   D websites + servers    20 s soft / 40 s hard
+         * Soft = when the route stops *admitting* new work; the hard ceiling is
+         * what `withTimeoutOrNull` enforces on the crawl itself. Route A's
+         * crawl already has its own 45 s budget inside StremioFinder.
+         */
+        private const val ROUTE_A_SOFT_MS = 20_000L
+        private const val ROUTE_B_SOFT_MS = 15_000L
+        const val ROUTE_A_VERIFY = 40
+        const val ROUTE_B_VERIFY = 25
     }
 }

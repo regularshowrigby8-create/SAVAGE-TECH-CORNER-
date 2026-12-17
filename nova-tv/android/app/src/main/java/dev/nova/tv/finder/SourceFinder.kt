@@ -33,10 +33,28 @@ data class FinderCandidate(
     val searchable: Boolean,
     val stars: Int,
     /** "Server Finder · github", as in core.js providerRecord. */
-    val from: String
+    val from: String,
+    /** `behaviorHints.configurationRequired`: needs the viewer's own key to answer. */
+    val configRequired: Boolean = false,
+    /** Declares only `stream` (no catalogue/meta): a stream is its whole job. */
+    val streamOnly: Boolean = false
 ) {
     /** Only imdb-keyed addons can answer for Cinemeta titles. */
     val acceptsImdbIds: Boolean get() = idPrefixes.isEmpty() || idPrefixes.any { it == "tt" }
+
+    /**
+     * Pre-verify weight from [CandidateScorer]: configuration-required sinks,
+     * stream-only rises, a curated base tops it, stars are log-capped. Used to
+     * order what gets verify budget, never to reject anything.
+     */
+    fun verifyScore(previouslyPlayable: Boolean = false): Int = CandidateScorer.score(
+        name = name,
+        baseUrl = baseUrl,
+        stars = stars,
+        configRequired = configRequired,
+        streamOnly = streamOnly,
+        previouslyPlayable = previouslyPlayable
+    )
 }
 
 /** Per-directory outcome, so the UI can say which directory failed. */
@@ -108,23 +126,85 @@ class SourceFinder(
         candidates: List<FinderCandidate>,
         type: String,
         id: String
-    ): List<VerifiedSource> = coroutineScope {
+    ): List<VerifiedSource> = verifyDetailed(candidates, type, id).filter { it.source != null }
+        .map { VerifiedSource(it.candidate, it.source!!.streams) }
+
+    /**
+     * Why one candidate did or did not produce playable, title-matching
+     * streams: the [FilterTally] the Sources screen and the logs show.
+     */
+    data class VerifyResult(
+        val candidate: FinderCandidate,
+        val source: VerifiedSource? = null,
+        /** Playable streams for this title, before the caller's title check. */
+        val playable: List<Stream> = emptyList(),
+        val rejection: String = ""
+    )
+
+    /**
+     * Like [verify], but keeps one [VerifyResult] per candidate, including the
+     * rejections, so "no sources" becomes "52 checked · 3 playable · 41 torrent".
+     * Same per-candidate timeout as before: [VERIFY_TIMEOUT_MS].
+     */
+    suspend fun verifyDetailed(
+        candidates: List<FinderCandidate>,
+        type: String,
+        id: String
+    ): List<VerifyResult> = coroutineScope {
         val gate = Semaphore(MANIFEST_CONCURRENCY)
         candidates
-            .filter { it.acceptsImdbIds && FinderRules.manifestSupports(listOf("stream"), it.types, type) }
             .map { candidate ->
                 async {
                     gate.withPermit {
-                        val streams = withTimeoutOrNull(VERIFY_TIMEOUT_MS) {
-                            runCatching {
-                                addons.fetchStreams(candidate.toAddon(), type, id)
-                            }.getOrDefault(emptyList())
-                        }.orEmpty().filter { it.isPlayable }
-                        if (streams.isEmpty()) null else VerifiedSource(candidate, streams)
+                        if (!candidate.acceptsImdbIds) {
+                            return@withPermit VerifyResult(candidate, rejection = "id-prefix")
+                        }
+                        if (!FinderRules.manifestSupports(listOf("stream"), candidate.types, type)) {
+                            return@withPermit VerifyResult(candidate, rejection = "wrong-type")
+                        }
+                        val fetched = withTimeoutOrNull(VERIFY_TIMEOUT_MS) {
+                            runCatching { addons.fetchStreams(candidate.toAddon(), type, id) }
+                                .getOrElse { error -> emptyList<Stream>().also {
+                                    lastStreamError = error.message ?: error.javaClass.simpleName
+                                } }
+                        }
+                        if (fetched == null) {
+                            lastStreamError = "timeout ${VERIFY_TIMEOUT_MS}ms"
+                            return@withPermit VerifyResult(candidate, rejection = "timeout")
+                        }
+                        if (fetched.isEmpty()) {
+                            // An addon that needs the viewer's key answers with
+                            // nothing: that is "needs setup", not "empty".
+                            val needsSetup = candidate.configRequired
+                            lastStreamError = if (needsSetup) "" else lastStreamError
+                            return@withPermit VerifyResult(
+                                candidate,
+                                rejection = if (needsSetup) "needs-setup" else (lastStreamError.ifEmpty { "empty" })
+                            )
+                        }
+                        // Classify every stream: the first rejection reason is
+                        // kept so a torrent-only addon is counted as torrent.
+                        var firstReason = ""
+                        val playable = fetched.filter { stream ->
+                            val verdict = FinderRules.classifyStream(stream)
+                            if (verdict is FinderRules.Verdict.Rejected && firstReason.isEmpty()) {
+                                firstReason = verdict.reason
+                            }
+                            verdict is FinderRules.Verdict.Playable
+                        }
+                        if (playable.isEmpty()) {
+                            return@withPermit VerifyResult(candidate, rejection = firstReason.ifEmpty { "empty" })
+                        }
+                        VerifyResult(candidate, VerifiedSource(candidate, playable), playable)
                     }
                 }
-            }.awaitAll().filterNotNull()
+            }.awaitAll()
     }
+
+    /** The last reason [verifyDetailed] saw no streams for a candidate, for diagnostics. */
+    @Volatile
+    var lastStreamError: String = ""
+        private set
 
     // -- directories -------------------------------------------------------
 
@@ -302,7 +382,9 @@ class SourceFinder(
                 idPrefixes = info.idPrefixes,
                 searchable = info.searchable,
                 stars = (meta["stars"] as? JsonPrimitive)?.intOrNull ?: 0,
-                from = "Server Finder · $sourceId"
+                from = "Server Finder · $sourceId",
+                configRequired = info.configRequired,
+                streamOnly = info.streamOnly
             )
         }
     }

@@ -279,6 +279,12 @@ private fun TitleFinderPanel(detail: DetailState, state: NovaState, viewModel: N
         Text("Search target: ${detail.meta.name}", style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text("${if (detail.isSeries) "Series" else "Movie"} · $targetIdentity", style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(status, style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        // The one-line tally: "Checked 52 sources · 3 playable · 41 torrent · 6 need setup · 2 blocked",
+        // plus which route answered. Shown only once something was checked.
+        if (detail.sources.tally.candidates > 0) {
+            Text(detail.sources.tally.summary(), style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(detail.sources.routeLine, style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
 
         if (searching && active.isNotEmpty()) {
             Text("Checking: ${active.joinToString(" · ")}", style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -390,6 +396,10 @@ private fun SourceSheet(sources: SourceSnapshot, state: NovaState, viewModel: No
             .focusProperties { onExit = { cancelFocusChange() } }
     ) {
         Text("Sources", style = NovaType.sectionTitle)
+        if (sources.tally.candidates > 0) {
+            Text(sources.tally.summary(), style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(sources.routeLine, style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
         Spacer(Modifier.height(14.dp))
         QualityChips(state, viewModel)
         Spacer(Modifier.height(12.dp))

@@ -190,8 +190,17 @@ object FinderRules {
         val resources: List<String>,
         val types: List<String>,
         val idPrefixes: List<String>,
-        val searchable: Boolean
-    )
+        val searchable: Boolean,
+        /** `behaviorHints.configurationRequired == true`: needs the viewer's own key. */
+        val configRequired: Boolean = false
+    ) {
+        /**
+         * Declares only `stream` (plus `subtitles` at most): no catalogue to
+         * browse, so a stream from it is the whole product. Used by
+         * [CandidateScorer] to weight it above all-in-one catalogues.
+         */
+        val streamOnly: Boolean get() = resources.any { it == "stream" } && resources.none { it == "catalog" || it == "meta" || it == "addon_catalog" }
+    }
 
     /**
      * core.js parseManifest: a manifest is only a source if it declares a
@@ -211,6 +220,7 @@ object FinderRules {
         // A manifest that declares itself peer-to-peer serves torrents.
         val hints = obj["behaviorHints"] as? JsonObject
         if ((hints?.get("p2p") as? JsonPrimitive)?.contentOrNull == "true") return null
+        val configRequired = (hints?.get("configurationRequired") as? JsonPrimitive)?.contentOrNull == "true"
         val types = (obj["types"] as? JsonArray).strings().map { it.lowercase() }.distinct()
         if (types.none { it == "movie" || it == "series" || it == "tv" }) return null
         if (isRedundantSource(obj.string("name"))) return null
@@ -234,7 +244,8 @@ object FinderRules {
             resources = resources,
             types = types.map { if (it == "tv") "series" else it }.distinct(),
             idPrefixes = prefixes,
-            searchable = searchable
+            searchable = searchable,
+            configRequired = configRequired
         )
     }
 
@@ -279,38 +290,17 @@ object FinderRules {
     /**
      * Sources that must never appear, even if their manifest looks valid.
      *
-     * Three groups:
+     * The lists live in [RedundantNames] and are matched on whole tokens, not
+     * substrings: the old `"torrent" in name` dropped a legitimate provider
+     * called `nontorrent` while still listing everything that merely mentioned
+     * the word in prose. The three groups are unchanged:
      *  - torrent indexes (Nova plays direct HTTP only, by design);
      *  - VOD/server front-ends that need credentials, an account, a self-hosted
-     *    instance or a setup wizard before they return a single playable link
-     *    (penguplay, jacketio/jackett, IPTV/xtream panels). They show up as
-     *    "sources" but every stream is a dead end, which is worse than nothing;
-     *  - the duplicate VOD aggregators that simply re-list the same hosts.
+     *    instance or a setup wizard before they return a single playable link;
+     *  - Internet Archive and duplicate VOD aggregators.
      */
-    private val REDUNDANT_NAMES = listOf(
-        // Torrent indexes.
-        "torrentio", "torrent", "thepiratebay", "pirate bay", "1337x", "rarbg",
-        "yts", "nyaa", "eztv", "kickass", "limetorrents", "magnetdl", "bitsearch",
-        // Internet Archive: removed from the finder by request. Its catalogue
-        // is public-domain material, so it answered for every id with a film
-        // that was not the one asked for -- the exact "it plays something
-        // completely different" failure. Matched on name and host.
-        "internet archive", "internetarchive", "archive.org", "archive org",
-        "archive-org", "ia-archive", "archiveorg",
-        // Setup-required VOD / server front-ends.
-        "penguplay", "pengu play", "pengu-play", "pengu",
-        "jacketio", "jackett", "jackettio",
-        "iptv", "xtream", "xstream", "ssiptv", "stbemu", "stb emu", "vavoo",
-        "ott navigator", "tivimate", "smart iptv", "m3u list", "playlist loader",
-        "requires setup", "setup required", "configure first", "self-hosted",
-        "self hosted", "login required", "account required"
-    )
-
-    fun isRedundantSource(name: String?, baseUrl: String? = null): Boolean {
-        val haystack = (name.orEmpty() + " " + baseUrl.orEmpty()).lowercase()
-        if (haystack.isBlank()) return false
-        return REDUNDANT_NAMES.any { it in haystack }
-    }
+    fun isRedundantSource(name: String?, baseUrl: String? = null): Boolean =
+        RedundantNames.isRedundant(name, baseUrl)
 
     /**
      * sources.js catalogueId: `tt0903747` for a film, `tt0903747:1:2` for an
@@ -347,31 +337,31 @@ object FinderRules {
      * sources.js streamEntryToResult, minus one rule: the web player had to
      * refuse `proxyHeaders` because a browser cannot set them on a <video>.
      * ExoPlayer can, so on TV those streams are kept and the headers are sent.
+     *
+     * The rules themselves live in [StreamRules.classify] so the focused JVM
+     * suite can execute them without the Android model; this wrapper only maps
+     * the model's fields and the verdict type.
      */
     fun classifyStream(stream: Stream): Verdict {
-        if (!stream.infoHash.isNullOrBlank()) return Verdict.Rejected("torrent-only")
-        if (!stream.nzbUrl.isNullOrBlank()) return Verdict.Rejected("usenet-only")
-        if (!stream.ytId.isNullOrBlank()) return Verdict.Rejected("youtube-only")
-        if (!stream.externalUrl.isNullOrBlank() && stream.url.isNullOrBlank()) return Verdict.Rejected("external-page")
-        val url = stream.url?.trim().orEmpty()
-        if (url.isEmpty()) return Verdict.Rejected("no-url")
-        if (Regex("^(magnet:|ed2k:|thunder:)", RegexOption.IGNORE_CASE).containsMatchIn(url)) return Verdict.Rejected("magnet")
-        if (Regex("""\.torrent(\?|$)""", RegexOption.IGNORE_CASE).containsMatchIn(url)) return Verdict.Rejected("torrent-file")
-        if (stream.behaviorHints?.notWebReady == true) return Verdict.Rejected("not-web-ready")
-        if (stream.sizeBytes > MAX_FILE_BYTES) return Verdict.Rejected("oversize")
-        // ExoPlayer only speaks http(s); anything else is not a stream here.
-        if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) {
-            return Verdict.Rejected("unsupported-scheme")
+        val outcome = StreamRules.classify(
+            url = stream.url,
+            infoHash = stream.infoHash,
+            nzbUrl = stream.nzbUrl,
+            ytId = stream.ytId,
+            externalUrl = stream.externalUrl,
+            notWebReady = stream.behaviorHints?.notWebReady == true,
+            sizeBytes = stream.sizeBytes
+        )
+        outcome.kind?.let { kind ->
+            return Verdict.Playable(
+                when (kind) {
+                    StreamRules.Kind.HLS -> StreamKind.HLS
+                    StreamRules.Kind.DASH -> StreamKind.DASH
+                    StreamRules.Kind.DIRECT -> StreamKind.DIRECT
+                }
+            )
         }
-        val path = url.substringBefore('?').substringBefore('#').lowercase()
-        return when {
-            Regex("""\.m3u8?$""").containsMatchIn(path) -> Verdict.Playable(StreamKind.HLS)
-            path.endsWith(".mpd") -> Verdict.Playable(StreamKind.DASH)
-            Regex("""\.(mp4|m4v|mov|webm|mkv|avi|ts)$""").containsMatchIn(path) -> Verdict.Playable(StreamKind.DIRECT)
-            // Extensionless is fine for a CDN; a page is not a stream.
-            Regex("""/(watch|embed|player|page)/""").containsMatchIn(path) -> Verdict.Rejected("page-not-stream")
-            else -> Verdict.Playable(StreamKind.DIRECT)
-        }
+        return Verdict.Rejected(outcome.rejection ?: "other")
     }
 
     /** sources.js guessQuality: "2160p", "1080p", ... or "". */
