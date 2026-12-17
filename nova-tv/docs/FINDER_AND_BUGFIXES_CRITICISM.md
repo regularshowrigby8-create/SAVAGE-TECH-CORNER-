@@ -33,7 +33,7 @@ Date: 2026-12-17. Reviewed branch `arena/e433ee9a-savage-tech-corner` at `61e6d5
 ### Critical limitations / follow-ups
 
 1. **Curated route C has no providers.** This is safer than promoting a page whose streams are all `notWebReady`, but route C currently contributes zero candidates. The strict checker exposes this honestly.
-2. **Probe results are keyed only by URL in `SourceEngine` and `probeAll`.** The player-side cache also currently uses URL only. Same-URL streams requiring distinct request headers can share a stale/incorrect result; the map-returning finder API cannot represent both variants yet. A narrow cache identity correction is included after this review; full end-to-end identity propagation remains a follow-up.
+2. **Probe results are keyed only by URL in `SourceEngine` and `probeAll`.** The internal `StreamProbe.probe` cache is now keyed by a stable SHA-256 identity of URL plus normalized request headers, with a regression test. However, the map-returning `probeAll` / `SourceEngine` contract remains URL-keyed and cannot represent two variants of the same URL at once. Full end-to-end identity propagation remains a follow-up.
 3. **Effectiveness thresholds are primarily fixtures and structural counters.** They are not production metrics, device playback tests, or a controlled comparison of time-to-first-playable over real catalogs.
 4. **Build gates are not all green.** The initial compile failed as above; the corrective run was still in R8/APK verification when this review was drafted. The root quality/factory workflows also fail on this commit; those are not Android artifact proof and need their own failure-log review.
 5. **Agent checks are not an independent code review.** `agent_correctness.py` found two unrelated dead helpers in `frontend/search_providers/webview_crawler.py` and `nova-tv/python/nova/cli.py`; `agent_critic.py` returned “SHIP” with zero blockers but did not replace compilation, source review, live checks, or playback validation.
@@ -75,9 +75,10 @@ The repository already records genuine external code and license obligations in 
 
 No new external source code was copied as part of this pre-application audit. The BugFixes snippets are authored in the uploaded document, not verified external implementations, and should not be mislabeled as upstream code. Additional code will only be adapted where the exact upstream source and license are verified, with the repository's attribution header and full required notice preserved; no GPL/unknown/no-code-license source will be copied. Avoiding an incompatible or unverified copy is preferable to adding bulk code that would regress the application.
 
-## 4. What remains unverified
+## 4. Final build and remaining unverified work
 
-- Run `gh run view 49963686435` to completion and inspect artifacts/checks before reporting a successful build.
-- Real catalog/provider availability, live source finding, decoder compatibility, seek behavior, offline download integrity and playback buffering on Android TV/mobile hardware.
-- The end-to-end handling of multiple streams with one URL but different headers in the finder result map.
-- Any of the deferred Part 8–11 UI/data features. None of these should be represented as implemented by this review.
+- GitHub Actions run `49965245909` for the final code commit `3900965` concluded **success** (13m32s). Debug assembly, unit tests, Android lint, release/R8, APK verification, renderer marker check and upload all passed. Uploaded artifacts: `nova-tv-release-apk`, `nova-mobile-release-apk`, `nova-tv-debug-apk`, and `nova-verification-evidence`. The separate earlier correction commit `61e6d5b` also has successful APK artifacts in run `49963686435`.
+- The updated request-keyed cache regression test ran in the final Android unit-test step; no Android toolchain is installed locally, so the GitHub runner is the build evidence.
+- Real catalog/provider availability, live source finding, decoder compatibility, seek behavior, offline download integrity and playback buffering on Android TV/mobile hardware remain unverified.
+- End-to-end handling of multiple streams with one URL but different headers in the finder result map remains unimplemented; only the internal cache has request identity.
+- Any deferred Part 8–11 UI/data features remain unimplemented and must not be represented otherwise.
