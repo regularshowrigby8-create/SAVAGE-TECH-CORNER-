@@ -40,7 +40,7 @@ class ExtractorRules(context: Context) {
         for (step in rule.steps) {
             pool = pool.flatMap { text ->
                 when (step.op) {
-                    "unpack" -> listOf(unpack(text))
+                    "unpack" -> listOfNotNull(unpack(text))
                     "atob" -> listOf(replaceAtob(text))
                     "unescape" -> listOf(unescape(text))
                     "regex" -> step.pattern?.let { p ->
