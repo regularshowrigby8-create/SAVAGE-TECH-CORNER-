@@ -3,6 +3,7 @@ package dev.nova.tv.player
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.model.StreamHints
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -100,6 +101,20 @@ class StreamRankerTest {
             StreamRanker.Context(preferredQuality = "1080p")
         )
         assertEquals(listOf(hd.url), ranked.map { it.url })
+    }
+
+    @Test
+    fun `probe cache identity distinguishes request headers without depending on map order`() {
+        val url = "https://cdn.example/video"
+        val first = StreamProbe.cacheIdentity(url, linkedMapOf("Authorization" to "Bearer alpha", "Referer" to "https://a.example"))
+        val sameRequest = StreamProbe.cacheIdentity(url, linkedMapOf("referer" to "https://a.example", "authorization" to "Bearer alpha"))
+        val otherCredentials = StreamProbe.cacheIdentity(url, linkedMapOf("Authorization" to "Bearer beta", "Referer" to "https://a.example"))
+        val otherHeader = StreamProbe.cacheIdentity(url, mapOf("Authorization" to "Bearer alpha"))
+
+        assertEquals(first, sameRequest)
+        assertNotEquals(first, otherCredentials)
+        assertNotEquals(first, otherHeader)
+        assertNotEquals(first, StreamProbe.cacheIdentity("https://cdn.example/other", linkedMapOf("Authorization" to "Bearer alpha", "Referer" to "https://a.example")))
     }
 
     @Test

@@ -15,6 +15,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
@@ -56,11 +59,13 @@ class StreamProbe(baseClient: OkHttpClient) {
         .callTimeout(PROBE_TIMEOUT_MS + 1_000, TimeUnit.MILLISECONDS)
         .build()
 
+    /** Internal cache keys include request headers but are opaque (SHA-256), never logged. */
     private val cache = ConcurrentHashMap<String, Pair<Long, ProbeResult>>()
 
     suspend fun probe(stream: Stream): ProbeResult {
         val url = stream.url ?: return ProbeResult(ok = false)
-        cache[url]?.let { (at, result) -> if (System.currentTimeMillis() - at < CACHE_MS) return result }
+        val key = cacheIdentity(url, stream.requestHeaders)
+        cache[key]?.let { (at, result) -> if (System.currentTimeMillis() - at < CACHE_MS) return result }
         // Measured first: the resolver round trip is what a new connection waits
         // for, and the ranker sorts by it before any bytes arrive.
         val dnsMs = withContext(Dispatchers.IO) {
@@ -68,7 +73,7 @@ class StreamProbe(baseClient: OkHttpClient) {
         }
         val result = (withTimeoutOrNull(PROBE_TIMEOUT_MS + 1_500) { read(stream, url) } ?: ProbeResult(ok = false))
             .copy(dnsMs = dnsMs)
-        cache[url] = System.currentTimeMillis() to result
+        cache[key] = System.currentTimeMillis() to result
         HostHealth.noteProbe(url, result)
         return result
     }
@@ -150,6 +155,35 @@ class StreamProbe(baseClient: OkHttpClient) {
         }.build()
 
     companion object {
+        /**
+         * Stable identity for the request that was actually probed. Header names
+         * are HTTP case-insensitive; values and the URL remain significant. Length
+         * prefixes prevent delimiter ambiguity, and hashing keeps credentials out
+         * of cache-key dumps. The public finder result map is still URL-keyed.
+         */
+        internal fun cacheIdentity(url: String, headers: Map<String, String>): String {
+            val normalized = headers.entries
+                .map { it.key.lowercase(Locale.ROOT) to it.value }
+                .sortedWith(compareBy<Pair<String, String>>({ it.first }, { it.second }))
+            val canonical = buildString {
+                append(url.length).append(':').append(url)
+                normalized.forEach { (name, value) ->
+                    append(name.length).append(':').append(name)
+                    append(value.length).append(':').append(value)
+                }
+            }
+            val digest = MessageDigest.getInstance("SHA-256")
+                .digest(canonical.toByteArray(StandardCharsets.UTF_8))
+            val hex = "0123456789abcdef"
+            return buildString(digest.size * 2) {
+                digest.forEach { byte ->
+                    val unsigned = byte.toInt() and 0xff
+                    append(hex[unsigned ushr 4])
+                    append(hex[unsigned and 0x0f])
+                }
+            }
+        }
+
         const val SAMPLE_BYTES = 256 * 1024
         private const val MIN_SAMPLE_BYTES = 32 * 1024L
         const val PROBE_TIMEOUT_MS = 4_000L
