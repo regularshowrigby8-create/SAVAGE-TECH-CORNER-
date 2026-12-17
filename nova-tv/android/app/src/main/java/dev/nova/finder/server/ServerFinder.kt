@@ -152,7 +152,7 @@ class ServerFinder(private val ctx: Context) {
             captures.forEach { raw ->
                 funnel.arrive("sniffer")
                 val expanded = sniffer.unpack(raw)
-                if (expanded.size > raw.size) funnel.record("unpack", "unpacked:script")
+                if (expanded.size > 1) funnel.record("unpack", "unpacked:script")
 
                 expanded.forEach { c ->
                     if (pool.contains(c.url)) { funnel.record("pool", "pool.dup"); return@forEach }

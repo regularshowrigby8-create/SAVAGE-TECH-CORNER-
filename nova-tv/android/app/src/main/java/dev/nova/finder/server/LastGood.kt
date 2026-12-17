@@ -38,7 +38,8 @@ object LastGood {
         var n = 0
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
-            val url = o.optString("url").ifBlank { continue }
+            val url = o.optString("url")
+            if (url.isBlank()) continue
             val replay = LinkedHashMap<String, String>()
             o.optJSONObject("replay")?.let { r -> r.keys().forEach { k -> replay[k] = r.getString(k) } }
             val c = RawCandidate(url, RawCandidate.Kind.valueOf(o.optString("kind", "HLS")),

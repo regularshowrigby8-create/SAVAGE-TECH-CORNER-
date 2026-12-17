@@ -106,7 +106,8 @@ class ServerPool(private val ctx: Context) {
             val arr = JSONObject(file.readText()).optJSONArray("entries") ?: return
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
-                val url = o.optString("url").ifBlank { continue }
+                val url = o.optString("url")
+                if (url.isBlank()) continue
                 val k = key(url)
                 entries[k] = Entry(
                     k, url, o.optString("kind", "HLS"), o.optString("page"),
@@ -121,6 +122,9 @@ class ServerPool(private val ctx: Context) {
             }
         }
     }
+
+    fun restore(c: RawCandidate, score: Int): Boolean =
+        add(c, StreamProbe.Verdict.Hls(1, 0, false, false, c.url, 0), 0)
 
     fun flush() {
         val arr = JSONArray()
@@ -147,7 +151,8 @@ class ServerPool(private val ctx: Context) {
             val now = System.currentTimeMillis() / 1000
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
-                val url = o.optString("url").ifBlank { continue }
+                val url = o.optString("url")
+                if (url.isBlank()) continue
                 val k = key(url)
                 if (entries.containsKey(k)) continue
                 entries[k] = Entry(

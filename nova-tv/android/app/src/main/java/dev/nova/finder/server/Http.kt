@@ -3,6 +3,7 @@ package dev.nova.finder.server
 import android.webkit.CookieManager
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
+import javax.net.ssl.HttpsURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong

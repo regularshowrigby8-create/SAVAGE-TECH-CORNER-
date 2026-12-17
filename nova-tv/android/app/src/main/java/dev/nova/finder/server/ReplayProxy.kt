@@ -147,7 +147,7 @@ class ReplayProxy {
             val trimmed = line.trim()
             when {
                 trimmed.isEmpty() -> out.append(line)
-                trimmed.startsWith("#") -> out.append(rewriteTag(line, t.replay))
+                trimmed.startsWith("#") -> out.append(rewriteTag(line, t.url, t.replay))
                 else -> out.append(proxyRef(trimmed, t.url, t.replay))
             }
             out.append('\n')

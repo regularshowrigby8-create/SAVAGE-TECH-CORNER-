@@ -18,6 +18,8 @@ data class Manifest(
 ) {
     data class Catalog(val type: String?, val id: String?, val name: String?, val extra: Set<String>)
 
+    private companion object { val VIDEO_TYPES = setOf("movie", "series", "tv", "anime") }
+
     val resourceNames: List<String> get() = resources.map { it.name }
 
     /** True when the addon can answer a stream request for a known id. */

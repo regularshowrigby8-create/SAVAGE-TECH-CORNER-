@@ -47,7 +47,7 @@ class GhostLane(private val gate: HostGate) {
                 Callable {
                     if (System.currentTimeMillis() > deadline) return@Callable
                     val host = "$label.$tld"
-                    if (!gate.admit(host).ok) return@Callable
+                    if (!gate.admit(host).pass) return@Callable
                     val r = Http.head("https://$host/")
                     if (r !in 200..399) return@Callable
                     // A parked domain answers 200 with a broker page; title check kills it.

@@ -43,7 +43,7 @@ class ExtractorRegistry {
 
     private object Dood : Module {
         override val hosts = setOf("dood", "doodstream", "d0000d", "ds2play", "doodcdn")
-        override fun extract(page: String, html: String) {
+        override fun extract(page: String, html: String): List<RawCandidate> {
             val pass = Regex("""/pass_md5/([^"']+)""").find(html)?.groupValues?.get(1) ?: return emptyList()
             val token = Regex("""token=([A-Za-z0-9]+)""").find(html)?.groupValues?.get(1) ?: return emptyList()
             val base = "https://${page.substringAfter("://").substringBefore('/')}/pass_md5/$pass"
@@ -60,7 +60,7 @@ class ExtractorRegistry {
 
     private object StreamTape : Module {
         override val hosts = setOf("streamtape", "tapeadvertisement")
-        override fun extract(page: String, html: String) {
+        override fun extract(page: String, html: String): List<RawCandidate> {
             val m = Regex("""id=["']robotlink["'][^>]*>([^<]+)<""").find(html) ?: return emptyList()
             val raw = m.groupValues[1]
             val tail = Regex("""\('([^']{12,})'\)""").find(html)?.groupValues?.get(1) ?: return emptyList()

@@ -6,7 +6,7 @@ class AddonPool(private val ctx: android.content.Context) {
         val base: String, val id: String, val name: String, val resources: List<String>,
         val types: List<String>, val catalogs: Int, val items: Int, val streams: Int,
         val score: Int, val torrents: Int, val needsConfig: Boolean,
-        val addedAt: Long = now(), val expiresAt: Long = now() + TTL, val health: Int = 2,
+        val addedAt: Long = System.currentTimeMillis() / 1000, val expiresAt: Long = System.currentTimeMillis() / 1000 + TTL, val health: Int = 2,
     )
 
     private val entries = java.util.concurrent.ConcurrentHashMap<String, Entry>()

@@ -16,7 +16,7 @@ class AddonProbe {
             t.startsWith("#EXTM3U") -> Verdict.Ok(RawCandidate.Kind.HLS)
             t.startsWith("<") -> Verdict.Html
             body.length > 8 && body.substring(4, 8) == "ftyp" -> Verdict.Ok(RawCandidate.Kind.MP4)
-            body[0] == 0x47.toByte() -> Verdict.Ok(RawCandidate.Kind.HLS)
+            body[0] == 'G' -> Verdict.Ok(RawCandidate.Kind.HLS)
             else -> Verdict.Dead
         }
     }
