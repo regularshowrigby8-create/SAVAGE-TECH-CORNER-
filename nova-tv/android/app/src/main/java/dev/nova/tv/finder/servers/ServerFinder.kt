@@ -1,6 +1,7 @@
 package dev.nova.tv.finder.servers
 
 import android.content.Context
+import dev.nova.tv.finder.translated.FinderBrowser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -19,14 +20,22 @@ import java.util.concurrent.ConcurrentLinkedQueue
  * to [Pool]. A website and a Stremio addon are two natures and are judged by
  * two different tests; neither is decided by "did a manifest parse".
  *
+ * Candidate verification is direct HTTP by default. The existing WebView
+ * renderer is an optional, bounded fallback only for small, obvious JavaScript
+ * mount shells; it is not a general crawler/browser and cannot solve challenges.
+ *
  * The engine this replaces (`Servers.kt`: harvester, prober, catalogue,
  * extractor) is kept. It is what pulls embeds out of an accepted page and what
  * the Python twin in `servers.py` is checked against.
  */
-class ServerFinder(ctx: Context) {
+class ServerFinder(ctx: Context, browser: FinderBrowser? = null) {
 
     private val dir = File(ctx.filesDir, "finder").apply { mkdirs() }
-    private val verifier = Verifier(blocklist = Blocklist.load(dir), fetch = { url, cap -> Net.get(url, cap) })
+    private val verifier = Verifier(
+        blocklist = Blocklist.load(dir),
+        render = { url, referer -> browser?.renderText(url, referer) },
+        fetch = { url, cap -> Net.get(url, cap) }
+    )
     private val pool = Pool(File(dir, "pool.json"))
     /** Public: the engine seeds this frontier and reports from [Discovery]. */
     val discovery = Discovery(File(dir, "sources.json"))

@@ -1,6 +1,9 @@
 package dev.nova.tv.finder.translated
 
 import dev.nova.tv.data.remote.HttpClient
+import dev.nova.tv.finder.FinderBlockClassifier
+import dev.nova.tv.finder.FinderBlockReason
+import dev.nova.tv.finder.retryAfterDelayMillis
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Semaphore
@@ -20,10 +23,7 @@ import kotlin.math.pow
 import kotlin.random.Random
 
 /**
- * One HTTP response. Python: `Resp` in both scripts.
- *
- * [body] holds at most the `read` bytes the caller asked for, exactly like
- * `await r.content.read(read)` in aiohttp.
+ * One HTTP response. [body] holds at most the caller's requested read limit.
  */
 class Resp(
     val status: Int,
@@ -32,36 +32,30 @@ class Resp(
     val body: ByteArray
 ) {
     val text: String get() = String(body, Charsets.UTF_8)
+    val blockReason: FinderBlockReason? get() = FinderBlockClassifier.classify(status, headers, text)
 
-    /** Parsed body or null; never throws. Python: `Resp.json()`. */
+    /** Parsed body or null; never throws. */
     fun json(): JsonElement? = runCatching { Json.parseToJsonElement(text) }.getOrNull()
 }
 
 /**
- * Shared session: per-host fairness, circuit breaker, 403/429 ladder.
+ * Shared session: per-host fairness, bounded retries, and explicit reporting of
+ * access-control responses.
  *
- * Translation of `Http` in both Python scripts:
- *  - global semaphore `concurrency`, per-host semaphore (3 for servers.py,
- *    4 for addons.py, passed as [hostPermits]),
- *  - circuit breaker: a hostile host is parked for 60 s ([trip]),
- *  - `backoff`: honour Retry-After on 429 (capped at 30 s), otherwise rotate
- *    the fingerprint and wait `(2 ** attempt) * 0.8 + random`,
- *  - `get`: retries 3 times, returns the last response even on failure,
- *    trips the host after the last attempt,
- *  - `prime`: warm cookies and return the final origin,
- *  - `auth`: rotate GitHub tokens across calls (addons.py only; empty by
- *    default on Android, where there is no environment to read them from).
+ * The request path uses a global semaphore, a per-host semaphore, a 60-second
+ * circuit breaker, a shared HTTP cookie jar, and capped exponential backoff.
+ * `Retry-After` is honored for both delta-seconds and HTTP-date values. A
+ * detected CAPTCHA or browser challenge is returned immediately and parked;
+ * it is not solved or retried with copied browser-clearance cookies.
+ * `prime` warms ordinary HTTP cookies, while `auth` can rotate configured
+ * GitHub API tokens (empty by default on Android).
  *
- * Platform adaptation, not a logic change: every URL is checked with
- * [HttpClient.isAllowedUrl] before it is requested, and OkHttp's network
- * interceptor in the shared client re-checks every redirect hop. The Python
- * scripts used `ssl=False` and no SSRF guard; on a phone that guard is the
- * difference between a finder and a port scanner, so it stays.
+ * Every URL is checked with [HttpClient.isAllowedUrl] before it is requested,
+ * and the shared OkHttp network interceptor re-checks every redirect hop.
  */
 class FinderHttp(
     baseClient: OkHttpClient,
     concurrency: Int,
-    private val browser: FinderBrowser? = null,
     private val hostPermits: Int = 3,
     var delaySeconds: Double = 0.35,
     private val ghTokens: List<String> = emptyList(),
@@ -69,19 +63,10 @@ class FinderHttp(
     private val fingerprint: FinderFingerprint = FinderFingerprint()
 ) {
     /**
-     * The shared cookie store, standing in for aiohttp's `ClientSession`.
-     *
-     * This is a *fidelity fix*, not an enhancement: Python's `Http` passes one
-     * `ClientSession` to every request, so a cookie set by `prime()` is sent on
-     * the `get()` and `openStream()` calls that follow. OkHttp defaults to
-     * `CookieJar.NO_COOKIES`, so the translation was dropping every Set-Cookie.
-     *
-     * That made the finder return nothing on real sites: the first response's
-     * session cookie never came back, so the wall (Cloudflare `__cf_bm`,
-     * clearance cookies, and the plain session ids most streaming sites issue)
-     * rejected every subsequent request with 403. With no request ever
-     * reaching a 200 carrying media bytes, `Probe.alive` was never true and the
-     * pool stayed empty. Keeping cookies is exactly what the Python did.
+     * Retains cookies received through ordinary HTTP `Set-Cookie` responses and
+     * replays them according to OkHttp's domain, path, secure and expiry rules.
+     * This store is separate from Android WebView's CookieManager; it does not
+     * import challenge cookies or bypass a CAPTCHA.
      *
      * Declared *before* [client] on purpose: Kotlin initialises properties in
      * declaration order, so `.cookieJar(jar)` below would otherwise capture a
@@ -120,24 +105,11 @@ class FinderHttp(
     }
 
     private suspend fun backoff(attempt: Int, status: Int, headers: Map<String, String>) {
-        if (status == 429) {
-            val ra = headers["Retry-After"].orEmpty()
-            if (ra.all { it.isDigit() } && ra.isNotEmpty()) {
-                delay(minOf(ra.toLong(), 30L) * 1000L)
-                return
-            }
+        if (status == 429 || status == 503) {
+            val retryAfter = headers.entries.firstOrNull { it.key.equals("Retry-After", ignoreCase = true) }?.value
+            retryAfterDelayMillis(retryAfter)?.let { delay(it); return }
         }
-        fingerprint.rotate()
-        // delay() takes Long; `* 1000L` on a Double is still a Double.
         delay((((2.0.pow(attempt)) * 0.8 + Random.nextDouble()) * 1000.0).toLong())
-    }
-
-    /** Mint cookies for a wall through a real browser. No-op on Android. */
-    private suspend fun solve(url: String, referer: String?) {
-        // Bound to a local: a `if (browser == null) return` guard does not
-        // smart-cast a nullable *property* inside a lambda.
-        val page = browser ?: return
-        runCatching { page.mint(url, referer) }
     }
 
     /** Rotate GitHub tokens across calls; anonymous when none is configured. */
@@ -156,10 +128,7 @@ class FinderHttp(
     fun headers(url: String, referer: String?): Map<String, String> =
         if (cors) fingerprint.headersCors(url, referer) else fingerprint.headersDocument(url, referer)
 
-    /**
-     * GET with retries. Returns the last response even on failure.
-     * Python: `Http.get(url, referer=None, tries=3, timeout=20, read=65536)`.
-     */
+    /** Retry transient network/rate-limit failures; return access challenges for diagnosis. */
     suspend fun get(
         url: String,
         referer: String? = null,
@@ -177,10 +146,22 @@ class FinderHttp(
                 for (attempt in 0 until tries) {
                     try {
                         val resp = withContext(Dispatchers.IO) { execute(url, referer, read, timeoutMs) }
-                        synchronized(lock) { stats[resp.status.toString()] = (stats[resp.status.toString()] ?: 0) + 1 }
-                        if (resp.status in listOf(403, 429, 503)) {
+                        synchronized(lock) {
+                            stats[resp.status.toString()] = (stats[resp.status.toString()] ?: 0) + 1
+                            resp.blockReason?.let { reason ->
+                                val key = "blocked:${reason.name.lowercase()}"
+                                stats[key] = (stats[key] ?: 0) + 1
+                            }
+                        }
+                        if (resp.blockReason == FinderBlockReason.CAPTCHA_REQUIRED ||
+                            resp.blockReason == FinderBlockReason.BROWSER_CHALLENGE ||
+                            resp.blockReason == FinderBlockReason.ACCESS_DENIED
+                        ) {
+                            trip(host)
+                            return resp
+                        }
+                        if (resp.status == 429 || resp.status == 503) {
                             last = resp
-                            if (resp.status == 403 && attempt == 1) solve(url, referer)
                             backoff(attempt, resp.status, resp.headers)
                             continue
                         }

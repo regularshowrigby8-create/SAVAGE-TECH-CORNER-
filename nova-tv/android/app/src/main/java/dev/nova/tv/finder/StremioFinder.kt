@@ -1,6 +1,7 @@
 package dev.nova.tv.finder
 
 import dev.nova.tv.data.remote.HttpClient
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -36,21 +37,29 @@ class StremioFinder(private val http: HttpClient) {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
+    private data class ReadResult<T>(
+        val value: T,
+        val successfulRequests: Int,
+        val errors: List<String>
+    )
+
+    private data class EndpointResult<T>(val value: T, val error: String? = null)
+
     suspend fun find(exclude: Set<String> = emptySet()): FinderReport = coroutineScope {
         val started = System.currentTimeMillis()
         val directory = async { withTimeoutOrNull(BUDGET_MS) { directoryEntries() } }
         val collection = async { withTimeoutOrNull(BUDGET_MS) { collectionEntries() } }
         val graph = async { withTimeoutOrNull(BUDGET_MS) { graphEntries() } }
-        val dirEntries = directory.await()
+        val dirResult = directory.await()
         val collectionResult = collection.await()
         val graphResult = graph.await()
 
         val excluded = exclude.map { it.trimEnd('/').lowercase() }.toSet()
         val gate = Semaphore(MANIFEST_CONCURRENCY)
         val seen = LinkedHashMap<String, Pair<String, JsonObject>>()
-        (dirEntries.orEmpty().map { "stremio-addons" to it } +
-            collectionResult.orEmpty().map { "stremio-collection" to it } +
-            graphResult?.first.orEmpty().map { "catalog-graph" to it })
+        (dirResult?.value.orEmpty().map { "stremio-addons" to it } +
+            collectionResult?.value.orEmpty().map { "stremio-collection" to it } +
+            graphResult?.value?.first.orEmpty().map { "catalog-graph" to it })
             .forEach { (source, entry) ->
                 val url = FinderRules.entryUrl(entry)
                 if (url.isNotEmpty() && url !in seen && seen.size < MAX_MANIFESTS) seen[url] = source to entry
@@ -75,56 +84,102 @@ class StremioFinder(private val http: HttpClient) {
         FinderReport(
             candidates = candidates,
             sources = listOf(
-                report("stremio-addons", dirEntries, candidates.count { it.from.endsWith("stremio-addons") }, elapsed),
-                report("stremio-collection", collectionResult, candidates.count { it.from.endsWith("stremio-collection") }, elapsed),
-                report("catalog-graph", graphResult?.first, candidates.count { it.from.endsWith("catalog-graph") }, elapsed)
+                report(
+                    "stremio-addons", dirResult?.value, dirResult?.successfulRequests, dirResult?.errors.orEmpty(),
+                    candidates.count { it.from.endsWith("stremio-addons") }, elapsed
+                ),
+                report(
+                    "stremio-collection", collectionResult?.value, collectionResult?.successfulRequests, collectionResult?.errors.orEmpty(),
+                    candidates.count { it.from.endsWith("stremio-collection") }, elapsed
+                ),
+                report(
+                    "catalog-graph", graphResult?.value?.first, graphResult?.successfulRequests, graphResult?.errors.orEmpty(),
+                    candidates.count { it.from.endsWith("catalog-graph") }, elapsed
+                )
             )
         )
     }
 
-    private fun report(id: String, entries: List<JsonObject>?, found: Int, elapsed: Long) = FinderSourceReport(
-        id = id,
-        status = if (entries == null) FinderSourceReport.Status.FAILED else FinderSourceReport.Status.COMPLETE,
-        seen = entries?.size ?: 0,
-        checked = entries?.size ?: 0,
-        candidates = found,
-        error = if (entries == null) "Directory unavailable" else "",
-        elapsedMs = elapsed
-    )
+    private fun report(
+        id: String,
+        entries: List<JsonObject>?,
+        successfulRequests: Int?,
+        errors: List<String>,
+        found: Int,
+        elapsed: Long
+    ): FinderSourceReport {
+        val status = sourceStatus(successfulRequests, errors.size)
+        val error = when {
+            successfulRequests == null -> "Directory timed out"
+            errors.isEmpty() -> ""
+            else -> "${errors.size} endpoint(s) unavailable: ${FinderRules.clean(errors.first(), 100)}"
+        }
+        return FinderSourceReport(
+            id = id,
+            status = status,
+            seen = entries?.size ?: 0,
+            checked = entries?.size ?: 0,
+            candidates = found,
+            error = error,
+            elapsedMs = elapsed
+        )
+    }
 
-    /** stremio-addons.net, several pages at once. A failed page is skipped. */
-    private suspend fun directoryEntries(): List<JsonObject> = coroutineScope {
-        (1..DIRECTORY_PAGES).map { page ->
+    private suspend fun <T> capture(default: T, block: suspend () -> T): EndpointResult<T> = try {
+        EndpointResult(block())
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        EndpointResult(default, FinderRules.clean(error.message ?: error.javaClass.simpleName, 120))
+    }
+
+    /** stremio-addons.net, several pages at once. Failures are retained for diagnostics. */
+    private suspend fun directoryEntries(): ReadResult<List<JsonObject>> = coroutineScope {
+        val results = (1..DIRECTORY_PAGES).map { page ->
             async {
-                runCatching {
+                capture(emptyList()) {
                     val data = fetch(
                         "https://stremio-addons.net/api/v0/addons?limit=100&nsfw=exclude&sort_by=stars&order=desc&page=$page"
                     ) as? JsonObject
                     (data?.get("addons") as? JsonArray).orEmpty().filterIsInstance<JsonObject>().flatMap { addon ->
                         listOf(addon) + (addon["instances"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
                     }
-                }.getOrDefault(emptyList())
+                }
             }
-        }.awaitAll().flatten()
+        }.awaitAll()
+        ReadResult(
+            value = results.flatMap { it.value },
+            successfulRequests = results.count { it.error == null },
+            errors = results.mapNotNull { it.error }
+        )
     }
 
     /** api.strem.io/addonscollection.json: Stremio's own collection, one request. */
-    private suspend fun collectionEntries(): List<JsonObject> = runCatching {
-        when (val body = fetch("https://api.strem.io/addonscollection.json")) {
-            is JsonArray -> body.filterIsInstance<JsonObject>()
-            is JsonObject -> (body["addons"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
-            else -> emptyList()
+    private suspend fun collectionEntries(): ReadResult<List<JsonObject>> {
+        val result = capture(emptyList()) {
+            when (val body = fetch("https://api.strem.io/addonscollection.json")) {
+                is JsonArray -> body.filterIsInstance<JsonObject>()
+                is JsonObject -> (body["addons"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
+                else -> emptyList()
+            }
         }
-    }.getOrDefault(emptyList())
+        return ReadResult(
+            value = result.value,
+            successfulRequests = if (result.error == null) 1 else 0,
+            errors = listOfNotNull(result.error)
+        )
+    }
 
     /**
      * Breadth-first over `addon_catalog`. Depth 0 is Cinemeta's lists; each
      * further level asks the addons just found that themselves publish an
      * addon catalogue.
      */
-    private suspend fun graphEntries(): Pair<List<JsonObject>, Int> = coroutineScope {
+    private suspend fun graphEntries(): ReadResult<Pair<List<JsonObject>, Int>> = coroutineScope {
         val visited = HashSet<String>()
         val all = mutableListOf<JsonObject>()
+        val errors = mutableListOf<String>()
+        var successfulRequests = 0
         var frontier = listOf(
             "https://v3-cinemeta.strem.io/addon_catalog/all/community.json",
             "https://v3-cinemeta.strem.io/addon_catalog/all/official.json"
@@ -133,21 +188,24 @@ class StremioFinder(private val http: HttpClient) {
         while (frontier.isNotEmpty() && depth <= GRAPH_DEPTH) {
             visited += frontier
             val gate = Semaphore(MANIFEST_CONCURRENCY)
-            val found = frontier.map { endpoint ->
+            val results = frontier.map { endpoint ->
                 async {
                     gate.withPermit {
-                        runCatching {
+                        capture(emptyList()) {
                             ((fetch(endpoint) as? JsonObject)?.get("addons") as? JsonArray)
                                 .orEmpty().filterIsInstance<JsonObject>()
-                        }.getOrDefault(emptyList())
+                        }
                     }
                 }
-            }.awaitAll().flatten()
+            }.awaitAll()
+            successfulRequests += results.count { it.error == null }
+            errors += results.mapNotNull { it.error }
+            val found = results.flatMap { it.value }
             all += found
             frontier = found.flatMap { addonCatalogEndpoints(it) }.filter { it !in visited }.distinct().take(MAX_FRONTIER)
             depth++
         }
-        all to depth
+        ReadResult(all to depth, successfulRequests, errors)
     }
 
     private suspend fun fetch(url: String, maxBytes: Long = FinderRules.MAX_JSON_BYTES): JsonElement {
@@ -165,6 +223,12 @@ class StremioFinder(private val http: HttpClient) {
         private const val BUDGET_MS = 45_000L
         private const val MANIFEST_TIMEOUT_MS = 5_000L
         private val ACCEPT_JSON = mapOf("Accept" to "application/json", "User-Agent" to "NovaTV-Stremio-Finder/1.0")
+
+        internal fun sourceStatus(successfulRequests: Int?, errorCount: Int): FinderSourceReport.Status = when {
+            successfulRequests == null || successfulRequests == 0 -> FinderSourceReport.Status.FAILED
+            errorCount > 0 -> FinderSourceReport.Status.PARTIAL
+            else -> FinderSourceReport.Status.COMPLETE
+        }
 
         /**
          * The addon_catalog URLs an entry publishes:

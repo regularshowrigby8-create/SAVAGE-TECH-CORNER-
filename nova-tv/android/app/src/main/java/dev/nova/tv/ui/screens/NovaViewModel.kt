@@ -22,6 +22,7 @@ import dev.nova.tv.finder.FinderReport
 import dev.nova.tv.finder.FinderRules
 import dev.nova.tv.finder.SourceSnapshot
 import dev.nova.tv.finder.TitleRequest
+import dev.nova.tv.finder.TitleRequestFactory
 import dev.nova.tv.finder.website.SavedWebsite
 import dev.nova.tv.player.ChromeController
 import dev.nova.tv.player.HoldReason
@@ -84,6 +85,15 @@ data class BrowseState(
     val exhausted: Boolean = false
 )
 
+/** Progress/results for a title-locked finder run shown on the title page. */
+data class TitleFinderState(
+    val runId: Long = 0L,
+    val running: Boolean = false,
+    val searched: Boolean = false,
+    val snapshot: SourceSnapshot? = null,
+    val error: String? = null
+)
+
 /** The opened title. Sources stream in while the viewer looks at it. */
 data class DetailState(
     val meta: MetaPreview,
@@ -92,6 +102,7 @@ data class DetailState(
     val episode: Int = 1,
     val sources: SourceSnapshot = SourceSnapshot(),
     val resolving: Boolean = true,
+    val titleFinder: TitleFinderState = TitleFinderState(),
     val inList: Boolean = false,
     val resume: WatchProgress? = null,
     val showSources: Boolean = false,
@@ -208,6 +219,9 @@ class NovaViewModel : ViewModel() {
     private var menuHold: (() -> Unit)? = null
 
     private var resolveJob: Job? = null
+    private var titleFinderJob: Job? = null
+    private var titleFinderRunId: Long = 0L
+    private var detailLoadToken: Long = 0L
     private var autoPlayJob: Job? = null
     private var searchJob: Job? = null
     private var toastJob: Job? = null
@@ -565,6 +579,8 @@ class NovaViewModel : ViewModel() {
     // -- detail -------------------------------------------------------------------
 
     fun openTitle(title: MetaPreview) {
+        cancelTitleFinder()
+        val loadToken = ++detailLoadToken
         val resume = library.progress.value.firstOrNull { it.id == title.id }
         val season = if (title.isSeries) resume?.season?.takeIf { it > 0 } ?: 1 else 0
         val episode = if (title.isSeries) resume?.episode?.takeIf { it > 0 } ?: 1 else 0
@@ -575,20 +591,22 @@ class NovaViewModel : ViewModel() {
                     inList = library.inList(title.id),
                     resume = resume?.takeIf { r -> !r.finished && r.season == season && r.episode == episode }
                 ),
+                finderRunning = it.finderRunning - FinderKind.TITLE,
                 restoreFocusId = title.id
             )
         }
         viewModelScope.launch {
             val full = repository.loadMeta(title.type, title.id) ?: return@launch
+            if (loadToken != detailLoadToken) return@launch
             _state.update { s ->
                 val d = s.detail ?: return@update s
-                if (d.meta.id != title.id) return@update s
+                if (d.meta.id != title.id || d.meta.type != title.type || d.meta.name != title.name) return@update s
                 // A series with a known list starts on its first real episode.
                 val firstSeason = full.seasons.firstOrNull { it > 0 } ?: d.season
                 val keep = full.videos.any { it.season == d.season && it.episode == d.episode }
                 s.copy(detail = d.copy(full = full, season = if (keep) d.season else firstSeason, episode = if (keep) d.episode else (full.episodes(firstSeason).firstOrNull()?.episode ?: 1)))
             }
-            if (title.isSeries) resolve()
+            if (title.isSeries && loadToken == detailLoadToken) resolve()
         }
         resolve()
     }
@@ -622,8 +640,23 @@ class NovaViewModel : ViewModel() {
     fun selectEpisode(season: Int, episode: Int) {
         val d = _state.value.detail ?: return
         if (!d.isSeries || (d.season == season && d.episode == episode)) return
+        cancelTitleFinder()
         val resume = library.progressFor(d.meta.id, season, episode)?.takeIf { !it.finished }
-        _state.update { it.copy(detail = d.copy(season = season, episode = episode, resume = resume, sources = SourceSnapshot(), resolving = true)) }
+        _state.update { s ->
+            val cur = s.detail ?: return@update s
+            if (cur.meta.id != d.meta.id || cur.meta.type != d.meta.type) return@update s
+            s.copy(
+                detail = cur.copy(
+                    season = season,
+                    episode = episode,
+                    resume = resume,
+                    sources = SourceSnapshot(),
+                    resolving = true,
+                    titleFinder = TitleFinderState()
+                ),
+                finderRunning = s.finderRunning - FinderKind.TITLE
+            )
+        }
         resolve()
     }
 
@@ -633,27 +666,55 @@ class NovaViewModel : ViewModel() {
         selectEpisode(season, first)
     }
 
-    /** Start (or restart) the source engine for whatever the detail shows. */
+    private fun titleRequestFor(
+        detail: DetailState,
+        state: NovaState,
+        finders: Set<FinderKind>
+    ): TitleRequest = TitleRequestFactory.fromClickedTitle(
+        clicked = detail.meta,
+        resolvedMeta = detail.full,
+        season = detail.season,
+        episode = detail.episode,
+        finders = finders,
+        preferDualAudio = state.preferEnglishAudio && state.route == Route.DUAL_AUDIO,
+        preferredQuality = state.preferredQuality
+    )
+
+    private fun matchesTitleRequest(detail: DetailState, request: TitleRequest): Boolean =
+        detail.meta.id == request.meta.id &&
+            detail.meta.type == request.meta.type &&
+            detail.meta.name == request.meta.name &&
+            detail.streamId == request.streamId
+
+    /** Keep title-finder hits visible in the normal source picker and Play flow. */
+    private fun mergeSourceSnapshots(primary: SourceSnapshot, extra: SourceSnapshot): SourceSnapshot {
+        val streams = (primary.streams + extra.streams)
+            .distinctBy { "${it.url.orEmpty()}|${it.requestHeaders.hashCode()}" }
+            .take(48)
+        return SourceSnapshot(
+            streams = streams,
+            probes = primary.probes + extra.probes,
+            pings = primary.pings + extra.pings,
+            running = primary.running + extra.running,
+            installed = (primary.installed + extra.installed).distinct(),
+            done = primary.done && extra.done
+        )
+    }
+
+    /** Start (or restart) the source engine for the clicked title and episode. */
     private fun resolve() {
         val d = _state.value.detail ?: return
         resolveJob?.cancel()
         val st = _state.value
-        // Dual sources exist only inside the Dual Language mode from the side
-        // menu. They used to leak into every international title, which is how
-        // "dual audio" streams showed up in the normal catalogue.
-        val dual = st.preferEnglishAudio && st.route == Route.DUAL_AUDIO
-        val request = TitleRequest(
-            d.title, d.season, d.episode, st.finders,
-            preferDualAudio = dual, preferredQuality = st.preferredQuality
-        )
-        val id = d.streamId
+        val request = titleRequestFor(d, st, st.finders)
         _state.update { s -> s.copy(detail = s.detail?.copy(sources = SourceSnapshot(), resolving = true)) }
         resolveJob = viewModelScope.launch {
             engine.resolve(request).collect { snap ->
                 _state.update { s ->
                     val cur = s.detail ?: return@update s
-                    if (cur.streamId != id) return@update s
-                    s.copy(detail = cur.copy(sources = snap, resolving = !snap.done))
+                    if (!matchesTitleRequest(cur, request)) return@update s
+                    val combined = cur.titleFinder.snapshot?.let { mergeSourceSnapshots(snap, it) } ?: snap
+                    s.copy(detail = cur.copy(sources = combined, resolving = !snap.done))
                 }
                 if (snap.installed.isNotEmpty()) _state.update { it.copy(addons = repository.addons.value) }
             }
@@ -681,9 +742,17 @@ class NovaViewModel : ViewModel() {
     }
 
     fun closeTitle() {
+        detailLoadToken++
+        cancelTitleFinder()
         resolveJob?.cancel()
         autoPlayJob?.cancel()
         _state.update { it.copy(detail = null) }
+    }
+
+    private fun cancelTitleFinder() {
+        titleFinderJob?.cancel()
+        titleFinderJob = null
+        _state.update { it.copy(finderRunning = it.finderRunning - FinderKind.TITLE) }
     }
 
     // -- playback -------------------------------------------------------------------
@@ -897,43 +966,155 @@ class NovaViewModel : ViewModel() {
         engine.syncPoolFill(next)
     }
 
-    /** Run one finder now and install whatever plays the top title. */
+    /**
+     * Run a discovery finder, then test the selected title when one is open.
+     * The Title finder is detail-only: it must never silently substitute the
+     * first movie from a home shelf for the card the viewer actually opened.
+     */
     fun runFinder(kind: FinderKind) {
-        if (kind in _state.value.finderRunning) return
+        if (kind == FinderKind.TITLE) {
+            runTitleFinder()
+            return
+        }
+        val initial = _state.value
+        if (kind in initial.finderRunning) return
+        val detail = initial.detail
+        val lockedRequest = detail?.let { titleRequestFor(it, initial, setOf(kind)) }
+        val targetMeta = lockedRequest?.meta
+            ?: initial.shelves.firstOrNull { it.type == "movie" && it.style == ShelfStyle.POSTER }?.items?.firstOrNull()
         _state.update { it.copy(finderRunning = it.finderRunning + kind) }
         viewModelScope.launch {
-            val report = if (kind == FinderKind.TITLE) null else runCatching { engine.discover(kind, force = true) }.getOrNull()
-            val probe = _state.value.shelves.firstOrNull { it.type == "movie" && it.style == ShelfStyle.POSTER }?.items?.firstOrNull()
+            var report: FinderReport? = null
             var installed = 0
             var found = 0
-            var noServers = false
-            if (probe != null) {
-                val candidates = report?.candidates ?: engine.cachedCandidates()
-                val snap = engine.resolve(TitleRequest(probe, finders = setOf(kind))).let { flow ->
-                    var last = SourceSnapshot()
-                    flow.collect { last = it }
-                    last
+            var failure: Throwable? = null
+            try {
+                report = try {
+                    engine.discover(kind, force = true)
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
                 }
-                installed = snap.installed.size
-                found = snap.streams.size
-                if (candidates.isEmpty() && (engine.pool?.state?.value?.size ?: 0) == 0 && kind == FinderKind.TITLE) noServers = true
-            }
-            _state.update {
-                it.copy(
-                    finderRunning = it.finderRunning - kind,
-                    finderReports = if (report != null) it.finderReports + (kind to report) else it.finderReports,
-                    addons = repository.addons.value
-                )
+                if (targetMeta != null) {
+                    val request = lockedRequest ?: TitleRequest(targetMeta, finders = setOf(kind))
+                    val snap = engine.resolve(request).let { flow ->
+                        var last = SourceSnapshot()
+                        flow.collect { last = it }
+                        last
+                    }
+                    installed = snap.installed.size
+                    found = snap.streams.size
+                    if (detail != null) {
+                        _state.update { s ->
+                            val current = s.detail ?: return@update s
+                            if (!matchesTitleRequest(current, request)) return@update s
+                            s.copy(detail = current.copy(sources = mergeSourceSnapshots(current.sources, snap)))
+                        }
+                    }
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                failure = error
+            } finally {
+                _state.update { s ->
+                    s.copy(
+                        finderRunning = s.finderRunning - kind,
+                        finderReports = report?.let { s.finderReports + (kind to it) } ?: s.finderReports,
+                        addons = repository.addons.value
+                    )
+                }
             }
             toast(
                 when {
+                    failure != null -> "${kind.label}: search failed"
                     installed > 0 -> "Added $installed new source${if (installed == 1) "" else "s"}"
-                    noServers -> "No servers yet: run the ZeroPlay or Stremio finder"
-                    probe == null -> "Catalogue not loaded yet"
+                    targetMeta == null -> "Catalogue not loaded yet"
                     found > 0 -> "${kind.label}: sources ready"
                     else -> "${kind.label}: nothing new found"
                 }
             )
+        }
+    }
+
+    /** Search the exact card title/episode and publish its progress on that detail page. */
+    private fun runTitleFinder() {
+        val initial = _state.value
+        val detail = initial.detail
+        if (detail == null) {
+            toast("Open a title before running the Title finder")
+            return
+        }
+        if (FinderKind.TITLE !in initial.finders) {
+            toast("Enable the Title finder on the Sources screen first")
+            return
+        }
+        if (detail.titleFinder.running || detail.resolving) return
+
+        titleFinderJob?.cancel()
+        val request = titleRequestFor(detail, initial, initial.finders)
+        val runId = ++titleFinderRunId
+        _state.update { s ->
+            val current = s.detail ?: return@update s
+            if (!matchesTitleRequest(current, request)) return@update s
+            s.copy(
+                finderRunning = s.finderRunning + FinderKind.TITLE,
+                detail = current.copy(
+                    titleFinder = current.titleFinder.copy(runId = runId, running = true, error = null)
+                )
+            )
+        }
+        titleFinderJob = viewModelScope.launch {
+            try {
+                engine.resolve(request).collect { snap ->
+                    _state.update { s ->
+                        val current = s.detail ?: return@update s
+                        if (!matchesTitleRequest(current, request) || current.titleFinder.runId != runId) return@update s
+                        val finder = current.titleFinder.copy(
+                            running = !snap.done,
+                            searched = true,
+                            snapshot = snap,
+                            error = null
+                        )
+                        s.copy(
+                            detail = current.copy(
+                                titleFinder = finder,
+                                sources = mergeSourceSnapshots(current.sources, snap)
+                            ),
+                            addons = if (snap.installed.isNotEmpty()) repository.addons.value else s.addons
+                        )
+                    }
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _state.update { s ->
+                    val current = s.detail ?: return@update s
+                    if (!matchesTitleRequest(current, request) || current.titleFinder.runId != runId) return@update s
+                    s.copy(
+                        detail = current.copy(
+                            titleFinder = current.titleFinder.copy(
+                                running = false,
+                                searched = true,
+                                snapshot = current.titleFinder.snapshot?.copy(running = emptySet(), done = true),
+                                error = error.message?.takeIf { it.isNotBlank() } ?: "Search failed. Try again."
+                            ),
+                            sources = if (current.resolving) current.sources else current.sources.copy(running = emptySet(), done = true)
+                        )
+                    )
+                }
+            } finally {
+                _state.update { s ->
+                    val current = s.detail ?: return@update s
+                    if (!matchesTitleRequest(current, request) || current.titleFinder.runId != runId) return@update s
+                    s.copy(
+                        finderRunning = s.finderRunning - FinderKind.TITLE,
+                        detail = current.copy(titleFinder = current.titleFinder.copy(running = false))
+                    )
+                }
+                if (_state.value.detail?.titleFinder?.runId == runId) titleFinderJob = null
+            }
         }
     }
 

@@ -3,17 +3,15 @@ package dev.nova.tv.finder.translated
 import kotlin.random.Random
 
 /**
- * Rotating browser identity: UA, language, timezone, client hints, XFF.
+ * Request headers used by discovery fetches.
  *
- * Translation of `Fingerprint` in both Python scripts. The two scripts use
- * slightly different pools, so the pools are constructor parameters with the
- * servers.py values as defaults; [ServerFinder] and [AddonFinder] pass their
- * own lists, exactly as their Python originals do.
+ * User-Agent, language and client-hint values are selected once per finder
+ * session. Forwarded-IP headers are intentionally not fabricated: they do not
+ * change the peer address and can be trusted only from an authorized proxy.
  */
 class FinderFingerprint(
     private val uas: List<String> = UAS_SERVER,
     private val langs: List<String> = LANGS_SERVER,
-    private val xffPatterns: List<String> = XFF_SERVER,
     private val timezones: List<String> = TZ_SERVER,
     private val random: Random = Random.Default
 ) {
@@ -23,21 +21,17 @@ class FinderFingerprint(
         private set
     var tz: String = ""
         private set
-    var xff: String = ""
-        private set
     var chrome: String? = null
         private set
 
     init {
-        rotate()
+        chooseHeaders()
     }
 
-    fun rotate() {
+    private fun chooseHeaders() {
         ua = uas.random(random)
         lang = langs.random(random)
         tz = timezones.random(random)
-        xff = xffPatterns.random(random)
-            .format(random.nextInt(1, 255), random.nextInt(1, 255))
         val m = Regex("(?:Chrome|Edg)/(\\d+)").find(ua)
         chrome = if (m != null && "Firefox" !in ua) m.groupValues[1] else null
     }
@@ -60,8 +54,6 @@ class FinderFingerprint(
         h["Sec-Fetch-Mode"] = "navigate"
         h["Sec-Fetch-User"] = "?1"
         h["Sec-Fetch-Site"] = if (referer != null && FinderHelpers.hostOf(referer) == FinderHelpers.hostOf(url)) "same-origin" else "cross-site"
-        h["X-Forwarded-For"] = xff
-        h["X-Real-IP"] = xff
         h["Priority"] = "u=0, i"
         h["Connection"] = "keep-alive"
         chrome?.let { c ->
@@ -88,8 +80,6 @@ class FinderFingerprint(
         h["Accept-Encoding"] = "gzip, deflate, br"
         h["Referer"] = referer ?: FinderHelpers.originOf(url) + "/"
         h["Origin"] = FinderHelpers.originOf(url)
-        h["X-Forwarded-For"] = xff
-        h["X-Real-IP"] = xff
         h["DNT"] = "1"
         h["Sec-Fetch-Dest"] = "empty"
         h["Sec-Fetch-Mode"] = "cors"
@@ -146,12 +136,6 @@ class FinderFingerprint(
             "en-GB,en;q=0.8",
             "en-US,en;q=0.9,de;q=0.5"
         )
-
-        /** servers.py `XFF`. */
-        val XFF_SERVER = listOf("104.16.%d.%d", "35.180.%d.%d", "172.67.%d.%d", "89.187.%d.%d", "146.70.%d.%d")
-
-        /** addons.py `XFF`. */
-        val XFF_ADDON = listOf("104.16.%d.%d", "35.180.%d.%d", "172.67.%d.%d", "146.70.%d.%d")
 
         /** servers.py `TZ`. */
         val TZ_SERVER = listOf("America/New_York", "Europe/London", "Europe/Berlin", "Asia/Tokyo", "America/Los_Angeles")

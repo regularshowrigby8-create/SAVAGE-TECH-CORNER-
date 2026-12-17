@@ -41,6 +41,7 @@ class FinderLogicTest(unittest.TestCase):
                    "-jvm-target", "17", "-include-runtime", "-classpath", cls.classpath, "-d", str(cls.jar),
                    str(source / "Types.kt"), str(source / "RoundLog.kt"), str(source / "RoundScheduler.kt"),
                    str(source.parent / "FinderAttempt.kt"),
+                   str(NOVA / "android/app/src/main/java/dev/nova/tv/finder/AccessPolicy.kt"),
                    str(source / "Admission.kt"), str(source / "UrlIdentity.kt"), str(source / "Verifier.kt"),
                    str(source.parents[1] / "data/remote/UrlSafety.kt"),
                    str(source.parent / "website/WebsiteRules.kt"),
@@ -143,6 +144,25 @@ class FinderLogicTest(unittest.TestCase):
 
     def test_site_can_have_embeds_on_detail_pages(self):
         self.scenario("site-detail-embed")
+
+    def test_existing_browser_renders_only_detected_spa_shells(self):
+        self.scenario("spa-render-fallback")
+        self.scenario("server-rendered-skips-browser")
+
+    def test_human_challenges_are_parked_before_or_after_render(self):
+        self.scenario("challenge-header-blocked")
+        self.scenario("challenge-200-blocked")
+        self.scenario("rendered-challenge-blocked")
+        self.scenario("blocked-candidate-cooldown")
+
+    def test_blocked_addon_endpoints_stop_the_probe_round(self):
+        self.scenario("blocked-addon-catalog")
+
+    def test_shared_access_policy_parses_and_classifies_expected_cases(self):
+        self.scenario("retry-after-seconds")
+        self.scenario("retry-after-date")
+        self.scenario("retry-after-invalid")
+        self.scenario("access-policy-markers")
 
     def test_overlapping_site_pages_are_not_rejected(self):
         self.scenario("site-pagination")

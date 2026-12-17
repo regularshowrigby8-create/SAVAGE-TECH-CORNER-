@@ -25,6 +25,7 @@ import java.util.concurrent.TimeUnit
  * answers fast but trickles data stalls ten minutes in.
  */
 data class ProbeResult(
+    /** HTTP/byte-level reachability only; this does not prove Media3 can decode, seek, or pass DRM. */
     val ok: Boolean,
     val status: Int = 0,
     val ttfbMs: Long = -1,

@@ -1,5 +1,6 @@
 package dev.nova.tv.finder.addons
 
+import dev.nova.tv.finder.FinderBlockClassifier
 import dev.nova.tv.finder.FinderCandidate
 import dev.nova.tv.finder.pool.PoolStore
 import dev.nova.tv.finder.servers.Admission
@@ -45,10 +46,9 @@ private fun kotlinx.serialization.json.JsonElement?.str(): String? =
  *    then quality tier, then buffer health, then latency.
  *  - A checker re-probes the weakest slice every 300 s, dumps dead or faulty
  *    addons to addons_dead.json / addons_dead.txt and refills back to the cap.
- *  - Anti-bot handling is the same ladder as servers.py: fingerprint
- *    rotation, cookie minting through headless Chromium (no-op on Android),
- *    forged Referer / Origin, honouring Retry-After on 429, and per-host
- *    fairness so no single host gets hammered.
+ *  - Request handling is bounded and per-host: ordinary HTTP cookies are
+ *    retained, Retry-After is honored, and challenge/CAPTCHA responses are
+ *    reported and parked instead of being automatically bypassed.
  *
  * This replaces the old `ServerHarvester` script: same plug point
  * (`harvest(round)` -> FinderCandidate list, feeding `ServerPool`), new
@@ -107,12 +107,11 @@ object AddonFinder {
     fun fingerprint(): FinderFingerprint = FinderFingerprint(
         uas = FinderFingerprint.UAS_ADDON,
         langs = FinderFingerprint.LANGS_ADDON,
-        xffPatterns = FinderFingerprint.XFF_ADDON,
         timezones = FinderFingerprint.TZ_SERVER
     )
 
-    fun http(base: okhttp3.OkHttpClient, browser: FinderBrowser? = null, ghTokens: List<String> = emptyList()): FinderHttp =
-        FinderHttp(base, DEFAULT_CONCURRENCY, browser, hostPermits = 4, delaySeconds = 0.3, ghTokens = ghTokens, cors = true, fingerprint = fingerprint())
+    fun http(base: okhttp3.OkHttpClient, ghTokens: List<String> = emptyList()): FinderHttp =
+        FinderHttp(base, DEFAULT_CONCURRENCY, hostPermits = 4, delaySeconds = 0.3, ghTokens = ghTokens, cors = true, fingerprint = fingerprint())
 
     /** addons.py `score_of`. */
     fun scoreOf(catalogue: Int, tier: Int, streams: Int, bufferScore: Int, ttfb: Int): Double =
@@ -250,6 +249,7 @@ data class AddonVerdict(
     var alive: Boolean = false,
     var nonTorrent: Boolean = false,
     var streams: Int = 0,
+    var hasDirect: Boolean = false,
     var catalogue: Int = 0,
     var ttfbMs: Int = 0,
     var kbps: Int = 0,
@@ -258,6 +258,15 @@ data class AddonVerdict(
     var bufferScore: Int = 0,
     var reason: String = ""
 )
+
+/** Rejection reason in precedence order, so empty results are not mislabeled as torrents. */
+internal fun AddonVerdict.rejectionReason(): String? = when {
+    !alive -> reason.ifBlank { "unreachable" }
+    streams == 0 -> "no-streams"
+    !nonTorrent -> "torrent"
+    !hasDirect -> reason.ifBlank { "no-direct-url" }
+    else -> null
+}
 
 /**
  * Why candidates were dropped, counted per round.
@@ -353,7 +362,12 @@ class AddonValidator(private val http: FinderHttp) {
             val u = s["url"].str().orEmpty()
             if (u.startsWith("http")) u else null
         }.orEmpty()
-        if (direct.isNotEmpty()) buffer(direct, v) else v.reason = "no-direct-url"
+        if (direct.isNotEmpty()) {
+            v.hasDirect = true
+            buffer(direct, v)
+        } else {
+            v.reason = "no-direct-url"
+        }
         return v
     }
 
@@ -487,10 +501,30 @@ class AddonFinderHarvester(
     }
 
     suspend fun fromWww(url: String) {
+        val host = FinderHelpers.hostOf(url)
         val r = http.get(url)
-        var html = r?.text.orEmpty()
+        r?.blockReason?.let { reason ->
+            noteRejection("blocked:${reason.name.lowercase()}")
+            return
+        }
+        if (r == null || r.status !in 200..299) {
+            noteRejection(if (r == null) "unreachable" else "http-${r.status}")
+            return
+        }
+        var html = r.text
         if (browser != null && html.length < 4000) {
-            html = browser.renderText(url).ifBlank { html }
+            if (host.isNotEmpty() && http.tripped(host)) {
+                noteRejection("blocked")
+                return
+            }
+            val rendered = browser.renderText(url)
+            val browserBlock = FinderBlockClassifier.classify(200, emptyMap(), rendered)
+            if (browserBlock != null) {
+                noteRejection("blocked:${browserBlock.name.lowercase()}")
+                if (host.isNotEmpty()) http.trip(host)
+                return
+            }
+            if (rendered.isNotBlank()) html = rendered
         }
         for (linkIn in AddonFinder.LINK.findAll(html).map { it.value }) {
             if (full()) return
@@ -518,14 +552,8 @@ class AddonFinderHarvester(
 
     /** Persist a candidate that passed every gate, ranked. */
     suspend fun commit(base: String, v: AddonVerdict) {
-        if (!v.alive || !v.nonTorrent || v.streams == 0) {
-            noteRejection(
-                when {
-                    !v.alive -> v.reason.ifBlank { "unreachable" }
-                    !v.nonTorrent -> "torrent"
-                    else -> "no-streams"
-                }
-            )
+        v.rejectionReason()?.let { reason ->
+            noteRejection(reason)
             return
         }
         if (store.knownHost(FinderHelpers.hostOf(base))) {
@@ -707,7 +735,7 @@ class AddonFinderChecker(
                 async {
                     sem.withPermit {
                         val v = harvester.validator.verify(rec.baseUrl)
-                        val good = v.alive && v.nonTorrent && v.streams > 0
+                        val good = v.alive && v.nonTorrent && v.streams > 0 && v.hasDirect
                         if (good) {
                             val updated = rec.copy(
                                 lastChecked = FinderHelpers.now(),

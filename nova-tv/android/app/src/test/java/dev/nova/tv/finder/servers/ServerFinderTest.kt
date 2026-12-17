@@ -70,7 +70,7 @@ class ServerFinderTest {
     fun `probe kind detects hls dash mp4 page and none`() {
         val prober = ServerProber(
             dev.nova.tv.finder.translated.FinderHttp(
-                okhttp3.OkHttpClient(), 1, null, 3, 0.0, emptyList(), false,
+                okhttp3.OkHttpClient(), 1, 3, 0.0, emptyList(), false,
                 dev.nova.tv.finder.translated.FinderFingerprint()
             )
         )

@@ -39,6 +39,30 @@ class AddonRejectionsTest {
     }
 
     @Test
+    fun `empty stream list is diagnosed as no streams before torrent state`() {
+        val verdict = AddonVerdict(alive = true, nonTorrent = false, streams = 0, reason = "no-streams")
+        assertEquals("no-streams", verdict.rejectionReason())
+    }
+
+    @Test
+    fun `external page without a direct stream is rejected`() {
+        val verdict = AddonVerdict(
+            alive = true,
+            nonTorrent = true,
+            streams = 1,
+            hasDirect = false,
+            reason = "no-direct-url"
+        )
+        assertEquals("no-direct-url", verdict.rejectionReason())
+    }
+
+    @Test
+    fun `direct playable candidate clears the harvester gate`() {
+        val verdict = AddonVerdict(alive = true, nonTorrent = true, streams = 1, hasDirect = true)
+        assertEquals(null, verdict.rejectionReason())
+    }
+
+    @Test
     fun `a summary is short enough to show as a toast`() {
         val r = AddonRejections(mapOf("no-manifest" to 30, "torrent" to 12, "no-streams" to 3))
         assertTrue("toast text should stay readable", r.summary.length < 120)

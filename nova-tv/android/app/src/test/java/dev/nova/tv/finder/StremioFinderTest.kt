@@ -32,4 +32,12 @@ class StremioFinderTest {
         )
         assertTrue(StremioFinder.addonCatalogEndpoints(bad).isEmpty())
     }
+
+    @Test
+    fun `source reports distinguish failed partial and complete reads`() {
+        assertEquals(FinderSourceReport.Status.FAILED, StremioFinder.sourceStatus(null, 0))
+        assertEquals(FinderSourceReport.Status.FAILED, StremioFinder.sourceStatus(0, 12))
+        assertEquals(FinderSourceReport.Status.PARTIAL, StremioFinder.sourceStatus(11, 1))
+        assertEquals(FinderSourceReport.Status.COMPLETE, StremioFinder.sourceStatus(12, 0))
+    }
 }

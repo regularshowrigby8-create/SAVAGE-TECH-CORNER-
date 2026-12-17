@@ -113,7 +113,9 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 6.dp)) {
-                    FinderKind.entries.filter { it in state.finders }.forEach { kind ->
+                    // The Title finder needs the selected card's identity and
+                    // is run from that title's detail page, never a random home probe.
+                    FinderKind.entries.filter { it in state.finders && it != FinderKind.TITLE }.forEach { kind ->
                         SecondaryButton("Run ${kind.label.substringBefore(' ')}", icon = Icons.Filled.Refresh) { viewModel.runFinder(kind) }
                     }
                 }

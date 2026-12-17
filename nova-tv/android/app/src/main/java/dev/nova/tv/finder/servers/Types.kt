@@ -1,5 +1,8 @@
 package dev.nova.tv.finder.servers
 
+import dev.nova.tv.finder.FinderBlockClassifier
+import dev.nova.tv.finder.FinderBlockReason
+
 /** Every admitted candidate leaves through exactly one Outcome. */
 enum class Outcome {
     ACCEPT_SITE, ACCEPT_ADDON, MOVE,
@@ -72,5 +75,10 @@ data class Fetch(
     val body: String,
     val finalUrl: String,
     val location: String? = null,
-    val preview: ByteArray = body.toByteArray(Charsets.UTF_8)
-)
+    val preview: ByteArray = body.toByteArray(Charsets.UTF_8),
+    /** Only policy-relevant headers are retained; never keep Set-Cookie in fetch results. */
+    val headers: Map<String, String> = emptyMap()
+) {
+    val blockReason: FinderBlockReason?
+        get() = FinderBlockClassifier.classify(status, headers + ("Content-Type" to type), body)
+}

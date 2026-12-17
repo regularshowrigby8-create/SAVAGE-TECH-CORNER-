@@ -1,5 +1,6 @@
 package dev.nova.tv.finder.servers
 
+import dev.nova.tv.finder.FinderBlockClassifier
 import dev.nova.tv.finder.FinderSourceReport
 import dev.nova.tv.finder.pool.PoolStore
 import dev.nova.tv.finder.translated.FinderBrowser
@@ -38,10 +39,9 @@ import kotlin.random.Random
  *  - A checker re-probes the weakest slice every 300 s, dumps dead or faulty
  *    hosts to dead_servers.json / dead_servers.txt and refills the pool back
  *    to the cap from the discovery frontier.
- *  - Paywall and hotlink defence is defeated by fingerprint rotation, cookie
- *    priming, forged Referer / Origin, X-Forwarded-For geo spoofing, mirror
- *    expansion, honours Retry-After on 429 and mints Cloudflare clearances
- *    through headless Chromium (no-op on Android; see FinderBrowser).
+ *  - Requests use bounded concurrency, ordinary HTTP cookies, redirects and
+ *    Retry-After handling. CAPTCHA and browser-challenge pages are not
+ *    automatically bypassed; those hosts are reported/parked.
  *
  * This replaces the old `WebsiteSpider` script: same plug point
  * (`harvest(round)` -> sites + more + sources, feeding `WebsitePool`), new
@@ -89,12 +89,11 @@ object ServerSeeds {
     fun fingerprint(): FinderFingerprint = FinderFingerprint(
         uas = FinderFingerprint.UAS_SERVER,
         langs = FinderFingerprint.LANGS_SERVER,
-        xffPatterns = FinderFingerprint.XFF_SERVER,
         timezones = FinderFingerprint.TZ_SERVER
     )
 
-    fun http(base: okhttp3.OkHttpClient, browser: FinderBrowser? = null): FinderHttp =
-        FinderHttp(base, DEFAULT_CONCURRENCY, browser, hostPermits = 3, delaySeconds = 0.35, cors = false, fingerprint = fingerprint())
+    fun http(base: okhttp3.OkHttpClient): FinderHttp =
+        FinderHttp(base, DEFAULT_CONCURRENCY, hostPermits = 3, delaySeconds = 0.35, cors = false, fingerprint = fingerprint())
 
     /** servers.py `score_of`. */
     fun scoreOf(catalogue: Int, tier: Int, bufferScore: Int, ttfb: Int): Double =
@@ -549,6 +548,13 @@ class ServerFinderHarvester(
         rejects.merge(reason, 1, Int::plus)
     }
 
+    private fun noteBrowserBlock(host: String, html: String): Boolean {
+        val reason = FinderBlockClassifier.classify(200, emptyMap(), html) ?: return false
+        note("blocked:${reason.name.lowercase()}")
+        if (host.isNotEmpty()) http.trip(host)
+        return true
+    }
+
     fun rejectionReport(): ServerRejections = ServerRejections(rejects.toMap())
     fun resetRejections() = rejects.clear()
 
@@ -557,17 +563,29 @@ class ServerFinderHarvester(
     }
 
     suspend fun discover(url: String) {
+        val host = FinderHelpers.hostOf(url)
         http.prime(url)
         var html = ""
         var net: List<Pair<String, String>> = emptyList()
         if (browser != null) {
-            val (h, n) = browser.render(url)
-            html = h
-            net = n
+            // Do not send an HTTP challenge to a second engine hoping WebView
+            // will get a different answer; it must not become a cookie bypass.
+            if (host.isNotEmpty() && http.tripped(host)) {
+                note("blocked")
+                return
+            }
+            val (rendered, requests) = browser.render(url)
+            if (noteBrowserBlock(host, rendered)) return
+            html = rendered
+            net = requests
         }
         if (html.isEmpty()) {
             val r = http.get(url, read = 400_000)
-            html = r?.text.orEmpty()
+            r?.blockReason?.let { reason ->
+                note("blocked:${reason.name.lowercase()}")
+                return
+            }
+            html = r?.takeIf { it.status in 200..299 }?.text.orEmpty()
         }
         // A page that never came back cannot yield anything, and that is the
         // single most useful thing to know when the pool is empty.

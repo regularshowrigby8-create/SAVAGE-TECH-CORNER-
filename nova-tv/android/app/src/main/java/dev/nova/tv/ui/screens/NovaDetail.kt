@@ -57,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
+import dev.nova.tv.finder.FinderKind
 import dev.nova.tv.finder.SourceSnapshot
 import dev.nova.tv.ui.components.EpisodeCard
 import dev.nova.tv.ui.components.FilterChip
@@ -155,6 +156,8 @@ fun DetailScreen(state: NovaState, viewModel: NovaViewModel) {
                 }
                 Spacer(Modifier.height(26.dp))
                 Actions(detail, viewModel, primary)
+                Spacer(Modifier.height(18.dp))
+                TitleFinderPanel(detail, state, viewModel)
 
                 if (detail.isSeries && title.videos.isNotEmpty()) {
                     Spacer(Modifier.height(28.dp))
@@ -239,6 +242,84 @@ private fun Actions(detail: DetailState, viewModel: NovaViewModel, primary: Focu
     if (resume != null && ready) {
         Box(Modifier.padding(top = 12.dp).width(160.dp).height(3.dp).background(Color.White.copy(alpha = 0.2f))) {
             Box(Modifier.fillMaxWidth(resume.fraction.coerceIn(0.02f, 1f)).fillMaxHeight().background(NovaPalette.accent))
+        }
+    }
+}
+
+/** The clicked card's query, progress and matches stay with its detail page. */
+@Composable
+private fun TitleFinderPanel(detail: DetailState, state: NovaState, viewModel: NovaViewModel) {
+    val enabled = FinderKind.TITLE in state.finders
+    val explicit = detail.titleFinder
+    val results = (detail.sources.streams + explicit.snapshot?.streams.orEmpty())
+        .distinctBy { "${it.url.orEmpty()}|${it.requestHeaders.hashCode()}" }
+    val searching = explicit.running || (detail.resolving && enabled)
+    val active = if (explicit.running) explicit.snapshot?.running.orEmpty() else detail.sources.running
+    val status = when {
+        !enabled -> "Off · enable the Title finder on the Sources screen."
+        searching -> if (active.isEmpty()) "Searching this title…" else "Searching · ${active.joinToString(" · ")}."
+        explicit.error != null -> explicit.error
+        results.isNotEmpty() -> "${results.size} source result${if (results.size == 1) "" else "s"} found for this title."
+        explicit.searched || detail.sources.done -> "No playable source found for this title yet."
+        else -> "Ready to search this title."
+    }
+    val targetIdentity = buildString {
+        append(detail.meta.id.ifBlank { "No catalogue ID" })
+        if (detail.isSeries) append(" · S${detail.season} E${detail.episode}")
+    }
+
+    Column(
+        Modifier
+            .fillMaxWidth(0.55f)
+            .background(NovaPalette.surface.copy(alpha = 0.92f), RoundedCornerShape(14.dp))
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text("Title finder", style = NovaType.sectionTitle)
+        Text("Search target: ${detail.meta.name}", style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("${if (detail.isSeries) "Series" else "Movie"} · $targetIdentity", style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(status, style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+
+        if (searching && active.isNotEmpty()) {
+            Text("Checking: ${active.joinToString(" · ")}", style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (results.isNotEmpty()) {
+            Text("Results", style = NovaType.meta.copy(color = NovaPalette.textPrimary))
+            results.take(3).forEachIndexed { index, stream ->
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val name = stream.sourceName.ifBlank {
+                        stream.name?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() }
+                            ?: stream.title?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() }
+                            ?: "Source ${index + 1}"
+                    }
+                    Text(name, style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(12.dp))
+                    Text(stream.quality.ifBlank { "Quality unknown" }, style = NovaType.meta)
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (enabled) {
+                SecondaryButton(
+                    label = when {
+                        searching -> "Searching…"
+                        explicit.searched || detail.sources.done -> "Search again"
+                        else -> "Search this title"
+                    },
+                    icon = if (searching) null else Icons.Filled.Refresh,
+                    onClick = { viewModel.runFinder(FinderKind.TITLE) }
+                )
+            }
+            if (detail.sources.streams.isNotEmpty()) {
+                SecondaryButton(
+                    "View sources  ${detail.sources.streams.size}",
+                    onClick = viewModel::toggleSourcesSheet
+                )
+            }
         }
     }
 }

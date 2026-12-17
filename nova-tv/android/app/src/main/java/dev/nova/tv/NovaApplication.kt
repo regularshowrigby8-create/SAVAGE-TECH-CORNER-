@@ -67,16 +67,16 @@ class NovaApplication : Application(), ImageLoaderFactory {
      * Translated Python finders (servers.py / addons.py), in Kotlin.
      *
      * Both live in `src/main`, so the `tv` and `mobile` flavours share them.
-     * Playwright has no Android equivalent, but Android's own Chromium does the
-     * same job: FinderBrowser renders through `WebView`. Without a context it
-     * cannot render at all and every seed page falls back to plain HTTP, which
-     * is what left the website pool at 0 on device.
+     * FinderBrowser is a narrow WebView DOM renderer, not a Playwright-equivalent
+     * browser. The legacy harvesters use it for page rendering; the precision
+     * verifier receives it only as a fallback for obvious JavaScript shells.
+     * JSON APIs and title queries stay on direct HTTP.
      */
     val finderBrowser: FinderBrowser by lazy { FinderBrowser(this) }
-    val serverFinderHttp by lazy { ServerSeeds.http(http.okHttp, finderBrowser) }
-    /** Precision-governed discovery: no seed list, one Outcome per candidate. */
-    val serverDiscovery: ServerFinder by lazy { ServerFinder(this) }
-    val addonFinderHttp by lazy { AddonFinder.http(http.okHttp, finderBrowser) }
+    val serverFinderHttp by lazy { ServerSeeds.http(http.okHttp) }
+    /** Precision-governed discovery: the existing WebView is only a JS-shell fallback. */
+    val serverDiscovery: ServerFinder by lazy { ServerFinder(this, finderBrowser) }
+    val addonFinderHttp by lazy { AddonFinder.http(http.okHttp) }
 
     private fun fileStore(name: String): PoolStore {
         val file = java.io.File(filesDir, name)

@@ -5,8 +5,12 @@ import dev.nova.tv.finder.servers.Fetch
 import dev.nova.tv.finder.servers.Outcome
 import dev.nova.tv.finder.servers.Source
 import dev.nova.tv.finder.servers.Verifier
+import dev.nova.tv.finder.FinderBlockClassifier
+import dev.nova.tv.finder.FinderBlockReason
+import dev.nova.tv.finder.retryAfterDelayMillis
 import dev.nova.tv.finder.servers.Verdict
 import kotlinx.coroutines.runBlocking
+import java.time.Instant
 
 private const val ADDON = "https://addon.example"
 private const val SITE = "https://watch.example"
@@ -47,6 +51,30 @@ private fun verifier(pages: Map<String, Fetch>) = Verifier(emptySet()) { url, _ 
 /** JSON parsing and verification run on the real implementation, with deterministic HTTP fixtures. */
 fun runVerifierScenario(name: String): Boolean = runBlocking {
     when (name) {
+        "retry-after-seconds" -> {
+            check(retryAfterDelayMillis("2", 0L) == 2_000L)
+            check(retryAfterDelayMillis("300", 0L) == 30_000L)
+        }
+        "retry-after-date" -> {
+            val now = Instant.parse("2026-01-01T00:00:00Z").toEpochMilli()
+            check(retryAfterDelayMillis("Thu, 01 Jan 2026 00:00:05 GMT", now) == 5_000L)
+            check(retryAfterDelayMillis("Wed, 31 Dec 2025 23:59:59 GMT", now) == 0L)
+        }
+        "retry-after-invalid" -> {
+            check(retryAfterDelayMillis("later", 0L) == null)
+            check(retryAfterDelayMillis(null, 0L) == null)
+        }
+        "access-policy-markers" -> {
+            check(FinderBlockClassifier.classify(403, mapOf("Cf-Mitigated" to "challenge"), "") ==
+                FinderBlockReason.BROWSER_CHALLENGE)
+            check(FinderBlockClassifier.classify(200, emptyMap(), "challenge-platform") ==
+                FinderBlockReason.BROWSER_CHALLENGE)
+            check(FinderBlockClassifier.classify(200, emptyMap(), "Please complete the h-captcha to continue") ==
+                FinderBlockReason.CAPTCHA_REQUIRED)
+            check(FinderBlockClassifier.classify(200, emptyMap(), "<div class='h-captcha'></div>") == null)
+            check(FinderBlockClassifier.classify(429, emptyMap(), "slow down") == FinderBlockReason.RATE_LIMITED)
+            check(FinderBlockClassifier.classify(403, emptyMap(), "Forbidden") == FinderBlockReason.ACCESS_DENIED)
+        }
         "configured-addon" -> {
             val pages = addonFixture("$ADDON/config/secret")
             pages.remove("$ADDON/")
@@ -98,6 +126,15 @@ fun runVerifierScenario(name: String): Boolean = runBlocking {
                 "a stream URL that is forbidden must not be accepted: $result"
             }
         }
+        "blocked-addon-catalog" -> {
+            val pages = addonFixture()
+            val catalog = "$ADDON/catalog/movie/featured.json"
+            pages[catalog] = Fetch(403, "text/html", "Access denied", catalog)
+            val result = verifier(pages).verify(Candidate("$ADDON/", Source.GITHUB))
+            check(result is Verdict.Reject && result.outcome == Outcome.BLOCKED &&
+                result.detail == "catalog:access_denied"
+            ) { "a blocked add-on endpoint should be reported and stop the probe loop: $result" }
+        }
         "fake-video-type" -> {
             val pages = addonFixture()
             val media = "https://media.example/movie.m3u8"
@@ -124,6 +161,88 @@ fun runVerifierScenario(name: String): Boolean = runBlocking {
             )
             val result = verifier(pages).verify(Candidate("$SITE/", Source.LISTICLE))
             check(result is Verdict.PassSite) { "catalogue with a real detail-page embed is a SITE, not an addon: $result" }
+        }
+        "spa-render-fallback" -> {
+            val shell = """<html><body><div id="root"></div><script src="/assets/app.js"></script></body></html>"""
+            val pages = mapOf("$SITE/" to htmlPage("$SITE/", shell))
+            var renders = 0
+            val checker = Verifier(
+                blocklist = emptySet(),
+                render = { url, _ ->
+                    renders++
+                    check(url == "$SITE/") { "renderer received the wrong URL: $url" }
+                    htmlCatalogue()
+                },
+                fetch = { url, _ -> pages[url] }
+            )
+            val result = checker.verify(Candidate("$SITE/", Source.LISTICLE))
+            check(result is Verdict.PassSite && renders == 1) {
+                "the existing renderer should turn a detected SPA shell into normal verification evidence: $result renders=$renders"
+            }
+        }
+        "server-rendered-skips-browser" -> {
+            val pages = mapOf("$SITE/" to htmlPage("$SITE/", htmlCatalogue()))
+            var renders = 0
+            val checker = Verifier(
+                blocklist = emptySet(),
+                render = { _, _ -> renders++; null },
+                fetch = { url, _ -> pages[url] }
+            )
+            val result = checker.verify(Candidate("$SITE/", Source.LISTICLE))
+            check(result is Verdict.PassSite && renders == 0) {
+                "ordinary HTML must stay on direct HTTP: $result renders=$renders"
+            }
+        }
+        "challenge-header-blocked" -> {
+            val page = Fetch(
+                403, "text/html", "", "$SITE/",
+                headers = mapOf("Cf-Mitigated" to "challenge")
+            )
+            val result = verifier(mapOf("$SITE/" to page)).verify(Candidate("$SITE/", Source.LISTICLE))
+            check(result is Verdict.Reject && result.outcome == Outcome.BLOCKED &&
+                result.detail == "candidate:browser_challenge"
+            ) { "header-only challenge must be reported as blocked: $result" }
+        }
+        "blocked-candidate-cooldown" -> {
+            var calls = 0
+            val checker = Verifier(emptySet(), fetch = { url, _ ->
+                calls++
+                Fetch(403, "text/html", "Forbidden", url)
+            })
+            val first = checker.verify(Candidate("$SITE/", Source.LISTICLE))
+            val second = checker.verify(Candidate("$SITE/", Source.LISTICLE))
+            check(first is Verdict.Reject && first.outcome == Outcome.BLOCKED)
+            check(second is Verdict.Reject && second.detail == "access-cooldown" && calls == 1) {
+                "a blocked host must be parked without a second request: $second calls=$calls"
+            }
+        }
+        "challenge-200-blocked" -> {
+            val challenge = """<html><body><div class="h-captcha">Please complete the h-captcha to continue</div></body></html>"""
+            val pages = mapOf("$SITE/" to htmlPage("$SITE/", challenge))
+            var renders = 0
+            val checker = Verifier(
+                blocklist = emptySet(),
+                render = { _, _ -> renders++; htmlCatalogue() },
+                fetch = { url, _ -> pages[url] }
+            )
+            val result = checker.verify(Candidate("$SITE/", Source.LISTICLE))
+            check(result is Verdict.Reject && result.outcome == Outcome.BLOCKED && renders == 0) {
+                "a 200 human-verification page must be parked before browser fallback: $result renders=$renders"
+            }
+        }
+        "rendered-challenge-blocked" -> {
+            val shell = """<html><body><div id="root"></div><script src="/assets/app.js"></script></body></html>"""
+            val challenge = """<html><body><div class="h-captcha">Please complete the h-captcha to continue</div></body></html>"""
+            val pages = mapOf("$SITE/" to htmlPage("$SITE/", shell))
+            val checker = Verifier(
+                blocklist = emptySet(),
+                render = { _, _ -> challenge },
+                fetch = { url, _ -> pages[url] }
+            )
+            val result = checker.verify(Candidate("$SITE/", Source.LISTICLE))
+            check(result is Verdict.Reject && result.outcome == Outcome.BLOCKED) {
+                "the rendered result must be reclassified, not accepted as a page: $result"
+            }
         }
         "site-pagination" -> {
             val home = htmlCatalogue() + """<a rel="next" href="/browse?page=2">Next</a>"""

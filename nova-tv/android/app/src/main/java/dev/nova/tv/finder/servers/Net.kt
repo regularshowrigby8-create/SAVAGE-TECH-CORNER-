@@ -90,7 +90,10 @@ object Net {
                             body = bytes.toString(Charsets.UTF_8),
                             finalUrl = reply.request.url.toString(),
                             location = reply.header("Location"),
-                            preview = bytes
+                            preview = bytes,
+                            headers = listOf("cf-mitigated", "retry-after")
+                                .mapNotNull { name -> reply.header(name)?.let { name to it } }
+                                .toMap()
                         )
                     }
                     if (continuation.isActive) continuation.resume(result)

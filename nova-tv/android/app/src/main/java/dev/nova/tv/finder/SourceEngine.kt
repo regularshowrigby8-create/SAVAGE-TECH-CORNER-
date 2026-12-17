@@ -411,6 +411,17 @@ class SourceEngine(
 
     fun report(kind: FinderKind): FinderReport? = discovered[kind]?.second
 
+    /**
+     * Title resolution has five explicit stages:
+     * 1. `TitleRequestFactory` locks the clicked id/type/name and normalizes an episode.
+     * 2. Fan out only to enabled addon, website, title, and user-saved source lanes.
+     * 3. Ask each source for that exact type/id; discard unsafe or malformed URLs.
+     * 4. Probe and rank responses as they arrive (transport health, not decoder proof).
+     * 5. Emit progressive snapshots, then one final snapshot for the player/UI.
+     *
+     * Stages 2–4 overlap for responsiveness; this is a contract map, not a claim
+     * that every remote source is reachable or every returned stream will decode.
+     */
     fun resolve(request: TitleRequest): Flow<SourceSnapshot> = channelFlow {
         val state = EngineState(request)
         val last = library.lastSource(request.meta.id)
@@ -535,9 +546,9 @@ class SourceEngine(
                 async {
                     gate.withPermit {
                         val hit = verifier.verify(listOf(candidate), request.type, request.streamId).firstOrNull()
-                        this@SourceEngine.pool?.noteResult(candidate.baseUrl, hit != null)
-                        if (hit != null) {
-                            state.add(hit.streams.filter { it.isPlayable })
+                        val titleMatch = hit?.let { state.add(it.streams) } == true
+                        this@SourceEngine.pool?.noteResult(candidate.baseUrl, titleMatch)
+                        if (titleMatch) {
                             if (state.reserveInstall()) {
                                 repo.add(candidate.baseUrl).onSuccess { state.noteInstalled(it.name) }
                             }
@@ -601,12 +612,14 @@ class SourceEngine(
         /** URL -> DNS resolution latency, measured before probing. */
         private val pings = HashMap<String, Long>()
 
-        fun add(found: List<Stream>) = synchronized(lock) {
+        /** Add playable, title-matched streams and report whether this source was a real hit. */
+        fun add(found: List<Stream>): Boolean = synchronized(lock) {
+            var matched = false
             for (s in found) {
                 val url = s.url?.trim() ?: continue
-                if (!s.isPlayable) continue
+                if (url.isEmpty() || !s.isPlayable) continue
                 // A source that answers with a different film is worse than no
-                // source: it looks like a hit and plays the wrong thing.
+                // source: it must not be marked working or auto-installed.
                 if (!FinderRules.streamMatchesTitle(
                         s,
                         request.meta.name,
@@ -615,8 +628,10 @@ class SourceEngine(
                         request.episode
                     )
                 ) continue
+                matched = true
                 streams.putIfAbsent(url + "|" + s.requestHeaders.hashCode(), s)
             }
+            matched
         }
 
         fun noteInstalled(name: String) = synchronized(lock) { installed += name }
