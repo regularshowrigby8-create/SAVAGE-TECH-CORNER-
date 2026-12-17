@@ -29,6 +29,8 @@ import dev.nova.tv.finder.SourceFinder
 import dev.nova.tv.finder.StremioFinder
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.player.StreamProbe
+import dev.nova.finder.server.ServerFinder as SeedlessServerFinder
+import dev.nova.finder.addon.AddonFinder as SeedlessAddonFinder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -91,6 +93,10 @@ class NovaApplication : Application(), ImageLoaderFactory {
     /** Precision-governed discovery: the existing WebView is only a JS-shell fallback. */
     val serverDiscovery: ServerFinder by lazy { ServerFinder(this, finderBrowser) }
     val addonFinderHttp by lazy { AddonFinder.http(http.okHttp) }
+
+    /** Seedless lanes; each owns its storage and can run independently. */
+    val seedlessServerFinder: SeedlessServerFinder by lazy { SeedlessServerFinder(this) }
+    val seedlessAddonFinder: SeedlessAddonFinder by lazy { SeedlessAddonFinder(this) }
 
     private fun fileStore(name: String): PoolStore {
         val file = java.io.File(filesDir, name)
