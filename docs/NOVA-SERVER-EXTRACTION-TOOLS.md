@@ -380,3 +380,83 @@ extraction chain is therefore generic-first; site-specific protocols
 Re-targeting: drop a watch URL into
 `tools/server-extraction-test/target_watch_url.txt` and push (removed
 after use; blank/absent = bingebox24 auto-discovery).
+
+## 12. Debug audit — wiring, false greens, silent failures (2026-12-22)
+
+Scope: everything changed this session (Kotlin app, Python harness, CI).
+Commits `764cc30` (harness), `9f50f12` (extraction logging), `bded605`
+(player/engine fixes), `40f7e86` (workflow). Validation run
+**51143282286**: success, 21 embeds, **12 extracted, 12/12 playable**,
+0 ANSI escapes. (Run 51140741498's 8 was keepfast/vidnest visit
+flakiness — both returned this run; not a regression.)
+
+### Real bugs fixed
+
+1. **`NovaPlayer.appendSources` tried-index shift.** Website servers are
+   inserted at `index+1`, shifting every later source — but
+   `Session.tried` stores integer indices and was not remapped. A fresh,
+   never-tried server could land on a tried index and be skipped forever
+   by `nextFailoverIndex`; the identity-exclusion set also pointed at the
+   wrong streams. Fix: remap `tried` entries `> index` by `+inserted`.
+   (`downshifted`/`recoveredOnce` are URL-keyed, unaffected.)
+2. **Snapshot cap could evict every addon.** `working.take(24)`: with
+   >24 probe-ok servers the player's failover queue contained no addon
+   fallback — and probe-ok ≠ player-ok (an encrypted playlist answers
+   the probe but dies in ExoPlayer). Fix: `SourceEngine.shownStreams()`
+   keeps the best 2 secondaries reachable behind a full server tier
+   (`MAX_FALLBACK_TAIL`), +3 unit tests.
+3. **Null-unsafe probe urls.** `Stream.url` is `String?`; the probe
+   filter and snapshot working-filter now guard null/blank explicitly.
+
+### False greens removed (harness / CI)
+
+4. **ANSI-polluted URLs counted as servers.** `run_cmd` returned raw
+   tool output; streamvid colours produced a phantom server
+   (`…index.m3u8?cdn=s4\x1b[0m`, playable=False) inside the old
+   "12 extracted". Escapes are now stripped at capture (0 ESC in
+   reports since).
+5. **Stale-artifact resurrection.** Publish-back commits
+   `artifacts/live/` every run, so a crash before write could re-publish
+   the previous run's report under a new run id. `phase_fetch` now
+   deletes known outputs at run start.
+6. **Polling attribution** now keys on host+path (ts-variant URLs match
+   the clean `dataLink`); exact-URL matching missed attributions.
+7. **Workflow masked crashes.** The extract step's `continue-on-error`
+   turned a crashed extractor chain into a green run. Removed (Report /
+   Publish keep `if: always()`, so partials still publish and the job
+   goes red). Explicit `pipefail` on every `tee` pipeline (fetch /
+   extract / MoonGetter / report) so python/gradle failures can't hide
+   behind tee's exit 0 — the MoonGetter retry loop now actually sees
+   gradle's exit code. `continue-on-error` kept only where failure is
+   normal operation: the Maven diagnostic probes and MoonGetter
+   (upstream `no_evidence` on unknown domains is expected).
+
+### Silent failures made diagnosable (fail-soft kept, now logged)
+
+8. There was **zero `android.util.Log`** in the finder tree: dispatch
+   failures vanished. `Log.w("NovaFinder", …)` added at provider/host
+   extractor dispatch, the three sniff stages, the sniffer crash catch,
+   `RemoteExtractorBundle.refresh` (silent keep-builtIn), and the
+   VidCloud empty-key path. Intentional fail-soft is unchanged: a dead
+   stage/host must not kill resolution, and routine stage failures
+   (gated pages etc.) stay unlogged to avoid noise — host-level dispatch
+   is the logged boundary.
+
+### Verified OK, no change
+
+Single `WebsiteFinder` construction (`NovaApplication`);
+`StringArrayDeobfuscator` wired into `HosterExtractors.extractFromHtml`;
+`ProviderProtocols.supports` host substrings; `Stream.label` prefers
+`sourceName` (pasted host labels verified); pasted streams carry no
+`website:` bingeGroup by design (paste playback bypasses SourceEngine
+tiering — harmless); `probe()` runs in-loop and at end (next-10 each
+call); snapshot's working-empty fallback to the tiered list is the
+intended pre-probe behaviour; no TODO/stub markers in touched Kotlin.
+
+### Still pending (unchanged by this audit)
+
+First Android build/compile check (no SDK in sandbox — all Kotlin,
+audit fixes included, is compile-unverified; committed APKs predate
+everything); AniSuge on-device playback (CI ASN-blocked); Re:ANIME
+FlixCloud WASM-KDF extractor (encrypted HLS, §11).
+
