@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm") version "2.4.0"
+    kotlin("jvm") version "2.2.21"
     application
 }
 
@@ -25,4 +25,13 @@ application {
 
 kotlin {
     jvmToolchain(17)
+}
+
+// MoonGetter 2.0.0-beta02 artifacts carry Kotlin metadata 2.4.0 while the
+// 2.4.0 Gradle plugin is not resolvable; skip the metadata version check
+// (the APIs used here are stable across the two versions).
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions {
+        freeCompilerArgs.add("-Xskip-metadata-version-check")
+    }
 }

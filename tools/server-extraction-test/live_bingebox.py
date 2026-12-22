@@ -259,7 +259,9 @@ def run_cmd(argv, timeout=90):
 def playwright_sniff(watch_url):
     from playwright.sync_api import sync_playwright
     media = []
+    interesting = []
     labels = []
+    clickables = []
     errors = []
     iframes = []
     title = ""
@@ -279,6 +281,10 @@ def playwright_sniff(watch_url):
         def on_request(req):
             if MEDIA_REQ_RE.search(req.url):
                 media.append(req.url)
+            parsed = urlparse(req.url)
+            if parsed.netloc == urlparse(watch_url).netloc and re.search(
+                    r"api|server|source|stream|play|embed", parsed.path, re.I):
+                interesting.append("%s %s" % (req.method, req.url[:220]))
 
         def on_failed(req):
             errors.append("REQFAIL %s %s %s" % (req.method, req.url[:160], req.failure))
@@ -292,20 +298,26 @@ def playwright_sniff(watch_url):
         page.on("console", on_console)
         page.goto(watch_url, wait_until="domcontentloaded", timeout=60000)
 
-        # The watch page sits behind a JS proof-of-work "Quick check" gate.
-        # Poll: click whatever play/verify/server controls exist, stop when
-        # media flows or an embed iframe/video has had time to load.
+        click_script = (
+            "() => {"
+            " const click = el => { try { el.click(); } catch(e) {} };"
+            " // dismiss adblock / promo overlays first"
+            " document.querySelectorAll('.sn-no,.tg-mlater,.btn-close,[aria-label=Close]').forEach(click);"
+            " document.querySelectorAll('button,a,[role=button]').forEach(b => {"
+            "   const t = ((b.innerText || b.title || '') + '').toLowerCase();"
+            "   if (/not now|later|close|got it|dismiss/.test(t)) click(b); });"
+            " // the player affordance on BingeBox watch pages"
+            " document.querySelectorAll('.player-main.playable,.movie-player,.player-bg,[class*=playable]').forEach(click);"
+            " document.querySelectorAll('.fa-circle-play').forEach(i => { const p = i.closest('button,a,div'); if (p) click(p); });"
+            " const v = document.querySelector('video'); if (v) { v.muted = true; v.play().catch(() => {}); }"
+            " window.scrollTo(0, Math.floor(document.body.scrollHeight / 2));"
+            " }")
+
         iframe_seen_at = None
-        for i in range(18):
+        for i in range(24):
             page.wait_for_timeout(5000)
             try:
-                page.evaluate(
-                    "() => { const v = document.querySelector('video'); "
-                    "if (v) { v.muted = true; v.play().catch(() => {}); } "
-                    "document.querySelectorAll('button,a,[role=button],iframe').forEach(b => { "
-                    "const t = ((b.innerText || b.title || '') + '').toLowerCase(); "
-                    "if (/play|server|watch|verify|check|continue|start/.test(t)) { try { b.click(); } catch(e) {} } }); "
-                    "window.scrollTo(0, Math.floor(document.body.scrollHeight / 3)); }")
+                page.evaluate(click_script)
             except Exception:
                 pass
             try:
@@ -330,6 +342,13 @@ def playwright_sniff(watch_url):
         except Exception:
             labels = []
         try:
+            clickables = page.evaluate(
+                "() => Array.from(document.querySelectorAll('button,a,[role=button]'))"
+                ".map(e => (e.innerText || e.getAttribute('aria-label') || '').trim())"
+                ".filter(t => t && t.length < 80).slice(0, 100)")
+        except Exception:
+            clickables = []
+        try:
             iframes = page.evaluate(
                 "() => Array.from(document.querySelectorAll('iframe')).map(f => f.src).filter(Boolean)")
         except Exception:
@@ -346,7 +365,9 @@ def playwright_sniff(watch_url):
         final_url = page.url
         browser.close()
     return {"media_requests": sorted(set(media)),
+            "interesting_requests": interesting[:60],
             "labels": [str(x).strip()[:200] for x in labels if str(x).strip()],
+            "clickables": [str(x).strip()[:120] for x in clickables if str(x).strip()],
             "iframes": iframes,
             "title": title,
             "final_url": final_url,
@@ -505,6 +526,11 @@ def phase_report(args):
                 for ln in sample.splitlines()[:25]:
                     lines.append("  " + ln[:160])
                 lines.append("  ```")
+            for u in entry.get("interesting_requests", [])[:25]:
+                lines.append("- api-ish request: `%s`" % u[:220])
+            cl = entry.get("clickables", [])
+            if cl:
+                lines.append("- clickable texts (%d): %s" % (len(cl), "; ".join(sorted(set(cl))[:40])))
             for err in entry.get("errors", [])[:10]:
                 lines.append("- page error: `%s`" % err[:240])
             if entry.get("error"):
