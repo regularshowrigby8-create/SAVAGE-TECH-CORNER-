@@ -2448,3 +2448,145 @@ vixsrc; Action; Action & Adventure; Adventure; All countries →; All genres →
   ERROR: Unsupported URL: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq
   ```
 
+/home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-
+-rw-r--r-- 1 runner runner 40466 Dec 22 16:25 tools/server-extraction-test/live_bingebox.py
+home: https://bingebox24.org/ 200 71086 bytes
+watch candidates: [('https://bingebox24.org/watch/movie-the-odyssey-18ts23wq', 65), ('https://bingebox24.org/watch/movie-project-hail-mary-1w8okccl', 65), ('https://bingebox24.org/watch/movie-dune-part-three-2ysl99rc', 65), ('https://bingebox24.org/watch/movie-avengers-doomsday-3gky6voq', 65), ('https://bingebox24.org/watch/tv-tulsa-king-hiwgqvn4', 45)]
+watch_url from target file: https://anisuge.tv/anime/one-piece-odmau/ep-1
+watch: https://anisuge.tv/anime/one-piece-odmau/ep-1 200 81583 bytes
+fetch done: embeds=0 direct_servers=0
+--- after fetch ---
+total 612
+drwxr-xr-x 2 runner runner   4096 Dec 22 16:25 .
+drwxr-xr-x 8 runner runner   4096 Dec 22 16:25 ..
+-rw-r--r-- 1 runner runner      0 Dec 22 16:25 embeds.txt
+-rw-r--r-- 1 runner runner 166987 Dec 22 16:25 harness-output.txt
+-rw-r--r-- 1 runner runner  71208 Dec 22 16:25 home.html
+-rw-r--r-- 1 runner runner   7356 Dec 22 16:25 maven-artifacts.txt
+-rw-r--r-- 1 runner runner   1709 Dec 22 16:25 maven-jar-probe.txt
+-rw-r--r-- 1 runner runner   1565 Dec 22 16:25 moongetter-results.json
+-rw-r--r-- 1 runner runner   2447 Dec 22 16:25 moonggetter-gradle.log
+-rw-r--r-- 1 runner runner  34922 Dec 22 16:25 report.md
+-rw-r--r-- 1 runner runner  76730 Dec 22 16:25 results.json
+-rw-r--r-- 1 runner runner   1267 Dec 22 16:25 results_fetch.json
+-rw-r--r-- 1 runner runner  81597 Dec 22 16:25 watch.html
+-rw-r--r-- 1 runner runner 155018 Dec 22 16:25 watch_postjs.html
+yt-dlp https://anisuge.tv/anime/one-piece-odmau/ep-1 rc= 1 urls= 0
+playwright media requests: 0 labels: 40
+post-JS new embeds: 0
+harvested ?x= embeds: 0
+extract done: 0 servers via []
+# BingeBox24 live extraction report
+
+- Watch page: https://anisuge.tv/anime/one-piece-odmau/ep-1
+- Embed URLs discovered: 0 {}
+- **Servers extracted: 0**
+
+## Servers
+
+No direct media URLs extracted by any method on this run (see per-method detail below).
+
+## Embeds discovered
+
+
+## Per-method detail
+
+### nova_postjs
+
+- direct: []
+- stage2: []
+- tier13: []
+- embeds: []
+
+### playwright
+
+- media requests captured: 0
+- server-picker / play labels seen in DOM:
+  - GENRES / TYPES / UPDATES / ADDED / POPULAR / UPCOMING / ONGOING / COMPLETED / SCHEDULE / RANDOM / EN / JP / Filter / Sign In / Watch / Auto Play / Auto Next / A
+  - Watch / Auto Play / Auto Next / Auto Skip / Light / Add Bookmark / Join Animesuge Anime Telegram  / @animesugetv / The next episode is predicted to arrive on 20
+  - Watch / Auto Play / Auto Next / Auto Skip / Light / Add Bookmark / Join Animesuge Anime Telegram  / @animesugetv / The next episode is predicted to arrive on 20
+  - Auto Play / Auto Next / Auto Skip / Light / Add Bookmark
+  - Auto Play / Auto Next / Auto Skip / Light / Add Bookmark
+  - Auto Play
+  - You are watching Episode 1 / (If the current server doesn't work, please try other servers beside.) /  SUB: / Vidstream-2 / HD-2 / VidPlay /  DUB: / Vidstream-2
+  - You are watching Episode 1 / (If the current server doesn't work, please try other servers beside.)
+  - (If the current server doesn't work, please try other servers beside.)
+  - SUB: / Vidstream-2 / HD-2 / VidPlay /  DUB: / Vidstream-2 / HD-2 / VidPlay /  DL: / Kiwi Sub
+  - SUB: / Vidstream-2 / HD-2 / VidPlay
+  - Vidstream-2 / HD-2 / VidPlay
+  - HD-2
+  - HD-2
+  - HD-2
+  - VidPlay
+  - VidPlay
+  - VidPlay
+  - DUB: / Vidstream-2 / HD-2 / VidPlay
+  - Vidstream-2 / HD-2 / VidPlay
+  - HD-2
+  - HD-2
+  - HD-2
+  - VidPlay
+  - VidPlay
+  - VidPlay
+  - One Piece / TV / PG-13 / HD / 1180 / 1164 / Gold Roger was known as the "Pirate King," the strongest and most infamous being to have sailed the Grand Line. The 
+  - One Piece / TV / PG-13 / HD / 1180 / 1164 / Gold Roger was known as the "Pirate King," the strongest and most infamous being to have sailed the Grand Line. The 
+  - One Piece / TV / PG-13 / HD / 1180 / 1164 / Gold Roger was known as the "Pirate King," the strongest and most infamous being to have sailed the Grand Line. The 
+  - TV / PG-13 / HD / 1180 / 1164
+  - HD
+  - Type: / TV / Premiered: / ? 1999 / Aired: / Oct 20, 1999 to ? / Status: / Currently Airing / MAL: / 8.73 / Duration: / 24 / Episodes: / ? / Studios: / Toei Anim
+  - Producers: / Shueisha , Funimation , Fuji TV , Toei Animation , 4Kids Entertainment , TAP
+  - Shueisha , Funimation , Fuji TV , Toei Animation , 4Kids Entertainment , TAP
+  - 4Kids Entertainment
+  - 4Kids Entertainment
+  - BACK TO TOP / Home / Contact Us /  Copyright © anisuge.tv. All Rights Reserved / © anisuge.tv. All rights reserved. / Disclaimer: This site does not store any f
+  - Copyright © anisuge.tv. All Rights Reserved / © anisuge.tv. All rights reserved. / Disclaimer: This site does not store any files on its server. All contents ar
+  - © anisuge.tv. All rights reserved. / Disclaimer: This site does not store any files on its server. All contents are provided by non-affiliated third parties.
+  - Disclaimer: This site does not store any files on its server. All contents are provided by non-affiliated third parties.
+- page title: One Piece Episode 1 – Watch Anime Online in HD | AnimeSuge | final url: https://anisuge.tv/anime/one-piece-odmau/ep-1
+- api response 200 https://anisuge.tv/api/seasons/1642 body: `{"status":200,"result":false,"message":"","messages":""}`
+- visible text sample:
+  ```
+  GENRES
+  TYPES
+  UPDATES
+  ADDED
+  POPULAR
+  UPCOMING
+  ONGOING
+  COMPLETED
+  SCHEDULE
+  RANDOM
+  EN
+  JP
+  Filter
+  Sign In
+  Watch
+  Auto Play
+  Auto Next
+  Auto Skip
+  Light
+  Add Bookmark
+  Join Animesuge Anime Telegram 
+  @animesugetv
+  The next episode is predicted to arrive on 2027/01/03 02:16 PM GMT (
+  11 days, 21 hours, 48 minutes, 2 seconds
+  )
+  ```
+- api-ish request: `GET https://anisuge.tv/api/seasons/1642`
+- api-ish request: `GET https://anisuge.tv/ajax/server/list?servers=cTFsbUc1WkRESy9LdjF0QWw0WHcva1drYWRyMzRSTE5IUFRHSVlLRVkxbmVlUWdzS1BIRFcyekVQNjErNm9WZ044Zk96UnIwbTQ3UXExSVVTWFdKWExjNzJoejl4b2Y1K2JjU3ZQK0NQdlBldGdUN2UvR21pUTk2S29MaWRuNGlE`
+- clickable texts (100): 001-100; 1; 1001-1100; 101-200; 1080p; 1101-1180; 2; 201-300; 301-400; 401-500; 501-600; 601-700; 701-800; 720p; 801-900; 901-1000; @animesugetv; ADDED; Action; Action & Adventure; Adventure; Animation; Avant Garde; Award Winning; Boys Love; CM; COMPLETED; Cars; Comedy; Contribute; Dementia; Demons; Drama; Ecchi; Erotica; Fantasy; Filter; GENRES; Game; Girls Love
+- page error: `REQFAIL GET https://dump.mewcdn.online/ net::ERR_ABORTED`
+
+### moonggetter
+
+
+### streamvid
+
+
+### yt_dlp
+
+- `https://anisuge.tv/anime/one-piece-odmau/ep-1` rc=1 urls=[]
+  ```
+  ERROR: Unsupported URL: https://anisuge.tv/anime/one-piece-odmau/ep-1
+  ```
+

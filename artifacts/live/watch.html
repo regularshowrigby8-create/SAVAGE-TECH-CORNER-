@@ -1,145 +1,1082 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Quick check</title>
-<style>:root{--bg:#1a1a3e;--bg2:#222255;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--fg:#e8e8f0;--mute:#a0a0c0;--acc:#6c5ce7;--acc2:#a29bfe;--ok:#4ade80;--accs:rgba(108,92,231,.35)}
-*{box-sizing:border-box}html,body{height:100%}
-body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);background:radial-gradient(1200px 600px at 50% -10%,var(--bg2),var(--bg) 60%);display:flex;align-items:center;justify-content:center;padding:24px 16px}
-#m{color:var(--mute);font-size:14px}
-#c{display:none;width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45);text-align:center;animation:in .35s ease-out}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.brand{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin:0 0 16px}
-.brand img{max-height:40px;max-width:200px;display:none}.brand .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2))}.brand .ic svg{width:16px;height:16px;fill:#fff}
-.brand #h{font-size:24px;font-weight:800;letter-spacing:-.01em;color:var(--fg)}
-h1{font-size:22px;line-height:1.25;margin:0 0 8px;font-weight:700}
-p{margin:0 0 18px;color:var(--mute);font-size:15px}
-#t{min-height:22px;margin:0 0 14px;color:var(--mute);font-size:14px}
-#bar{display:none;height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:0 0 16px}.pow #bar{display:block}#fill{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .3s}
-button{width:100%;height:50px;border:0;border-radius:12px;font:600 16px/1 inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer;box-shadow:0 10px 24px var(--accs);transition:transform .08s,filter .15s}
-button:hover{filter:brightness(1.08)}button:active{transform:scale(.985)}button:disabled{filter:saturate(.3) brightness(.75);cursor:default;box-shadow:none}
-#rl{display:none;margin-top:10px;height:44px;background:transparent;border:1px solid var(--line);color:var(--mute);box-shadow:none}#rl:hover{color:#fff;filter:none}
-.ft{margin:16px 0 0;font-size:12px;color:var(--mute);opacity:.8}
-.chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}.chips span{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.04)}
-.chips svg{width:12px;height:12px;vertical-align:-1px;margin-right:4px;fill:var(--ok)}
-details{margin:14px 0 0;text-align:left}summary{cursor:pointer;list-style:none;text-align:center;font-size:13px;color:var(--acc2)}summary::-webkit-details-marker{display:none}
-details p{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--mute);background:rgba(255,255,255,.05);border-radius:10px;padding:10px 12px}
-.ok .brand .ic{background:linear-gradient(135deg,#22c55e,#16a34a)}.ok #t{color:var(--ok);font-weight:600}
-@media(min-width:1100px){#c{max-width:500px;padding:36px 34px 26px}h1{font-size:26px}p{font-size:16px}button{height:54px;font-size:17px}}</style>
-<script>(function(){
-  var eh = {"flixember.st":1,"flixfun.st":1,"flixmuffin.st":1,"flixwaffle.st":1,"streambambam.cyou":1,"streambambino.cyou":1,"streambanana.cyou":1,"streambingo.cyou":1,"streambingobop.cyou":1,"streambiscuit.cyou":1,"streambloop.cyou":1,"streambobo.cyou":1,"streambonbon.cyou":1,"streambongozo.cyou":1,"streamboop.cyou":1,"streamboppo.cyou":1,"streambubbles.cyou":1,"streambubu.cyou":1,"streamburrito.cyou":1,"streamcheeky.cyou":1,"streamchubby.cyou":1,"streamchurro.cyou":1,"streamcoconut.cyou":1,"streamdingdong.cyou":1,"streamdizzy.cyou":1,"streamdoodle.cyou":1,"streamducky.cyou":1,"streamdude.cyou":1,"streamdumpling.cyou":1,"streamgiggle.cyou":1,"streamgizmo.cyou":1,"streamgoblin.cyou":1,"streamgoofy.cyou":1,"streamjuju.cyou":1,"streamketchup.cyou":1,"streamkiki.cyou":1,"streammuffin.cyou":1,"streammunch.cyou":1,"streammuppet.cyou":1,"streamnibbles.cyou":1,"streamnono.cyou":1,"streamnoodle.cyou":1,"streamnugget.cyou":1,"streampickle.cyou":1,"streampipo.cyou":1,"streampompom.cyou":1,"streampudding.cyou":1,"streampuff.cyou":1,"streampunky.cyou":1,"streamsnappy.cyou":1,"streamsquid.cyou":1,"streamtater.cyou":1,"streamtonton.cyou":1,"streamtutu.cyou":1,"streamwaffle.cyou":1,"streamwawa.cyou":1,"streamwiggle.cyou":1,"streamwobble.cyou":1,"streamyoyo.cyou":1,"streamzippy.cyou":1,"streamzuzu.cyou":1};
-  var lh = {};
-  var la = 1;
-  var THEMES = {"123movie.sx":["#05AB4A","/assets/brands/123movies/logo.png","123Movies"],"actvid.sx":["#ee4200","/assets/brands/actvid/logo.png","Actvid"],"afdah.cx":["#1985df","/assets/brands/afdah/logo.png","Afdah"],"andyday.sx":["#FFE400","/assets/brands/andyday/logo.png","Andyday"],"arc018.cx":["#FFE400","/assets/brands/arc018/logo.png","Arc018"],"bflix.vg":["#8ec641","/assets/brands/bflix/logo.png","Bflix"],"cineb.sx":["#8ec641","/assets/brands/cineb/logo.png","Cineb"],"cineby.vg":["#dc2626","/assets/brands/cineby/logo.png","Cineby"],"cinego.gd":["#0feffd","/assets/brands/cinego/logo.png","Cinego"],"dopebox.sx":["#FDAA0D","/assets/brands/dopebox/logo.png","DopeBox"],"ev01.ws":["#d41f1c","/assets/brands/ev01/logo.png","Ev01"],"f2movies.sx":["#e4ff00","/assets/brands/f2movies/logo.png","F2movies"],"fbox.gd":["#fcc409","/assets/brands/fbox/logo.png","Fbox"],"flixarena.cyou":["#d87b59","/assets/brands/flixarena/logo.png","FlixArena"],"flixbeam.cyou":["#40dd76","/assets/brands/flixbeam/logo.png","FlixBeam"],"flixblast.cyou":["#9083e1","/assets/brands/flixblast/logo.png","FlixBlast"],"flixbox.cyou":["#e3d462","/assets/brands/flixbox/logo.png","FlixBox"],"flixbuzz.cyou":["#62e3ad","/assets/brands/flixbuzz/logo.png","FlixBuzz"],"flixcentral.cyou":["#7c89e8","/assets/brands/flixcentral/logo.png","FlixCentral"],"flixcinema.cyou":["#7cbfe8","/assets/brands/flixcinema/logo.png","FlixCinema"],"flixcity.st":["#40ddaa","/assets/brands/flixcity-st/logo.png","FlixCity"],"flixclub.cyou":["#62e369","/assets/brands/flixclub/logo.png","FlixClub"],"flixdash.cyou":["#e051ae","/assets/brands/flixdash/logo.png","FlixDash"],"flixdrop.cyou":["#51c3e0","/assets/brands/flixdrop/logo.png","FlixDrop"],"flixecho.cyou":["#ddb440","/assets/brands/flixecho/logo.png","FlixEcho"],"flixfever.cyou":["#37e6c1","/assets/brands/flixfever/logo.png","FlixFever"],"flixflash.cyou":["#dc6a9f","/assets/brands/flixflash/logo.png","FlixFlash"],"flixflick.cyou":["#62dce3","/assets/brands/flixflick/logo.png","FlixFlick"],"flixflip.cyou":["#5bead9","/assets/brands/flixflip/logo.png","FlixFlip"],"flixflow.cyou":["#aed859","/assets/brands/flixflow/logo.png","FlixFlow"],"flixframe.cyou":["#49e8e1","/assets/brands/flixframe/logo.png","FlixFrame"],"flixfusion.cyou":["#dc7d6a","/assets/brands/flixfusion/logo.png","FlixFusion"],"flixgalaxy.cyou":["#51c1e0","/assets/brands/flixgalaxy/logo.png","FlixGalaxy"],"flixglow.cyou":["#d4498e","/assets/brands/flixglow/logo.png","FlixGlow"],"flixhaven.cyou":["#76b8ee","/assets/brands/flixhaven/logo.png","FlixHaven"],"flixhq.gd":["#79c142","/assets/brands/flixhq/logo.png","FlixHQ"],"flixhub.cyou":["#a772de","/assets/brands/flixhub/logo.png","FlixHub"],"flixjoy.cyou":["#e051ce","/assets/brands/flixjoy/logo.png","FlixJoy"],"flixjump.cyou":["#b193e5","/assets/brands/flixjump/logo.png","FlixJump"],"flixland.cyou":["#d38eeb","/assets/brands/flixland/logo.png","FlixLand"],"flixloop.cyou":["#76b2ee","/assets/brands/flixloop/logo.png","FlixLoop"],"flixlounge.cyou":["#d89959","/assets/brands/flixlounge/logo.png","FlixLounge"],"flixmagic.cyou":["#b293e5","/assets/brands/flixmagic/logo.png","FlixMagic"],"flixmania.cyou":["#ea905b","/assets/brands/flixmania/logo.png","FlixMania"],"flixmax.cyou":["#6ad859","/assets/brands/flixmax/logo.png","FlixMax"],"flixmotion.cyou":["#dc6a88","/assets/brands/flixmotion/logo.png","FlixMotion"],"flixmovie.cc":["#64a2eb","/assets/brands/flixmovie-cc/logo.png","FlixMovie"],"flixmovie.st":["#64a2eb","/assets/brands/flixmovie-st/logo.png","FlixMovie"],"flixnest.cyou":["#e637c7","/assets/brands/flixnest/logo.png","FlixNest"],"flixnova.cyou":["#37e63d","/assets/brands/flixnova/logo.png","FlixNova"],"flixnow.cyou":["#ba83e1","/assets/brands/flixnow/logo.png","FlixNow"],"flixorbit.cyou":["#87e362","/assets/brands/flixorbit/logo.png","FlixOrbit"],"flixparadise.cyou":["#88a8f0","/assets/brands/flixparadise/logo.png","FlixParadise"],"flixpeak.cyou":["#62e3da","/assets/brands/flixpeak/logo.png","FlixPeak"],"flixpixel.cyou":["#cc40dd","/assets/brands/flixpixel/logo.png","FlixPixel"],"flixplanet.cyou":["#6adc9b","/assets/brands/flixplanet/logo.png","FlixPlanet"],"flixplay.cyou":["#b7e051","/assets/brands/flixplay/logo.png","FlixPlay"],"flixplus.st":["#716ded","/assets/brands/flixplus-st/logo.png","FlixPlus"],"flixpop.cyou":["#cde637","/assets/brands/flixpop/logo.png","FlixPop"],"flixpoppy.st":["#e63837","/assets/brands/flixpoppy/logo.png","FlixPoppy"],"flixprime.cyou":["#dc6ac2","/assets/brands/flixprime/logo.png","FlixPrime"],"flixpulse.cyou":["#ddc840","/assets/brands/flixpulse/logo.png","FlixPulse"],"flixquest.cyou":["#6476eb","/assets/brands/flixquest/logo.png","FlixQuest"],"flixreel.cyou":["#e08e51","/assets/brands/flixreel/logo.png","FlixReel"],"flixrocket.cyou":["#a9e051","/assets/brands/flixrocket/logo.png","FlixRocket"],"flixrush.cyou":["#d45249","/assets/brands/flixrush/logo.png","FlixRush"],"flixscene.cyou":["#c8d859","/assets/brands/flixscene/logo.png","FlixScene"],"flixscreen.cyou":["#8be849","/assets/brands/flixscreen/logo.png","FlixScreen"],"flixseries.cyou":["#ea5baa","/assets/brands/flixseries/logo.png","FlixSeries"],"flixshow.cyou":["#dc6ad8","/assets/brands/flixshow/logo.png","FlixShow"],"flixsnap.cyou":["#6485eb","/assets/brands/flixsnap/logo.png","FlixSnap"],"flixspark.cyou":["#5fe637","/assets/brands/flixspark/logo.png","FlixSpark"],"flixspot.cyou":["#5beaa3","/assets/brands/flixspot/logo.png","FlixSpot"],"flixstar.cyou":["#796be4","/assets/brands/flixstar/logo.png","FlixStar"],"flixstorm.cyou":["#dc6a94","/assets/brands/flixstorm/logo.png","FlixStorm"],"flixstream.cyou":["#9e83e1","/assets/brands/flixstream/logo.png","FlixStream"],"flixtaffy.st":["#e05251","/assets/brands/flixtaffy-st/logo.png","FlixTaffy"],"flixtorz.sx":["#FCDE18","/assets/brands/flixtor/logo.png","Flixtor"],"flixtune.cyou":["#8ce637","/assets/brands/flixtune/logo.png","FlixTune"],"flixvault.cyou":["#de4865","/assets/brands/flixvault/logo.png","FlixVault"],"flixverse.cyou":["#e0b751","/assets/brands/flixverse/logo.png","FlixVerse"],"flixvibe.cyou":["#49e864","/assets/brands/flixvibe/logo.png","FlixVibe"],"flixview.cyou":["#d8d859","/assets/brands/flixview/logo.png","FlixView"],"flixvision.st":["#e3ad62","/assets/brands/flixvision-st/logo.png","FlixVision"],"flixwatch.cyou":["#e63837","/assets/brands/flixwatch/logo.png","FlixWatch"],"flixwave.cyou":["#cd88f0","/assets/brands/flixwave/logo.png","FlixWave"],"flixworld.cyou":["#d976ee","/assets/brands/flixworld/logo.png","FlixWorld"],"flixzone.cyou":["#e05161","/assets/brands/flixzone/logo.png","FlixZone"],"flixzoom.cyou":["#77dc6a","/assets/brands/flixzoom/logo.png","FlixZoom"],"fmovie.sx":["#12D2E4","/assets/brands/fmovies/logo.png","Fmovies"],"gomovies.gd":["#33BEEF","/assets/brands/gomovies/logo.png","GoMovies"],"hdobox.cx":["#E55325","/assets/brands/hdobox/logo.webp","HDOBox"],"hdtoday.sx":["#FFB305","/assets/brands/hdtoday/logo.png","HDToday"],"himovies.vg":["#ffe400","/assets/brands/himovies/logo.png","Himovies"],"hurawatch.gd":["#68A838","/assets/brands/hurawatch/logo.png","HuraWatch"],"lekuluent.to":["#FFD700","/assets/brands/lekuluent/logo.png","Lekuluent"],"levidia.cx":["#7DD957","/assets/brands/levidia/logo.png","Levidia"],"lookmovie.sx":["#F6B304","/assets/brands/lookmovie/logo.webp","LookMovie"],"losmovies.vg":["#F24920","/assets/brands/losmovies/logo.png","LosMovies"],"m4ufree.gd":["#3dd7fc","/assets/brands/m4ufree/logo.png","M4uFree"],"movies2watch.gs":["#d41f1c","/assets/brands/movies2watch/logo.png","Movies2Watch"],"moviesjoy.sx":["#9B92FF","/assets/brands/moviesjoy/logo.png","Moviesjoy"],"moviesubtitles.click":["#3c7fc7","/assets/uploads/logo.png","MadFlix"],"myflixer.vg":["#3c7fc7","/assets/brands/myflixer/logo.png","Myflixer"],"nunflix.cx":["#3c7fc7","/assets/brands/nunflix/logo.png","Nunflix"],"nyafilmer.gd":["#8BCA31","/assets/brands/nyafilmer/logo.png","NyaFilmer"],"onionplay.sx":["#F6C603","/assets/brands/onionplay/logo.png","OnionPlay"],"primewire.gy":["#2A7EFF","/assets/brands/primewire/logo.png","PrimeWire"],"putlockerz.gd":["#8ec641","/assets/brands/putlocker/logo.png","Putlocker"],"qmovies.sx":["#3BB7F0","/assets/brands/qmovies/logo.png","Qmovies"],"sflix.gd":["#01ACC1","/assets/brands/sflix/logo.png","Sflix"],"soap2days.sx":["#13C7BA","/assets/brands/soap2day/logo.png","Soap2day"],"solarmovies.gd":["#EA8420","/assets/brands/solarmovies/logo.png","SolarMovies"],"swatchseries.cx":["#01A2EC","/assets/brands/swatchseries/logo.png","SwatchSeries"],"theflixer.sx":["#4B3E8C","/assets/brands/theflixer/logo.png","TheFlixer"],"tinyzone.sx":["#d41f1c","/assets/brands/tinyzone/logo.png","TinyZone"],"vumoo.gd":["#C92C00","/assets/brands/vumoo/logo.png","Vumoo"],"watch32.gd":["#559AFF","/assets/brands/watch32/logo.png","Watch32"],"watchseries.gd":["#F3142B","/assets/brands/watchseries/logo.png","WatchSeries"],"yesmovies.gd":["#C91C54","/assets/brands/yesmovies/logo.png","YesMovies"],"zoechip.gd":["#1baf69","/assets/brands/zoechip/logo.png","Zoechip"]};
-  function mix(hex, w){ var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex); if (!m) return "#a29bfe"; var o = "#"; for (var i = 1; i <= 3; i++) { var v = Math.round(parseInt(m[i], 16) * (1 - w) + 255 * w); o += ("0" + v.toString(16)).slice(-2); } return o; }
-  function theme(host){ try { var T = THEMES[host], acc = T ? T[0] : "#6c5ce7", name = T ? T[2] : host.split(".")[0].replace(/^./, function(c){ return c.toUpperCase(); });
-      var r = document.documentElement.style; r.setProperty("--acc", acc); r.setProperty("--acc2", mix(acc, .35));
-      var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(acc); if (m) r.setProperty("--accs", "rgba(" + parseInt(m[1],16) + "," + parseInt(m[2],16) + "," + parseInt(m[3],16) + ",.35)");
-      if (T) { r.setProperty("--bg", "#0f1116"); r.setProperty("--bg2", "#1b1f2a"); }
-      document.getElementById("h").textContent = name; var b = document.getElementById("b"); if (b) b.textContent = "Continue to " + name;
-      if (T && T[1]) { var im = document.getElementById("lg"); im.onload = function(){ im.style.display = "block"; document.getElementById("bi").style.display = "none"; document.getElementById("h").style.display = "none"; }; im.src = T[1]; }
-    } catch (e) {} }
-  var ea = 1;
-  function ck(){ document.cookie = "hv=1; path=/; max-age=86400; SameSite=Lax; Secure"; document.cookie = "hv2=1; path=/; max-age=86400; SameSite=Lax; Secure"; return document.cookie.indexOf("hv2=1") >= 0; }
-  var EP = location.pathname + "?__hvtok=1";
-  function go(){ try { if (/[?&]hv=/.test(location.search)) { var q = location.search.replace(/([?&])hv=[^&]*(&|$)/, function(m, a, b){ return b ? a : ""; }); location.replace(location.pathname + (q === "?" ? "" : q) + location.hash); return; } } catch (e) {} location.reload(); }
-  function pass(){ ck();
-    if (document.cookie.indexOf("hv2=1") >= 0) { location.reload(); }
-    else { var m = document.getElementById("m"); if (m) m.textContent = "Please enable cookies to continue."; } }
-  function px(q){ try { fetch("/__hv/b?" + q, {method:"GET", keepalive:true, credentials:"omit", cache:"no-store"}).catch(function(){}); } catch(e){} }
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>
+    One Piece Episode 1 – Watch Anime Online in HD | AnimeSuge</title>
+<meta charset="utf-8"/><meta http-equiv="content-language" content="en" />
+<meta name="description" content="Watch One Piece Episode 1 online in HD with English sub &amp; dub. Fast streaming and updated episodes on AnimeSuge.">
+<link href='https://anisuge.tv/animesuge/images/favicon.png' type='image/x-icon' rel='icon'/><link href='https://anisuge.tv/animesuge/images/favicon.png' type='image/x-icon' rel='shortcut icon'/><meta property="og:title" content="One Piece Episode 1 – Watch Anime Online in HD | AnimeSuge" />
+<meta property="og:image" content="https://cdn.anipixcdn.co/thumbnail/f899139df5e1059396431415e770c6dd.jpg" />
+<meta name="revisit-after" content="1 days">
+<base href="https://anisuge.tv/">
+<meta property="og:type" content="website" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no"/>
+<link rel="manifest" href="https://anisuge.tv/animesuge/manifest.json">
+<meta property="og:description" content="Watch One Piece Episode 1 online in HD with English sub &amp; dub. Fast streaming and updated episodes on AnimeSuge." />
+<meta name="csrf-token" content="">
+<link rel="canonical" href="https://anisuge.tv/anime/one-piece-odmau/ep-1" />
+<meta name="robots" content="noindex, nofollow">
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "url": "https://anisuge.tv/",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://anisuge.tv/filter?keyword={keyword}",
+      "query-input": "required name=keyword"
+    }
+  }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Pathway+Extreme:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/Swiper/5.4.4/css/swiper.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/line-awesome/1.3.0/line-awesome/css/line-awesome.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/4.0.0/css/tooltipster.bundle.min.css" />
+<link rel="stylesheet" href="https://anisuge.tv/animesuge/css/style.min.css?v=20261005skip"/><meta name="google-site-verification" content="VKI0uCnew-j_T75WF7tnRktBA4X9g9I6j37dVlQVQbI" />
+ <script defer data-domain="animesuge.cz" src="https://statlytic.net/js/script.js"></script>
+<meta name="google-site-verification" content="RJT88qlvJ4_aNuz7QULzIt_PD0Zr8-5V0mibJEf0AS8" /></head>
+
+<body>
+    <div class="wrapper">
+        <header>
+            <div class="container">
+                <div class="unix-head-wrap">
+                    <button id="menu-toggler" class="d-flex align-items-center mr-2 p-0 d-none d-lg-flex d-xl-none">
+                        <i class="las la-bars"></i>
+                    </button>
+                    <div class="logo">
+                                                <a href="/home" id="logo">
+                            <img src='animesuge/images/logo.png' alt='Animesuge' />                        </a>
+                    </div>
+                    <div id="unix-head-menu">
+                        <ul>
+                            <li class="have-sub">
+                                <a href="javascript:;" title="Genres">Genres</a>
+                                <ul class="c3">
+                                                                            <li><a href="/genre/action"
+                                                title="Action">
+                                                Action                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/action-adventure"
+                                                title="Action & Adventure">
+                                                Action & Adventure                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/adventure"
+                                                title="Adventure">
+                                                Adventure                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/animation"
+                                                title="Animation">
+                                                Animation                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/avant-garde"
+                                                title="Avant Garde">
+                                                Avant Garde                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/award-winning"
+                                                title="Award Winning">
+                                                Award Winning                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/boys-love"
+                                                title="Boys Love">
+                                                Boys Love                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/cars"
+                                                title="Cars">
+                                                Cars                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/comedy"
+                                                title="Comedy">
+                                                Comedy                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/dementia"
+                                                title="Dementia">
+                                                Dementia                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/demons"
+                                                title="Demons">
+                                                Demons                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/drama"
+                                                title="Drama">
+                                                Drama                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/ecchi"
+                                                title="Ecchi">
+                                                Ecchi                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/erotica"
+                                                title="Erotica">
+                                                Erotica                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/fantasy"
+                                                title="Fantasy">
+                                                Fantasy                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/game"
+                                                title="Game">
+                                                Game                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/girls-love"
+                                                title="Girls Love">
+                                                Girls Love                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/gourmet"
+                                                title="Gourmet">
+                                                Gourmet                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/harem"
+                                                title="Harem">
+                                                Harem                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/hentai"
+                                                title="Hentai">
+                                                Hentai                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/historical"
+                                                title="Historical">
+                                                Historical                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/horror"
+                                                title="Horror">
+                                                Horror                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/isekai"
+                                                title="Isekai">
+                                                Isekai                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/josei"
+                                                title="Josei">
+                                                Josei                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/kids"
+                                                title="Kids">
+                                                Kids                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/magic"
+                                                title="Magic">
+                                                Magic                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/mahou-shoujo"
+                                                title="Mahou Shoujo">
+                                                Mahou Shoujo                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/martial-arts"
+                                                title="Martial Arts">
+                                                Martial Arts                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/mecha"
+                                                title="Mecha">
+                                                Mecha                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/military"
+                                                title="Military">
+                                                Military                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/music"
+                                                title="Music">
+                                                Music                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/mystery"
+                                                title="Mystery">
+                                                Mystery                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/parody"
+                                                title="Parody">
+                                                Parody                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/police"
+                                                title="Police">
+                                                Police                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/psychological"
+                                                title="Psychological">
+                                                Psychological                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/romance"
+                                                title="Romance">
+                                                Romance                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/samurai"
+                                                title="Samurai">
+                                                Samurai                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/school"
+                                                title="School">
+                                                School                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/sci-fi"
+                                                title="Sci-Fi">
+                                                Sci-Fi                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/sci-fi-fantasy"
+                                                title="Sci-Fi & Fantasy">
+                                                Sci-Fi & Fantasy                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/seinen"
+                                                title="Seinen">
+                                                Seinen                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/shoujo"
+                                                title="Shoujo">
+                                                Shoujo                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/shoujo-ai"
+                                                title="Shoujo Ai">
+                                                Shoujo Ai                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/shounen"
+                                                title="Shounen">
+                                                Shounen                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/shounen-ai"
+                                                title="Shounen Ai">
+                                                Shounen Ai                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/slice-of-life"
+                                                title="Slice of Life">
+                                                Slice of Life                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/space"
+                                                title="Space">
+                                                Space                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/sports"
+                                                title="Sports">
+                                                Sports                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/super-power"
+                                                title="Super Power">
+                                                Super Power                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/supernatural"
+                                                title="Supernatural">
+                                                Supernatural                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/suspense"
+                                                title="Suspense">
+                                                Suspense                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/thriller"
+                                                title="Thriller">
+                                                Thriller                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/unknown"
+                                                title="unknown">
+                                                unknown                                            </a>
+                                        </li>
+                                                                            <li><a href="/genre/vampire"
+                                                title="Vampire">
+                                                Vampire                                            </a>
+                                        </li>
+                                                                    </ul>
+                            </li>
+                            <li class="have-sub">
+                                <a href="javascript:;" title="Types">Types</a>
+                                <ul>
+                                                                            <li><a
+                                                href="/type/cm">
+                                                CM                                            </a></li>
+                                                                            <li><a
+                                                href="/type/movie">
+                                                MOVIE                                            </a></li>
+                                                                            <li><a
+                                                href="/type/music">
+                                                MUSIC                                            </a></li>
+                                                                            <li><a
+                                                href="/type/ona">
+                                                ONA                                            </a></li>
+                                                                            <li><a
+                                                href="/type/ova">
+                                                OVA                                            </a></li>
+                                                                            <li><a
+                                                href="/type/pv">
+                                                PV                                            </a></li>
+                                                                            <li><a
+                                                href="/type/scripted-anime-inspired">
+                                                SCRIPTED (ANIME INSPIRED)                                            </a></li>
+                                                                            <li><a
+                                                href="/type/scripted-artificial-intelligence-a-i">
+                                                SCRIPTED (ARTIFICIAL INTELLIGENCE (A.I.)                                            </a></li>
+                                                                            <li><a
+                                                href="/type/scripted-fight">
+                                                SCRIPTED (FIGHT                                            </a></li>
+                                                                            <li><a
+                                                href="/type/special">
+                                                SPECIAL                                            </a></li>
+                                                                            <li><a
+                                                href="/type/tv">
+                                                TV                                            </a></li>
+                                                                            <li><a
+                                                href="/type/tv-short">
+                                                TV_SHORT                                            </a></li>
+                                                                            <li><a
+                                                href="/type/tv-special">
+                                                TV SPECIAL                                            </a></li>
+                                                                            <li><a
+                                                href="/type/unknown">
+                                                UNKNOWN                                            </a></li>
+                                                                    </ul>
+                            </li>
+                            <li><a href="/latest-updated"
+                                    title="Updates">Updates</a></li>
+                            <li><a href="/new-release" title="Added">Added</a>
+                            </li>
+                            <li><a href="/most-viewed"
+                                    title="Most Viewed">Popular</a></li>
+                            <li><a href="/status/not-yet-aired"
+                                    title="Upcoming">Upcoming</a></li>
+                            <li><a href="/status/currently-airing"
+                                    title="Ongoing">Ongoing</a></li>
+                            <li><a href="/status/finished-airing"
+                                    title="Completed">Completed</a></li>
+                            <li>
+                                <a href="javascript:;" title="Schedule" class="toggle-schedule">Schedule</a>
+                            </li>
+                            <li>
+                                <a href="/random"
+                                    title="Random">Random</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div id="language-switch" class="en">
+                        <span class="en">EN</span> <span class="jp">JP</span>
+                    </div>
+                    <div class="unix-site-search search-wrap">
+                        <button
+                            class="btn unix-head-btn show-search "><i
+                                class="las la-search"></i></button>
+                        <div class="inner">
+                            <form autocomplete="off" action="https://anisuge.tv/filter">
+                                <i class="las la-search"></i> <input type="text" placeholder="Search" name="keyword"> <a
+                                    class="filter-btn btn btn-sm btn-secondary"
+                                    href="https://anisuge.tv/filter">Filter</a>
+                            </form>
+                            <div class="suggestion"></div>
+                        </div>
+                    </div>
+                    <div id="user-box"></div>
+                </div>
+            </div>
+        </header>
+                                    <script>
+/* Capture ?c_id/c_type/ep before main.js history.replaceState strips them (Anikoto-style). */
+(function () {
   try {
-    var host = location.hostname.replace(/^www\./, "");
-    var AUTO = true;   /* 2026-11-21 auto-continue on every dummy (s1 test: card loss 11 % â 2 %) */
-    var gl = "";
-    try { var c = document.createElement("canvas"); var g = c.getContext("webgl") || c.getContext("experimental-webgl");
-          var d = g && g.getExtension("WEBGL_debug_renderer_info"); gl = d ? String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)) : "masked"; } catch (e) { gl = "none"; }
-    /* 2026-11-22 (owner go): VPN / datacenter addresses (class dc, harder puzzle) lost 14 % of real people at the Continue click.
-       They now continue by themselves too, unless the browser draws with a software renderer (screenless Chrome) â those still click. */
-    var soft = /swiftshader|llvmpipe|^ANGLE \(Google,/i.test(gl);
-    var f = { sw: screen.width, sh: screen.height, iw: innerWidth, ih: innerHeight, hc: navigator.hardwareConcurrency || 0,
-              dm: navigator.deviceMemory || 0, lg: (navigator.languages || []).length, pl: navigator.plugins ? navigator.plugins.length : 0,
-              mt: navigator.maxTouchPoints || 0, wd: navigator.webdriver ? 1 : 0, ch: window.chrome ? 1 : 0 };
-    var rf = 0; try { var rr = (document.referrer || "").split("#")[0].replace(/\?.*$/, ""), me = location.href.split("#")[0].replace(/\?.*$/, "");
-      rf = !rr ? 0 : (rr === me ? 1 : (rr.indexOf(location.protocol + "//" + location.host + "/") === 0 ? 2 : 3)); } catch (e) { rf = 9; }
-    var rk = 0;
-    if (f.sw === 1920 && f.sh === 1080 && f.iw === 1280 && f.ih === 720 && f.hc === 8 && f.dm === 8 && f.lg === 1 && f.pl === 5 && f.mt === 0 && /NVIDIA.*RTX/i.test(gl)) rk = 1;
-    else if (f.sw === 1280 && f.sh === 1200 && f.iw === 1280 && f.ih === 1200) rk = 2;
-    else if (f.dm > 8) rk = 3;
-    else if (f.sw === 1440 && f.sh === 900 && f.iw === 1280 && f.ih === 800 && f.hc === 2 && f.dm === 8 && f.lg === 1 && f.pl === 0 && f.mt === 0 && gl === "masked") rk = 4;
-    var q1 = (rk === 1 || rk === 2 || rk === 4) ? 1 : 0;
-    var fp = "f=" + q1 + "&r=" + rk + "&rf=" + rf + "&sw=" + f.sw + "&sh=" + f.sh + "&iw=" + f.iw + "&ih=" + f.ih + "&hc=" + f.hc + "&dm=" + f.dm + "&lg=" + f.lg + "&pl=" + f.pl + "&mt=" + f.mt + "&wd=" + f.wd + "&ch=" + f.ch + "&gl=" + encodeURIComponent(gl.slice(0, 40)) + "&u=" + encodeURIComponent(location.pathname.slice(0, 60));
-    var T0 = Date.now(); px((q1 ? "k=g3&o=challenged&" : "k=g2&") + fp);
-    document.addEventListener("DOMContentLoaded", function(){
-      document.getElementById("m").style.display = "none"; var box = document.getElementById("c"); box.style.display = "block";
-      theme(host);
-      var btn = document.getElementById("b"), txt = document.getElementById("t"), fill = document.getElementById("fill");
-      var rl = document.getElementById("rl"); var rlTimer = 0;
-      rl.onclick = function(){ px("k=g4&o=reload&n=" + tries + "&c=" + cls); location.reload(); };
-      function failed(){ try { btn.textContent = "Try again"; rl.style.display = "block"; } catch (e3) {}
-        if (tries >= 3 && !rlTimer) { txt.textContent = "Still not working â reloading the pageâ¦";
-          rlTimer = setTimeout(function(){ px("k=g4&o=autoreload&n=" + tries + "&c=" + cls); location.reload(); }, 3000); } }
-      var sv = 0, nn = 0, seed = "", bits = 0, cls = "", hard = q1, T1 = Date.now(), TS = 0, cp = !!(window.crypto && crypto.subtle && window.TextEncoder);
-      function sp(){ box.className = "pow"; txt.textContent = "Checking your browserâ¦"; }
-      function ready(why){ btn.disabled = false; txt.textContent = hard ? "All set â click Continue." : "Youâre good to go."; fill.style.width = "100%"; }
-      var as1 = false, retried = 0;
-      function gs(then){ fetch(EP + "&s=1&r=" + (q1 ? rk : 0) + "&z=" + Math.random().toString(36).slice(2), {method: "GET", credentials: "same-origin", cache: "no-store"})
-        .then(function(r){ return r.json(); })
-        .then(function(j){ seed = String(j.seed || ""); bits = +j.bits || 0; cls = String(j.c || ""); TS = Date.now(); if (bits > 14) hard = true; then(true); })
-        .catch(function(){ then(false); }); }
-      if (q1) { ready("q1-click-first"); }
-      else {
-        ck();
-        gs(function(ok){ if (hard) sp(); if (ok && cp && seed && bits > 0) solve(); else ready(ok ? "nopow" : "noseed"); });
-        setTimeout(function(){ if (btn.disabled && !hard) ready("timeout"); }, 8000);
-        setTimeout(function(){ if (btn.disabled) ready("timeout2"); }, 25000);
-      }
-      function solve(){
-        var enc = new TextEncoder(), n = 0, target = Math.pow(2, 32 - bits), expect = Math.pow(2, bits);
-        (function loop(){ var batch = 0; (function step(){
-          if (batch++ >= 1500) { if (hard) fill.style.width = Math.min(96, Math.round(100 * n / expect)) + "%"; setTimeout(loop, 0); return; }
-          n++; crypto.subtle.digest("SHA-256", enc.encode(seed + ":" + n)).then(function(h){ var v = new Uint8Array(h);
-            if ((((v[0] << 24) | (v[1] << 16) | (v[2] << 8) | v[3]) >>> 0) < target) { sv = 1; nn = n;
-              px((q1 ? "k=g3&o=sv&r=" + rk : "k=g4&o=sv") + "&b=" + bits + "&c=" + cls + "&ms=" + (Date.now() - T1) + "&n=" + n);
-              if (as1) submit(); else if (AUTO && !q1 && ((!hard && cls === "res") || (cls === "dc" && !soft)) && ck()) { px("k=g4&o=auto&c=" + cls + "&ms=" + (Date.now() - T0)); submit(); } else ready("sv"); }
-            else step(); }, function(){ ready("err"); });
-        })(); })();
-      }
-      var tries = 0;
-      btn.onclick = function(){ if (btn.disabled) return; btn.disabled = true; txt.textContent = "Verifyingâ¦";
-        if (!ck()) { txt.textContent = "Please enable cookies to continue."; btn.disabled = false; return; }
-        if (q1) { document.cookie = "hvp=" + nn + "; path=/; max-age=86400; SameSite=Lax; Secure"; px("k=g3&o=clicked&r=" + rk + "&ms=" + (Date.now() - T0) + "&n=" + nn + "&s=" + sv); }
-        else px("k=g4&o=clicked&r=0&rf=" + rf + "&ms=" + (Date.now() - T0) + "&s=" + sv + "&c=" + cls);
-        if (q1 && !sv && !seed) { sp(); T1 = Date.now(); as1 = true;
-          gs(function(ok){ if (ok && cp && seed && bits > 0) solve(); else submit(); }); return; }
-        /* 2026-11-02: a seed pre-solved at load is refused once it is older than the server window; if this card has been
-           open for more than 8 minutes, fetch a fresh seed and re-solve (well under a second for ordinary visitors). */
-        if (sv && seed && TS && (Date.now() - TS) > 480000) { sv = 0; seed = ""; nn = 0; sp(); T1 = Date.now(); as1 = true; px("k=g4&o=reseed&c=" + cls + "&age=" + Math.round((Date.now() - TS) / 1000));
-          gs(function(ok){ if (ok && cp && seed && bits > 0) solve(); else submit(); }); return; }
-        submit(); };
-      function submit(){ btn.disabled = true; txt.textContent = "Verifyingâ¦";
-        var q = sv ? "seed=" + encodeURIComponent(seed) + "&n=" + nn : "nc=1";
-        fetch(EP + "&" + q + "&r=" + (q1 ? rk : 0) + "&z=" + Math.random().toString(36).slice(2), {method: "GET", credentials: "same-origin", cache: "no-store"})
-          .then(function(r){ return r.ok ? r.text() : Promise.reject(r.status); })
-          .then(function(t){ if (!/^[0-9a-f]{32}/.test(t)) throw "bad"; px("k=g4&o=tok&ok=1&c=" + cls + "&s=" + sv); try { box.className += " ok"; txt.textContent = "Verified â Openingâ¦"; } catch (e1) {} setTimeout(go, 350); })
-          .catch(function(e){ tries++; px("k=g4&o=tok&ok=0&c=" + cls + "&s=" + sv + "&e=" + encodeURIComponent(String(e).slice(0, 20)) + "&n=" + tries);
-            if (String(e) === "403" && retried < 1) { retried++; hard = true; sv = 0; seed = ""; sp(); txt.textContent = "Almost there â one momentâ¦"; as1 = true;
-              gs(function(ok){ if (ok && cp && seed && bits > 0) solve(); else { txt.textContent = "That didnât work â please click again."; btn.disabled = false; failed(); } }); return; }
-            txt.textContent = tries < 3 ? "That didnât work â please click again." : "Still not working â reloading the pageâ¦";
-            btn.disabled = tries >= 3 && sv; failed(); }); }
-    });
-  } catch (e) {
-    document.addEventListener("DOMContentLoaded", function(){ try { document.getElementById("m").style.display = "none"; document.getElementById("c").style.display = "block";
-      var b2 = document.getElementById("b"); b2.disabled = false; document.getElementById("t").textContent = "Youâre good to go.";
-      b2.onclick = function(){ ck(); fetch(location.pathname + "?__hvtok=1&nc=1&r=" + Math.random(), {credentials: "same-origin", cache: "no-store"}).then(function(r){ return r.text(); }).then(function(t){ if (/^[0-9a-f]{32}/.test(t)) location.reload(); else { var r2 = document.getElementById("rl"); if (r2) { r2.style.display = "block"; r2.onclick = function(){ location.reload(); }; } } }).catch(function(){}); }; } catch (e2) {} }); }
-})();</script></head><body>
-<p id="m">Loadingâ¦</p>
-<div id="c">
-  <div class="brand"><img id="lg" alt=""><span class="ic" id="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span id="h"></span></div>
-  <h1>Just a quick check</h1>
-  <p>We make sure youâre a real person, not a bot. One click and youâre in â nothing to install, nothing to sign up for.</p>
-  <div class="chips"><span><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>No sign-up</span><span><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>Takes a second</span><span><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>Remembered for a day</span></div>
-  <div id="bar"><div id="fill"></div></div>
-  <div id="t">One momentâ¦</div>
-  <button id="b" disabled>Continue</button>
-  <button id="rl" type="button">Reload page</button>
-  <details><summary>Why am I seeing this?</summary><p>Automated bots were opening thousands of pages a minute, which slows the site down for real viewers. This short step keeps them out. It only sets a small cookie that remembers you passed â no personal data is collected.</p></details>
-  <div class="ft">Cookies and JavaScript need to be enabled.</div>
+    if (window.__asCommentDeepLink && window.__asCommentDeepLink.id) return;
+    var u = new URL(location.href);
+    var cid = parseInt(u.searchParams.get('c_id'), 10) || 0;
+    if (cid > 0) {
+      window.__asCommentDeepLink = {
+        id: cid,
+        type: u.searchParams.get('c_type') || '',
+        ep: u.searchParams.get('ep') || ''
+      };
+    }
+  } catch (e) {}
+})();
+</script>
+<main class="">
+    <div class="container watch-wrap" itemprop="mainEntity" itemscope itemtype="https://schema.org/Movie"
+        data-id="1642" data-url="https://anisuge.tv/anime/one-piece-odmau"
+        data-ep-name="1" data-ep-type="">
+        <div class="wrap-main border-top border-secondary pt-5">
+            <aside class="primary-content">
+                <section id="media-box">
+                    <div class="media-wrap">
+                        <div class="media-bg " style="background-image: url('https://image.tmdb.org/t/p/original/a6ptrTUH1c5OdWanjyYtAkOuYD0.jpg')">
+                        </div>
+                        <div class="media-inner">
+                            <div id="player">
+                                <div class="media-btn"> <i class="las la-play"></i>Watch </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="media-controls">
+                        <div class="media-controls-wrap">
+                            <div class="media-control auto-play" data-name="auto_play" data-persist="true"
+                                data-default="0" data-off='<i class="las la-stop"></i> Auto Play'
+                                data-on='<i class="las la-check-square"></i> Auto Play'></div>
+                            <div class="media-control auto-next" data-name="auto_next" data-persist="true"
+                                data-default="0" data-off='<i class="las la-stop"></i> Auto Next'
+                                data-on='<i class="las la-check-square"></i> Auto Next'></div>
+                            <div class="media-control auto-skip" data-name="auto_skip_intro" data-persist="true"
+                                data-default="0" data-off='<i class="las la-stop"></i> Auto Skip'
+                                data-on='<i class="las la-check-square"></i> Auto Skip'></div>
+                            <div class="skiptime dropdown" style="display:none" data-toggle="tooltip"
+                                data-placement="top"
+                                title="Please help us by contributing time to skip the intro, outro. HOW TO: Click to an input field, then seek the video to the correct position, the time will automatic filled to the field, then submit the form. HOW IT WORKS: The system will automatic skip the video from [BEGIN] to [END].">
+                                <div class="media-control" data-toggle="dropdown" data-placeholder="false"> <i
+                                        class="las la-stopwatch"></i> Set skip time </div>
+                                <ul class="dropdown-menu noclose">
+                                    <li>
+                                        <div class="input">
+                                            <div class="intro block">
+                                                <div class="line"><i></i></div>
+                                                <div class="group begin"> <label>Intro begin</label> <input type="text"
+                                                        name="intro_begin" class="form-control form-control-sm"
+                                                        placeholder="00:00:00" autocomplete="off"> </div>
+                                                <div class="group end"> <label>Intro end</label> <input type="text"
+                                                        name="intro_end" class="form-control form-control-sm"
+                                                        placeholder="00:00:00" autocomplete="off"> </div>
+                                            </div>
+                                            <div class="outro block">
+                                                <div class="line"><i></i></div>
+                                                <div class="group begin"> <label>Outro begin</label> <input type="text"
+                                                        name="outro_begin" class="form-control form-control-sm"
+                                                        placeholder="00:00:00" autocomplete="off"> </div>
+                                                <div class="group end"> <label>Outro end</label> <input type="text"
+                                                        name="outro_end" class="form-control form-control-sm"
+                                                        placeholder="00:00:00" autocomplete="off"> </div>
+                                            </div>
+                                            <div class="submit"> <button
+                                                    class="btn btn-sm mt-2 btn-secondary2 border-text-major rounded-0 w-100"
+                                                    type="button">Contribute</button> </div>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="light media-control"><i class="lar la-lightbulb"></i> <span>Light</span>
+                            </div>
+                            <div class="dropdown limit-w favourite" data-id="1642" data-fetch="true">
+                                <div class="media-control" data-toggle="dropdown" data-placeholder="false"
+                                    data-add='<i class="las la-bookmark"></i> <span>Add Bookmark</span>'
+                                    data-edit='<i class="las la-edit"></i> <span>Edit Bookmark</span>'><i
+                                        class="las la-bookmark"></i> <span>Bookmark</span></div>
+                                <div class="dropdown-menu dropdown-menu-right folders"></div>
+                            </div>
+                        </div>
+                    </div>
+                        <div class="alert alert-announcement alert-dismissible">
+                        <button type="button" class="close" data-dismiss="alert">
+                            <i class="las la-times"></i>
+                        </button>Join Animesuge Anime Telegram&nbsp;<a href="https://t.me/animesugetv"> @animesugetv</a>
+                    </div>
+                                            <div class="alert alert-announcement alert-dismissible">
+                            <button type="button" class="close" data-dismiss="alert">
+                                <i class="las la-times"></i>
+                            </button><i class="las la-bullhorn mr-2"></i>
+                            The next episode is predicted to arrive on
+                            2027/01/03 02:16 PM GMT (<span class="count-down"
+                                data-target="1798985760" data-reached="It's coming"
+                                data-format="human"></span>)
+                        </div>
+                                        <div id="media-servers"></div>
+                    <div id="ani-seasons"></div>
+                    <div id="media-episode"></div>
+                </section>
+                <div class="sharethis-inline-share-buttons mb-3" data-url="https://anisuge.tv/anime/one-piece-odmau"></div>
+                <div class="d-none">
+                    Download One Piece Episode 1, Watch One Piece Episode
+                    1, don't forget to click on the like and share button. Anime
+                    One Piece always updated at Animesuge. Don't forget to watch other
+                    anime updates.
+                </div>
+                <div id="media-info">
+                    <div class="poster">
+                        <div class="wrap"> <span> <img itemprop="image"
+                                    src="https://cdn.anipixcdn.co/thumbnail/f899139df5e1059396431415e770c6dd.jpg"
+                                    alt="One Piece"> </span> </div>
+                    </div>
+                    <div class="data">
+                        <div class="maindata">
+
+                            
+                                                            <h1 itemprop="name" class="title" data-jp="One Piece">
+                                    One Piece                                </h1>
+                            
+                            <div class="status">
+                                <span class="type mini-status">
+                                    TV                                </span>
+                                <span class="rating mini-status">
+                                    PG-13                                </span>
+                                <span class="quality mini-status">HD</span>
+                                <div class="dub-sub-total">
+                                    <span class="sub"><svg><use xlink:href="#icon-sub"></use></svg> 1180 </span><span class="dub"><svg><use xlink:href="#icon-dub"></use></svg> 1164 </span>                                    
+                                </div>
+                            </div>
+                            <div class="description cts-wrapper">
+                                <div class="short cts-block" data-name="short">
+                                    <div>
+                                        Gold Roger was known as the &quot;Pirate King,&quot; the strongest and most infamous being to have sailed the Grand Line. The capture and execution of...                                    </div> <button
+                                        class="btn btn-sm btn-secondary2 my-2 border-secondary rounded-0 cts-switcher"
+                                        data-target="full">more+</button>
+                                </div>
+                                <div class="full cts-block" data-name="full" style="display: none;">
+                                    <div>
+                                        Gold Roger was known as the "Pirate King," the strongest and most infamous being to have sailed the Grand Line. The capture and execution of Roger by the World Government brought a change throughout the world. His last words before his death revealed the existence of the greatest treasure in the world, One Piece. It was this revelation that brought about the Grand Age of Pirates, men who dreamed of finding One Piece—which promises an unlimited amount of riches and fame—and quite possibly the pinnacle of glory and the title of the Pirate King.Enter Monkey Luffy, a 17-year-old boy who defies your standard definition of a pirate. Rather than the popular persona of a wicked, hardened, toothless pirate ransacking villages for fun, Luffy's reason for being a pirate is one of pure wonder: the thought of an exciting adventure that leads him to intriguing people and ultimately, the promised treasure. Following in the footsteps of his childhood hero, Luffy and his crew travel across the Grand Line, experiencing crazy adventures, unveiling dark mysteries and battling strong enemies, all in order to reach the most coveted of all fortunes—One Piece.[Written by MAL Rewrite]                                    </div> <button
+                                        class="btn btn-sm btn-secondary2 my-2 border-secondary rounded-0 cts-switcher"
+                                        data-target="short">less-</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="meta">
+                            <div>
+                                <div>Type:</div>
+                                <span>
+                                    TV                                </span>
+                            </div>
+                            <div>
+                                <div>Premiered:</div>
+                                <span>
+                                                                        <a href="/filter?&amp;year[]=1999">
+                                        ? 1999                                    </a>
+
+                                </span>
+                            </div>
+                            <div>
+                                <div>Aired: </div>
+                                <span>
+                                    <span itemprop="dateCreated">
+                                        Oct 20, 1999 to ?                                    </span>
+                                </span>
+                            </div>
+                            <div>
+                                <div>Status:</div>
+                                <span> <a
+                                        href="https://anisuge.tv/status/currently-airing">
+                                        Currently Airing                                    </a>
+                                </span>
+                            </div>
+                            <div>
+                                <div>MAL:</div>
+                                <span>
+                                    8.73                                </span>
+                            </div>
+                            <div>
+                                <div>Duration:</div>
+                                <span>
+                                    24                                </span>
+                            </div>
+                            <div>
+                                <div>Episodes:</div> <span>
+                                    ?                                </span>
+                            </div>
+                            <div>
+                                <div>Studios:</div>
+                                <span>
+                                                                            <a itemprop="director" itemscope itemtype="https://schema.org/Person"
+                                            href="https://anisuge.tv/studio/toei-animation"><span
+                                                itemprop="name">
+                                                Toei Animation                                            </span></a>
+                                                                                                            </span>
+                            </div>
+                            <div>
+                                <div>Genre:</div>
+                                <span>
+                                                                                                                    <a href="https://anisuge.tv/genre/action">
+                                            Action                                        </a>
+                                                                                    ,
+                                                                                                                                                            <a href="https://anisuge.tv/genre/adventure">
+                                            Adventure                                        </a>
+                                                                                    ,
+                                                                                                                                                            <a href="https://anisuge.tv/genre/fantasy">
+                                            Fantasy                                        </a>
+                                                                                    ,
+                                                                                                                                                            <a href="https://anisuge.tv/genre/comedy">
+                                            Comedy                                        </a>
+                                                                                    ,
+                                                                                                                                                            <a href="https://anisuge.tv/genre/shounen">
+                                            Shounen                                        </a>
+                                                                                    ,
+                                                                                                                                                            <a href="https://anisuge.tv/genre/super-power">
+                                            Super Power                                        </a>
+                                                                                    ,
+                                                                                                                                                            <a href="https://anisuge.tv/genre/drama">
+                                            Drama                                        </a>
+                                                                                                            </span>
+                            </div>
+                            <div>
+                                <div>Producers:</div>
+                                <span>
+                                                                            <a itemprop="director" itemscope itemtype="https://schema.org/Person"
+                                            href="https://anisuge.tv/producer/shueisha"><span
+                                                itemprop="name">
+                                                Shueisha                                            </span></a>
+                                                                                    ,
+                                                                                                                    <a itemprop="director" itemscope itemtype="https://schema.org/Person"
+                                            href="https://anisuge.tv/producer/funimation"><span
+                                                itemprop="name">
+                                                Funimation                                            </span></a>
+                                                                                    ,
+                                                                                                                    <a itemprop="director" itemscope itemtype="https://schema.org/Person"
+                                            href="https://anisuge.tv/producer/fuji-tv"><span
+                                                itemprop="name">
+                                                Fuji TV                                            </span></a>
+                                                                                    ,
+                                                                                                                    <a itemprop="director" itemscope itemtype="https://schema.org/Person"
+                                            href="https://anisuge.tv/producer/toei-animation"><span
+                                                itemprop="name">
+                                                Toei Animation                                            </span></a>
+                                                                                    ,
+                                                                                                                    <a itemprop="director" itemscope itemtype="https://schema.org/Person"
+                                            href="https://anisuge.tv/producer/4kids-entertainment"><span
+                                                itemprop="name">
+                                                4Kids Entertainment                                            </span></a>
+                                                                                    ,
+                                                                                                                    <a itemprop="director" itemscope itemtype="https://schema.org/Person"
+                                            href="https://anisuge.tv/producer/tap"><span
+                                                itemprop="name">
+                                                TAP                                            </span></a>
+                                                                                                            </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rating-box" itemprop="aggregateRating" itemscope
+                        itemtype="https://schema.org/AggregateRating" data-id="1642"
+                        data-score="8.73">
+                        <div class="stars">
+                            <span><i class="full"></i></span><span><i class="full"></i></span><span><i class="full"></i></span><span><i class="full"></i></span><span><i class="none"></i></span>                        </div>
+                        <div class="scores live-label">
+                            <i class="las la-star"></i>
+                            <b itemprop="ratingValue" style="display:none">
+                                8.73                            </b>
+                            <b>
+                                8.73                            </b>/<b itemprop="bestRating">10</b>
+                            <span class="small text-muted"><span itemprop="reviewCount" style="display:none">
+                                    3909901                                </span></span>
+                        </div>
+                    </div>
+                </div>
+                                <section class="block_area block_area-comment" id="comment-block">
+                    <div class="block_area-header block_area-header-tabs">
+                        <div class="float-left bah-heading mr-4">
+                            <h2 class="cat-heading">Comments <span class="cm-heading-ep">— Episode 1</span></h2>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+                    <div class="show-comments">
+                        <div id="ku-comments" class="comments-wrap ku-cm-mount" data-manga-id="1642">
+                            <div id="content-comments" class="comments-wrap">
+                                <div class="loading-relative">
+                                    <div class="loading">
+                                        <div class="span1"></div>
+                                        <div class="span2"></div>
+                                        <div class="span3"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+            <aside class="side-panel">
+                                <section>
+                    <div class="top-section">
+                        <div class="heading">
+                            <h2 class="section-name">Recommended</h2>
+                        </div>
+                    </div>
+                    <div class="anime mini-card mt-4">
+
+                        
+                            <a class="item" href="https://anisuge.tv/anime/one-piece-episode-of-sabo-the-three-brothers-bond-hamg1">
+                                <div class="poster" data-tip="477">
+                                    <div><img
+                                            src="https://cdn.anipixcdn.co/thumbnail/2f885d0fbe2e131bfc9d98363e55d1d4.jpg"
+                                            alt="One Piece: Episode of Sabo - The Three Brothers&#039; Bond"></div>
+                                </div>
+                                <div class="detail">
+                                    <p class="name" data-jp="One Piece: Episode of Sabo - 3 Kyoudai no Kizuna Kiseki no Saikai to Uketsugareru Ishi">
+                                        One Piece: Episode of Sabo - The Three Brothers&#039; Bond                                    </p>
+                                    <div class="meta"> <span class="type">
+                                            SPECIAL                                        </span>
+
+                                        <span class="dub-sub-total">
+
+                                                                                                                                </span>
+
+                                    </div>
+                                </div>
+                            </a>
+                        
+                            <a class="item" href="https://anisuge.tv/anime/one-piece-episode-of-skypiea-tfilo">
+                                <div class="poster" data-tip="2404">
+                                    <div><img
+                                            src="https://cdn.anipixcdn.co/thumbnail/3b5020bb891119b9f5130f1fea9bd773.jpg"
+                                            alt="One Piece: Episode of Skypiea"></div>
+                                </div>
+                                <div class="detail">
+                                    <p class="name" data-jp="One Piece: Episode of Sorajima">
+                                        One Piece: Episode of Skypiea                                    </p>
+                                    <div class="meta"> <span class="type">
+                                            SPECIAL                                        </span>
+
+                                        <span class="dub-sub-total">
+
+                                                                                                                                </span>
+
+                                    </div>
+                                </div>
+                            </a>
+                        
+                            <a class="item" href="https://anisuge.tv/anime/one-piece-episode-of-east-blue-f58nd">
+                                <div class="poster" data-tip="921">
+                                    <div><img
+                                            src="https://cdn.anipixcdn.co/thumbnail/6766aa2750c19aad2fa1b32f36ed4aee.jpg"
+                                            alt="One Piece: Episode of East Blue"></div>
+                                </div>
+                                <div class="detail">
+                                    <p class="name" data-jp="One Piece: Episode of East Blue - Luffy to 4-nin no Nakama no Daibouken">
+                                        One Piece: Episode of East Blue                                    </p>
+                                    <div class="meta"> <span class="type">
+                                            SPECIAL                                        </span>
+
+                                        <span class="dub-sub-total">
+
+                                                                                                                                </span>
+
+                                    </div>
+                                </div>
+                            </a>
+                        
+                            <a class="item" href="https://anisuge.tv/anime/one-piece-episode-of-merry-the-tale-of-one-more-friend-3xnsp">
+                                <div class="poster" data-tip="1295">
+                                    <div><img
+                                            src="https://cdn.anipixcdn.co/thumbnail/53c3bce66e43be4f209556518c2fcb54.jpg"
+                                            alt="One Piece: Episode of Merry - The Tale of One More Friend"></div>
+                                </div>
+                                <div class="detail">
+                                    <p class="name" data-jp="One Piece: Episode of Merry - Mou Hitori no Nakama no Monogatari">
+                                        One Piece: Episode of Merry - The Tale of One More Friend                                    </p>
+                                    <div class="meta"> <span class="type">
+                                            SPECIAL                                        </span>
+
+                                        <span class="dub-sub-total">
+
+                                                                                                                                </span>
+
+                                    </div>
+                                </div>
+                            </a>
+                        
+                            <a class="item" href="https://anisuge.tv/anime/one-piece-the-movie-14-stampede-4qhmf">
+                                <div class="poster" data-tip="1346">
+                                    <div><img
+                                            src="https://cdn.anipixcdn.co/thumbnail/3fe94a002317b5f9259f82690aeea4cd.jpg"
+                                            alt="One Piece: The Movie 14 - Stampede"></div>
+                                </div>
+                                <div class="detail">
+                                    <p class="name" data-jp="One Piece: The Movie 14 - Stampede">
+                                        One Piece: The Movie 14 - Stampede                                    </p>
+                                    <div class="meta"> <span class="type">
+                                            MOVIE                                        </span>
+
+                                        <span class="dub-sub-total">
+
+                                                                                                                                </span>
+
+                                    </div>
+                                </div>
+                            </a>
+                        
+                            <a class="item" href="https://anisuge.tv/anime/one-piece-episode-of-nami-tears-of-a-navigator-and-the-bonds-of-friends-wwew4">
+                                <div class="poster" data-tip="1445">
+                                    <div><img
+                                            src="https://cdn.anipixcdn.co/thumbnail/6855456e2fe46a9d49d3d3af4f57443d.jpg"
+                                            alt="One Piece: Episode of Nami - Tears of a Navigator and the Bonds of Friends"></div>
+                                </div>
+                                <div class="detail">
+                                    <p class="name" data-jp="One Piece: Episode of Nami - Koukaishi no Namida to Nakama no Kizuna">
+                                        One Piece: Episode of Nami - Tears of a Navigator and the Bonds of Friends                                    </p>
+                                    <div class="meta"> <span class="type">
+                                            SPECIAL                                        </span>
+
+                                        <span class="dub-sub-total">
+
+                                                                                                                                </span>
+
+                                    </div>
+                                </div>
+                            </a>
+                        
+                            <a class="item" href="https://anisuge.tv/anime/one-piece-wano-kuni-sp-r0xwk">
+                                <div class="poster" data-tip="7177">
+                                    <div><img
+                                            src="https://cdn.anipixcdn.co/thumbnail/8849f0a976aa5332853e848655a1d28f.jpg"
+                                            alt="One Piece - Wano Kuni SP"></div>
+                                </div>
+                                <div class="detail">
+                                    <p class="name" data-jp="One Piece - Wano Kuni SP">
+                                        One Piece - Wano Kuni SP                                    </p>
+                                    <div class="meta"> <span class="type">
+                                            SPECIAL                                        </span>
+
+                                        <span class="dub-sub-total">
+
+                                                                                                                                </span>
+
+                                    </div>
+                                </div>
+                            </a>
+                        
+                            <a class="item" href="https://anisuge.tv/anime/fullmetal-alchemist-brotherhood-9s0fl">
+                                <div class="poster" data-tip="69">
+                                    <div><img
+                                            src="https://cdn.anipixcdn.co/thumbnail/c4ca4238a0b923820dcc509a6f75849b.jpeg"
+                                            alt="Fullmetal Alchemist: Brotherhood"></div>
+                                </div>
+                                <div class="detail">
+                                    <p class="name" data-jp="Fullmetal Alchemist: Brotherhood">
+                                        Fullmetal Alchemist: Brotherhood                                    </p>
+                                    <div class="meta"> <span class="type">
+                                            TV                                        </span>
+
+                                        <span class="dub-sub-total">
+
+                                                                                         <span class="total">64</span>                                        </span>
+
+                                    </div>
+                                </div>
+                            </a>
+                        
+                            <a class="item" href="https://anisuge.tv/anime/dragon-ball-z-kai-the-final-chapters-p6zz4">
+                                <div class="poster" data-tip="467">
+                                    <div><img
+                                            src="https://cdn.anipixcdn.co/thumbnail/9232fe81225bcaef853ae32870a2b0fe.jpg"
+                                            alt="Dragon Ball Z Kai: The Final Chapters"></div>
+                                </div>
+                                <div class="detail">
+                                    <p class="name" data-jp="Dragon Ball Kai (2014)">
+                                        Dragon Ball Z Kai: The Final Chapters                                    </p>
+                                    <div class="meta"> <span class="type">
+                                            TV                                        </span>
+
+                                        <span class="dub-sub-total">
+
+                                                                                         <span class="total">69</span>                                        </span>
+
+                                    </div>
+                                </div>
+                            </a>
+                        
+                            <a class="item" href="https://anisuge.tv/anime/dragon-ball-super-rb3gk">
+                                <div class="poster" data-tip="132">
+                                    <div><img
+                                            src="https://cdn.anipixcdn.co/thumbnail/4921f95baf824205e1b13f22d60357a1.jpg"
+                                            alt="Dragon Ball Super"></div>
+                                </div>
+                                <div class="detail">
+                                    <p class="name" data-jp="Dragon Ball Super">
+                                        Dragon Ball Super                                    </p>
+                                    <div class="meta"> <span class="type">
+                                            TV                                        </span>
+
+                                        <span class="dub-sub-total">
+
+                                                                                         <span class="total">131</span>                                        </span>
+
+                                    </div>
+                                </div>
+                            </a>
+                                            </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+</main>
+
+        
+<div class="container">
+    <footer>
+        <div class="go-to-top d-flex justify-content-center border-secondary border-bottom pb-3 mb-4">
+            <button id="go-top">
+                <i class="las la-angle-up"></i> Back to top
+            </button>
+        </div>
+        <div class="top-links">
+                                <a href="https://anisuge.tv/">
+                        Home                    </a>
+                                    <a href="https://anisuge.tv/contact">
+                        Contact Us                    </a>
+                        </div>
+        <div class="bottom-info row">
+            <div class="col-lg-5">
+                <span class="footer-logo">
+                                        <img src='animesuge/images/logo.png' alt='Animesuge' />                </span>
+                <span class="small text-muted">Copyright ©
+                    anisuge.tv. All Rights Reserved
+                </span>
+            </div>
+            <div class="col-lg-7">
+                <div class="small text-muted">
+                    <!-- warning do not remove it  -->
+                    <div id="cc">© anisuge.tv. All rights reserved.</div>
+                </div>
+                <div class="small text-muted">
+                    Disclaimer: This site does not store any files on its server.
+                    All contents are provided by non-affiliated third parties.
+                </div>
+            </div>
+        </div>
+    </footer>
 </div>
-<noscript><p style="color:#9aa3b2">Please enable JavaScript to watch.</p></noscript>
-</body></html>
+</div>
+<aside id="schedule-section">
+    <div class="schedule-top">
+        <div class="close"><i class="las la-times"></i></div>
+        <div class="present"><time></time> <span></span></div>
+        <p>Release time is estimated</p>
+        <button id="schedule-btn" class="btn btn-primary rounded-0 toggle-schedule">
+            <span>Schedule</span><i class="las la-calendar-week"></i>
+        </button>
+    </div>
+    <div class="schedule-mid"></div>
+</aside>
+  <div class="modal fade" id="sign">
+    <div class="modal-dialog limit-w modal-dialog-centered cts-wrapper">
+      <div class="modal-content bg cts-block" data-name="signin">
+        <div class="modal-close" data-dismiss="modal">
+          <i class="las la-times"></i>
+        </div>
+        <h4 class="text-major">Welcome back!</h4>
+        <p class="text-muted">
+          The best site for watching anime online, completely free!
+        </p>
+        <form method="post" accept-charset="utf-8" class="ajax-login" data-broadcast="user:updated" id="ajax-login" action="/auth/ajax/login"><div style="display:none;"><input type="hidden" name="_method" value="POST"/></div>        <div class="form-group mt-3">
+          <div class="form-group text  required"><label for="username">Username</label><input type="text" name="username" class="form-control form-control-lg" placeholder="Username or email" required="required" id="username"/><span class="help-block"></span></div>        </div>
+
+        <div class="form-group mb-3">
+          <div class="form-group password  required"><label for="password">Password</label><input type="password" name="password" class="form-control form-control-lg" placeholder="Password" required="required" id="password"/><span class="help-block"></span></div>        </div>
+        <div class="form-group row justify-content-end">
+          <div class="col-auto">
+            <input type="hidden" name="remember_me" value="0"/><input type="checkbox" name="remember_me" value="1" class="custom-control-input" id="remember">            <label class="custom-control-label" for="remember">Remember me</label>          </div>
+        </div>
+        <div class="form-group d-flex justify-content-center mb-3">
+          <span class="captcha" data-theme="dark"></span>
+        </div>
+        <div class="text-center small">
+          <a class="cts-switcher" href="#" data-target="forgot">Forgot Your Password?</a>
+        </div>
+        <button class="btn-secondary2 text-uppercase btn-lg my-3 rounded-0 border btn w-100" type="submit">Login</button>        <div class="text-center  mb-3">
+          Don't have an account?
+          <a href="#" class="cts-switcher" data-target="signup">Register Now</a>
+        </div>
+        </form>        <div class="form-group">
+          <div class="desi-buttons">
+                          <form name="post_6b21a6539a320543490639" style="display:none;" method="post" action="/social-auth/login/google"><input type="hidden" name="_method" value="POST"/></form><a href="#" class="btn btn-slide-read mr-2" style="background-color: #d51c20; color: #ffffff !important;" onclick="document.post_6b21a6539a320543490639.submit(); event.returnValue = false; return false;"><i class="fab fa-google"></i> Google</a>                                  </div>
+        </div>
+      </div>
+      <div class="modal-content bg cts-block" data-name="signup" style="display: none">
+        <div class="modal-close" data-dismiss="modal">
+          <i class="las la-times"></i>
+        </div>
+        <h4 class="text-major">Create an account</h4>
+        <p class="text-muted">Create an account to enjoy more features</p>
+        <form method="post" accept-charset="utf-8" id="register-form" class="ajax-register" data-broadcast="user:updated" action="/auth/ajax/register"><div style="display:none;"><input type="hidden" name="_method" value="POST"/></div>        <div class="form-group mt-3">
+          <div class="form-group email  required"><label for="email">Email</label><input type="email" name="email" class="form-control form-control-lg" placeholder="Email" required="required" id="email"/><span class="help-block"></span></div>        </div>
+        <div class="form-group">
+          <div class="form-group text  required"><label for="username">Username</label><input type="text" name="username" class="form-control form-control-lg" placeholder="Username" required="required" id="username"/><span class="help-block"></span></div>        </div>
+        <div class="form-group mb-3">
+          <div class="form-group password  required"><label for="pass">Password</label><input type="password" name="password" class="form-control form-control-lg" placeholder="Password" required="required" id="pass"/><span class="help-block"></span></div>        </div>
+        <div class="form-group mb-3">
+          <div class="form-group password  required"><label for="password-compare">Password Compare</label><input type="password" name="password_compare" class="form-control form-control-lg" placeholder="Password confirmation" required="required" id="password-compare"/><span class="help-block"></span></div>        </div>
+        <div class="form-group d-flex justify-content-center mb-3">
+          <span class="captcha" data-theme="dark"></span>
+        </div>
+        <button class="btn-secondary2 text-uppercase btn-lg my-3 rounded-0 border btn w-100" type="submit">Sign Up</button>        <div class="text-center">
+          Already have an account?
+          <a href="#" class="cts-switcher" data-target="signin">Sign In</a>        </div>
+        </form>      </div>
+      <div class="modal-content bg cts-block" data-name="forgot" style="display: none">
+        <div class="modal-close" data-dismiss="modal">
+          <i class="las la-times"></i>
+        </div>
+        <h4 class="text-major">Forgot your password</h4>
+        <p class="text-muted">We will send an email if your account exists</p>
+        <form method="post" accept-charset="utf-8" class="ajax" id="forgot-form" action="/auth/ajax/reset-password"><div style="display:none;"><input type="hidden" name="_method" value="POST"/></div>        <div class="form-group mt-3">
+          <div class="form-group email "><label for="email">Email</label><input type="email" name="email" class="form-control form-control-lg" placeholder="Email" id="email"/><span class="help-block"></span></div>        </div>
+        <div class="form-group d-flex justify-content-center mb-3">
+          <span class="captcha" data-theme="dark"></span>
+        </div>
+        <button class="btn-secondary2 text-uppercase btn-lg my-3 rounded-0 border btn w-100" type="submit">Reset</button>        <div class="text-center">
+          Back to
+          <a href="#" class="cts-switcher" data-target="signin">Sign In</a>        </div>
+        </form>      </div>
+    </div>
+  </div>
+
+<script type='text/javascript'>
+    /* <![CDATA[ */
+    var app_vars = {"base_url":"https:\/\/anisuge.tv\/","current_url":"https:\/\/anisuge.tv\/","language":"en_US","copy":"Copy","copied":"Copied!","user_id":null,"home_shortening_register":"no","enable_captcha":"no","captcha_type":"recaptcha","reCAPTCHA_site_key":"6LeHxV0qAAAAAKUiMDuR7g-AL5_sF7rz8hg8u52i","invisible_reCAPTCHA_site_key":"","hcaptcha_checkbox_site_key":"","solvemedia_challenge_key":"","captcha_short_anonymous":"0","captcha_shortlink":"yes","captcha_signin":"no","captcha_signup":"yes","captcha_forgot_password":"yes","captcha_contact":"no","counter_value":0,"counter_start":"DOMContentLoaded","get_link":"Get Link","getting_link":"Getting link...","skip_ad":"Skip Ad","force_disable_adblock":"0","please_disable_adblock":"Please disable Adblock to proceed to the destination page.","cookie_notification_bar":true,"cookie_message":"This website uses cookies to ensure you get the best experience on our website. <a href='https:\/\/anisuge.tv\/pages\/privacy' target='_blank'><b>Learn more<\/b><\/a>","cookie_button":"Got it!","disqus":"animixplay-fqsqfvdf4u"};
+    /* ]]> */
+</script>
+
+<script>
+ const now = new Date();
+ const cachebuster = now.toISOString().slice(0, 13).replace(/[-T:]/g, "");
+ const script = document.createElement("script");
+ script.type = "text/javascript";
+ script.src = `https://nekostream.site/065e62ec90168c435ef226daedc8a572.js?h=${cachebuster}`;
+ document.head.appendChild(script);
+</script><script>var recaptchaSiteKey = '6LeHxV0qAAAAAKUiMDuR7g-AL5_sF7rz8hg8u52i';</script>
+<script type="text/javascript" src="https://www.google.com/recaptcha/api.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+<script type="text/javascript"
+    src="https://cdnjs.cloudflare.com/ajax/libs/babel-core/5.6.15/browser-polyfill.min.js"></script>
+<script type="text/javascript"
+    src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+<script type="text/javascript"
+    src="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/4.0.0/js/tooltipster.bundle.min.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/5.4.4/js/swiper.min.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.1.1/lazysizes.min.js"></script>
+<script type='text/javascript'
+    src='https://platform-api.sharethis.com/js/sharethis.js#property=65b513872bb34700194aa40b&product=inline-share-buttons?aa'
+    async='async'></script>
+<script src="https://anisuge.tv/animesuge/js/main.js?v=20261003k7m2"></script><svg class="d-none">
+    <symbol id="icon-sub" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <path
+            d="M98.1,16.9c0-1,0-2-0.2-2.9c-1.6-9.1-8.8-13.7-18-13.7c-13.9,0-19.9,0-33.8,0c-13.7,0-11.7,0-25.4,0 c-1.2,0-2.5,0-3.6,0.2C8,2,1.9,7.7,1.9,17c0,15.9,0,31.7,0,47.6c0,1,0,2.1,0.2,3.1c1.6,9.2,8.9,13.6,18.3,13.6c6.9,0,12.2,0,16.9,0 L47,98c1.3,2.3,4.7,2.3,6.1,0l9.7-16.7c4.6,0,10,0,16.8,0c1.2,0,2.4,0,3.5-0.2c9-1.6,15.1-7.3,15.1-16.4 C98.2,48.7,98.1,32.8,98.1,16.9z M12.6,51c-0.8-3.3-0.8-16.1-0.3-18.9c1.2-8.1,8.1-14.5,16.3-15.2c7.7-0.7,14,2,18.3,8.6 c2.6,3.9,0.2,8.8-4.4,9.3c-2.5,0.3-4.3-0.8-5.7-2.8c-2-2.8-5.3-3.8-8.5-2.7c-2.8,0.9-4.4,3.1-4.4,6c0,3.6,0,7.1,0,10.7 c0,3.3,1.5,5.6,4.5,6.5c3.1,1,6.4,0,8.2-2.5c1-1.4,2.1-2.5,3.8-2.9c2.4-0.6,4.9,0.3,6.4,2.2c1.5,2,1.6,4.6,0.3,6.7 c-2.8,4.4-6.7,7.1-11.7,8.3C25.3,66.7,14.8,60.7,12.6,51z M87.1,56c-2.8,4.4-6.7,7.1-11.7,8.3c-9.8,2.4-20.2-3.4-22.6-12.9 c-0.9-3.4-0.7-7.1-0.9-9.6c0.2-4.1,0-7.3,0.6-10.3c1.5-8.3,9-14.5,17.7-14.7c7-0.2,12.7,2.5,16.7,8.3c2.1,3,1.5,6.7-1.3,8.6 c-2.8,2-6.3,1.2-8.5-1.7c-2.3-3.1-6.2-4.1-9.5-2.4c-2.2,1.1-3.5,3-3.5,5.5c0,3.6,0,7.1,0,10.7c0,3.4,1.4,5.6,4.4,6.6 c3.1,1.1,6.4,0.1,8.3-2.5c1-1.4,2.1-2.5,3.8-2.9c2.4-0.6,4.9,0.3,6.4,2.2C88.3,51.2,88.4,53.9,87.1,56z" />
+    </symbol>
+    <symbol id="icon-dub" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <path
+            d="M86.7,33.5c0-4.1-1.8-5.9-6-6c-0.9,0-6.8-0.1-14.5-0.1V16.3C66.3,7.3,59,0,50,0l0,0c-9,0-16.3,7.3-16.3,16.3 v11.2c-7.8,0-13.7,0-14.7,0.1c-4,0.1-5.8,2-5.8,6c0,7.2,0,7.1,0.1,14.3c0.1,9.7,3.9,16.9,10.5,23.9c5.1,5.5,11.6,8.9,19,10.5 c1.6,0.3,2.3,1,2.2,2.7c-0.1,2.5-0.1,0.7,0,3.2c0.1,1.7-0.6,2.4-2.3,2.4c-3.4-0.1-6.8-0.1-10.3,0c-3.4,0-5.5,1.9-5.5,4.8 c0,2.9,2.1,4.8,5.5,4.8c5.8,0,11.7,0,17.5,0c5.9,0,11.9,0,17.8,0c3.3,0,5.3-1.8,5.3-4.7c0-2.8-2.1-4.8-5.2-4.8 c-3.5-0.1-7-0.1-10.5,0c-1.7,0-2.4-0.5-2.4-2.3c0.1-2.3,0.2-0.3,0-2.7c-0.2-2.1,0.6-2.9,2.7-3.3c16.6-4,28.2-16.6,29-33 C86.9,41.5,86.7,41.1,86.7,33.5z M76.5,52.2C74.9,60,70.6,65,63.8,69.3c-17.2,11-39.7-0.6-40.9-20.9c-0.3-5.5-0.1-3.8-0.1-9.3 c0-1.5,0.5-2.1,2.1-2.1c1.6,0,4.8,0,8.8,0v10.8c0,9,7.3,16.3,16.3,16.3l0,0c9,0,16.3-7.3,16.3-16.3V36.9c2.9,0,4.9,0,5.3,0 c6.6,0.1,5.5-0.3,5.4,5.2C77,47.9,77.6,46.5,76.5,52.2z" />
+    </symbol>
+    <symbol id="icon-download" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <path d="M50 12c-2.8 0-5 2.2-5 5v42.2L30.6 44.8c-2-2-5.2-2-7.1 0s-2 5.2 0 7.1l22.9 22.9c1 1 2.3 1.5 3.6 1.5s2.6-.5 3.6-1.5l22.9-22.9c2-2 2-5.2 0-7.1s-5.2-2-7.1 0L55 59.2V17c0-2.8-2.2-5-5-5z"/>
+        <path d="M18 78c0-2.8 2.2-5 5-5h54c2.8 0 5 2.2 5 5s-2.2 5-5 5H23c-2.8 0-5-2.2-5-5z"/>
+    </symbol>
+</svg>
+<script>
+    const mangaId = 1642;
+    const localStorageKey = 'manga_' + mangaId;
+    if (!localStorage.getItem(localStorageKey)) {
+        fetch('https://anisuge.tv/anime/getinfo/1642')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === true) {
+                    localStorage.setItem(localStorageKey, 'viewed');
+                } else {
+                }
+            })
+            .catch(error => console.error('Error:', error));
+    }
+</script>
+<script>
+    function reloadIframe() { var e = document.getElementById("reloadIcon"), r = document.querySelector("#player iframe"); r && (e.classList.add("mdi-spin"), r.src = r.src, setTimeout(function () { e.classList.remove("mdi-spin") }, 1e3)) }
+</script>
+
+<script>
+    $(document).ready(function () {
+        $.getJSON(app_vars.base_url + "api/seasons/1642", function (e) {
+            if (e.status === 200 && e.result) {
+                console.log(e);
+                if (e.result.trim().length > 2) {
+                    $("#ani-seasons").html(e.result);
+                    order();
+                }
+            }
+        }).fail(function (jqXHR, textStatus, errorThrown) {
+            console.error("An error occurred:", errorThrown);
+        });
+    });
+</script>
+<script src="https://anisuge.tv/animesuge/js/mapper.min.js?v=20261003dl"></script><script src="https://anisuge.tv/animesuge/js/comment.min.js?v=20261111ep"></script><script>
+document.addEventListener("DOMContentLoaded",function(){window.watchlog,window.watchlog=function(e,t){var a=0;window.addEventListener("message",function(n){if("watching-log"===n.data.type&&e&&t){console.log("watching log");let i=Number(n.data.currentTime).toFixed(2),r=Number(n.data.duration).toFixed(2);if(i>0&&i!==a&&(a=i,Math.floor(new Date().getTime()/1e3)%60%10==0)){let s=localStorage.getItem("user.playing"),g=s?JSON.parse(s):{};g[e]=[t,i,r],localStorage.setItem("user.playing",JSON.stringify(g))}i!==r||1!==Number(localStorage.getItem("auto_next"))||isNextButtonClickInProgress||handleNextButtonClick()}});let n=window.addEventListener?"addEventListener":"attachEvent";window[n]("attachEvent"===n?"onmessage":"message",function(a){let n=a.data||a.message;try{if(n=JSON.parse(n),"megacloud"===n.channel&&"time"===n.event){let i=n.time,r=n.duration,s=localStorage.getItem("user.playing"),g=s?JSON.parse(s):{};g[e]=[t,i,r],localStorage.setItem("user.playing",JSON.stringify(g))}"megacloud"===n.channel&&"complete"===n.event&&1===Number(localStorage.getItem("auto_next"))&&handleNextButtonClick()}catch(o){console.error("Error processing message event:",o)}})}});
+</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"fa43d196998f47408dd052c60c00bf42","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+
+</html>
