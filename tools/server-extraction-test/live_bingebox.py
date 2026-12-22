@@ -561,6 +561,23 @@ def playwright_sniff(watch_url):
             except Exception as exc:  # noqa: BLE001
                 visit["error"] = str(exc)[:200]
             visit["media"] = list(dict.fromkeys(media[before:]))
+            for mu in visit["media"]:
+                if mu in browser_playback:
+                    continue
+                entry_ip = {"status": None, "extm3u": False}
+                try:
+                    info_ip = page.evaluate(
+                        "async ([u, r]) => { try { const resp = await fetch(u, {headers: {Referer: r}, credentials: 'include'}); "
+                        "const t = await resp.text(); return {status: resp.status, extm3u: t.includes('#EXTM3U')}; } "
+                        "catch (e) { return {status: null, error: String(e)}; } }",
+                        [mu, h.get("url") or ""])
+                    entry_ip["status"] = info_ip.get("status")
+                    entry_ip["extm3u"] = bool(info_ip.get("extm3u"))
+                    if info_ip.get("error"):
+                        entry_ip["error"] = str(info_ip["error"])[:160]
+                except Exception as exc:  # noqa: BLE001
+                    entry_ip["error"] = str(exc)[:160]
+                browser_playback[mu] = entry_ip
             embed_visits.append(visit)
         for v in embed_visits:
             for mu in v.get("media", []):
