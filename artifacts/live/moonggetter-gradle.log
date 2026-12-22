@@ -1,6 +1,6 @@
 Fetching distribution.
 Downloading https://services.gradle.org/distributions/gradle-9.7.0-bin.zip
-..............10%..............20%..............30%...............40%..............50%...............60%..............70%..............80%...............90%..............100%
+..............10%..............20%..............30%...............40%..............50%..............60%...............70%..............80%...............90%..............100%
 
 Welcome to Gradle 9.7.0!
 
@@ -12,21 +12,26 @@ Here are the highlights of this release:
 For more details see https://docs.gradle.org/9.7.0/release-notes.html
 
 Starting a Gradle Daemon (subsequent builds will be faster)
-> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :processResources NO-SOURCE
-> Task :compileKotlin
-> Task :compileJava NO-SOURCE
-> Task :classes UP-TO-DATE
 
-> Task :run
-moonggetter-harness: 2 urls
-SLF4J(W): No SLF4J providers were found.
-SLF4J(W): Defaulting to no-operation (NOP) logger implementation
-SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
-[0] https://vidtube.site/stream/s-2/2142/sub?autostart=true -> ERROR Unknown url entry: no_evidence
-[1] https://vidtube.site/stream/s-2/2142/dub?autostart=true -> ERROR Unknown url entry: no_evidence
-wrote ../../../artifacts/live/moongetter-results.json
+FAILURE: Build failed with an exception.
 
-BUILD SUCCESSFUL in 1m 51s
-2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html
+* What went wrong:
+A problem occurred configuring root project 'moongetter-harness'.
+> Could not resolve all artifacts for configuration 'classpath'.
+   > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.21.
+     Required by:
+         buildscript of root project 'moongetter-harness' > org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin:2.2.21
+      > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.21.
+         > Could not parse POM https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.2.21/kotlin-gradle-plugin-2.2.21.pom
+            > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.21.
+               > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.21.
+                  > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.21/kotlin-gradle-plugins-bom-2.2.21.pom'.
+                     > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.21/kotlin-gradle-plugins-bom-2.2.21.pom'. Received status code 429 from server: Too Many Requests
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 21s
