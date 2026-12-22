@@ -391,8 +391,24 @@ def playwright_sniff(watch_url):
                 xs.append(xv)
         if picker.get("curx") and str(picker["curx"]) not in xs:
             xs.insert(0, str(picker["curx"]))
+        if len(server_names) > len(xs):
+            try:
+                page.evaluate(
+                    "() => { const el = Array.from(document.querySelectorAll('button,a,div,span'))"
+                    ".find(e => ((e.innerText || '').trim().toLowerCase().startsWith('show all'))); "
+                    "if (el) el.click(); }")
+                page.wait_for_timeout(1500)
+                more = page.evaluate(
+                    "() => Array.from(document.querySelectorAll('button.wo-b'))"
+                    ".map(b => b.value)") or []
+                for xv in more:
+                    xv = str(xv)
+                    if xv.isdigit() and xv not in xs:
+                        xs.append(xv)
+            except Exception:
+                pass
         base_url = watch_url.split("?")[0]
-        for xv in xs[:12]:
+        for xv in xs[:20]:
             dbg = {"x": xv, "via": "goto", "found": None}
             try:
                 page.goto(base_url + "?x=" + xv, wait_until="domcontentloaded", timeout=45000)
@@ -456,7 +472,7 @@ def playwright_sniff(watch_url):
             html = page.content()
         except Exception:
             html = ""
-        for h in harvested[:10]:
+        for h in harvested[:14]:
             before = len(media)
             visit = {"url": h.get("url"), "srv": h.get("srv"), "title": "", "media": []}
             try:
@@ -478,6 +494,21 @@ def playwright_sniff(watch_url):
                 except Exception:
                     pass
                 page.wait_for_timeout(2000)
+                if len(media) == before:
+                    try:
+                        page.evaluate(click_script)
+                    except Exception:
+                        pass
+                    page.wait_for_timeout(4000)
+                    try:
+                        page.evaluate(
+                            "() => { const v = document.querySelector('video'); "
+                            "if (v) { v.muted = true; v.play().catch(() => {}); } "
+                            "document.querySelectorAll('.vjs-big-play-button,[class*=play-btn],[class*=big-play],button,[role=button],a')"
+                            ".forEach(b => { try { b.click(); } catch(e) {} }); }")
+                    except Exception:
+                        pass
+                    page.wait_for_timeout(3000)
                 visit["title"] = page.title()
             except Exception as exc:  # noqa: BLE001
                 visit["error"] = str(exc)[:200]
