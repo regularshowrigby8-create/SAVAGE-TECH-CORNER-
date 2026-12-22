@@ -330,3 +330,53 @@ Bottom line per site: BingeBox = harvest ✓ listing ✓ playback ✓ (12/22 fro
 CI). AniSuge = harvest ✓ listing ✓ playback ✗-from-CI (403 ASN-style block,
 on-device test needed). Re:ANIME = harvest ✓ (API-labelled) listing ✗-usable
 playback — blocked on implementing the FlixCloud WASM-KDF extractor.
+
+## 11. Site-agnostic paste-a-link (generic stages, no per-site constants)
+
+Pasting any watch/embed link must work whatever the site's layout. The
+extraction chain is therefore generic-first; site-specific protocols
+(FileMoon Byse, VidPlay RC4, …) are accelerators, never requirements.
+
+**App (`WebEmbedSniffer` + `WebsiteFinder`, this round):**
+
+- The WebView sniffer now harvests *responses*, not just requests: fetch/XHR
+  wrappers scan JSON/text bodies for embed URLs under
+  `dataLink|embedUrl|iframeUrl|embed|sourceUrl|url|link|src` keys and for
+  player-path URLs (`/e/`, `/embed/`, `/stream/`, `/player/`, `/watch/`) —
+  the generic version of Re:ANIME's `/api/flix` server list — plus iframe
+  srcs and subframe navigations. Results return as `SniffResult(media,
+  embeds)`; discovered embeds re-enter the static BFS.
+- Generic interaction on every poll tick: dismiss overlays, tap play,
+  start `<video>`, expand "show all servers", and click server entries by
+  class (`…server…`), by data attributes (`data-link-id`, `data-sv-id`,
+  `data-ep-id`, `data-server`, `data-embed`, `data-source` — AniSuge's
+  shape), or by short known server-name text.
+- `resolveMedia(collectAll = true)` (paste flow): sniff the page FIRST to
+  surface JS/API-only embeds, run every static stage on every page (no
+  first-hit break), then WebView-visit each uncracked embed top-level.
+  Search flow keeps the fast first-hit path. Embed dedupe uses
+  `WebsiteRules.embedKey` (host+path, volatile params stripped).
+  ⚠️ Kotlin is balance-scanned but not compile-verified (no Android SDK in
+  CI/sandbox) — first on-device build is the real check.
+
+**Live results with the generic chain:**
+
+- **BingeBox24:** 21–22 servers; 12/22 proven playable with Nova-player
+  headers from CI (§10).
+- **AniSuge:** 7–9 servers (Vidstream-2/MegaPlay family), all embeds listed
+  individually; CDN 403s CI IPs even in-page — playback needs on-device
+  confirmation. (`megaplay` host-pattern gap for the static VidPlay
+  matcher noted in §10.)
+- **Re:ANIME:** generic sniff now extracts FlixCloud media (3 servers,
+  `fetch8.flixcloud.cc/_v8/…`) because the player's own WASM handshake runs
+  in the sniffer browser. Playback probe: HTTP 200,
+  `application/vnd.apple.mpegurl`, but the body is an **encrypted blob** —
+  FlixCloud encrypts its HLS; only its own player decrypts. So: harvest ✓,
+  listing ✓, Nova-player playback ✗ until a dedicated FlixCloud WASM-KDF
+  extractor (consumet ReAnime method) is implemented. That extractor is
+  the next scoped project; everything else about Re:ANIME already works
+  through the generic path.
+
+Re-targeting: drop a watch URL into
+`tools/server-extraction-test/target_watch_url.txt` and push (removed
+after use; blank/absent = bingebox24 auto-discovery).
