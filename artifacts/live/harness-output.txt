@@ -987,3 +987,311 @@ No direct media URLs extracted by any method on this run (see per-method detail 
   ERROR: Unsupported URL: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq
   ```
 
+/home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-
+-rw-r--r-- 1 runner runner 31192 Dec 22 02:55 tools/server-extraction-test/live_bingebox.py
+home: https://bingebox24.org/ 200 71086 bytes
+watch candidates: [('https://bingebox24.org/watch/movie-the-odyssey-18ts23wq', 65), ('https://bingebox24.org/watch/movie-project-hail-mary-1w8okccl', 65), ('https://bingebox24.org/watch/movie-dune-part-three-2ysl99rc', 65), ('https://bingebox24.org/watch/movie-avengers-doomsday-3gky6voq', 65), ('https://bingebox24.org/watch/tv-tulsa-king-hiwgqvn4', 45)]
+watch: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq 200 26232 bytes
+fetch done: embeds=0 direct_servers=0
+--- after fetch ---
+total 280
+drwxr-xr-x 2 runner runner  4096 Dec 22 02:55 .
+drwxr-xr-x 8 runner runner  4096 Dec 22 02:55 ..
+-rw-r--r-- 1 runner runner     0 Dec 22 02:56 embeds.txt
+-rw-r--r-- 1 runner runner 43892 Dec 22 02:56 harness-output.txt
+-rw-r--r-- 1 runner runner 71208 Dec 22 02:56 home.html
+-rw-r--r-- 1 runner runner  7356 Dec 22 02:55 maven-artifacts.txt
+-rw-r--r-- 1 runner runner  1709 Dec 22 02:55 maven-jar-probe.txt
+-rw-r--r-- 1 runner runner   128 Dec 22 02:55 moongetter-results.json
+-rw-r--r-- 1 runner runner  1356 Dec 22 02:55 moonggetter-gradle.log
+-rw-r--r-- 1 runner runner  6956 Dec 22 02:55 report.md
+-rw-r--r-- 1 runner runner 16122 Dec 22 02:55 results.json
+-rw-r--r-- 1 runner runner  1287 Dec 22 02:56 results_fetch.json
+-rw-r--r-- 1 runner runner 26310 Dec 22 02:56 watch.html
+-rw-r--r-- 1 runner runner 79471 Dec 22 02:55 watch_postjs.html
+yt-dlp https://bingebox24.org/watch/movie-the-odyssey-18ts23wq rc= 1 urls= 0
+playwright media requests: 3 labels: 80
+post-JS new embeds: 2
+harvested ?x= embeds: 11
+extract done: 3 servers via ['playwright-sniff']
+# BingeBox24 live extraction report
+
+- Watch page: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq
+- Embed URLs discovered: 13 {'keepfast.st': 1, '111movies.net': 1, 'embed.vidrift.net': 1, 'embedmaster.link': 1, 'embedbandit.com': 1, 'vidlink.pro': 1, 'vidnest.fun': 1, 'vixsrc.to': 1, 'vidfast.vc': 1, 'vidsrc.buzz': 1, 'vidsrc.mov': 1, 'vaplayer.ru': 1, 'press4tv.st': 1}
+- **Servers extracted: 3**
+
+## Servers
+
+| # | Server URL | Found by |
+|---|---|---|
+| 1 | `https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09USTNNVGM1TGpRdWFVNVFjME52WDNsUU1tYzRiRk42TVMxSmMxQTBUU0lzSW1VaU9qRXpPQ3dpZUNJNk1UYzVOemt4T1RrNE1YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8` | playwright-sniff |
+| 2 | `https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU1qY3hOemt1TkM1cFRsQnpRMjlmZVZBeVp6aHNVM294TFVselVEUk5JaXdpWlNJNk1UTTRMQ0o0SWpveE56azNPVEU1T1RneGZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8` | playwright-sniff |
+| 3 | `https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09USTNNVGM1TGpRdWFVNVFjME52WDNsUU1tYzRiRk42TVMxSmMxQTBUU0lzSW1VaU9qRXpPQ3dpZUNJNk1UYzVOemt4T1RrNE1YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVEkzTVRjNUxqUXVhVTVRYzBOdlgzbFFNbWM0YkZONk1TMUpjMUEwVFNJc0ltVWlPakV6T0N3aWVDSTZNVGM1TnpreE9UazRNWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1TWpjeE56a3VOQzVwVGxCelEyOWZlVkF5Wnpoc1Uzb3hMVWx6VURSTklpd2laU0k2TVRNNExDSjRJam94TnprM09URTVPVGd4ZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVNamN4TnprdU5DNXBUbEJ6UTI5ZmVWQXlaemhzVTNveExVbHpVRFJOSWl3aVpTSTZNVE00TENKNElqb3hOemszT1RFNU9UZ3hmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8` | playwright-sniff |
+
+## Embeds discovered
+
+- `https://keepfast.st/embed/movie/1368337`
+- `https://111movies.net/movie/1368337`
+- `https://embed.vidrift.net/embed/movie/1368337`
+- `https://embedmaster.link/movie/1368337`
+- `https://embedbandit.com/embed/movie?tmdb=1368337`
+- `https://vidlink.pro/movie/1368337?autoplay=true&title=true`
+- `https://vidnest.fun/movie/1368337`
+- `https://vixsrc.to/movie/1368337`
+- `https://vidfast.vc/movie/1368337?autoPlay=true`
+- `https://vidsrc.buzz/embed/movie/1368337`
+- `https://vidsrc.mov/embed/movie/1368337`
+- `https://vaplayer.ru/embed/movie/1368337`
+- `https://press4tv.st/watch/movie-the-odyssey-18ts23wq`
+
+## Per-method detail
+
+### nova_postjs
+
+- direct: []
+- stage2: []
+- tier13: []
+- embeds: ['https://vaplayer.ru/embed/movie/1368337', 'https://press4tv.st/watch/movie-the-odyssey-18ts23wq']
+
+### playwright
+
+- media requests captured: 3
+  - `https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09USTNNVGM1TGpRdWFVNVFjME52WDNsUU1tYzRiRk42TVMxSmMxQTBUU0lzSW1VaU9qRXpPQ3dpZUNJNk1UYzVOemt4T1RrNE1YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8`
+  - `https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU1qY3hOemt1TkM1cFRsQnpRMjlmZVZBeVp6aHNVM294TFVselVEUk5JaXdpWlNJNk1UTTRMQ0o0SWpveE56azNPVEU1T1RneGZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8`
+  - `https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09USTNNVGM1TGpRdWFVNVFjME52WDNsUU1tYzRiRk42TVMxSmMxQTBUU0lzSW1VaU9qRXpPQ3dpZUNJNk1UYzVOemt4T1RrNE1YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVEkzTVRjNUxqUXVhVTVRYzBOdlgzbFFNbWM0YkZONk1TMUpjMUEwVFNJc0ltVWlPakV6T0N3aWVDSTZNVGM1TnpreE9UazRNWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1TWpjeE56a3VOQzVwVGxCelEyOWZlVkF5Wnpoc1Uzb3hMVWx6VURSTklpd2laU0k2TVRNNExDSjRJam94TnprM09URTVPVGd4ZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVNamN4TnprdU5DNXBUbEJ6UTI5ZmVWQXlaemhzVTNveExVbHpVRFJOSWl3aVpTSTZNVE00TENKNElqb3hOemszT1RFNU9UZ3hmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8`
+- server-picker / play labels seen in DOM:
+  - Focus / Auto Play / Auto Next / Report a problem / Servers / for this movie — choose where to watch it from / VIP server / Recommended / Not working? / Try the 
+  - Focus / Auto Play / Auto Next / Report a problem / Servers / for this movie — choose where to watch it from / VIP server / Recommended / Not working? / Try the 
+  - Focus / Auto Play / Auto Next / Report a problem / Servers / for this movie — choose where to watch it from / VIP server / Recommended / Not working? / Try the 
+  - Focus / Auto Play / Auto Next / Report a problem / Servers / for this movie — choose where to watch it from / VIP server / Recommended / Not working? / Try the 
+  - Focus / Auto Play / Auto Next / Report a problem
+  - Auto Play
+  - Auto Play
+  - Auto Play
+  - !Ad blocker on? Some servers won't play with it.How to pause itLater
+  - Ad blocker on? Some servers won't play with it.
+  - Servers / for this movie — choose where to watch it from / VIP server / Recommended / Not working? / Try the next server › / BEST SERVERS / 1 / Server 1 / KeepF
+  - Servers / for this movie — choose where to watch it from
+  - VIP server / Recommended / Not working? / Try the next server ›
+  - VIP server / Recommended
+  - VIP server / Recommended
+  - Not working? / Try the next server ›
+  - BEST SERVERS
+  - 1 / Server 1 / KeepFast (NO ADS) / 3 / Server 3 / 111movies / 4 / Server 4 / vidrift / 5 / Server 5 / embedmaster / 6 / Server 6 / embedbandit / 7 / Server 7 / 
+  - 1 / Server 1 / KeepFast (NO ADS)
+  - Server 1 / KeepFast (NO ADS)
+  - 3 / Server 3 / 111movies
+  - Server 3 / 111movies
+  - 4 / Server 4 / vidrift
+  - Server 4 / vidrift
+  - 5 / Server 5 / embedmaster
+  - Server 5 / embedmaster
+  - 6 / Server 6 / embedbandit
+  - Server 6 / embedbandit
+  - 7 / Server 7 / vidlink
+  - Server 7 / vidlink
+  - 8 / Server 8 / vidnest
+  - Server 8 / vidnest
+  - 9 / Server 9 / vixsrc
+  - Server 9 / vixsrc
+  - 10 / Server 10 / vidfast
+  - Server 10 / vidfast
+  - 11 / Server 11 / VidBuzz
+  - Server 11 / VidBuzz
+  - 12 / Server 12 / vidsrc.mov
+  - Server 12 / vidsrc.mov
+  - 13 / Server 13 / vidapi-V2 / Playing
+  - Server 13 / vidapi-V2
+  - Playing
+  - 14 / Server 14 / vidsrc-V1
+  - Server 14 / vidsrc-V1
+  - 15 / Server 15 / vidcore-V2
+  - Server 15 / vidcore-V2
+  - 16 / Server 16 / cinextream
+  - Server 16 / cinextream
+  - 17 / Server 17 / vidsrc.fyi
+  - Server 17 / vidsrc.fyi
+  - 18 / Server 18 / autoembed
+  - Server 18 / autoembed
+  - 19 / Server 19 / embed-api
+  - Server 19 / embed-api
+  - 20 / Server 20 / mappletv
+  - Server 20 / mappletv
+  - 21 / Server 21 / nontongo
+  - Server 21 / nontongo
+  - Show all 29 servers ▾
+  - Show fewer servers ▴
+  - !Please pause your ad blocker for a momentEverything on Press4TV is free to watch, and ads are the only thing that pays for the servers. Pause your ad blocker, 
+  - Please pause your ad blocker for a momentEverything on Press4TV is free to watch, and ads are the only thing that pays for the servers. Pause your ad blocker, b
+  - Server not working or site blocked? The Press4TV Telegram channel always has the newest link. /  Join
+  - Server not working or site blocked? The Press4TV Telegram channel always has the newest link.
+  - Home / Movie / The Odyssey / The Odyssey / Add to My List /  / “Defy the gods.” /  / IMDb8.0 / HD / 2026 / 173 min / Odysseus, the legendary King of Ithaca, emb
+  - The Odyssey / Add to My List /  / “Defy the gods.” /  / IMDb8.0 / HD / 2026 / 173 min / Odysseus, the legendary King of Ithaca, embarks on a long and perilous j
+  - The Odyssey / Add to My List /  / “Defy the gods.” /  / IMDb8.0 / HD / 2026 / 173 min
+  - The Odyssey / Add to My List /  / “Defy the gods.” /  / IMDb8.0 / HD / 2026 / 173 min
+  - IMDb8.0 / HD / 2026 / 173 min
+  - HD
+  - HD / Avatar Aang: The Last Airbender (2026) / HD / The Mummy (1999) / HD / Mortal Kombat II (2026) / HD / Mortal Kombat (2021) / HD / The Mummy Returns (2001) /
+  - HD / Avatar Aang: The Last Airbender (2026)
+  - HD
+  - HD / The Mummy (1999)
+  - HD
+  - HD / Mortal Kombat II (2026)
+  - HD
+  - HD / Mortal Kombat (2021)
+  - HD
+- page title: Watch The Odyssey Movie Online - Push2Play | final url: https://press4tv.st/watch/movie-the-odyssey-18ts23wq?x=12
+- iframe: `https://vaplayer.ru/embed/movie/1368337`
+- iframe seen during polling: `https://nontongo.win/embed/movie/1368337`
+- server names (29): KeepFast (NO ADS), VIP, 111movies, vidrift, embedmaster, embedbandit, vidlink, vidnest, vixsrc, vidfast, VidBuzz, vidsrc.mov, vidapi-V2, vidsrc-V1, vidcore-V2, cinextream, vidsrc.fyi, autoembed, embed-api, mappletv, nontongo, vidapi, vidzen, vidsrc-V2, vidlux, multiembed, vidbolt, vidup, frembed (French)
+- harvest ?x=0 via=goto title='Watch The Odyssey Movie Online - Press4TV' found=https://keepfast.st/embed/movie/1368337 err=None
+- harvest ?x=2 via=goto title='Watch The Odyssey Movie Online - Press4TV' found=https://111movies.net/movie/1368337 err=None
+- harvest ?x=3 via=goto title='Watch The Odyssey Movie Online - 1TapTV' found=https://embed.vidrift.net/embed/movie/1368337 err=None
+- harvest ?x=4 via=goto title='Watch The Odyssey Movie Online - 1TapTV' found=https://embedmaster.link/movie/1368337 err=None
+- harvest ?x=5 via=goto title='Watch The Odyssey Movie Online - Push2Play' found=https://embedbandit.com/embed/movie?tmdb=1368337 err=None
+- harvest ?x=6 via=goto title='Watch The Odyssey Movie Online - Press4TV' found=https://vidlink.pro/movie/1368337?autoplay=true&title=true err=None
+- harvest ?x=7 via=goto title='Watch The Odyssey Movie Online - Press4TV' found=https://vidnest.fun/movie/1368337 err=None
+- harvest ?x=8 via=goto title='Watch The Odyssey Movie Online - 1TapTV' found=https://vixsrc.to/movie/1368337 err=None
+- harvest ?x=9 via=goto title='Watch The Odyssey Movie Online - Push2Play' found=https://vidfast.vc/movie/1368337?autoPlay=true err=None
+- harvest ?x=10 via=goto title='Watch The Odyssey Movie Online - 1TapTV' found=https://vidsrc.buzz/embed/movie/1368337 err=None
+- harvest ?x=11 via=goto title='Watch The Odyssey Movie Online - Push2Play' found=https://vidsrc.mov/embed/movie/1368337 err=None
+- harvest ?x=12 via=goto title='Watch The Odyssey Movie Online - Press4TV' found=https://vaplayer.ru/embed/movie/1368337 err=None
+- harvested ?x=0 srv=KeepFast (NO ADS) host=keepfast.st: `https://keepfast.st/embed/movie/1368337`
+- harvested ?x=2 srv=111movies host=111movies.net: `https://111movies.net/movie/1368337`
+- harvested ?x=3 srv=vidrift host=embed.vidrift.net: `https://embed.vidrift.net/embed/movie/1368337`
+- harvested ?x=4 srv=embedmaster host=embedmaster.link: `https://embedmaster.link/movie/1368337`
+- harvested ?x=5 srv=embedbandit host=embedbandit.com: `https://embedbandit.com/embed/movie?tmdb=1368337`
+- harvested ?x=6 srv=vidlink host=vidlink.pro: `https://vidlink.pro/movie/1368337?autoplay=true&title=true`
+- harvested ?x=7 srv=vidnest host=vidnest.fun: `https://vidnest.fun/movie/1368337`
+- harvested ?x=8 srv=vixsrc host=vixsrc.to: `https://vixsrc.to/movie/1368337`
+- harvested ?x=9 srv=vidfast host=vidfast.vc: `https://vidfast.vc/movie/1368337?autoPlay=true`
+- harvested ?x=10 srv=VidBuzz host=vidsrc.buzz: `https://vidsrc.buzz/embed/movie/1368337`
+- harvested ?x=11 srv=vidsrc.mov host=vidsrc.mov: `https://vidsrc.mov/embed/movie/1368337`
+- harvested ?x=12 srv=vidapi-V2 host=vaplayer.ru: `https://vaplayer.ru/embed/movie/1368337`
+- visible text sample:
+  ```
+  Press4TV
+  Home
+  Genre
+  Country
+  Movies
+  TV-Series
+  New Episodes
+  TV Calendar
+  Trending
+  Top 2026
+  Top IMDb
+  Filter
+  Languages: All
+  Focus
+  Auto Play
+  Auto Next
+  Report a problem
+  Servers
+  for this movie — choose where to watch it from
+  VIP server
+  Recommended
+  Not working?
+  Try the next server ›
+  BEST SERVERS
+  1
+  ```
+- clickable texts (100): 1
+Server 1
+KeepFast (NO ADS); 10
+Server 10
+vidfast; 11
+Server 11
+VidBuzz; 12
+Server 12
+vidsrc.mov; 13
+Server 13
+vidapi-V2
+Playing; 3
+Server 3
+111movies; 4
+Server 4
+vidrift; 5
+Server 5
+embedmaster; 6
+Server 6
+embedbandit; 7
+Server 7
+vidlink; 8
+Server 8
+vidnest; 9
+Server 9
+vixsrc; Action; Action & Adventure; Adventure; All countries →; All genres →; Animation; Argentina; Australia; Auto Next; Auto Play; Belgium; Brazil; Canada; China; Comedy; Country; Crime; Denmark; Documentary; Drama; Family; Fantasy; Filter; Focus; France; Genre; Germany; History
+- page error: `console.warning: Allow attribute will take precedence over 'allowfullscreen'.`
+- page error: `REQFAIL GET https://push2play.st/ net::ERR_ABORTED`
+- page error: `REQFAIL GET https://push2play.st/api/comments?t=movie&id=1368337&sort=new&page=1 net::ERR_ABORTED`
+- page error: `console.warning: Allow attribute will take precedence over 'allowfullscreen'.`
+- page error: `console.error: Permissions policy violation: accelerometer is not allowed in this document.`
+- page error: `console.warning: The deviceorientation events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features`
+- page error: `console.error: Permissions policy violation: accelerometer is not allowed in this document.`
+- page error: `console.warning: The devicemotion events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features`
+- page error: `console.warning: [.WebGL-0x2f6c0c25f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels`
+- page error: `console.warning: [.WebGL-0x2f6c0c25f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels`
+
+### moonggetter
+
+- `https://bingebox24.org/watch/movie-the-odyssey-18ts23wq` identifier=null videos=None error=Unknown url entry: no_evidence
+
+### streamvid
+
+- `https://vaplayer.ru/embed/movie/1368337` rc=1 urls=[]
+  ```
+  [91mError:[0m Ninguna estrategia pudo extraer el video
+  ```
+- `https://press4tv.st/watch/movie-the-odyssey-18ts23wq` rc=1 urls=[]
+  ```
+  [91mError:[0m Ninguna estrategia pudo extraer el video
+  ```
+- `https://keepfast.st/embed/movie/1368337` rc=1 urls=[]
+  ```
+  [91mError:[0m Ninguna estrategia pudo extraer el video
+  ```
+- `https://111movies.net/movie/1368337` rc=1 urls=[]
+  ```
+  [91mError:[0m Ninguna estrategia pudo extraer el video
+  ```
+- `https://embed.vidrift.net/embed/movie/1368337` rc=1 urls=[]
+  ```
+  [91mError:[0m Ninguna estrategia pudo extraer el video
+  ```
+- `https://embedmaster.link/movie/1368337` rc=1 urls=[]
+  ```
+  [91mError:[0m No se pudo obtener la página: Error al descargar la página: 403 Client Error: Forbidden for url: https://embedmaster.link/movie/1368337
+  ```
+- `https://embedbandit.com/embed/movie?tmdb=1368337` rc=1 urls=[]
+  ```
+  [91mError:[0m Ninguna estrategia pudo extraer el video
+  ```
+- `https://vidlink.pro/movie/1368337?autoplay=true&title=true` rc=1 urls=[]
+  ```
+  [91mError:[0m Ninguna estrategia pudo extraer el video
+  ```
+- `https://vidnest.fun/movie/1368337` rc=1 urls=[]
+  ```
+  [91mError:[0m Ninguna estrategia pudo extraer el video
+  ```
+- `https://vixsrc.to/movie/1368337` rc=1 urls=[]
+  ```
+  [91mError:[0m No se pudo obtener la página: Error al descargar la página: 403 Client Error: Forbidden for url: https://vixsrc.to/movie/1368337
+  ```
+- `https://vidfast.vc/movie/1368337?autoPlay=true` rc=1 urls=[]
+  ```
+  [91mError:[0m Ninguna estrategia pudo extraer el video
+  ```
+- `https://vidsrc.buzz/embed/movie/1368337` rc=1 urls=[]
+  ```
+  [91mError:[0m Ninguna estrategia pudo extraer el video
+  ```
+
+### yt_dlp
+
+- `https://bingebox24.org/watch/movie-the-odyssey-18ts23wq` rc=1 urls=[]
+  ```
+  ERROR: Unsupported URL: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq
+  ```
+
