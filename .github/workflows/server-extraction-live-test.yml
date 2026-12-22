@@ -66,6 +66,7 @@ jobs:
         env:
           WATCH_URL_INPUT: ${{ inputs.watch_url }}
         run: |
+          set -o pipefail
           mkdir -p artifacts/live
           { pwd; ls -la tools/server-extraction-test/live_bingebox.py; } >> artifacts/live/harness-output.txt 2>&1
           if [ -n "$WATCH_URL_INPUT" ]; then EXTRA="--watch-url $WATCH_URL_INPUT"; else EXTRA=""; fi
@@ -94,13 +95,21 @@ jobs:
           cat "$OUT"
 
       - name: Run extractors (Nova chain, streamvid, yt-dlp, Playwright sniff)
-        continue-on-error: true
-        run: python tools/server-extraction-test/live_bingebox.py --phase extract 2>&1 | tee -a artifacts/live/harness-output.txt
+        # No continue-on-error: a crashed extractor chain must fail the job
+        # instead of reporting a degraded run as green. Report and Publish
+        # below carry if: always(), so partial artifacts still publish.
+        # pipefail is set explicitly so the tee pipeline cannot mask a
+        # python crash behind tee's exit code.
+        run: |
+          set -o pipefail
+          python tools/server-extraction-test/live_bingebox.py --phase extract 2>&1 | tee -a artifacts/live/harness-output.txt
 
       - name: MoonGetter (real library, JVM harness)
+        if: always()
         continue-on-error: true
         working-directory: tools/server-extraction-test/moongetter-harness
         run: |
+          set -o pipefail
           mkdir -p ../../../artifacts/live
           rm -f ../../../artifacts/live/moongetter-results.json
           head -14 ../../../artifacts/live/embeds.txt > /tmp/mg-embeds.txt || cp ../../../artifacts/live/embeds.txt /tmp/mg-embeds.txt
@@ -114,7 +123,9 @@ jobs:
 
       - name: Report
         if: always()
-        run: python tools/server-extraction-test/live_bingebox.py --phase report 2>&1 | tee -a artifacts/live/harness-output.txt
+        run: |
+          set -o pipefail
+          python tools/server-extraction-test/live_bingebox.py --phase report 2>&1 | tee -a artifacts/live/harness-output.txt
 
       - name: Publish report to branch
         if: always()
