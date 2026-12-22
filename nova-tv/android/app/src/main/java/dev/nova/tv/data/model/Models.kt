@@ -155,6 +155,16 @@ data class Stream(
     val isPlayable: Boolean
         get() = FinderRules.classifyStream(this) is FinderRules.Verdict.Playable
 
+    /**
+     * True for PRIMARY-tier streams: direct media resolved from one of the
+     * user's own websites (see WebsiteFinder.toStream, which tags them with
+     * a "website:<host>" bingeGroup). Addon/finder streams are secondary —
+     * the source engine only falls back to them when no server stream for
+     * the title exists or survives probing (SourceEngine.serverFirstTier).
+     */
+    val isWebsiteServer: Boolean
+        get() = behaviorHints?.bingeGroup?.startsWith("website:") == true
+
     /** "1080p", "2160p", or "" when the addon did not say. */
     val quality: String
         get() = FinderRules.guessQuality(listOfNotNull(name, title, description).joinToString(" "))

@@ -203,11 +203,21 @@ class NovaPlayer(
             prepareCurrent(0L)
             return
         }
-        _session.value = current.copy(sources = current.sources + fresh)
+        // Server-first: website streams arriving late (the websites are
+        // the slow producers, so they usually land after Play) jump directly
+        // behind the playing source in the failover queue instead of after
+        // every secondary. Current playback is untouched either way.
+        val serverFresh = fresh.filter { it.isWebsiteServer }
+        val restFresh = fresh.filter { !it.isWebsiteServer }
+        val merged = current.sources.toMutableList().apply {
+            addAll(current.index + 1, serverFresh)
+            addAll(restFresh)
+        }
+        _session.value = current.copy(sources = merged)
         // Every source had failed; the first new one gets its turn.
         if (current.failure != null) {
             _failure.value = null
-            selectSource(current.sources.size)
+            selectSource(if (serverFresh.isNotEmpty()) current.index + 1 else current.sources.size)
         }
     }
 

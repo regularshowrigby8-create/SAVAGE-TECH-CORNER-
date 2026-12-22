@@ -379,7 +379,10 @@ class SourceEngine(
         /** Probe the current top [StreamProbe.DEFAULT_LIMIT] that have not been probed yet. */
         suspend fun probe(probe: StreamProbe) {
             val todo = synchronized(lock) {
-                StreamRanker.rank(streams.values.toList(), ctx.copy(probes = probes.toMap()))
+                // Servers first: website streams are probed before
+                // secondaries, so snapshot()'s working-set filter can
+                // promote them as soon as one answers.
+                serverFirstTier(StreamRanker.rank(streams.values.toList(), ctx.copy(probes = probes.toMap())))
                     .filter { it.url !in probes }.take(StreamProbe.DEFAULT_LIMIT)
             }
             if (todo.isEmpty()) return
@@ -390,12 +393,17 @@ class SourceEngine(
         fun snapshot(done: Boolean): SourceSnapshot = synchronized(lock) {
             val p = probes.toMap()
             val ranked = StreamRanker.rank(streams.values.toList(), ctx.copy(probes = p))
+            // PRIMARY tier first: the user's website servers outrank every
+            // addon/finder stream, whatever the ranker alone would say.
+            val tiered = serverFirstTier(ranked)
             // "Only ones that work": once anything has been probed, a stream
             // that failed its probe is not shown. Before the first probe there
             // is nothing to filter by, so the discoverable list stays live.
-            val working = ranked.filter { p[it.url]?.ok == true }
+            // Tier order is preserved, so if every server failed its probe
+            // but an addon passes, only secondaries remain — the fallback.
+            val working = tiered.filter { p[it.url]?.ok == true }
             SourceSnapshot(
-                streams = (if (working.isNotEmpty()) working else ranked).take(MAX_SHOWN),
+                streams = (if (working.isNotEmpty()) working else tiered).take(MAX_SHOWN),
                 probes = p,
                 running = running.toSet(),
                 installed = installed.toList(),
@@ -406,6 +414,16 @@ class SourceEngine(
 
     companion object {
         const val PARALLELISM = 12
+
+        /**
+         * PRIMARY/secondary source tiers: streams resolved from the user's
+         * own websites are always presented ahead of addon/finder streams.
+         * Secondaries surface only when no server stream exists — or none
+         * survives probing (the working-set filter in EngineState.snapshot
+         * then keeps just the working secondaries).
+         */
+        internal fun serverFirstTier(ranked: List<Stream>): List<Stream> =
+            ranked.filter { it.isWebsiteServer } + ranked.filter { !it.isWebsiteServer }
         /** A fill round that adds nothing is not the end; four in a row is. */
         private const val POOL_EMPTY_ROUNDS = 4
         private const val POOL_FILL_PAUSE_MS = 750L
