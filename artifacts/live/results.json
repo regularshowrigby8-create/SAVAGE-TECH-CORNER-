@@ -1,11 +1,156 @@
 {
-  "playback": {},
-  "app_listing": [],
+  "playback": {
+    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8": {
+      "playable": false,
+      "via": null,
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 403,
+          "extm3u": false,
+          "ok": false
+        },
+        {
+          "via": "nova-referer",
+          "status": 403,
+          "extm3u": false,
+          "ok": false
+        }
+      ],
+      "referer_used": "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
+    },
+    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f1.m3u8": {
+      "playable": false,
+      "via": null,
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 403,
+          "extm3u": false,
+          "ok": false
+        },
+        {
+          "via": "nova-referer",
+          "status": 403,
+          "extm3u": false,
+          "ok": false
+        }
+      ],
+      "referer_used": "https://anisuge.tv/anime/one-piece-odmau/ep-1"
+    },
+    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f2.m3u8": {
+      "playable": false,
+      "via": null,
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 403,
+          "extm3u": false,
+          "ok": false
+        },
+        {
+          "via": "nova-referer",
+          "status": 403,
+          "extm3u": false,
+          "ok": false
+        }
+      ],
+      "referer_used": "https://anisuge.tv/anime/one-piece-odmau/ep-1"
+    },
+    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1NzE0MnxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.tBxuc9zbWMsJIDq67_OJpq_AzOQuZko02WP1U6uXiUg": {
+      "playable": false,
+      "via": null,
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 403,
+          "extm3u": false,
+          "ok": false
+        },
+        {
+          "via": "nova-referer",
+          "status": 403,
+          "extm3u": false,
+          "ok": false
+        }
+      ],
+      "referer_used": "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
+    },
+    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1NzEyMnxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.2DhG6qW5p1bM02zDDz7oGDWgd6WBQdMezQbBGZoQSQI": {
+      "playable": false,
+      "via": null,
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 403,
+          "extm3u": false,
+          "ok": false
+        },
+        {
+          "via": "nova-referer",
+          "status": 403,
+          "extm3u": false,
+          "ok": false
+        }
+      ],
+      "referer_used": "https://anisuge.tv/anime/one-piece-odmau/ep-1"
+    }
+  },
+  "app_listing": [
+    {
+      "embed": "https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true",
+      "label": "megaplay.buzz",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
+      "label": "vidtube.site",
+      "listed": true,
+      "media_count": 2,
+      "static_hits": 0,
+      "via": "stage5-sniff"
+    }
+  ],
   "watch_url": "https://anisuge.tv/anime/one-piece-odmau/ep-1",
-  "all_embeds": [],
-  "servers": {},
+  "all_embeds": [
+    "https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true",
+    "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
+  ],
+  "servers": {
+    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f1.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f2.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1NzE0MnxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.tBxuc9zbWMsJIDq67_OJpq_AzOQuZko02WP1U6uXiUg": [
+      "playwright-sniff"
+    ],
+    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1NzEyMnxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.2DhG6qW5p1bM02zDDz7oGDWgd6WBQdMezQbBGZoQSQI": [
+      "playwright-sniff"
+    ]
+  },
   "detail": {
-    "streamvid": [],
+    "streamvid": [
+      {
+        "embed": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
+      },
+      {
+        "embed": "https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
+      }
+    ],
     "yt_dlp": [
       {
         "target": "https://anisuge.tv/anime/one-piece-odmau/ep-1",
@@ -15,15 +160,69 @@
       }
     ],
     "playwright": {
-      "media_requests": [],
+      "media_requests": [
+        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8",
+        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f1.m3u8",
+        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f2.m3u8",
+        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1NzE0MnxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.tBxuc9zbWMsJIDq67_OJpq_AzOQuZko02WP1U6uXiUg",
+        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1NzEyMnxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.2DhG6qW5p1bM02zDDz7oGDWgd6WBQdMezQbBGZoQSQI"
+      ],
       "interesting_requests": [
         "GET https://anisuge.tv/api/seasons/1642",
-        "GET https://anisuge.tv/ajax/server/list?servers=cTFsbUc1WkRESy9LdjF0QWw0WHcva1drYWRyMzRSTE5IUFRHSVlLRVkxbmVlUWdzS1BIRFcyekVQNjErNm9WZ044Zk96UnIwbTQ3UXExSVVTWFdKWExjNzJoejl4b2Y1K2JjU3ZQK0NQdlBldGdUN2UvR21pUTk2S29MaWRuNGlETXBh"
+        "GET https://anisuge.tv/ajax/server/list?servers=cTFsbUc1WkRESy9LdjF0QWw0WHcva1drYWRyMzRSTE5IUFRHSVlLRVkxbmVlUWdzS1BIRFcyekVQNjErNm9WZ044Zk96UnIwbTQ3UXExSVVTWFdKWExjNzJoejl4b2Y1K2JjU3ZQK0NQdlBldGdUN2UvR21pUTk2S29MaWRuNGlETXBh",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
+        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9"
       ],
       "labels": [
-        "GENRES\nTYPES\nUPDATES\nADDED\nPOPULAR\nUPCOMING\nONGOING\nCOMPLETED\nSCHEDULE\nRANDOM\nEN\nJP\nFilter\nSign In\nWatch\nAuto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark\nJoin Animesuge Anime Telegram \n@animesugetv\nTh",
-        "Watch\nAuto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark\nJoin Animesuge Anime Telegram \n@animesugetv\nThe next episode is predicted to arrive on 2027/01/03 02:16 PM GMT (\n11 days, 21 hours, 48 minutes, 2",
-        "Watch\nAuto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark\nJoin Animesuge Anime Telegram \n@animesugetv\nThe next episode is predicted to arrive on 2027/01/03 02:16 PM GMT (\n11 days, 21 hours, 48 minutes, 2",
+        "GENRES\nTYPES\nUPDATES\nADDED\nPOPULAR\nUPCOMING\nONGOING\nCOMPLETED\nSCHEDULE\nRANDOM\nEN\nJP\nFilter\nSign In\nAuto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark\nJoin Animesuge Anime Telegram \n@animesugetv\nThe next",
+        "Auto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark\nJoin Animesuge Anime Telegram \n@animesugetv\nThe next episode is predicted to arrive on 2027/01/03 02:16 PM GMT (\n11 days, 21 hours, 45 minutes, 22 seco",
+        "Auto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark\nJoin Animesuge Anime Telegram \n@animesugetv\nThe next episode is predicted to arrive on 2027/01/03 02:16 PM GMT (\n11 days, 21 hours, 45 minutes, 22 seco",
         "Auto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark",
         "Auto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark",
         "Auto Play",
@@ -164,106 +363,365 @@
         "1",
         "2"
       ],
-      "iframes": [],
-      "iframe_history": [],
+      "iframes": [
+        "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
+      ],
+      "iframe_history": [
+        "https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true"
+      ],
       "server_names": [],
-      "harvested_embeds": [],
+      "harvested_embeds": [
+        {
+          "url": "https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true",
+          "srv": "",
+          "host": "megaplay.buzz"
+        },
+        {
+          "url": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
+          "srv": "",
+          "host": "vidtube.site"
+        }
+      ],
       "harvest_debug": [],
-      "embed_visits": [],
+      "embed_visits": [
+        {
+          "url": "https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true",
+          "srv": "",
+          "title": "Error - MegaPlay",
+          "media": []
+        },
+        {
+          "url": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
+          "srv": "",
+          "title": "File 36382 - MegaPlay",
+          "media": [
+            "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1NzE0MnxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.tBxuc9zbWMsJIDq67_OJpq_AzOQuZko02WP1U6uXiUg",
+            "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8"
+          ]
+        }
+      ],
       "api_bodies": [
         {
           "url": "https://anisuge.tv/api/seasons/1642",
           "status": 200,
           "body": "{\"status\":200,\"result\":false,\"message\":\"\",\"messages\":\"\"}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/episode/list/1642?vrf=F01BB19fDHV%3D",
+          "status": 200,
+          "body": "{\"status\":200,\"result\":\"<div class=\\\"head\\\">\\n        <div class=\\\"d-flex head-left\\\">\\n            <div class=\\\"dropdown limit-h\\\"> <button class=\\\"btn dropdown-toggle range-view\\\" data-toggle=\\\"dropdown\\\"\\n                    data-placeholder=\\\"false\\\" href=\\\"#\\\">Range<\\/button>\\n                <div class=\\\"dropdown-menu range-options\\\"> <a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" dat"
+        },
+        {
+          "url": "https://anisuge.tv/auth/ajax/user/panel",
+          "status": 200,
+          "body": "{\"status\":200,\"result\":{\"html\":\"<a class=\\\"unix-head-btn guest btn\\\" data-toggle=\\\"modal\\\" data-target=\\\"#sign\\\"><i class=\\\"lar la-user-circle\\\"><\\/i> Sign In<\\/a>\",\"user\":{\"id\":0,\"settings\":[],\"folders\":[]}}}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server/list?servers=cTFsbUc1WkRESy9LdjF0QWw0WHcva1drYWRyMzRSTE5IUFRHSVlLRVkxbmVlUWdzS1BIRFcyekVQNjErNm9WZ044Zk96UnIwbTQ3UXExSVVTWFdKWExjNzJoejl4b2Y1K2JjU3ZQK0NQdlBldGdUN2UvR21pUTk2S29MaWRuNGlETXBh",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": \"<div class=\\\"server-notice\\\">\\n            <div>You are watching <b>Episode 1<\\/b><\\/div> <span>(If the current server doesn't work, please try other servers beside.)<\\/span>\\n        <\\/div>\\n        <div class=\\\"server-wrapper\\\"><div class=\\\"server-type type mb-2\\\" data-type=\\\"sub\\\">\\n        <div class=\\\"name\\\">\\n            <span data-toggle=\\\"tooltip\\\" titl"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/comment/widget/1642?episodeId=30298&type=episode&sort=newest&page=1&tree=1",
+          "status": 200,
+          "body": "{\"status\":true,\"nextPage\":2,\"html\":\"<div class=\\\"ku-cm cm-rules-note alert alert-info py-2 px-3 mb-3\\\" role=\\\"note\\\">\\n    <strong>Note:<\\/strong>\\n    Please take a moment to read the    <a href=\\\"https:\\/\\/rentry.co\\/animesugecommentpolicy\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">comment rules<\\/a>\\n    before posting.<\\/div>\\n\\n<div class=\\\"ku-cm sc-header\\\">\\n    <div class=\\\"sc-h-from\\"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/comment/reactions?ids=558319%2C550690%2C551039%2C549842%2C545952%2C545458%2C544888%2C542258%2C541793%2C538930%2C535820",
+          "status": 200,
+          "body": "{\"status\":true,\"reactions\":{\"544888\":[{\"emoji_id\":37,\"name\":\"PepeLaugh\",\"url\":\"https:\\/\\/cdn.discordapp.com\\/emojis\\/832960852701216830.gif?size=32\",\"count\":1,\"mine\":false}]}}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+        },
+        {
+          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
+          "status": 200,
+          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
         }
       ],
       "title": "One Piece Episode 1 – Watch Anime Online in HD | AnimeSuge",
-      "final_url": "https://anisuge.tv/anime/one-piece-odmau/ep-1",
-      "inner_text_sample": "GENRES\nTYPES\nUPDATES\nADDED\nPOPULAR\nUPCOMING\nONGOING\nCOMPLETED\nSCHEDULE\nRANDOM\nEN\nJP\nFilter\nSign In\nWatch\nAuto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark\nJoin Animesuge Anime Telegram \n@animesugetv\nThe next episode is predicted to arrive on 2027/01/03 02:16 PM GMT (\n11 days, 21 hours, 48 minutes, 2 seconds\n)\nYou are watching Episode 1\n(If the current server doesn't work, please try other servers beside.)\n SUB:\nVidstream-2\nHD-2\nVidPlay\n DUB:\nVidstream-2\nHD-2\nVidPlay\n DL:\nKiwi Sub\n001-100\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n\nComments for this episode\n\nJump to comments\n×\n72\nShares\n Share Post Share Share Share Share\nOne Piece\nTV\nPG-13\nHD\n1180\n1164\nGold Roger was known as the \"Pirate King,\" the strongest and most infamous being to have sailed the Grand Line. The capture and execution of...\nmore+\nType:\nTV\nPremiered:\n? 1999\nAired:\nOct 20, 1999 to ?\nStatus:\nCurrently Airing\nMAL:\n8.73\nDuration:\n24\nEpisodes:\n?\nStudios:\nToei Animation\nGenre:\nAction , Adventure , Fantasy , Comedy , Shounen , Super Power , Drama\nProducers:\nShueisha , Funimation , Fuji TV , Toei Animation , 4Kids Entertainment , TAP\n 8.73 /10\nCOMMENTS\n— EPISODE 1\nNote: Please take a moment to read the comment rules before posting.\nEpisode 1\n581\nComments\nSort by\nPlease sign in to post a comment.\nB\nI\nS\nSpoil?\nClose\nComment\nKanRyu\n3 days, 16 hours ago\n1\nMore\nGhoazer\n3 weeks ago\nthe power of colabs is so strong im starting to give 1180 episodes a shot\n1\nMore\nUnhealthyAnime\n2 weeks, 6 days ago\n@Ghoazer lol\nMore\nSatoruGojo12345\n3 weeks, 2 days ago\ngreat to rewatch while waiting for more new episodes\n1\nMore\nDenzeltara2\n1 month, 1 day ago\nan actual good app to watch one piece on without ads. 4.7 stars for the app rating. i wonder if its on the app store.\nMore\nHyperBytes\non 11/19/26\n1st time watching, let’s see all the hype\nMore\nkaisen77\non 11/18/26\nwatching this so i can get the pirate token\n2\nMore\n1\nMDABIR\non 11/11/26\nOGs\n1\nMore\n101992531189487076370\non 11/10/26\n1\nMore\nTjmax\non 11/1/26\nOne piece needs to start releasing more dub episodes instead of a few once a year\nMore\nMONKEYDNAFIZ\non 10/24/26\nSo the Monster trio is waiting to cook that navy💀 Bros lucky... Shanks saved him\nMore\nView more\nRECOMMENDED\n\nOne Piece: Episode of Sabo - The Three Brothers' Bond\n\nSPECIAL\n\nOne Piece: Episode of Skypiea\n\nSPECIAL\n\nOne Piece: Episode of East Blue\n\nSPECIAL\n\nOne Piece: Episode of Merry - The Tale of One More Friend\n\nSPECIAL\n\nOne Piece: The Movie 14 - Stampede\n\nMOVIE\n\nOne Piece: Episode of Nami - Tears of a Navigator and the Bonds of Friends\n\nSPECIAL\n\nOne Piece - Wano Kuni SP\n\nSPECIAL\n\nFullmetal Alchemist: Brotherhood\n\nTV\n64\n\nDragon Ball Z Kai: The Final Chapters\n\nTV\n69\n\nDragon Ball Super\n\nTV\n131\n BACK TO TOP\nHome\nContact Us\n Copyright © anisuge.tv. All Rights ",
+      "final_url": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
+      "inner_text_sample": "GENRES\nTYPES\nUPDATES\nADDED\nPOPULAR\nUPCOMING\nONGOING\nCOMPLETED\nSCHEDULE\nRANDOM\nEN\nJP\nFilter\nSign In\nAuto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark\nJoin Animesuge Anime Telegram \n@animesugetv\nThe next episode is predicted to arrive on 2027/01/03 02:16 PM GMT (\n11 days, 21 hours, 45 minutes, 22 seconds\n)\nYou are watching Episode 1\n(If the current server doesn't work, please try other servers beside.)\n SUB:\nVidstream-2\nHD-2\nVidPlay\n DUB:\nVidstream-2\nHD-2\nVidPlay\n DL:\nKiwi Sub\n001-100\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n\nComments for this episode\n\nJump to comments\n×\n72\nShares\n Share Post Share Share Share Share\nOne Piece\nTV\nPG-13\nHD\n1180\n1164\nGold Roger was known as the \"Pirate King,\" the strongest and most infamous being to have sailed the Grand Line. The capture and execution of...\nmore+\nType:\nTV\nPremiered:\n? 1999\nAired:\nOct 20, 1999 to ?\nStatus:\nCurrently Airing\nMAL:\n8.73\nDuration:\n24\nEpisodes:\n?\nStudios:\nToei Animation\nGenre:\nAction , Adventure , Fantasy , Comedy , Shounen , Super Power , Drama\nProducers:\nShueisha , Funimation , Fuji TV , Toei Animation , 4Kids Entertainment , TAP\n 8.73 /10\nCOMMENTS\n— EPISODE 1\nNote: Please take a moment to read the comment rules before posting.\nEpisode 1\n581\nComments\nSort by\nPlease sign in to post a comment.\nB\nI\nS\nSpoil?\nClose\nComment\nKanRyu\n3 days, 16 hours ago\n1\nMore\nGhoazer\n3 weeks ago\nthe power of colabs is so strong im starting to give 1180 episodes a shot\n1\nMore\nUnhealthyAnime\n2 weeks, 6 days ago\n@Ghoazer lol\nMore\nSatoruGojo12345\n3 weeks, 2 days ago\ngreat to rewatch while waiting for more new episodes\n1\nMore\nDenzeltara2\n1 month, 1 day ago\nan actual good app to watch one piece on without ads. 4.7 stars for the app rating. i wonder if its on the app store.\nMore\nHyperBytes\non 11/19/26\n1st time watching, let’s see all the hype\nMore\nkaisen77\non 11/18/26\nwatching this so i can get the pirate token\n2\nMore\n1\nMDABIR\non 11/11/26\nOGs\n1\nMore\n101992531189487076370\non 11/10/26\n1\nMore\nTjmax\non 11/1/26\nOne piece needs to start releasing more dub episodes instead of a few once a year\nMore\nMONKEYDNAFIZ\non 10/24/26\nSo the Monster trio is waiting to cook that navy💀 Bros lucky... Shanks saved him\nMore\nView more\nRECOMMENDED\n\nOne Piece: Episode of Sabo - The Three Brothers' Bond\n\nSPECIAL\n\nOne Piece: Episode of Skypiea\n\nSPECIAL\n\nOne Piece: Episode of East Blue\n\nSPECIAL\n\nOne Piece: Episode of Merry - The Tale of One More Friend\n\nSPECIAL\n\nOne Piece: The Movie 14 - Stampede\n\nMOVIE\n\nOne Piece: Episode of Nami - Tears of a Navigator and the Bonds of Friends\n\nSPECIAL\n\nOne Piece - Wano Kuni SP\n\nSPECIAL\n\nFullmetal Alchemist: Brotherhood\n\nTV\n64\n\nDragon Ball Z Kai: The Final Chapters\n\nTV\n69\n\nDragon Ball Super\n\nTV\n131\n BACK TO TOP\nHome\nContact Us\n Copyright © anisuge.tv. All Rights Reser",
       "errors": [
-        "REQFAIL GET https://dump.mewcdn.online/ net::ERR_ABORTED"
+        "REQFAIL GET https://dump.mewcdn.online/ net::ERR_ABORTED",
+        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://vidtube.site/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://vidtube.site/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://vidtube.site/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true net::ERR_ABORTED",
+        "console.warning: document.domain mutation is ignored because the surrounding agent cluster is origin-keyed.",
+        "console.error: Permissions policy violation: screen-wake-lock is not allowed in this document.",
+        "console.error: Permissions policy violation: screen-wake-lock is not allowed in this document.",
+        "REQFAIL POST https://plausible.io/api/event net::ERR_ABORTED",
+        "REQFAIL POST https://statlytic.net/api/event net::ERR_ABORTED",
+        "REQFAIL POST https://vidtube.site/cdn-cgi/rum? net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
+        "REQFAIL GET https://vidtube.site/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED"
       ],
-      "html_len": 894478
+      "html_len": 894620
     },
     "nova_postjs": {
       "direct": [],
-      "embeds": [],
+      "embeds": [
+        "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
+      ],
       "stage2": [],
       "tier13": []
     },
-    "moonggetter": [
-      {
-        "url": "https://keepfast.st/embed/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
+    "moonggetter": [],
+    "playback": {
+      "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8": {
+        "playable": false,
+        "via": null,
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 403,
+            "extm3u": false,
+            "ok": false
+          },
+          {
+            "via": "nova-referer",
+            "status": 403,
+            "extm3u": false,
+            "ok": false
+          }
+        ],
+        "referer_used": "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
       },
-      {
-        "url": "https://111movies.net/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
+      "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f1.m3u8": {
+        "playable": false,
+        "via": null,
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 403,
+            "extm3u": false,
+            "ok": false
+          },
+          {
+            "via": "nova-referer",
+            "status": 403,
+            "extm3u": false,
+            "ok": false
+          }
+        ],
+        "referer_used": "https://anisuge.tv/anime/one-piece-odmau/ep-1"
       },
-      {
-        "url": "https://embed.vidrift.net/embed/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
+      "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f2.m3u8": {
+        "playable": false,
+        "via": null,
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 403,
+            "extm3u": false,
+            "ok": false
+          },
+          {
+            "via": "nova-referer",
+            "status": 403,
+            "extm3u": false,
+            "ok": false
+          }
+        ],
+        "referer_used": "https://anisuge.tv/anime/one-piece-odmau/ep-1"
       },
-      {
-        "url": "https://embedmaster.link/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: challenge"
+      "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1NzE0MnxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.tBxuc9zbWMsJIDq67_OJpq_AzOQuZko02WP1U6uXiUg": {
+        "playable": false,
+        "via": null,
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 403,
+            "extm3u": false,
+            "ok": false
+          },
+          {
+            "via": "nova-referer",
+            "status": 403,
+            "extm3u": false,
+            "ok": false
+          }
+        ],
+        "referer_used": "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
       },
-      {
-        "url": "https://embedbandit.com/embed/movie?tmdb=1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidlink.pro/movie/1368337?autoplay=true&title=true",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidnest.fun/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vixsrc.to/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidfast.vc/movie/1368337?autoPlay=true",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidsrc.buzz/embed/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidsrc.mov/embed/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vaplayer.ru/embed/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidsrc.sh/embed/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidcore.io/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
+      "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1NzEyMnxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.2DhG6qW5p1bM02zDDz7oGDWgd6WBQdMezQbBGZoQSQI": {
+        "playable": false,
+        "via": null,
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 403,
+            "extm3u": false,
+            "ok": false
+          },
+          {
+            "via": "nova-referer",
+            "status": 403,
+            "extm3u": false,
+            "ok": false
+          }
+        ],
+        "referer_used": "https://anisuge.tv/anime/one-piece-odmau/ep-1"
       }
-    ],
-    "playback": {},
-    "app_listing": []
+    },
+    "app_listing": [
+      {
+        "embed": "https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true",
+        "label": "megaplay.buzz",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
+        "label": "vidtube.site",
+        "listed": true,
+        "media_count": 2,
+        "static_hits": 0,
+        "via": "stage5-sniff"
+      }
+    ]
   }
 }
