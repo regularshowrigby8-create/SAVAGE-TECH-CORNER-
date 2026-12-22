@@ -66,8 +66,12 @@ jobs:
         env:
           WATCH_URL_INPUT: ${{ inputs.watch_url }}
         run: |
+          mkdir -p artifacts/live
+          { pwd; ls -la tools/server-extraction-test/live_bingebox.py; } >> artifacts/live/harness-output.txt 2>&1
           if [ -n "$WATCH_URL_INPUT" ]; then EXTRA="--watch-url $WATCH_URL_INPUT"; else EXTRA=""; fi
-          python tools/server-extraction-test/live_bingebox.py --phase fetch $EXTRA
+          python tools/server-extraction-test/live_bingebox.py --phase fetch $EXTRA 2>&1 | tee -a artifacts/live/harness-output.txt
+          echo "--- after fetch ---" >> artifacts/live/harness-output.txt
+          ls -la artifacts/live >> artifacts/live/harness-output.txt 2>&1
 
       - name: MoonGetter (real library, JVM harness)
         continue-on-error: true
@@ -80,11 +84,11 @@ jobs:
 
       - name: Run extractors (Nova chain, streamvid, yt-dlp, Playwright sniff)
         continue-on-error: true
-        run: python tools/server-extraction-test/live_bingebox.py --phase extract
+        run: python tools/server-extraction-test/live_bingebox.py --phase extract 2>&1 | tee -a artifacts/live/harness-output.txt
 
       - name: Report
         if: always()
-        run: python tools/server-extraction-test/live_bingebox.py --phase report
+        run: python tools/server-extraction-test/live_bingebox.py --phase report 2>&1 | tee -a artifacts/live/harness-output.txt
 
       - name: Publish report to branch
         if: always()
@@ -93,7 +97,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add --ignore-errors artifacts/live/report.md artifacts/live/results.json \
                   artifacts/live/results_fetch.json artifacts/live/embeds.txt \
-                  artifacts/live/moonggetter-results.json || true
+                  artifacts/live/moonggetter-results.json artifacts/live/harness-output.txt || true
           git add -f --ignore-errors artifacts/live/moonggetter-gradle.log || true
           if git diff --cached --quiet; then
             echo "no report files to publish"
