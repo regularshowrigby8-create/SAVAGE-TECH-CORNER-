@@ -213,7 +213,16 @@ class NovaPlayer(
             addAll(current.index + 1, serverFresh)
             addAll(restFresh)
         }
-        _session.value = current.copy(sources = merged)
+        // tried holds INDICES into sources. Inserting behind the playing
+        // source shifts every later source by serverFresh.size, so remap
+        // those entries -- otherwise tried points at the wrong streams and
+        // a fresh server can land on a tried index and be skipped forever
+        // by nextFailoverIndex.
+        val shift = serverFresh.size
+        val remappedTried = if (shift == 0) current.tried else current.tried.mapNotNull { i ->
+            if (i > current.index) i + shift else i
+        }.toSet()
+        _session.value = current.copy(sources = merged, tried = remappedTried)
         // Every source had failed; the first new one gets its turn.
         if (current.failure != null) {
             _failure.value = null

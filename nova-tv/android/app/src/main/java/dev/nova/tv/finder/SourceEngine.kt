@@ -383,7 +383,7 @@ class SourceEngine(
                 // secondaries, so snapshot()'s working-set filter can
                 // promote them as soon as one answers.
                 serverFirstTier(StreamRanker.rank(streams.values.toList(), ctx.copy(probes = probes.toMap())))
-                    .filter { it.url !in probes }.take(StreamProbe.DEFAULT_LIMIT)
+                    .filter { val u = it.url; !u.isNullOrBlank() && u !in probes }.take(StreamProbe.DEFAULT_LIMIT)
             }
             if (todo.isEmpty()) return
             val results = probe.probeAll(todo)
@@ -401,9 +401,9 @@ class SourceEngine(
             // is nothing to filter by, so the discoverable list stays live.
             // Tier order is preserved, so if every server failed its probe
             // but an addon passes, only secondaries remain — the fallback.
-            val working = tiered.filter { p[it.url]?.ok == true }
+            val working = tiered.filter { val u = it.url; u != null && p[u]?.ok == true }
             SourceSnapshot(
-                streams = (if (working.isNotEmpty()) working else tiered).take(MAX_SHOWN),
+                streams = shownStreams(tiered, working),
                 probes = p,
                 running = running.toSet(),
                 installed = installed.toList(),
@@ -424,6 +424,28 @@ class SourceEngine(
          */
         internal fun serverFirstTier(ranked: List<Stream>): List<Stream> =
             ranked.filter { it.isWebsiteServer } + ranked.filter { !it.isWebsiteServer }
+
+        /**
+         * What the source sheet (and therefore the player's failover queue)
+         * shows: the working set capped at [MAX_SHOWN], or the tiered list
+         * capped when nothing has probed working yet. A probe only fetches
+         * the playlist head, so probe-ok is not player-ok (an encrypted
+         * playlist answers the probe but dies in ExoPlayer); when a long
+         * server tier fills the cap, the best secondaries are still kept
+         * reachable behind it as [MAX_FALLBACK_TAIL] extra entries.
+         */
+        internal fun shownStreams(tiered: List<Stream>, working: List<Stream>): List<Stream> {
+            if (working.isEmpty()) return tiered.take(MAX_SHOWN)
+            val shown = working.take(MAX_SHOWN).toMutableList()
+            if (working.size > MAX_SHOWN) {
+                val known = shown.mapNotNull { it.url }.toSet()
+                shown += tiered.filter {
+                    val u = it.url
+                    !it.isWebsiteServer && !u.isNullOrBlank() && u !in known
+                }.take(MAX_FALLBACK_TAIL)
+            }
+            return shown
+        }
         /** A fill round that adds nothing is not the end; four in a row is. */
         private const val POOL_EMPTY_ROUNDS = 4
         private const val POOL_FILL_PAUSE_MS = 750L
@@ -434,6 +456,8 @@ class SourceEngine(
         private const val MAX_VERIFY = 60
         /** The source sheet lists at most this many entries; the rest add noise. */
         private const val MAX_SHOWN = 24
+        /** Secondaries kept reachable behind a full server tier; see shownStreams. */
+        private const val MAX_FALLBACK_TAIL = 2
         private const val MAX_AUTO_INSTALL = 3
         private const val DISCOVERY_TTL_MS = 30 * 60_000L
         private const val DISCOVERY_BUDGET_MS = 30_000L

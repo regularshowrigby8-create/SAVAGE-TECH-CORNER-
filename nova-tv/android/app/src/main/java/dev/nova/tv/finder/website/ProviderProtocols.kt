@@ -619,6 +619,7 @@ class ProviderExtractors(
                 val key = vidcloudKey ?: run {
                     val fetched = pGetText(http, bundle().vidcloudKeyUrl, limitBytes = 64_000).trim()
                     fetched.takeIf { it.isNotEmpty() }?.also { vidcloudKey = it }
+                    if (fetched.isEmpty()) runCatching { android.util.Log.w("NovaFinder", "vidcloud key fetch returned empty") }
                 } ?: return emptyList()
                 val plain = ProtocolCrypto.cryptoJsDecrypt(cipherText, key) ?: return emptyList()
                 val parsed = protocolJson.parseToJsonElement(plain) as? JsonArray ?: return emptyList()

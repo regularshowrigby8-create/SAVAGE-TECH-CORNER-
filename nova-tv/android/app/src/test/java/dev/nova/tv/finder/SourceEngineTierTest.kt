@@ -38,4 +38,27 @@ class SourceEngineTierTest {
         val b = stream("https://b.example/2.mp4", "addon-b")
         assertEquals(listOf(a, b), SourceEngine.serverFirstTier(listOf(a, b)))
     }
+
+    @Test
+    fun `shownStreams caps a long server tier but keeps secondaries reachable`() {
+        val servers = (0 until 30).map { stream("https://cdn$it.example/master.m3u8", "website:site.com") }
+        val addons = (0 until 3).map { stream("https://addon$it.example/movie.mp4", "addon-$it") }
+        val tiered = servers + addons
+        val shown = SourceEngine.shownStreams(tiered, tiered)
+        assertEquals(26, shown.size)
+        assertEquals(servers.take(24), shown.take(24))
+        assertEquals(addons.take(2), shown.drop(24))
+    }
+
+    @Test
+    fun `shownStreams without working probes shows the tiered cap`() {
+        val tiered = (0 until 30).map { stream("https://cdn$it.example/master.m3u8", "website:site.com") }
+        assertEquals(tiered.take(24), SourceEngine.shownStreams(tiered, emptyList()))
+    }
+
+    @Test
+    fun `shownStreams under the cap returns the working list untouched`() {
+        val working = listOf(stream("https://a.example/1.mp4", "addon-a"))
+        assertEquals(working, SourceEngine.shownStreams(working, working))
+    }
 }

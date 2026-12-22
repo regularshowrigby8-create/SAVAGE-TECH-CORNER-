@@ -62,7 +62,8 @@ class RemoteExtractorBundle(private val http: HttpClient) {
                 vidcloudKeyUrl = root.str("vidcloudKeyUrl") ?: ExtractorBundle.DEFAULT_VIDCLOUD_KEY_URL,
                 vidplayKeysUrl = root.str("vidplayKeysUrl") ?: ExtractorBundle.DEFAULT_VIDPLAY_KEYS_URL
             )
-        }.getOrNull() ?: return
+        }.onFailure { runCatching { android.util.Log.w("NovaFinder", "remote extractor bundle refresh failed; keeping built-in bundle", it) } }
+            .getOrNull() ?: return
         current = parsed
     }
 
