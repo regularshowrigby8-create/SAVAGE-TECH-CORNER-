@@ -1,5 +1,20 @@
 {
   "playback": {
+    "https://img1.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_287.m3u8?Expires=1797976281&KeyName=Signature&Signature=M-RUs1SINExM-VKnIQrbSHN9lMrPkILqNS6gpMa1XXiB03IYdbQmXhmX0cc_c_hgQBBfq1dCgXtZGcljjjYbCQ==": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:21\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:15.557200,\nhttps://img.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a02"
+        }
+      ],
+      "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
+    },
     "https://maple6.darkbright6.top/p/5ff93857af6e03f9/audio_english.m3u8?cdn=s4": {
       "playable": true,
       "via": "bare",
@@ -11,29 +26,6 @@
           "ok": true,
           "ctype": "application/vnd.apple.mpegurl",
           "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI=\"https://rowan7.bright98.top/hls/5ff93857af6e03"
-        }
-      ],
-      "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
-    },
-    "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=pl": {
-      "playable": true,
-      "via": "nova-referer",
-      "attempts": [
-        {
-          "via": "bare",
-          "status": 404,
-          "extm3u": false,
-          "ok": false,
-          "ctype": "text/plain; charset=utf-8",
-          "body": "Not Found"
-        },
-        {
-          "via": "nova-referer",
-          "status": 200,
-          "extm3u": true,
-          "ok": true,
-          "ctype": "application/vnd.apple.mpegurl",
-          "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"English\",DEFAULT=YES,AUTOSELECT=YES,URI=\"audio_english.m3u8?"
         }
       ],
       "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
@@ -55,46 +47,15 @@
     },
     "https://maple6.darkbright6.top/p/5ff93857af6e03f9/video_480p.m3u8?cdn=s4": {
       "playable": true,
-      "via": "nova-referer",
+      "via": "bare",
       "attempts": [
         {
           "via": "bare",
-          "status": 404,
-          "extm3u": false,
-          "ok": false,
-          "ctype": "text/plain; charset=utf-8",
-          "body": "Not Found"
-        },
-        {
-          "via": "nova-referer",
           "status": 200,
           "extm3u": true,
           "ok": true,
           "ctype": "application/vnd.apple.mpegurl",
           "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:15\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI=\"https://rowan7.bright98.top/hls/5ff93857af6e0"
-        }
-      ],
-      "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
-    },
-    "https://maple6.darkbright6.top/p/5ff93857af6e03f9/video_720p.m3u8?cdn=s4": {
-      "playable": true,
-      "via": "nova-referer",
-      "attempts": [
-        {
-          "via": "bare",
-          "status": 404,
-          "extm3u": false,
-          "ok": false,
-          "ctype": "text/plain; charset=utf-8",
-          "body": "Not Found"
-        },
-        {
-          "via": "nova-referer",
-          "status": 200,
-          "extm3u": true,
-          "ok": true,
-          "ctype": "application/vnd.apple.mpegurl",
-          "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:8\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI=\"https://rowan7.bright98.top/hls/5ff93857af6e03"
         }
       ],
       "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
@@ -143,16 +104,91 @@
         }
       ],
       "referer_used": "https://embedbandit.com/embed/movie?tmdb=1368337"
+    },
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6RXdPREJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-ALLOW-CACHE:YES\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-VERSION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-MAP:URI=\"https://ss-cf.ehgfdas.w"
+        }
+      ],
+      "referer_used": "https://keepfast.st/embed/movie/1368337"
+    },
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-ALLOW-CACHE:YES\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-VERSION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-MAP:URI=\"https://ss-cf.ehgfdas.w"
+        }
+      ],
+      "referer_used": "https://keepfast.st/embed/movie/1368337"
+    },
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-ALLOW-CACHE:YES\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-VERSION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-MAP:URI=\"https://ss-cf.ehgfdas.w"
+        }
+      ],
+      "referer_used": "https://keepfast.st/embed/movie/1368337"
+    },
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6Y3lNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-ALLOW-CACHE:YES\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-VERSION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-MAP:URI=\"https://ss-cf.ehgfdas.w"
+        }
+      ],
+      "referer_used": "https://keepfast.st/embed/movie/1368337"
+    },
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-STREAM-INF:BANDWIDTH=1400000,RESOLUTION=854x480\nhttps://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cH"
+        }
+      ],
+      "referer_used": "https://keepfast.st/embed/movie/1368337"
     }
   },
   "app_listing": [
     {
       "embed": "https://keepfast.st/embed/movie/1368337",
       "label": "KeepFast (NO ADS)",
-      "listed": false,
-      "media_count": 0,
+      "listed": true,
+      "media_count": 5,
       "static_hits": 0,
-      "via": "none"
+      "via": "stage5-sniff"
     },
     {
       "embed": "https://111movies.net/movie/1368337",
@@ -166,7 +202,7 @@
       "embed": "https://embed.vidrift.net/embed/movie/1368337",
       "label": "vidrift",
       "listed": true,
-      "media_count": 5,
+      "media_count": 4,
       "static_hits": 0,
       "via": "stage5-sniff"
     },
@@ -197,10 +233,10 @@
     {
       "embed": "https://vidnest.fun/movie/1368337",
       "label": "vidnest",
-      "listed": false,
-      "media_count": 0,
+      "listed": true,
+      "media_count": 5,
       "static_hits": 0,
-      "via": "none"
+      "via": "stage5-sniff"
     },
     {
       "embed": "https://vixsrc.to/movie/1368337",
@@ -310,7 +346,7 @@
       "embed": "https://nontongo.win/embed/movie/1368337",
       "label": "nontongo",
       "listed": true,
-      "media_count": 8,
+      "media_count": 12,
       "static_hits": 0,
       "via": "stage5-sniff"
     }
@@ -340,10 +376,10 @@
     "https://nontongo.win/embed/movie/1368337"
   ],
   "servers": {
-    "https://maple6.darkbright6.top/p/5ff93857af6e03f9/audio_english.m3u8?cdn=s4": [
+    "https://img1.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_287.m3u8?Expires=1797976281&KeyName=Signature&Signature=M-RUs1SINExM-VKnIQrbSHN9lMrPkILqNS6gpMa1XXiB03IYdbQmXhmX0cc_c_hgQBBfq1dCgXtZGcljjjYbCQ==": [
       "playwright-sniff"
     ],
-    "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=pl": [
+    "https://maple6.darkbright6.top/p/5ff93857af6e03f9/audio_english.m3u8?cdn=s4": [
       "playwright-sniff"
     ],
     "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=s4": [
@@ -353,9 +389,6 @@
     "https://maple6.darkbright6.top/p/5ff93857af6e03f9/video_480p.m3u8?cdn=s4": [
       "playwright-sniff"
     ],
-    "https://maple6.darkbright6.top/p/5ff93857af6e03f9/video_720p.m3u8?cdn=s4": [
-      "playwright-sniff"
-    ],
     "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/audio/e7725776817136149dc1386e/index.m3u8": [
       "playwright-sniff"
     ],
@@ -363,6 +396,21 @@
       "playwright-sniff"
     ],
     "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/video/720p/index.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6RXdPREJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6Y3lNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8": [
       "playwright-sniff"
     ]
   },
@@ -422,7 +470,7 @@
         "embed": "https://vidnest.fun/movie/1368337",
         "rc": 1,
         "urls": [],
-        "output_tail": "Error: No se pudo obtener la página: Error al descargar la página: 403 Client Error: Forbidden for url: https://vidnest.fun/movie/1368337\n"
+        "output_tail": "Error: Ninguna estrategia pudo extraer el video\n"
       },
       {
         "embed": "https://vixsrc.to/movie/1368337",
@@ -453,14 +501,18 @@
     ],
     "playwright": {
       "media_requests": [
+        "https://img1.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_287.m3u8?Expires=1797976281&KeyName=Signature&Signature=M-RUs1SINExM-VKnIQrbSHN9lMrPkILqNS6gpMa1XXiB03IYdbQmXhmX0cc_c_hgQBBfq1dCgXtZGcljjjYbCQ==",
         "https://maple6.darkbright6.top/p/5ff93857af6e03f9/audio_english.m3u8?cdn=s4",
-        "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=pl",
         "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=s4",
         "https://maple6.darkbright6.top/p/5ff93857af6e03f9/video_480p.m3u8?cdn=s4",
-        "https://maple6.darkbright6.top/p/5ff93857af6e03f9/video_720p.m3u8?cdn=s4",
         "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/audio/e7725776817136149dc1386e/index.m3u8",
         "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/master.m3u8",
-        "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/video/720p/index.m3u8"
+        "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/video/720p/index.m3u8",
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6RXdPREJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8",
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8",
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8",
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6Y3lNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8",
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8"
       ],
       "interesting_requests": [],
       "labels": [
@@ -811,7 +863,7 @@
           "x": "0",
           "via": "goto",
           "found": "https://keepfast.st/embed/movie/1368337",
-          "title": "Watch The Odyssey Movie Online - Press4TV"
+          "title": "Watch The Odyssey Movie Online - Push2Play"
         },
         {
           "x": "2",
@@ -835,13 +887,13 @@
           "x": "5",
           "via": "goto",
           "found": "https://embedbandit.com/embed/movie?tmdb=1368337",
-          "title": "Watch The Odyssey Movie Online - Press4TV"
+          "title": "Watch The Odyssey Movie Online - Push2Play"
         },
         {
           "x": "6",
           "via": "goto",
           "found": "https://vidlink.pro/movie/1368337?autoplay=true&title=true",
-          "title": "Watch The Odyssey Movie Online - 1TapTV"
+          "title": "Watch The Odyssey Movie Online - Push2Play"
         },
         {
           "x": "7",
@@ -853,19 +905,19 @@
           "x": "8",
           "via": "goto",
           "found": "https://vixsrc.to/movie/1368337",
-          "title": "Watch The Odyssey Movie Online - Push2Play"
+          "title": "Watch The Odyssey Movie Online - 1TapTV"
         },
         {
           "x": "9",
           "via": "goto",
           "found": "https://vidfast.vc/movie/1368337?autoPlay=true",
-          "title": "Watch The Odyssey Movie Online - 1TapTV"
+          "title": "Watch The Odyssey Movie Online - Push2Play"
         },
         {
           "x": "10",
           "via": "goto",
           "found": "https://vidsrc.buzz/embed/movie/1368337",
-          "title": "Watch The Odyssey Movie Online - 1TapTV"
+          "title": "Watch The Odyssey Movie Online - Push2Play"
         },
         {
           "x": "11",
@@ -877,31 +929,31 @@
           "x": "12",
           "via": "goto",
           "found": "https://vaplayer.ru/embed/movie/1368337",
-          "title": "Watch The Odyssey Movie Online - Push2Play"
+          "title": "Watch The Odyssey Movie Online - 1TapTV"
         },
         {
           "x": "13",
           "via": "goto",
           "found": "https://vidsrc.sh/embed/movie/1368337",
-          "title": "Watch The Odyssey Movie Online - Push2Play"
+          "title": "Watch The Odyssey Movie Online - Press4TV"
         },
         {
           "x": "14",
           "via": "goto",
           "found": "https://vidcore.io/movie/1368337",
-          "title": "Watch The Odyssey Movie Online - Push2Play"
+          "title": "Watch The Odyssey Movie Online - 1TapTV"
         },
         {
           "x": "15",
           "via": "goto",
           "found": "https://cinextream.cc/api/embed/movie/1368337",
-          "title": "Watch The Odyssey Movie Online - Press4TV"
+          "title": "Watch The Odyssey Movie Online - Push2Play"
         },
         {
           "x": "16",
           "via": "goto",
           "found": "https://vidsrc.fyi/embed/movie/1368337",
-          "title": "Watch The Odyssey Movie Online - 1TapTV"
+          "title": "Watch The Odyssey Movie Online - Press4TV"
         },
         {
           "x": "17",
@@ -933,7 +985,13 @@
           "url": "https://keepfast.st/embed/movie/1368337",
           "srv": "KeepFast (NO ADS)",
           "title": "Player",
-          "media": []
+          "media": [
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6RXdPREJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6Y3lNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8"
+          ]
         },
         {
           "url": "https://111movies.net/movie/1368337",
@@ -946,11 +1004,10 @@
           "srv": "vidrift",
           "title": "Just a moment...",
           "media": [
+            "https://img1.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_287.m3u8?Expires=1797976281&KeyName=Signature&Signature=M-RUs1SINExM-VKnIQrbSHN9lMrPkILqNS6gpMa1XXiB03IYdbQmXhmX0cc_c_hgQBBfq1dCgXtZGcljjjYbCQ==",
             "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=s4",
             "https://maple6.darkbright6.top/p/5ff93857af6e03f9/video_480p.m3u8?cdn=s4",
-            "https://maple6.darkbright6.top/p/5ff93857af6e03f9/audio_english.m3u8?cdn=s4",
-            "https://maple6.darkbright6.top/p/5ff93857af6e03f9/video_720p.m3u8?cdn=s4",
-            "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=pl"
+            "https://maple6.darkbright6.top/p/5ff93857af6e03f9/audio_english.m3u8?cdn=s4"
           ]
         },
         {
@@ -978,8 +1035,14 @@
         {
           "url": "https://vidnest.fun/movie/1368337",
           "srv": "vidnest",
-          "title": "Attention Required! | Cloudflare",
-          "media": []
+          "title": "",
+          "media": [
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6RXdPREJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6Y3lNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8"
+          ]
         },
         {
           "url": "https://vixsrc.to/movie/1368337",
@@ -1025,6 +1088,36 @@
         }
       ],
       "browser_playback": {
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
+        },
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
+        },
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
+        },
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6RXdPREJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
+        },
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6Y3lNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
+        },
+        "https://img1.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_287.m3u8?Expires=1797976281&KeyName=Signature&Signature=M-RUs1SINExM-VKnIQrbSHN9lMrPkILqNS6gpMa1XXiB03IYdbQmXhmX0cc_c_hgQBBfq1dCgXtZGcljjjYbCQ==": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
+        },
         "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=s4": {
           "status": null,
           "extm3u": false,
@@ -1036,16 +1129,6 @@
           "error": "TypeError: Failed to fetch"
         },
         "https://maple6.darkbright6.top/p/5ff93857af6e03f9/audio_english.m3u8?cdn=s4": {
-          "status": null,
-          "extm3u": false,
-          "error": "TypeError: Failed to fetch"
-        },
-        "https://maple6.darkbright6.top/p/5ff93857af6e03f9/video_720p.m3u8?cdn=s4": {
-          "status": null,
-          "extm3u": false,
-          "error": "TypeError: Failed to fetch"
-        },
-        "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=pl": {
           "status": null,
           "extm3u": false,
           "error": "TypeError: Failed to fetch"
@@ -1067,52 +1150,52 @@
         }
       },
       "api_bodies": [],
-      "title": "Watch The Odyssey Movie Online - Push2Play",
+      "title": "Watch The Odyssey Movie Online - Press4TV",
       "final_url": "https://vidcore.io/movie/1368337",
       "inner_text_sample": "Push2Play\nHome\nGenre\nCountry\nMovies\nTV-Series\nNew Episodes\nTV Calendar\nTrending\nTop 2026\nTop IMDb\nFilter\nLanguages: All\nFocus\nAuto Play\nAuto Next\nReport a problem\nServers\nfor this movie — choose where to watch it from\nVIP server\nRecommended\nNot working?\nTry the next server ›\nBEST SERVERS\n1\nServer 1\nKeepFast (NO ADS)\n3\nServer 3\n111movies\n4\nServer 4\nvidrift\n5\nServer 5\nembedmaster\n6\nServer 6\nembedbandit\n7\nServer 7\nvidlink\n8\nServer 8\nvidnest\n9\nServer 9\nvixsrc\n10\nServer 10\nvidfast\n11\nServer 11\nVidBuzz\n12\nServer 12\nvidsrc.mov\n13\nServer 13\nvidapi-V2\n14\nServer 14\nvidsrc-V1\n15\nServer 15\nvidcore-V2\n16\nServer 16\ncinextream\n17\nServer 17\nvidsrc.fyi\n18\nServer 18\nautoembed\n19\nServer 19\nembed-api\n20\nServer 20\nmappletv\n21\nServer 21\nnontongo\nPlaying\nShow all 29 servers ▾\nOTHER LANGUAGES\n29\nFrançais\nfrembed\nServer not working or site blocked? The Push2Play Telegram channel always has the newest link.\n Join\n Home\nMovie\nThe Odyssey\nThe Odyssey\nAdd to My List\n\n“Defy the gods.”\n\nIMDb8.0\nHD\n2026\n173 min\nOdysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War. Throughout his voyage, he is forced to confront the whims of gods, mythological monsters, and trials that stretch both his cunning and his humanity to the breaking point.\nGenres\nAction\nAdventure\nFantasy\nCountry\nUnited Kingdom\nUnited States\nReleased\n15 Jul 2026\nDirector\nChristopher Nolan\nCast\nMatt Damon, Tom Holland, Anne Hathaway\nProduction\nUniversal Pictures, Syncopy\nUpdated\n6 Jun 2026\n8.0\n/10\n6,194 votes\nShare this movie and let others know!\nWhatsApp\nTelegram\nFacebook\nX\nReddit\nCopy link\n Never lose Push2Play — press Ctrl + D to bookmark it\nComments\nNewest\nTop\nG\nSpoiler\n0 / 1000\nPost\nYou may also like\nHD\nAvatar Aang: The Last Airbender (2026)\nHD\nThe Mummy (1999)\nHD\nMortal Kombat II (2026)\nHD\nMortal Kombat (2021)\nHD\nThe Mummy Returns (2001)\nHD\nThe Odyssey (2026)\nHD\nPirates of the Caribbean.. (2003)\nHD\nThe Lord of the Rings.. (2003)\nHD\nThe Lord of the Rings.. (2001)\nHD\nThe Mummy: Tomb of the Dragon.. (2008)\nHD\nNe Zha 2 (2025)\nHD\nKung Fu Panda 4 (2024)\nHD\nThe Lord of the Rings.. (2002)\nHD\nHow to Train Your Dragon (2025)\nHD\nPirates of the Caribbean.. (2006)\nHD\nPirates of the Caribbean.. (2011)\nHD\nDoctor Strange in the.. (2022)\nHD\nThe Legend of Hei 2 (2025)\nHD\nBatman v Superman.. (2016)\nHD\nThe Hobbit.. (2014)\nMore from this cast & crew\nHD\nThe Odyssey.. (2026)\nHD\nInterstellar (2014)\nHD\nOppenheimer (2023)\nHD\nThe Dark Knight Rises (2012)\nHD\nTenet (2020)\nHD\nThe Lost City of Z (2017)\nHD\nThe Devil All the Time (2020)\nHD\nInside Christopher Nolan's.. (2023)\nHD\nLooking at the World in a New.. (2020)\nHD\nSpider-Man: Brand New Day (2026)\nHD\nThe Devil Wears Prada (2006)\nHD\nThe Devil Wears Prada 2 (2026)\nHD\nThe End of Oak Street (2026)\nHD\nAvengers: Infinity War (2018)\nHD\nInception (2010)\nHD\nThe Drama (2026)\nHD\nThe Dark Knight (2008)\nHD\nSpider-Man: No Way Home (2021)\nHD\nThe Rip (2026)\nHD\nSpider-Man: Homecoming (2017)\n\nA free hub for high-quality movies and shows.\n\nDisclaimer: This ",
       "errors": [
         "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F14&r=y1v5rz net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F19&r=7njuxv net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F20&r=vhbs8w net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F21&r=v6288y net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F22&r=m0nemq net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F23&r=7vn8ok net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F24&r=kzkq6y net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F26&r=u7bnnm net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F27&r=dn80bv net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F1&r=v94kzp net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F1&r=16b2v5 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F0&r=d19edk net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F2&r=6ec8k5 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F3&r=3olv66 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F4&r=cxgupy net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F5&r=jq6m3m net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F6&r=d8r2se net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F7&r=slh84p net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F8&r=ylg1mw net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F9&r=h8dsox net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F10&r=p293e2 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F11&r=aa6cq8 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F12&r=skigi5 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F13&r=3nfpnv net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F14&r=suothe net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F15&r=dmnhxy net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F16&r=khoaah net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F17&r=gqzend net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F18&r=prcy4y net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F19&r=hligty net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=0&s=KeepFast%20(NO%20ADS)&h=keepfast.st&i=hxts7ow6&d=d&v=0%2F0%2F20&r=tfytbw net::ERR_ABORTED",
         "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
         "console.error: Permissions policy violation: accelerometer is not allowed in this document.",
         "console.warning: The deviceorientation events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features",
         "console.error: Permissions policy violation: accelerometer is not allowed in this document.",
         "console.warning: The devicemotion events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features",
-        "console.warning: [.WebGL-0x22140b128400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "console.warning: [.WebGL-0x22140b128400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.8%2F0%2F1&r=vy8lmn net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F21&r=ed09pf net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F0&r=3imhzq net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F2&r=v1ilu0 net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F3&r=98elaf net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F4&r=8ytfab net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F5&r=z635bt net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F6&r=rwgysw net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F7&r=1rg9h9 net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F8&r=gve2rk net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F9&r=tyabyn net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F10&r=8i14c6 net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F11&r=dy3uzu net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F12&r=65rpyz net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F13&r=1g1pvz net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F14&r=w9tt1o net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F15&r=osyuf0 net::ERR_ABORTED",
-        "REQFAIL POST https://push2play.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=0s16gk24&d=d&v=4.9%2F0%2F16&r=b94qsw net::ERR_ABORTED"
+        "console.warning: [.WebGL-0x2b5401f38600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "console.warning: [.WebGL-0x2b5401f38600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "console.warning: Allow attribute will take precedence over 'allowfullscreen'."
       ],
-      "html_len": 153658
+      "html_len": 153866
     },
     "nova_postjs": {
       "direct": [],
@@ -1125,6 +1208,21 @@
     },
     "moonggetter": null,
     "playback": {
+      "https://img1.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_287.m3u8?Expires=1797976281&KeyName=Signature&Signature=M-RUs1SINExM-VKnIQrbSHN9lMrPkILqNS6gpMa1XXiB03IYdbQmXhmX0cc_c_hgQBBfq1dCgXtZGcljjjYbCQ==": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:21\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:15.557200,\nhttps://img.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a02"
+          }
+        ],
+        "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
+      },
       "https://maple6.darkbright6.top/p/5ff93857af6e03f9/audio_english.m3u8?cdn=s4": {
         "playable": true,
         "via": "bare",
@@ -1136,29 +1234,6 @@
             "ok": true,
             "ctype": "application/vnd.apple.mpegurl",
             "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI=\"https://rowan7.bright98.top/hls/5ff93857af6e03"
-          }
-        ],
-        "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
-      },
-      "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=pl": {
-        "playable": true,
-        "via": "nova-referer",
-        "attempts": [
-          {
-            "via": "bare",
-            "status": 404,
-            "extm3u": false,
-            "ok": false,
-            "ctype": "text/plain; charset=utf-8",
-            "body": "Not Found"
-          },
-          {
-            "via": "nova-referer",
-            "status": 200,
-            "extm3u": true,
-            "ok": true,
-            "ctype": "application/vnd.apple.mpegurl",
-            "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"English\",DEFAULT=YES,AUTOSELECT=YES,URI=\"audio_english.m3u8?"
           }
         ],
         "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
@@ -1180,46 +1255,15 @@
       },
       "https://maple6.darkbright6.top/p/5ff93857af6e03f9/video_480p.m3u8?cdn=s4": {
         "playable": true,
-        "via": "nova-referer",
+        "via": "bare",
         "attempts": [
           {
             "via": "bare",
-            "status": 404,
-            "extm3u": false,
-            "ok": false,
-            "ctype": "text/plain; charset=utf-8",
-            "body": "Not Found"
-          },
-          {
-            "via": "nova-referer",
             "status": 200,
             "extm3u": true,
             "ok": true,
             "ctype": "application/vnd.apple.mpegurl",
             "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:15\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI=\"https://rowan7.bright98.top/hls/5ff93857af6e0"
-          }
-        ],
-        "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
-      },
-      "https://maple6.darkbright6.top/p/5ff93857af6e03f9/video_720p.m3u8?cdn=s4": {
-        "playable": true,
-        "via": "nova-referer",
-        "attempts": [
-          {
-            "via": "bare",
-            "status": 404,
-            "extm3u": false,
-            "ok": false,
-            "ctype": "text/plain; charset=utf-8",
-            "body": "Not Found"
-          },
-          {
-            "via": "nova-referer",
-            "status": 200,
-            "extm3u": true,
-            "ok": true,
-            "ctype": "application/vnd.apple.mpegurl",
-            "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:8\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI=\"https://rowan7.bright98.top/hls/5ff93857af6e03"
           }
         ],
         "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
@@ -1268,16 +1312,91 @@
           }
         ],
         "referer_used": "https://embedbandit.com/embed/movie?tmdb=1368337"
+      },
+      "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6RXdPREJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-ALLOW-CACHE:YES\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-VERSION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-MAP:URI=\"https://ss-cf.ehgfdas.w"
+          }
+        ],
+        "referer_used": "https://keepfast.st/embed/movie/1368337"
+      },
+      "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-ALLOW-CACHE:YES\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-VERSION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-MAP:URI=\"https://ss-cf.ehgfdas.w"
+          }
+        ],
+        "referer_used": "https://keepfast.st/embed/movie/1368337"
+      },
+      "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-ALLOW-CACHE:YES\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-VERSION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-MAP:URI=\"https://ss-cf.ehgfdas.w"
+          }
+        ],
+        "referer_used": "https://keepfast.st/embed/movie/1368337"
+      },
+      "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6Y3lNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-ALLOW-CACHE:YES\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-VERSION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-MAP:URI=\"https://ss-cf.ehgfdas.w"
+          }
+        ],
+        "referer_used": "https://keepfast.st/embed/movie/1368337"
+      },
+      "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-STREAM-INF:BANDWIDTH=1400000,RESOLUTION=854x480\nhttps://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cH"
+          }
+        ],
+        "referer_used": "https://keepfast.st/embed/movie/1368337"
       }
     },
     "app_listing": [
       {
         "embed": "https://keepfast.st/embed/movie/1368337",
         "label": "KeepFast (NO ADS)",
-        "listed": false,
-        "media_count": 0,
+        "listed": true,
+        "media_count": 5,
         "static_hits": 0,
-        "via": "none"
+        "via": "stage5-sniff"
       },
       {
         "embed": "https://111movies.net/movie/1368337",
@@ -1291,7 +1410,7 @@
         "embed": "https://embed.vidrift.net/embed/movie/1368337",
         "label": "vidrift",
         "listed": true,
-        "media_count": 5,
+        "media_count": 4,
         "static_hits": 0,
         "via": "stage5-sniff"
       },
@@ -1322,10 +1441,10 @@
       {
         "embed": "https://vidnest.fun/movie/1368337",
         "label": "vidnest",
-        "listed": false,
-        "media_count": 0,
+        "listed": true,
+        "media_count": 5,
         "static_hits": 0,
-        "via": "none"
+        "via": "stage5-sniff"
       },
       {
         "embed": "https://vixsrc.to/movie/1368337",
@@ -1435,7 +1554,7 @@
         "embed": "https://nontongo.win/embed/movie/1368337",
         "label": "nontongo",
         "listed": true,
-        "media_count": 8,
+        "media_count": 12,
         "static_hits": 0,
         "via": "stage5-sniff"
       }
