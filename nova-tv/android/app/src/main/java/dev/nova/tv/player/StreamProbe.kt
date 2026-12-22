@@ -1,4 +1,5 @@
 package dev.nova.tv.player
+import kotlin.math.pow
 
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.finder.FinderRules
@@ -154,14 +155,20 @@ class StreamProbe(baseClient: OkHttpClient) {
  * failed is tried later; one that started cleanly is tried first.
  */
 object HostHealth {
-    private data class Record(var ok: Int = 0, var failed: Int = 0, var stalled: Int = 0)
+    private data class Record(
+        var ok: Int = 0,
+        var failed: Int = 0,
+        var stalled: Int = 0,
+        var lastTouchMs: Long = 0L
+    )
 
     private val hosts = ConcurrentHashMap<String, Record>()
 
     fun host(url: String?): String =
         runCatching { java.net.URI(url ?: "").host?.lowercase()?.removePrefix("www.") }.getOrNull().orEmpty()
 
-    private fun record(url: String?) = hosts.getOrPut(host(url)) { Record() }
+    private fun record(url: String?) =
+        hosts.getOrPut(host(url)) { Record() }.also { it.lastTouchMs = System.currentTimeMillis() }
 
     fun noteSuccess(url: String?) = synchronized(this) { record(url).ok++ }
     fun noteFailure(url: String?) = synchronized(this) { record(url).failed++ }
@@ -171,11 +178,21 @@ object HostHealth {
         if (!result.ok) noteFailure(url)
     }
 
-    /** Positive is good. Bounded, so one host cannot dominate the ranking forever. */
+    /**
+     * Positive is good. Bounded, so one host cannot dominate the ranking
+     * forever — and reputation fades with a half-life, so a host that
+     * failed a while ago counts for less and can win its way back.
+     */
     fun score(url: String?): Int = synchronized(this) {
         val r = hosts[host(url)] ?: return 0
-        (r.ok * 10 - r.failed * 25 - r.stalled * 15).coerceIn(-60, 30)
+        val ageMs = (System.currentTimeMillis() - r.lastTouchMs).coerceAtLeast(0L)
+        if (ageMs > DECAY_HALF_LIFE_MS * 4) return 0
+        val raw = r.ok * 10 - r.failed * 25 - r.stalled * 15
+        val decayed = (raw * 0.5.pow(ageMs.toDouble() / DECAY_HALF_LIFE_MS.toDouble())).toInt()
+        decayed.coerceIn(-60, 30)
     }
+
+    private const val DECAY_HALF_LIFE_MS = 10 * 60_000L
 
     fun reset() = hosts.clear()
 }

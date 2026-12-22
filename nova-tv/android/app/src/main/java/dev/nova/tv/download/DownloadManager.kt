@@ -15,10 +15,12 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import android.os.StatFs
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.IOException
+import java.net.SocketTimeoutException
 import java.io.RandomAccessFile
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
@@ -44,7 +46,14 @@ data class DownloadJob(
     val status: DownloadStatus = DownloadStatus.QUEUED,
     val error: String = "",
     /** Bytes already on disk per range slice, so a stopped download resumes. */
-    val slices: List<Long> = emptyList()
+    val slices: List<Long> = emptyList(),
+    /**
+     * Range support is decided once per download and remembered: a later
+     * attempt reuses this instead of re-probing, so one odd answer cannot
+     * flip the plan and discard progress already on disk.
+     */
+    val rangeProbed: Boolean = false,
+    val rangesSupported: Boolean = false
 ) {
     val progress: Float get() = if (totalBytes <= 0) 0f else (bytes.toFloat() / totalBytes).coerceIn(0f, 1f)
 }
@@ -61,8 +70,16 @@ data class DownloadJob(
 class DownloadManager(
     private val dir: File,
     private val client: OkHttpClient,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    /** Supplied by the app (it owns connectivity), never reached for directly. */
+    private val meteredProvider: () -> Boolean = { false }
 ) {
+
+    /** Paused because the connection is metered; distinct from a user pause. */
+    private class MeteredPause : Exception("Paused on mobile data")
+
+    /** No progress for [STALL_MS]; retried once from the resume point. */
+    private class StallException(message: String) : Exception(message)
     private val _jobs = MutableStateFlow<List<DownloadJob>>(emptyList())
     val jobs: StateFlow<List<DownloadJob>> = _jobs.asStateFlow()
 
@@ -77,6 +94,10 @@ class DownloadManager(
     private val storeFile = File(dir, "downloads.json")
     private val saveLock = Any()
     @Volatile private var lastSave = 0L
+
+    /** Jobs the viewer explicitly resumed on a metered connection. */
+    private val meteredAllowed = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    @Volatile private var lastMeteredCheckMs = 0L
 
     init { restore() }
 
@@ -109,10 +130,19 @@ class DownloadManager(
     fun resume(id: String) {
         val job = _jobs.value.firstOrNull { it.id == id } ?: return
         if (job.status == DownloadStatus.RUNNING || job.status == DownloadStatus.QUEUED) return
+        // An explicit tap is consent to spend metered data on this job.
+        meteredAllowed.add(id)
         launch(job)
     }
 
+    /** Mobile-data pauses resume by themselves back on unmetered Wi-Fi. */
+    fun resumeMeteredPaused() {
+        _jobs.value.filter { it.status == DownloadStatus.PAUSED && it.error == METERED_ERROR }
+            .forEach { launch(it) }
+    }
+
     fun remove(id: String) {
+        meteredAllowed.remove(id)
         tasks.remove(id)?.cancel()
         val job = _jobs.value.firstOrNull { it.id == id }
         if (job != null) {
@@ -134,6 +164,32 @@ class DownloadManager(
     }
 
     private suspend fun download(job: DownloadJob) {
+        // A trickling connection that makes no progress for a while is
+        // retried once from the resume point instead of crawling forever.
+        var stallRetries = 0
+        while (true) {
+            try {
+                downloadOnce(_jobs.value.firstOrNull { it.id == job.id } ?: job)
+                meteredAllowed.remove(job.id)
+                return
+            } catch (paused: MeteredPause) {
+                update(job.id, force = true) {
+                    it.copy(status = DownloadStatus.PAUSED, error = METERED_ERROR)
+                }
+                return
+            } catch (stall: StallException) {
+                stallRetries++
+                if (stallRetries > 1) {
+                    update(job.id, force = true) {
+                        it.copy(status = DownloadStatus.FAILED, error = stall.message?.take(140) ?: "Download stalled")
+                    }
+                    return
+                }
+            }
+        }
+    }
+
+    private suspend fun downloadOnce(job: DownloadJob) {
         val target = File(job.path)
         val part = File(job.path + ".part")
         // Resume where the previous attempt stopped instead of restarting at 0.
@@ -143,7 +199,19 @@ class DownloadManager(
         }
         try {
             dir.mkdirs()
-            val (total, ranges) = probe(job)
+            checkMetered(job.id)
+            // Range support was decided once (first attempt) and remembered
+            // on the job; later attempts reuse it rather than re-probing.
+            val (total, ranges) = if (job.rangeProbed) {
+                job.totalBytes to job.rangesSupported
+            } else {
+                val probed = probe(job)
+                update(job.id, force = true) {
+                    it.copy(rangeProbed = true, rangesSupported = probed.second)
+                }
+                probed
+            }
+            if (total > 0) checkFreeSpace(part, total)
             val connections = if (ranges && total > 0) CONNECTIONS else 1
             // Slice offsets only describe this attempt if its shape did not
             // change; a host that stopped honouring ranges starts over.
@@ -166,6 +234,14 @@ class DownloadManager(
                 }
                 streamDownload(job, part)
             }
+            // Finished means the bytes written match the expected size.
+            // A short or holed file is failed for retry, never shown done.
+            val written = _jobs.value.firstOrNull { it.id == job.id }?.let { current ->
+                if (connections > 1) current.slices.sum() else current.bytes
+            } ?: part.length()
+            if (total > 0 && written != total) {
+                throw IOException("Incomplete download ($written of $total bytes)")
+            }
             if (!part.renameTo(target)) {
                 part.copyTo(target, overwrite = true)
                 part.delete()
@@ -176,8 +252,11 @@ class DownloadManager(
         } catch (cancelled: CancellationException) {
             update(job.id, force = true) { it.copy(status = DownloadStatus.PAUSED) }
             throw cancelled
+        } catch (e: SocketTimeoutException) {
+            throw StallException("Download stalled — retrying")
         } catch (e: Exception) {
             if (e is CancellationException) throw e
+            if (e is MeteredPause || e is StallException) throw e
             update(job.id, force = true) {
                 it.copy(status = DownloadStatus.FAILED, error = e.message?.take(140) ?: "Download failed")
             }
@@ -235,9 +314,11 @@ class DownloadManager(
                             val buffer = ByteArray(BUFFER_BYTES)
                             var offset = from
                             while (offset <= end) {
+                                checkMetered(job.id)
                                 // Never write past this slice, however much the
                                 // server sends.
                                 val room = (end - offset + 1).coerceAtMost(buffer.size.toLong()).toInt()
+                                val readStartedMs = System.currentTimeMillis()
                                 val read = input.read(buffer, 0, room)
                                 if (read < 0) break
                                 synchronized(file) {
@@ -247,6 +328,10 @@ class DownloadManager(
                                 offset += read
                                 written.addAndGet(i, read.toLong())
                                 publishProgress(job, written, lastPublish)
+                                if (System.currentTimeMillis() - readStartedMs > STALL_MS) {
+                                    publishProgress(job, written, lastPublish, force = true)
+                                    throw StallException("Download stalled — retrying")
+                                }
                             }
                             // A body that ends early leaves a zero-filled tail. Fail
                             // so the job is retried instead of renamed into place.
@@ -284,10 +369,16 @@ class DownloadManager(
                     var bytes = if (resuming) have else 0L
                     var last = 0L
                     while (true) {
+                        checkMetered(job.id)
+                        val readStartedMs = System.currentTimeMillis()
                         val read = input.read(buffer)
                         if (read < 0) break
                         output.write(buffer, 0, read)
                         bytes += read
+                        if (System.currentTimeMillis() - readStartedMs > STALL_MS) {
+                            update(job.id) { it.copy(bytes = bytes) }
+                            throw StallException("Download stalled — retrying")
+                        }
                         val now = System.currentTimeMillis()
                         if (now - last > PROGRESS_MS) {
                             last = now
@@ -312,6 +403,24 @@ class DownloadManager(
             slices += done
         }
         update(job.id) { it.copy(bytes = sum, slices = slices) }
+    }
+
+    /** Throws [MeteredPause] on a metered connection (unless the viewer
+     *  explicitly resumed this job there). Checked at most once a second. */
+    private fun checkMetered(id: String) {
+        if (id in meteredAllowed) return
+        val now = System.currentTimeMillis()
+        if (now - lastMeteredCheckMs < 1_000L) return
+        lastMeteredCheckMs = now
+        if (runCatching { meteredProvider() }.getOrDefault(false)) throw MeteredPause()
+    }
+
+    private fun checkFreeSpace(part: File, totalBytes: Long) {
+        val parent = part.parentFile ?: return
+        val available = runCatching { StatFs(parent.path).availableBytes }.getOrDefault(Long.MAX_VALUE)
+        if (available < totalBytes + SPACE_SLACK_BYTES) {
+            throw IOException("Not enough free space for this download")
+        }
     }
 
     private fun request(job: DownloadJob): Request.Builder {
@@ -400,6 +509,10 @@ class DownloadManager(
         const val CONNECTIONS = 4
         private const val BUFFER_BYTES = 256 * 1024
         private const val PROGRESS_MS = 250L
+        /** No bytes for this long while reading counts as stalled. */
+        private const val STALL_MS = 12_000L
+        private const val SPACE_SLACK_BYTES = 16L * 1024 * 1024
+        const val METERED_ERROR = "Paused on mobile data"
         /** Progress writes are throttled to this; state changes are not. */
         private const val SAVE_MS = 1_500L
         private const val USER_AGENT = "Nova/1.0 (Android)"

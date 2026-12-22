@@ -212,6 +212,49 @@ fun PlayerSurface(
             )
         }
 
+        if (session.stallPrompt && failure == null && panel == null) {
+            // Keep-or-change: buffering escalated past the cheap fixes.
+            // Keep locks this source for the title; the countdown changes
+            // source at the same spot if the viewer does nothing.
+            var left by remember { mutableIntStateOf(STALL_PROMPT_SECONDS) }
+            val keepFocus = remember { FocusRequester() }
+            LaunchedEffect(session.stallPrompt) {
+                withFrameNanos { }
+                runCatching { keepFocus.requestFocus() }
+                left = STALL_PROMPT_SECONDS
+                while (left > 0) {
+                    delay(1_000)
+                    left--
+                }
+                player.changeSourceAfterStall()
+            }
+            Column(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 176.dp)
+                    .background(NovaPalette.surface.copy(alpha = 0.97f), RoundedCornerShape(18.dp))
+                    .padding(horizontal = 24.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("Still buffering", style = NovaType.sectionTitle, color = NovaPalette.textPrimary)
+                Text(
+                    "Keep this source, or switch? Switching resumes at the same spot.",
+                    style = NovaType.meta,
+                    color = NovaPalette.textMuted
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PrimaryButton("Keep source", modifier = Modifier.focusRequester(keepFocus)) { player.keepCurrentSource() }
+                    SecondaryButton("Change source") { player.changeSourceAfterStall() }
+                    Text(
+                        "$left",
+                        style = NovaType.meta,
+                        color = NovaPalette.textMuted,
+                        modifier = Modifier.align(Alignment.CenterVertically).padding(start = 4.dp)
+                    )
+                }
+            }
+        }
+
         AnimatedVisibility(
             visible = showChrome,
             enter = fadeIn(),
@@ -573,3 +616,4 @@ private fun UpNextCard(next: UpNext, viewModel: NovaViewModel, modifier: Modifie
 }
 
 private const val UP_NEXT_SECONDS = 8
+private const val STALL_PROMPT_SECONDS = 6

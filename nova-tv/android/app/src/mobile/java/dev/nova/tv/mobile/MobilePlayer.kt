@@ -221,6 +221,36 @@ fun MobilePlayerSurface(player: NovaPlayer, title: String, viewModel: NovaViewMo
             }
         }
 
+        if (session.stallPrompt && failure == null && panel == null && !pip.active) {
+            // Keep-or-change (mobile twin of the TV card): Keep locks this
+            // source for the title; the countdown switches at the same spot.
+            var left by remember { mutableIntStateOf(STALL_PROMPT_SECONDS) }
+            LaunchedEffect(session.stallPrompt) {
+                left = STALL_PROMPT_SECONDS
+                while (left > 0) {
+                    delay(1_000)
+                    left--
+                }
+                player.changeSourceAfterStall()
+            }
+            Column(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .background(NovaPalette.surface.copy(alpha = 0.97f), RoundedCornerShape(18.dp))
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("Still buffering", style = MType.title)
+                Text("Keep this source, or switch? Switching resumes at the same spot.", style = MType.meta)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Button(onClick = { player.keepCurrentSource() }) { Text("Keep source") }
+                    FilledTonalButton(onClick = { player.changeSourceAfterStall() }) { Text("Change source") }
+                    Text("$left", style = MType.meta)
+                }
+            }
+        }
+
         AnimatedVisibility(visible = showChrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
             Controls(player, title, viewModel, onPip = { pip.enter() })
         }
@@ -725,6 +755,7 @@ private fun UpNextCard(next: UpNext, viewModel: NovaViewModel, modifier: Modifie
 }
 
 private const val UP_NEXT_SECONDS = 8
+private const val STALL_PROMPT_SECONDS = 6
 
 /** Material "pause" (two bars). material-icons-core does not ship it. */
 private val PauseIcon: ImageVector by lazy {

@@ -86,9 +86,17 @@ class NovaApplication : Application(), ImageLoaderFactory {
         DownloadManager(
             dir = File(getExternalFilesDir(null) ?: filesDir, "Downloads"),
             client = http.okHttp,
-            scope = appScope
+            scope = appScope,
+            meteredProvider = { isNetworkMetered() }
         )
     }
+
+    /** True on a metered connection (mobile data); downloads pause there. */
+    private fun isNetworkMetered(): Boolean = runCatching {
+        val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE)
+            as android.net.ConnectivityManager
+        cm.isActiveNetworkMetered
+    }.getOrDefault(false)
 
     /** One engine for the whole app so discovery and probes are cached across titles. */
     val engine: SourceEngine by lazy {
@@ -115,6 +123,18 @@ class NovaApplication : Application(), ImageLoaderFactory {
         // Refresh the remote extractor bundle (rotating keys/host aliases);
         // failures keep the last good or built-in copy.
         appScope.launch { runCatching { extractorBundle.refresh() } }
+        // Mobile-data download pauses resume by themselves back on
+        // unmetered Wi-Fi (and once at launch if already on it).
+        runCatching {
+            val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE)
+                as android.net.ConnectivityManager
+            cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: android.net.Network) {
+                    if (!isNetworkMetered()) downloads.resumeMeteredPaused()
+                }
+            })
+        }
+        if (!isNetworkMetered()) downloads.resumeMeteredPaused()
     }
 
     companion object {

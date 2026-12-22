@@ -15,6 +15,7 @@ import dev.nova.tv.data.model.SubtitleRef
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.finder.FinderRules
 import dev.nova.tv.player.engine.PlayerEngine
+import dev.nova.tv.player.engine.ServerEngine
 import dev.nova.tv.player.engine.PlayerEngineFactory
 import dev.nova.tv.player.engine.PlayerEngineState
 import dev.nova.tv.player.engine.PlayerEngineType
@@ -104,6 +105,8 @@ class NovaPlayer(
         val tried: Set<Int> = emptySet(),
         val subtitles: List<SubtitleRef> = emptyList(),
         val failure: PlaybackFailure? = null,
+        /** Keep-or-change card is showing (stall escalation, see ServerEngine). */
+        val stallPrompt: Boolean = false,
         /** "Source 2 failed (timeout) — trying source 3", shown for a few seconds. */
         val notice: String? = null,
         val started: Boolean = false,
@@ -126,6 +129,11 @@ class NovaPlayer(
     /** Sources whose bitrate was already capped after a stall. */
     private val downshifted = mutableSetOf<String>()
     private val stalls = StallTracker()
+    private val serverEngine = ServerEngine()
+    private var ffJob: Job? = null
+    private var ffPrevRate = 1f
+    private var preloadRunning = false
+    private var preloadPausedByBuffer = false
     private var lastSeekAt = 0L
 
     init {
@@ -137,14 +145,28 @@ class NovaPlayer(
                         stallJob?.cancel()
                         endBuffering()
                         val firstStart = !_session.value.started
-                        _session.update { it.copy(started = true) }
+                        // Recovery dismisses the keep-or-change prompt silently.
+                        _session.update { it.copy(started = true, stallPrompt = false) }
                         if (firstStart) {
                             HostHealth.noteSuccess(_session.value.current?.url)
+                            serverEngine.noteSuccess(_session.value.current)
                             prewarmNext()
+                        }
+                        if (preloadPausedByBuffer) {
+                            preloadPausedByBuffer = false
+                            restartPreload(exo.currentPosition.coerceAtLeast(0L))
                         }
                     }
                     Player.STATE_BUFFERING -> {
                         beginBuffering()
+                        // Preloading pauses the moment the video buffers so it
+                        // never competes with the stream being watched; the
+                        // READY branch resumes it.
+                        if (preloadRunning) {
+                            preloader.stop()
+                            preloadPausedByBuffer = true
+                            preloadRunning = false
+                        }
                         if (_session.value.started) onRebuffer()
                     }
                     Player.STATE_ENDED -> {
@@ -181,6 +203,7 @@ class NovaPlayer(
         stalls.reset()
         downshifted.clear()
         clearQualityCeiling()
+        serverEngine.resetForTitle()
         _session.value = Session(sources = playable, index = start, tried = setOf(start), subtitles = subtitles)
         prepareCurrent(startPositionMs)
     }
@@ -237,7 +260,7 @@ class NovaPlayer(
         val current = _session.value
         if (index !in current.sources.indices) return
         val resumeAt = if (current.started) exo.currentPosition.coerceAtLeast(0L) else 0L
-        _session.value = current.copy(index = index, tried = current.tried + index, failure = null, notice = null, ended = false)
+        _session.value = current.copy(index = index, tried = current.tried + index, failure = null, stallPrompt = false, notice = null, ended = false)
         stalls.reset()
         resetQualityForSourceChange()
         prepareCurrent(resumeAt)
@@ -261,6 +284,7 @@ class NovaPlayer(
      */
     private fun restartPreload(startPositionMs: Long = 0L) {
         preloadTicker?.cancel()
+        preloadPausedByBuffer = false
         preloader.stop()
         preloader.playheadMs = startPositionMs
         preloader.durationMs = 0
@@ -268,12 +292,13 @@ class NovaPlayer(
         val url = stream.url ?: return
         val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
         when {
-            preloadMode == PreloadMode.OFF -> { preloader.waiting(PreloadMode.OFF); return }
+            preloadMode == PreloadMode.OFF -> { preloadRunning = false; preloader.waiting(PreloadMode.OFF); return }
             // HLS / DASH fetch their own segments ahead, and the cache data
             // source still serves them; byte-range preloading is for files.
-            kind != FinderRules.StreamKind.DIRECT -> { preloader.unavailable(preloadMode); return }
+            kind != FinderRules.StreamKind.DIRECT -> { preloadRunning = false; preloader.unavailable(preloadMode); return }
         }
         preloader.start(preloadMode, url, stream.requestHeaders.safePlaybackHeaders(), 0)
+        preloadRunning = true
         // The workers run off the main thread; ExoPlayer may only be read on it.
         preloadTicker = scope.launch {
             while (true) {
@@ -293,7 +318,8 @@ class NovaPlayer(
         bufferJob = scope.launch {
             while (true) {
                 val ahead = (exo.bufferedPosition - exo.currentPosition).coerceAtLeast(0L)
-                val raw = BufferingMeter.percent(ahead, elapsedMs = System.currentTimeMillis() - startedAt)
+                val elapsedMs = System.currentTimeMillis() - startedAt
+                val raw = BufferingMeter.percent(ahead, elapsedMs = elapsedMs)
                 val shown = BufferingMeter.monotonic(_buffering.value?.percent, raw)
                 val session = _session.value
                 val pre = preloader.status.value
@@ -301,6 +327,7 @@ class NovaPlayer(
                     percent = shown,
                     label = when {
                         session.notice != null -> session.notice!!
+                        !session.started && elapsedMs >= STILL_CONNECTING_MS -> "Still connecting…"
                         !session.started -> "Starting playback"
                         pre.sequential -> "Buffering · caching file"
                         pre.active -> "Buffering · ${pre.workers} ${if (pre.workers == 1) "connection" else "connections"}"
@@ -342,11 +369,25 @@ class NovaPlayer(
     private fun switchForStall() {
         stallJob?.cancel()
         val current = _session.value
-        HostHealth.noteStall(current.current?.url)
+        val stream = current.current
+        // Blame the source only when the measured link could have carried
+        // it; a slow link is answered with lower quality, not abandonment.
+        val neededBps = runCatching { exo.videoFormat?.bitrate ?: 0 }.getOrDefault(0)
+        if (serverEngine.blameStall(bundle.bandwidthMeter.bitrateEstimate, neededBps.toLong())) {
+            HostHealth.noteStall(stream?.url)
+            serverEngine.noteStall(stream)
+        }
         // Fallback ladder, cheapest fix first: ask the same source for a lower
         // bitrate (ExoPlayer re-selects without re-preparing), and only move to
         // another host when even that keeps stalling.
-        if (downshiftQuality(current.current?.url)) {
+        if (serverEngine.isLocked(stream)) {
+            // Locked: never abandoned automatically. Lower quality and say so.
+            if (downshiftQuality(stream?.url)) stalls.reset()
+            _session.update { it.copy(notice = "Source locked — staying on it") }
+            showNoticeBriefly()
+            return
+        }
+        if (downshiftQuality(stream?.url)) {
             stalls.reset()
             _session.update { it.copy(notice = "Lowering quality to keep playing") }
             showNoticeBriefly()
@@ -354,13 +395,44 @@ class NovaPlayer(
         }
         val next = nextFailoverIndex(current.sources, current.index, current.tried)
         if (next < 0) return // nothing better to go to; keep buffering
-        val resumeAt = exo.currentPosition.coerceAtLeast(0L)
+        if (!current.stallPrompt) {
+            // Ask before abandoning the chosen source: keep (locks it for
+            // this title) or change (resumes at the same spot). The card's
+            // countdown changes for the viewer if they do nothing.
+            _session.update { it.copy(stallPrompt = true) }
+            return
+        }
+        // Prompt already on screen and still stalling: the decision
+        // belongs to the card (keep / change / countdown expiry).
+    }
+
+    /** Viewer chose to stay: lock this source for the rest of the title. */
+    fun keepCurrentSource() {
+        serverEngine.lock(_session.value.current)
+        stalls.reset()
+        _session.update { it.copy(stallPrompt = false, notice = "Source locked for this title") }
+        showNoticeBriefly()
+    }
+
+    /** Viewer chose to move, or the keep-or-change countdown ran out. */
+    fun changeSourceAfterStall() {
+        val current = _session.value
+        if (!current.stallPrompt) return
+        _session.update { it.copy(stallPrompt = false) }
+        val next = nextFailoverIndex(current.sources, current.index, current.tried)
+        if (next < 0) return
+        performSwitch(next, exo.currentPosition.coerceAtLeast(0L), "Switching to a faster source")
+    }
+
+    private fun performSwitch(next: Int, resumeAt: Long, notice: String) {
+        val current = _session.value
         stalls.reset()
         _session.value = current.copy(
             index = next,
             tried = current.tried + next,
             failure = null,
-            notice = "Switching to a faster source"
+            stallPrompt = false,
+            notice = notice
         )
         showNoticeBriefly()
         resetQualityForSourceChange()
@@ -415,7 +487,7 @@ class NovaPlayer(
         val s = _session.value
         val upcoming = generateSequence(s.index) { i ->
             nextFailoverIndex(s.sources, i, s.tried + i).takeIf { it >= 0 && it != s.index }
-        }.drop(1).take(PREWARM_COUNT).mapNotNull { s.sources.getOrNull(it) }.toList()
+        }.drop(1).take(PREWARM_COUNT).mapNotNull { s.sources.getOrNull(it) }.filter { !serverEngine.isKnownBad(it) }.toList()
         scope.launch { upcoming.forEach { probe.prewarm(it) } }
     }
 
@@ -498,14 +570,23 @@ class NovaPlayer(
         stallJob?.cancel()
         endBuffering()
         val current = _session.value
-        HostHealth.noteFailure(current.current?.url)
+        // Only genuine network problems count against a host; codec and
+        // container failures say nothing about the server.
+        if (serverEngine.isNetworkFailure(problem.reason)) {
+            HostHealth.noteFailure(current.current?.url)
+            serverEngine.noteNetworkFailure(current.current)
+        }
         val resumeAt = if (current.started) exo.currentPosition.coerceAtLeast(0L) else 0L
-        val next = nextFailoverIndex(current.sources, current.index, current.tried)
+        // A locked source is never abandoned automatically: surface the
+        // failure and let the viewer choose (manual switching still works).
+        val next = if (serverEngine.isLocked(current.current)) -1
+            else nextFailoverIndex(current.sources, current.index, current.tried)
         if (next >= 0) {
             _session.value = current.copy(
                 index = next,
                 tried = current.tried + next,
                 failure = null,
+                stallPrompt = false,
                 notice = "Trying another source"
             )
             showNoticeBriefly()
@@ -514,7 +595,7 @@ class NovaPlayer(
             prepareCurrent(resumeAt)
         } else {
             _failure.value = problem
-            _session.value = current.copy(failure = problem, notice = null)
+            _session.value = current.copy(failure = problem, stallPrompt = false, notice = null)
         }
     }
 
@@ -585,10 +666,96 @@ class NovaPlayer(
 
     fun seekBy(deltaMs: Long) {
         lastSeekAt = System.currentTimeMillis()
-        when (val result = seekBy(exo.currentPosition, deltaMs, exo.duration)) {
-            is SeekResult.SeekedTo -> engine.seekTo(result.targetMs)
-            is SeekResult.Clamped -> engine.seekTo(result.targetMs)
-            is SeekResult.Ignored -> Unit
+        cancelFastForward()
+        val stream = _session.value.current
+        val target = when (val result = seekBy(exo.currentPosition, deltaMs, exo.duration)) {
+            is SeekResult.SeekedTo -> result.targetMs
+            is SeekResult.Clamped -> result.targetMs
+            is SeekResult.Ignored -> return
+        }
+        if (stream != null && serverEngine.seekable(stream) == false) {
+            seekOnUnseekable(stream, target, deltaMs)
+            return
+        }
+        engine.seekTo(target)
+        if (stream != null) scheduleSeekCheck(stream, target)
+    }
+
+    /**
+     * The skipping ladder for a host that cannot jump: land inside what
+     * is already buffered, else switch to a source that can (resuming
+     * at the exact target), else double-speed through a short hop,
+     * else say so. A forward skip never sends the viewer backwards.
+     */
+    private fun seekOnUnseekable(stream: Stream, targetMs: Long, deltaMs: Long) {
+        when {
+            targetMs <= exo.bufferedPosition -> {
+                engine.seekTo(targetMs)
+                scheduleSeekCheck(stream, targetMs)
+            }
+            deltaMs > 0L -> {
+                val alt = nextSeekableIndex(_session.value)
+                if (alt >= 0) {
+                    performSwitch(alt, targetMs, "Switching source to skip")
+                } else if (deltaMs <= SHORT_FF_MAX_MS) {
+                    fastForwardTo(targetMs)
+                } else {
+                    _session.update { it.copy(notice = "This source can't skip ahead here") }
+                    showNoticeBriefly()
+                }
+            }
+            else -> {
+                _session.update { it.copy(notice = "This source can't skip back") }
+                showNoticeBriefly()
+            }
+        }
+    }
+
+    /** Next untried source not already proven unable to skip. */
+    private fun nextSeekableIndex(session: Session): Int {
+        if (session.sources.isEmpty()) return -1
+        for (step in 1 until session.sources.size) {
+            val index = (session.index + step).mod(session.sources.size)
+            if (index in session.tried || index == session.index) continue
+            if (serverEngine.seekable(session.sources[index]) != false) return index
+        }
+        return -1
+    }
+
+    /** Short forward hop at double speed on a source that cannot jump. */
+    private fun fastForwardTo(targetMs: Long) {
+        ffPrevRate = exo.playbackSpeed
+        engine.setPlaybackSpeed(2f)
+        ffJob = scope.launch {
+            while (true) {
+                delay(FF_CHECK_MS)
+                if (exo.currentPosition >= targetMs || !exo.isPlaying) break
+            }
+            ffJob = null
+            engine.setPlaybackSpeed(ffPrevRate)
+        }
+    }
+
+    private fun cancelFastForward() {
+        if (ffJob != null) {
+            ffJob?.cancel()
+            ffJob = null
+            engine.setPlaybackSpeed(ffPrevRate)
+        }
+    }
+
+    /**
+     * Learn whether this host honoured the seek: if the playhead is not
+     * near the target shortly after, it restarted from the beginning.
+     */
+    private fun scheduleSeekCheck(stream: Stream, targetMs: Long) {
+        scope.launch {
+            delay(SEEK_CHECK_MS)
+            val now = _session.value.current ?: return@launch
+            if (now.url != stream.url) return@launch
+            if (exo.playbackState != Player.STATE_READY || !exo.isPlaying) return@launch
+            val honoured = kotlin.math.abs(exo.currentPosition - targetMs) <= SEEK_TOLERANCE_MS
+            serverEngine.noteSeek(stream, honoured)
         }
     }
 
@@ -602,6 +769,7 @@ class NovaPlayer(
         startupJob?.cancel()
         stallJob?.cancel()
         noticeJob?.cancel()
+        ffJob?.cancel()
         endBuffering()
         engine.release()
         exo.release()
@@ -612,8 +780,17 @@ class NovaPlayer(
     private fun classify(error: PlaybackException): PlaybackFailure = classifyError(error.errorCode, error.message)
 
     companion object {
-        /** ARVIO uses 20 s; with probed sources a dead start is obvious sooner. */
-        const val STARTUP_TIMEOUT_MS = 15_000L
+        /**
+         * With probed sources a dead start is obvious sooner than ARVIO's
+         * 20 s: drop it after 8 s, and say "still connecting" from 4 s so
+         * the screen never looks frozen.
+         */
+        const val STARTUP_TIMEOUT_MS = 8_000L
+        const val SHORT_FF_MAX_MS = 60_000L
+        private const val FF_CHECK_MS = 250L
+        private const val SEEK_CHECK_MS = 1_500L
+        private const val SEEK_TOLERANCE_MS = 5_000L
+        private const val STILL_CONNECTING_MS = 4_000L
         private const val PREWARM_COUNT = 2
         private const val SEEK_GRACE_MS = 4_000L
         private const val NOTICE_MS = 4_000L
