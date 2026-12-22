@@ -2,7 +2,9 @@ package dev.nova.tv.mobile
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -52,6 +54,7 @@ import coil.compose.AsyncImage
 import dev.nova.tv.data.model.MetaPreview
 import dev.nova.tv.ui.components.ShimmerBox
 import dev.nova.tv.ui.screens.Shelf
+import dev.nova.tv.ui.screens.NovaViewModel
 import dev.nova.tv.ui.screens.ShelfStyle
 import dev.nova.tv.ui.theme.LocalReduceMotion
 import dev.nova.tv.ui.theme.NovaPalette
@@ -105,8 +108,27 @@ internal fun PosterCard(meta: MetaPreview, onClick: () -> Unit, modifier: Modifi
 }
 
 @Composable
-internal fun LandscapeCard(meta: MetaPreview, progress: Float, onClick: () -> Unit) {
-    Column(Modifier.width(LandscapeWidth).pressable(onClick)) {
+@OptIn(ExperimentalFoundationApi::class)
+internal fun LandscapeCard(
+    meta: MetaPreview,
+    progress: Float,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null
+) {
+    Column(
+        Modifier.width(LandscapeWidth).then(
+            if (onLongClick != null) {
+                Modifier.combinedClickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onClick,
+                    onLongClick = onLongClick
+                )
+            } else {
+                Modifier.pressable(onClick)
+            }
+        )
+    ) {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -137,7 +159,12 @@ internal fun LandscapeCard(meta: MetaPreview, progress: Float, onClick: () -> Un
 
 /** One endless row. Pages in more when the last few cards come into view. */
 @Composable
-internal fun ShelfRow(shelf: Shelf, onOpen: (MetaPreview) -> Unit, onNearEnd: () -> Unit) {
+internal fun ShelfRow(
+    shelf: Shelf,
+    onOpen: (MetaPreview) -> Unit,
+    onNearEnd: () -> Unit,
+    onRemove: (String) -> Unit = {}
+) {
     val rowState = rememberLazyListState()
     val landscape = shelf.style == ShelfStyle.LANDSCAPE
     LaunchedEffect(shelf.key, shelf.items.size, shelf.exhausted) {
@@ -154,7 +181,13 @@ internal fun ShelfRow(shelf: Shelf, onOpen: (MetaPreview) -> Unit, onNearEnd: ()
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(shelf.items, key = { "${shelf.key}:${it.id}" }) { meta ->
-                if (landscape) LandscapeCard(meta, shelf.progress[meta.id] ?: 0f) { onOpen(meta) }
+                if (landscape) {
+                    LandscapeCard(
+                        meta, shelf.progress[meta.id] ?: 0f,
+                        onClick = { onOpen(meta) },
+                        onLongClick = if (shelf.key == NovaViewModel.KEY_CONTINUE) ({ onRemove(meta.id) }) else null
+                    )
+                }
                 else PosterCard(meta, onClick = { onOpen(meta) })
             }
             if (shelf.loading || (shelf.items.isEmpty() && !shelf.exhausted)) {

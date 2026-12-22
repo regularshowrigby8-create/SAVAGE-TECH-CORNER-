@@ -192,6 +192,9 @@ object HostHealth {
         decayed.coerceIn(-60, 30)
     }
 
+    /** At or below this score a host is treated as known-bad this session. */
+    const val KNOWN_BAD_SCORE = -25
+
     private const val DECAY_HALF_LIFE_MS = 10 * 60_000L
 
     fun reset() = hosts.clear()

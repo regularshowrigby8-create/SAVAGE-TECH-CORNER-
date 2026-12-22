@@ -1,6 +1,8 @@
 package dev.nova.tv.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -207,7 +209,7 @@ fun PosterCard(
 }
 
 /** Continue Watching: a wide still with a thin progress bar. */
-@OptIn(ExperimentalTvMaterial3Api::class)
+@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun LandscapeCard(
     title: MetaPreview,
@@ -215,13 +217,19 @@ fun LandscapeCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     width: Dp = LandscapeWidth,
-    onFocused: () -> Unit = {}
+    onFocused: () -> Unit = {},
+    onLongClick: (() -> Unit)? = null
 ) {
     val requester = remember { FocusRequester() }
     RestoreFocusFor(title.id, requester)
     NovaCard(
         onClick = onClick,
         modifier = modifier
+            .then(
+                if (onLongClick != null) {
+                    Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                } else Modifier
+            )
             .width(width)
             .aspectRatio(16f / 9f)
             .focusRequester(requester)

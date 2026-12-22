@@ -20,6 +20,7 @@ Every imported file keeps a header naming its original path.
 | `exoplayer/SurroundAudioRecovery.kt` | `engine/exoplayer/SurroundAudioRecovery.kt` |
 | `exoplayer/NovaRenderersFactory.kt` | adapted from `engine/exoplayer/AiSubtitleRenderersFactory.kt` |
 | `exoplayer/PlaybackBufferProfile.kt`, `exoplayer/NovaExoPlayerFactory.kt` | adapted from the ExoPlayer builder in `PlayerScreen.kt` |
+| `ServerEngine.kt` | concepts adapted from `ui/screens/player/PlayerSourceDiscovery.kt` (candidate-batch acceptance on exact request identity) and `ui/screens/details/AutoPlaySourcePlanner.kt` (per-title autoplay planning kept out of the player surface) |
 
 Changes made for Nova (Apache 2.0 section 4(b)):
 
@@ -37,6 +38,15 @@ Changes made for Nova (Apache 2.0 section 4(b)):
   the current choice.
 - `NovaExoPlayerFactory`: OkHttp data source sharing Nova's guarded client,
   with per-stream request headers from the addon (`proxyHeaders`).
+- `ServerEngine` (new, written for Nova): the playback-side home for server
+  decisions, adapted to Nova's `Stream` / `PlaybackRequestIdentity`. Carries
+  decayed per-request health (10-minute half-life), bandwidth-gated stall
+  blame, the per-title source lock behind the keep-or-change prompt,
+  known-bad pre-connect skipping, and per-host seekability memory. ARVIO's
+  discovery layer itself is not imported: it is entangled with ARVIO-only
+  home-server/IPTV systems Nova does not ship.
+- `ExoPlayerEngine`: also publishes the video track list and selection
+  (`VideoTrackItem`, `selectVideoTrack`) for Nova's Quality panel.
 
 ## FFmpeg audio decoder
 

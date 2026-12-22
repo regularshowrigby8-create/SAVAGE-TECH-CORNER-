@@ -22,6 +22,9 @@ import kotlinx.serialization.json.jsonObject
  */
 class AddonClient(private val http: HttpClient) {
 
+    /** Plain-text GET for direct catalogue search (TMDB), with the same SSRF/traffic guards as addon traffic. */
+    suspend fun fetchText(url: String): String = http.get(url)
+
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true

@@ -13,6 +13,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Owns the addon list and merges catalogues across all of them.
@@ -139,13 +144,69 @@ class CatalogRepository(
                 .distinctBy { it.type }
                 .map { addon to it }
         }
-        calls.map { (addon, catalog) ->
+        val addonResults = calls.map { (addon, catalog) ->
             async {
                 withTimeoutOrNull(SEARCH_TIMEOUT_MS) {
                     runCatching { client.searchCatalog(addon, catalog, query) }.getOrDefault(emptyList())
                 }.orEmpty()
             }
-        }.awaitAll().flatten().distinctBy { it.id }
+        }.awaitAll().flatten()
+        // Direct TMDB results fill gaps addon search misses; addon hits win
+        // on id collisions because distinctBy keeps the first copy.
+        val direct = withTimeoutOrNull(SEARCH_TIMEOUT_MS) {
+            runCatching { searchDirect(query) }.getOrDefault(emptyList())
+        }.orEmpty()
+        (addonResults + direct).distinctBy { it.id }
+    }
+
+    /**
+     * TMDB multi-search, used when no addon catalogue exposes search.
+     * Dormant until [TMDB_API_KEY] is set (this build ships no key — paste a
+     * free TMDB v3 key there to enable). Results use `tmdb:` ids, which
+     * TMDB-catalogue addons resolve for streams.
+     */
+    suspend fun searchDirect(query: String): List<MetaPreview> {
+        if (TMDB_API_KEY.isBlank() || query.isBlank()) return emptyList()
+        val encoded = java.net.URLEncoder.encode(query.trim(), "UTF-8")
+        val url = "https://api.themoviedb.org/3/search/multi?api_key=$TMDB_API_KEY&query=$encoded&include_adult=false&page=1"
+        val body = client.fetchText(url)
+        val results = Json.parseToJsonElement(body).jsonObject["results"]?.jsonArray ?: return emptyList()
+        return results.mapNotNull { element ->
+            val item = element.jsonObject
+            val mediaType = item["media_type"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            if (mediaType != "movie" && mediaType != "tv") return@mapNotNull null
+            val tmdbId = item["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            val name = (item["title"] ?: item["name"])?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            val posterPath = item["poster_path"]?.jsonPrimitive?.contentOrNull
+            val backdropPath = item["backdrop_path"]?.jsonPrimitive?.contentOrNull
+            val date = (item["release_date"] ?: item["first_air_date"])?.jsonPrimitive?.contentOrNull
+            MetaPreview(
+                id = "tmdb:$tmdbId",
+                type = mediaType,
+                name = name,
+                poster = posterPath?.let { "https://image.tmdb.org/t/p/w342$it" },
+                background = backdropPath?.let { "https://image.tmdb.org/t/p/w780$it" },
+                year = date?.take(4),
+                description = item["overview"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                moviedbId = tmdbId.toLongOrNull()
+            )
+        }
+    }
+
+    /**
+     * Enabled addons whose manifest no longer answers (dead catalogue check).
+     * Callers must not prune when every addon is dead — that means the
+     * network is down, not that the addons are.
+     */
+    suspend fun deadAddons(): List<NovaAddon> = coroutineScope {
+        _addons.value.filter { it.enabled }.map { addon ->
+            async {
+                val alive = withTimeoutOrNull(ADDON_CHECK_TIMEOUT_MS) {
+                    runCatching { client.fetchText(addon.baseUrl.trimEnd('/') + "/manifest.json") }.isSuccess
+                } ?: false
+                if (alive) null else addon
+            }
+        }.awaitAll().filterNotNull()
     }
 
     suspend fun loadStreams(type: String, id: String): List<Stream> = coroutineScope {
@@ -183,6 +244,10 @@ class CatalogRepository(
         a.trim().trimEnd('/').equals(b.trim().trimEnd('/'), ignoreCase = true)
 
     private companion object {
+        /** Set a free TMDB v3 API key to enable direct search; blank = addon search only. */
+        private const val TMDB_API_KEY = ""
+
+        const val ADDON_CHECK_TIMEOUT_MS = 6_000L
         const val SEARCH_TIMEOUT_MS = 8_000L
         const val STREAM_TIMEOUT_MS = 10_000L
         const val PAGE_TIMEOUT_MS = 10_000L

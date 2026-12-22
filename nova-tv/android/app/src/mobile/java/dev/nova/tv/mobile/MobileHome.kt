@@ -134,7 +134,12 @@ private fun SpotlightFeed(
             }
             items(shelves, key = { it.key }) { shelf ->
                 if (shelf.items.isNotEmpty() || shelf.loading) {
-                    ShelfRow(shelf, onOpen = viewModel::openTitle, onNearEnd = { viewModel.loadMoreInShelf(shelf.key) })
+                    ShelfRow(
+                        shelf,
+                        onOpen = viewModel::openTitle,
+                        onNearEnd = { viewModel.loadMoreInShelf(shelf.key) },
+                        onRemove = viewModel::removeFromContinueWatching
+                    )
                 }
             }
             item(key = "end") { Spacer(Modifier.height(28.dp)) }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -34,9 +35,12 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import dev.nova.tv.data.model.MetaPreview
 import dev.nova.tv.ui.components.CardGap
+import dev.nova.tv.download.DownloadJob
+import dev.nova.tv.download.DownloadStatus
 import dev.nova.tv.ui.components.EmptyState
 import dev.nova.tv.ui.components.FilterChip
 import dev.nova.tv.ui.components.PosterCard
+import dev.nova.tv.ui.components.SecondaryButton
 import dev.nova.tv.ui.components.RegisterContentEntry
 import dev.nova.tv.ui.components.ShimmerBox
 import dev.nova.tv.ui.focus.PivotScroll
@@ -165,6 +169,62 @@ fun MyListScreen(state: NovaState, viewModel: NovaViewModel) {
             PosterGrid(items = state.myList, loading = false, onOpen = viewModel::openTitle, focusFirst = true)
         }
     }
+}
+
+/** Downloads: pause, resume and remove everything saving offline. */
+@Composable
+fun DownloadsScreen(state: NovaState, viewModel: NovaViewModel) {
+    Column(Modifier.fillMaxSize().padding(top = NovaSpace.safeVertical)) {
+        Text("Downloads", style = NovaType.display, modifier = Modifier.padding(start = ContentStart))
+        Spacer(Modifier.height(28.dp))
+        if (state.downloads.isEmpty()) {
+            EmptyState(
+                title = "No downloads yet",
+                message = "Start one from a title's page and it will save here for offline watching."
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().arvioDpadFocusGroup(),
+                contentPadding = PaddingValues(start = ContentStart, end = ContentStart, bottom = 140.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(state.downloads.asReversed(), key = { it.id }) { job ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(job.title, style = NovaType.body, maxLines = 1, overflow = TextOverflow.StartEllipsis)
+                            Text(
+                                downloadStatusLabel(job) + if (job.subtitle.isNotBlank()) "  ·  ${job.subtitle}" else "",
+                                style = NovaType.meta, maxLines = 1
+                            )
+                            if (job.error.isNotBlank()) {
+                                Text(job.error, style = NovaType.meta, color = NovaPalette.accent, maxLines = 1)
+                            }
+                        }
+                        when (job.status) {
+                            DownloadStatus.RUNNING, DownloadStatus.QUEUED ->
+                                SecondaryButton("Pause") { viewModel.pauseDownload(job.id) }
+                            DownloadStatus.PAUSED, DownloadStatus.FAILED ->
+                                SecondaryButton("Resume") { viewModel.resumeDownload(job.id) }
+                            DownloadStatus.DONE -> Unit
+                        }
+                        SecondaryButton("Remove") { viewModel.removeDownload(job.id) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun downloadStatusLabel(job: DownloadJob): String = when (job.status) {
+    DownloadStatus.QUEUED -> "Queued"
+    DownloadStatus.RUNNING -> "${(job.progress * 100).toInt()}%  ·  ${job.connections} connections"
+    DownloadStatus.PAUSED -> "Paused"
+    DownloadStatus.DONE -> "Downloaded"
+    DownloadStatus.FAILED -> "Failed"
 }
 
 /** The shared endless grid. [onNearEnd] fires two rows before the end. */

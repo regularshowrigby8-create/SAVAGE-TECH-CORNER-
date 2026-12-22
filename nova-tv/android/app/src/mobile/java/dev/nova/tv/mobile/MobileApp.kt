@@ -68,7 +68,7 @@ internal fun tabFor(route: Route): Tab = when (route) {
     Route.MOVIES -> Tab.MOVIES
     Route.SERIES -> Tab.SERIES
     Route.SEARCH -> Tab.SEARCH
-    Route.DUAL_AUDIO, Route.MY_LIST, Route.SOURCES, Route.SETTINGS -> Tab.MORE
+    Route.DUAL_AUDIO, Route.MY_LIST, Route.SOURCES, Route.SETTINGS, Route.DOWNLOADS -> Tab.MORE
 }
 
 internal fun routeFor(tab: Tab): Route? = when (tab) {
@@ -150,6 +150,7 @@ fun MobileApp(viewModel: NovaViewModel = viewModel()) {
                         Route.MY_LIST -> MobileMyList(state, viewModel, onBack = backToMore)
                         Route.SOURCES -> MobileSources(state, viewModel, onBack = backToMore)
                         Route.SETTINGS -> MobileSettings(state, viewModel, onBack = backToMore)
+                        Route.DOWNLOADS -> MobileDownloads(state, viewModel, onBack = backToMore)
                     }
                 }
             }

@@ -533,4 +533,73 @@ paste → collect-all → same player). Commit: the fix pass below.
 - **Panel duplication:** TV and mobile each implement `Panel(...)`
   over `PlayerPanel` with identical logic — fixes must land twice.
 
+## 14. NovaTV-Changes-Overview cross-check + ServerEngine (2026-12-22)
 
+The attached `NovaTV-Changes-Overview.md` was treated as a *spec to verify*,
+not a changelog: every claim was checked against both flavours (TV `main`
+and `mobile`). Roughly half was already present; the rest is now added or
+recorded below with reasons.
+
+**Already present in both flavours (verified, unchanged):** failover with
+resume-at-position and `nextFailoverIndex`; `classifyError` kinds;
+`StallTracker` (3/min, 8s long-stall); ARVIO buffer profile; ranker adaptive
+bonus, >1440p penalty, bandwidth seed; `SourceEngine` incremental
+snapshots; mobile downloads pause/resume/delete; search debounce; browse
+grid; Continue Watching/My List shelves; resume 95%/30s rules; per-series
+`saveLastSource`; server-primary tiering (§12–§13).
+
+**New player engine — `player/engine/ServerEngine.kt`** (Apache-2.0; concepts
+adapted from ARVIO `PlayerSourceDiscovery.kt` / `AutoPlaySourcePlanner.kt`,
+recorded in `THIRD_PARTY_NOTICES.md`). Pure decision logic, unit-tested
+(`ServerEngineTest`): decayed per-request-identity health (10-min half-life,
+known-bad ≤ −25), per-title source lock, stall blame only when the measured
+link could have carried the stream (≥0.75×; unknown ⇒ blame), network-only
+failure counting, per-host seekability, `acceptBatch` (a batch counts only
+if it carries a playable, not-known-bad source). Wired into `NovaPlayer`:
+locked sources are never auto-abandoned by stall/failover (downshift, then
+the keep-or-change prompt cards in both player UIs, 6s countdown); seek
+ladder (known-unseekable → buffered-range seek → switch-to-seekable +
+resume-at-target → 2× fast-forward ≤60s → notice, with verification);
+8s startup timeout + "Still connecting…"; preload pauses while buffering;
+prewarm skips known-bad. `HostHealth` decays the same way, and `Verifier`
+now skips known-bad hosts this session.
+
+**Downloads hardening** (`DownloadManager` + `NovaApplication`): range
+support probed once per job and persisted; finish requires written ==
+total; free-space precheck; 12s no-progress stall → one resume-retry;
+metered (mobile-data) connections pause with auto-resume on unmetered
+networks. **TV gains a Downloads screen** (rail route; pause/resume/remove)
+mirroring mobile's.
+
+**Overview items added this round:**
+- Audio lanes in both pre-play source sheets (Dual / English / Original /
+  Unspecified, ranked order preserved; entering a title from the Dual Audio
+  shelf scrolls to the Dual lane; entries still play by original rank).
+- Subtitle axes in both player panels with persistence (`SettingsStore`):
+  font (Sans, Sans bold, Serif, Monospace, Condensed — Android has no
+  "rounded" face, so it is not offered), text colour, real border edges,
+  size to 175%. Legacy tones migrate (High contrast → bold + yellow, etc.).
+- Quality: the engine now publishes video tracks (`VideoTrackItem`,
+  `selectVideoTrack`, Auto override); both players get a Quality panel;
+  a global ceiling (Auto / 1080p / 4k — Auto only allows 4K when the
+  measured link sustains it) in both settings screens. Ranker gained the
+  adaptive speed-margin bonus.
+- Home: cross-shelf dedupe (Continue Watching / My List win), a
+  "Because you watched" shelf seeded by the most recent title, and
+  long-press removal from Continue Watching on both flavours (TV via
+  `combinedClickable` around the card — verify on device).
+- Search: direct TMDB multi-search merged behind addon results
+  (`CatalogRepository.searchDirect`), dormant until a TMDB v3 key is set
+  (`TMDB_API_KEY`, currently blank — this build ships no key).
+- Catalogue health: dead-addon prune on refresh (manifest check; addons
+  removed only when at least one other addon answered, so an outage
+  cannot wipe the list).
+
+**Not shipped, deliberately:** an intro/credits skipper. No Nova stream or
+addon feed carries chapter/intro markers today, and a timestamp-guessing
+button would skip real content on most titles. The seek plumbing to add it
+exists (`NovaPlayer` seek ladder); the missing piece is a metadata field
+(e.g. `Stream` skip ranges) for a feed to populate. Also still open:
+subtitle settings screen with live preview, on-device Kotlin compile (no
+Java toolchain in the sandbox), AniSuge on-device playback, and a FlixCloud
+WASM-KDF extractor if Re:ANIME playback is pursued (§11).

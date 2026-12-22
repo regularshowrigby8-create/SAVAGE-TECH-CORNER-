@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.automirrored.filled.List
@@ -130,6 +131,7 @@ fun NovaApp(viewModel: NovaViewModel = viewModel()) {
                         Route.DUAL_AUDIO -> DualAudioScreen(state, viewModel)
                         Route.SEARCH -> SearchScreen(state, viewModel)
                         Route.MY_LIST -> MyListScreen(state, viewModel)
+                        Route.DOWNLOADS -> DownloadsScreen(state, viewModel)
                         Route.SOURCES -> SourcesScreen(state, viewModel)
                         Route.SETTINGS -> SettingsScreen(state, viewModel)
                     }
@@ -287,6 +289,7 @@ internal fun icon(route: Route): ImageVector = when (route) {
     Route.DUAL_AUDIO -> Icons.Filled.Star
     Route.SEARCH -> Icons.Filled.Search
     Route.MY_LIST -> Icons.Filled.Favorite
+    Route.DOWNLOADS -> Icons.Filled.Download
     Route.SOURCES -> Icons.Filled.Build
     Route.SETTINGS -> Icons.Filled.Settings
 }

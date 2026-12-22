@@ -56,6 +56,7 @@ enum class Route(val label: String) {
     DUAL_AUDIO("Dual Audio"),
     SEARCH("Search"),
     MY_LIST("My List"),
+    DOWNLOADS("Downloads"),
     SOURCES("Sources"),
     SETTINGS("Settings")
 }
@@ -299,17 +300,35 @@ class NovaViewModel : ViewModel() {
         _state.update { it.copy(homeLoading = true, homeError = null) }
         viewModelScope.launch {
             runCatching { repository.installDefaults() }
+            // Dead-addon prune: drop addons whose manifest stopped answering,
+            // unless everything is unreachable (that is an outage, not rot).
+            viewModelScope.launch {
+                val dead = runCatching { repository.deadAddons() }.getOrDefault(emptyList())
+                val enabled = repository.addons.value.count { it.enabled }
+                if (dead.isNotEmpty() && dead.size < enabled) {
+                    dead.forEach { repository.remove(it.baseUrl) }
+                    _state.update { it.copy(addons = repository.addons.value) }
+                    toast(if (dead.size == 1) "Removed 1 unavailable addon" else "Removed ${dead.size} unavailable addons")
+                }
+            }
             engine.warmUp(_state.value.finders)
             engine.syncPoolFill(_state.value.finders)
             shelfPlan = planShelves()
             val first = shelfPlan.take(INITIAL_SHELVES)
             val loaded = first.map { shelf -> async { shelf.copy(items = repository.loadPage(shelf.type, shelf.catalog, shelf.genre)) } }
                 .awaitAll().filter { it.items.isNotEmpty() }
-            val hero = loaded.firstOrNull()?.items.orEmpty().filter { !it.background.isNullOrBlank() }.take(HERO_COUNT)
+            // Cross-shelf dedupe: a title already on Continue Watching / My
+            // List or an earlier shelf is not repeated further down.
+            val seen = libraryShelves().flatMap { s -> s.items.map { it.id } }.toMutableSet()
+            val deduped = loaded.map { shelf ->
+                shelf.copy(items = shelf.items.filter { seen.add(it.id) })
+            }.filter { it.items.isNotEmpty() }
+            val because = becauseYouWatched(seen)
+            val hero = deduped.firstOrNull()?.items.orEmpty().filter { !it.background.isNullOrBlank() }.take(HERO_COUNT)
             _state.update {
                 it.copy(
                     homeLoading = false,
-                    shelves = libraryShelves() + loaded,
+                    shelves = libraryShelves() + deduped + listOfNotNull(because),
                     hero = hero,
                     homeError = if (loaded.isEmpty()) "Couldn't reach the catalogue." else null,
                     addons = repository.addons.value,
@@ -357,6 +376,30 @@ class NovaViewModel : ViewModel() {
         if (list.isNotEmpty()) add(Shelf(key = KEY_MY_LIST, title = "My List", items = list.map { it.toMeta() }, exhausted = true))
     }
 
+    /**
+     * "Because you watched": same-type top titles the viewer has not started,
+     * seeded by their most recent Continue Watching entry. Null when there is
+     * no watch history or nothing new to show.
+     */
+    private suspend fun becauseYouWatched(seen: MutableSet<String>): Shelf? {
+        val recent = library.continueWatching().firstOrNull() ?: return null
+        val items = repository.loadPage(recent.type, "top")
+            .filter { seen.add(it.id) }
+            .take(18)
+        if (items.isEmpty()) return null
+        return Shelf(
+            key = "because", title = "Because you watched", type = recent.type,
+            catalog = "top", items = items, exhausted = true
+        )
+    }
+
+    /** Long-press removal from Continue Watching (both flavours' cards). */
+    fun removeFromContinueWatching(id: String) {
+        library.removeProgress(id)
+        refreshLibraryShelves()
+        toast("Removed from Continue Watching")
+    }
+
     private fun refreshLibraryShelves() {
         _state.update { s ->
             s.copy(
@@ -378,7 +421,13 @@ class NovaViewModel : ViewModel() {
                 .awaitAll()
             // Empty genre rows are dropped from the plan, not shown.
             shelfPlan = shelfPlan.filterNot { p -> loaded.any { it.key == p.key && it.items.isEmpty() } }
-            _state.update { st -> st.copy(shelves = st.shelves + loaded.filter { it.items.isNotEmpty() }) }
+            _state.update { st ->
+                val seen = st.shelves.flatMap { s -> s.items.map { it.id } }.toMutableSet()
+                val fresh = loaded.map { sh ->
+                    sh.copy(items = sh.items.filter { seen.add(it.id) })
+                }.filter { it.items.isNotEmpty() }
+                st.copy(shelves = st.shelves + fresh)
+            }
             shelfJobs.remove(KEY_MORE)
         }
     }

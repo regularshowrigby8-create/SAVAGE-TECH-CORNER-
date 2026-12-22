@@ -178,6 +178,7 @@ private fun Shelves(shelves: List<Shelf>, viewModel: NovaViewModel, onMoreShelve
                     onOpen = viewModel::openTitle,
                     onFocused = onFocused,
                     onNearEnd = { viewModel.loadMoreInShelf(shelf.key) },
+                    onRemove = viewModel::removeFromContinueWatching,
                     modifier = Modifier.animateItem()
                 )
             }
@@ -192,7 +193,8 @@ internal fun ShelfRow(
     onOpen: (MetaPreview) -> Unit,
     onFocused: (MetaPreview) -> Unit,
     onNearEnd: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRemove: (String) -> Unit = {}
 ) {
     Column(modifier) {
         Text(
@@ -214,7 +216,8 @@ internal fun ShelfRow(
                         ShelfStyle.POSTER -> PosterCard(meta, onClick = { onOpen(meta) }, modifier = mod, onFocused = { onFocused(meta) })
                         ShelfStyle.LANDSCAPE -> LandscapeCard(
                             meta, progress = shelf.progress[meta.id] ?: 0f,
-                            onClick = { onOpen(meta) }, modifier = mod, onFocused = { onFocused(meta) }
+                            onClick = { onOpen(meta) }, modifier = mod, onFocused = { onFocused(meta) },
+                            onLongClick = if (shelf.key == NovaViewModel.KEY_CONTINUE) ({ onRemove(meta.id) }) else null
                         )
                     }
                 }

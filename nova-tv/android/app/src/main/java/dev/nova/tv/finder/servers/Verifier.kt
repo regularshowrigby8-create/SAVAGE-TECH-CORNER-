@@ -1,6 +1,7 @@
 package dev.nova.tv.finder.servers
 
 import dev.nova.tv.finder.website.PackerUnpacker
+import dev.nova.tv.player.HostHealth
 import org.json.JSONObject
 
 /**
@@ -30,6 +31,13 @@ class Verifier(private val blocklist: Set<String>) {
     suspend fun verify(c: Candidate): Verdict {
         val start = hostOf(c.url) ?: return Verdict.Reject(Outcome.NOT_A_SITE)
         if (start in blocklist) return Verdict.Reject(Outcome.BLOCKED)
+
+        // Session reputation: a host whose playback/probes keep failing is
+        // not re-verified until its (decaying) score recovers. Saves the
+        // probe budget for hosts that might actually serve.
+        if (HostHealth.score(c.url) <= HostHealth.KNOWN_BAD_SCORE) {
+            return Verdict.Reject(Outcome.UNRECORDED, "known-bad host")
+        }
 
         if (!tcpAlive(start)) return Verdict.Reject(Outcome.DEAD_TCP)
 
