@@ -32,5 +32,5 @@ Execution failed for task ':compileKotlin' (registered by plugin 'org.jetbrains.
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 39s
+BUILD FAILED in 33s
 1 actionable task: 1 executed

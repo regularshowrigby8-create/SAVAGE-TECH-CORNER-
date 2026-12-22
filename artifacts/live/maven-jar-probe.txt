@@ -1,0 +1,21 @@
+== moongetter-client-cookie-managment-jvm
+Archive:  /tmp/moongetter-client-cookie-managment-jvm.jar
+       24  1980-02-01 00:00   META-INF/MoonGetter_moongetter-client-cookie-managment.kotlin_module
+        0  1980-02-01 00:00   com/ead/lib/moongetter/client/cookie/
+        0  1980-02-01 00:00   com/ead/lib/moongetter/client/cookie/managment/
+     2218  1980-02-01 00:00   com/ead/lib/moongetter/client/cookie/managment/MoonCookie$Management$Companion$newEmptyFactory$1.class
+     1385  1980-02-01 00:00   com/ead/lib/moongetter/client/cookie/managment/MoonCookie$Management$Companion.class
+     1770  1980-02-01 00:00   com/ead/lib/moongetter/client/cookie/managment/MoonCookie$Management.class
+      574  1980-02-01 00:00   com/ead/lib/moongetter/client/cookie/managment/MoonCookie.class
+== moongetter-client-jvm
+== moongetter-client-ktor-jvm
+== moongetter-client-trustmanager-jvm
+Archive:  /tmp/moongetter-client-trustmanager-jvm.jar
+       24  1980-02-01 00:00   META-INF/MoonGetter_moongetter-client-trustmanager.kotlin_module
+        0  1980-02-01 00:00   com/ead/lib/moongetter/client/trust/
+        0  1980-02-01 00:00   com/ead/lib/moongetter/client/trust/manager/
+     1275  1980-02-01 00:00   com/ead/lib/moongetter/client/trust/manager/MoonTrust$Manager$Companion$newEmptyFactory$1.class
+     1331  1980-02-01 00:00   com/ead/lib/moongetter/client/trust/manager/MoonTrust$Manager$Companion.class
+      687  1980-02-01 00:00   com/ead/lib/moongetter/client/trust/manager/MoonTrust$Manager$DefaultImpls.class
+     1578  1980-02-01 00:00   com/ead/lib/moongetter/client/trust/manager/MoonTrust$Manager.class
+      551  1980-02-01 00:00   com/ead/lib/moongetter/client/trust/manager/MoonTrust.class
