@@ -311,7 +311,7 @@ def playwright_sniff(watch_url):
                     body = ""
                     if any(k in ctype for k in ("json", "html", "text", "javascript")):
                         try:
-                            body = (resp.text() or "")[:400]
+                            body = (resp.text() or "")[:2500]
                         except Exception:
                             body = ""
                     api_bodies.append({"url": resp.url[:220], "status": resp.status, "body": body})
@@ -495,12 +495,37 @@ def playwright_sniff(watch_url):
                     seen_urls.append(u)
             harvested = [{"url": u, "srv": "", "host": urlparse(u).netloc}
                          for u in seen_urls[:14]]
+        for ab in api_bodies:
+            body_ab = ab.get("body") or ""
+            if "dataLink" not in body_ab:
+                continue
+            for nm_m, dl_m in re.findall(
+                    r'"serverName"\s*:\s*"([^"]*)"[^}]*?"dataLink"\s*:\s*"([^"]+)"', body_ab):
+                if dl_m and dl_m not in [hh.get("url") for hh in harvested]:
+                    harvested.append({"url": dl_m, "srv": nm_m,
+                                      "host": urlparse(dl_m).netloc})
+        deduped_h = {}
+        order_h = []
+        for hh in harvested:
+            key_h = urlparse(hh["url"]).netloc + urlparse(hh["url"]).path
+            if key_h not in deduped_h:
+                deduped_h[key_h] = hh
+                order_h.append(key_h)
+            elif hh.get("srv") and not deduped_h[key_h].get("srv"):
+                deduped_h[key_h] = hh
+        harvested = [deduped_h[k] for k in order_h]
         for h in harvested[:14]:
             before = len(media)
             visit = {"url": h.get("url"), "srv": h.get("srv"), "title": "", "media": []}
             try:
-                page.goto(h["url"], wait_until="domcontentloaded", timeout=45000)
+                page.goto(h["url"], wait_until="domcontentloaded", timeout=45000,
+                          referer=watch_url)
                 page.wait_for_timeout(1500)
+                try:
+                    if "Just a moment" in page.title():
+                        page.wait_for_timeout(8000)
+                except Exception:
+                    pass
                 try:
                     page.evaluate(
                         "() => { const v = document.querySelector('video'); "
