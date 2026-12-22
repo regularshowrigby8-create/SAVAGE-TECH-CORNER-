@@ -165,6 +165,16 @@ def phase_fetch(args):
     log("watch candidates:", candidates[:5])
 
     watch_url = args.watch_url
+    if not watch_url:
+        try:
+            _tf = Path(__file__).with_name("target_watch_url.txt")
+            if _tf.exists():
+                lines_tf = _tf.read_text().strip().splitlines()
+                if lines_tf and lines_tf[0].strip():
+                    watch_url = lines_tf[0].strip()
+                    log("watch_url from target file:", watch_url)
+        except Exception as exc:  # noqa: BLE001
+            log("target file read failed:", exc)
     if not watch_url and candidates:
         watch_url = candidates[0][0]
     if not watch_url:
