@@ -1,6 +1,6 @@
 Fetching distribution.
 Downloading https://services.gradle.org/distributions/gradle-9.7.0-bin.zip
-..............10%..............20%...............30%..............40%..............50%...............60%..............70%..............80%...............90%..............100%
+..............10%..............20%..............30%...............40%..............50%..............60%...............70%..............80%...............90%..............100%
 
 Welcome to Gradle 9.7.0!
 
@@ -12,21 +12,19 @@ Here are the highlights of this release:
 For more details see https://docs.gradle.org/9.7.0/release-notes.html
 
 Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :processResources NO-SOURCE
+
+> Task :compileKotlin FAILED
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/tools/server-extraction-test/moongetter-harness/src/main/kotlin/Main.kt:4:45 Unresolved reference 'java'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/tools/server-extraction-test/moongetter-harness/src/main/kotlin/Main.kt:28:28 Unresolved reference 'JavaNetCookieManagement'.
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-A problem occurred configuring root project 'moongetter-harness'.
-> Could not resolve all artifacts for configuration 'classpath'.
-   > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.21.
-     Required by:
-         buildscript of root project 'moongetter-harness' > org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin:2.2.21
-      > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.21.
-         > Could not parse POM https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.2.21/kotlin-gradle-plugin-2.2.21.pom
-            > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.21.
-               > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.21.
-                  > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.21/kotlin-gradle-plugins-bom-2.2.21.pom'.
-                     > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.21/kotlin-gradle-plugins-bom-2.2.21.pom'. Received status code 429 from server: Too Many Requests
+Execution failed for task ':compileKotlin' (registered by plugin 'org.jetbrains.kotlin.jvm').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
@@ -34,4 +32,5 @@ A problem occurred configuring root project 'moongetter-harness'.
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 20s
+BUILD FAILED in 39s
+1 actionable task: 1 executed
