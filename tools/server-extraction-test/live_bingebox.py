@@ -472,6 +472,13 @@ def playwright_sniff(watch_url):
             html = page.content()
         except Exception:
             html = ""
+        if not harvested:
+            seen_urls = []
+            for u in list(iframe_history) + list(iframes):
+                if u and u not in seen_urls and not MEDIA_REQ_RE.search(u):
+                    seen_urls.append(u)
+            harvested = [{"url": u, "srv": "", "host": urlparse(u).netloc}
+                         for u in seen_urls[:14]]
         for h in harvested[:14]:
             before = len(media)
             visit = {"url": h.get("url"), "srv": h.get("srv"), "title": "", "media": []}
@@ -632,7 +639,78 @@ def phase_extract(args):
     else:
         detail["moonggetter"] = None
 
+    # --- playback verification: fetch each server the way Nova's own player
+    # does (ExoPlayer + ProxyHeaders: browser UA, Referer = origin embed page).
+    pw_entry = detail.get("playwright") or {}
+    origin_of = {}
+    if isinstance(pw_entry, dict):
+        for v in pw_entry.get("embed_visits", []) or []:
+            if isinstance(v, dict):
+                for mu in v.get("media", []) or []:
+                    origin_of.setdefault(mu, v.get("url"))
+    playback = {}
+    for url in list(servers.keys())[:20]:
+        referer = origin_of.get(url) or watch_url
+        verdict = {"playable": False, "via": None, "attempts": [], "referer_used": referer}
+        for label, hdrs in (("bare", {}), ("nova-referer", {"Referer": referer})):
+            try:
+                resp = requests.get(url, headers={"User-Agent": UA, **hdrs},
+                                    timeout=20, stream=True)
+                chunk = next(resp.iter_content(4096), b"") or b""
+                head = chunk.decode("utf-8", "ignore")
+                is_extm3u = "#EXTM3U" in head
+                is_video = (resp.headers.get("content-type") or "").startswith("video/")
+                ok = resp.status_code == 200 and (is_extm3u or is_video)
+                verdict["attempts"].append({"via": label, "status": resp.status_code,
+                                            "extm3u": is_extm3u, "ok": ok})
+                resp.close()
+                if ok:
+                    verdict["playable"] = True
+                    verdict["via"] = label
+                    break
+            except Exception as exc:  # noqa: BLE001
+                verdict["attempts"].append({"via": label, "error": str(exc)[:160]})
+        playback[url] = verdict
+        log("playback", urlparse(url).netloc, verdict["playable"], verdict["via"])
+    detail["playback"] = playback
+
+    # --- app listing simulation: would Nova list each embed as its own
+    # server row (label + playable media), and via which stage?
+    visit_by_url = {}
+    harv_by_url = {}
+    if isinstance(pw_entry, dict):
+        for v in pw_entry.get("embed_visits", []) or []:
+            if isinstance(v, dict) and v.get("url"):
+                visit_by_url[v["url"]] = v
+        for h in pw_entry.get("harvested_embeds", []) or []:
+            if isinstance(h, dict) and h.get("url"):
+                harv_by_url[h["url"]] = h
+    fetch_scans = data.get("embed_scans") or {}
+    app_listing = []
+    for embed in all_embeds:
+        v = visit_by_url.get(embed) or {}
+        h = harv_by_url.get(embed) or {}
+        scan = fetch_scans.get(embed) or {}
+        static_hits = 0
+        if isinstance(scan, dict):
+            static_hits = len(scan.get("direct", []) or []) + len(scan.get("stage2", []) or []) \
+                + len(scan.get("tier13", []) or [])
+        media = v.get("media") or []
+        label = h.get("srv") or v.get("srv") or urlparse(embed).netloc
+        if media:
+            via, listed = "stage5-sniff", True
+        elif static_hits:
+            via, listed = "nova-static", True
+        else:
+            via, listed = "none", False
+        app_listing.append({"embed": embed, "label": label, "listed": listed,
+                            "media_count": len(media), "static_hits": static_hits,
+                            "via": via})
+    detail["app_listing"] = app_listing
+
     final = {
+        "playback": playback,
+        "app_listing": app_listing,
         "watch_url": watch_url,
         "all_embeds": all_embeds,
         "servers": {u: sorted(ms) for u, ms in sorted(servers.items())},
@@ -661,6 +739,7 @@ def phase_report(args):
         data.setdefault("detail", {})["moonggetter"] = mg_data
     servers = data.get("servers", {})
     embeds = data.get("all_embeds", [])
+    playback_map = data.get("playback") or (data.get("detail") or {}).get("playback") or {}
     from collections import Counter
     host_counts = Counter(urlparse(u).netloc for u in embeds)
     lines = []
@@ -673,14 +752,40 @@ def phase_report(args):
     lines.append("## Servers")
     lines.append("")
     if servers:
-        lines.append("| # | Server URL | Found by |")
-        lines.append("|---|---|---|")
+        lines.append("| # | Server URL | Found by | Playable by app player |")
+        lines.append("|---|---|---|---|")
         for i, (url, methods) in enumerate(sorted(servers.items()), 1):
-            lines.append("| %d | `%s` | %s |" % (i, url, ", ".join(methods)))
+            pbv = playback_map.get(url) or {}
+            verdict = ("YES via " + str(pbv.get("via"))) if pbv.get("playable") else "no"
+            lines.append("| %d | `%s` | %s | %s |" % (i, url, ", ".join(methods), verdict))
     else:
         lines.append("No direct media URLs extracted by any method on this run "
                      "(see per-method detail below).")
     lines.append("")
+    if playback_map:
+        lines.append("## Playback verification (Nova own-player headers)")
+        lines.append("")
+        lines.append("Each extracted server fetched the way Nova's player fetches it "
+                     "(browser UA; Referer = origin embed page when needed).")
+        lines.append("")
+        for u in sorted(playback_map):
+            v = playback_map.get(u) or {}
+            short = u[:170] + ("..." if len(u) > 170 else "")
+            lines.append("- `%s` host=%s playable=%s via=%s referer=%s attempts=%s" % (
+                short, urlparse(u).netloc, v.get("playable"), v.get("via"),
+                v.get("referer_used"), v.get("attempts")))
+        lines.append("")
+    listing = data.get("app_listing") or (data.get("detail") or {}).get("app_listing") or []
+    if listing:
+        lines.append("## Would the app list these as individual usable servers?")
+        lines.append("")
+        lines.append("| Embed | Label in app | Listed | Media | Static hits | Via |")
+        lines.append("|---|---|---|---|---|---|")
+        for e in listing:
+            lines.append("| `%s` | %s | %s | %s | %s | %s |" % (
+                e.get("embed"), e.get("label"), e.get("listed"),
+                e.get("media_count"), e.get("static_hits"), e.get("via")))
+        lines.append("")
     lines.append("## Embeds discovered")
     lines.append("")
     for u in embeds:
