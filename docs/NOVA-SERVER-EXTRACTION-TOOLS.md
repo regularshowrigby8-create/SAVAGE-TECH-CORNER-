@@ -460,3 +460,77 @@ audit fixes included, is compile-unverified; committed APKs predate
 everything); AniSuge on-device playback (CI ASN-blocked); Re:ANIME
 FlixCloud WASM-KDF extractor (encrypted HLS, §11).
 
+## 13. UI wiring audit — what's wired, what wasn't (2026-12-22)
+
+Traced every UI surface against the full-app wiring (catalogue →
+SourceEngine → snapshot → PlaybackRequest → NovaPlayerHost → NovaPlayer;
+paste → collect-all → same player). Commit: the fix pass below.
+
+### Was broken / missing — fixed
+
+1. **TV `PasteLinkSheet` did not exist.** `NovaSources.kt` called it;
+   no definition anywhere in main/mobile/tv — a hard compile break in
+   the TV source set (the ViewModel paste API and the mobile dialog
+   were complete). Written mirroring `AddWebsiteSheet`: URL keyboard,
+   extracting/error states, results list with host labels → `playPasted`.
+2. **Website servers were indistinguishable.** `WebsiteFinder.toStream`
+   set sourceName = site name only, so every server from a site shared
+   one picker label. Now `site · mediaHost` (same treatment paste links
+   got in §11-era fix `1e5dd68`).
+3. **Mobile paste results showed raw signed URLs** (tokenised,
+   unreadable). Now host labels.
+4. **No tier visibility.** `isWebsiteServer` existed but no UI used it:
+   added "Server" badge to both pre-play sheets and "· Server" detail
+   in both player panels (TV `PlayerSurface.Panel` + mobile
+   `MobilePlayer.Panel` — note the panel logic is duplicated per
+   flavor and must be kept in sync).
+5. **TV downloads had no UI.** Backend complete (`downloadBest`, jobs
+   state, pause/resume/remove), mobile had screen + trigger; TV had
+   neither. Added the Detail "Download" trigger (downloads prefer the
+   top-ranked stream = first server, automatically). A TV
+   downloads-management screen is still missing — see below.
+6. Minor: TV pre-play sheet now shows resolving state (mobile already
+   did); player chrome shows `label · index/count` (the TV `Controls`
+   already received sourceIndex but never rendered it).
+
+### Verified wired correctly (no change)
+
+- `NovaPlayerHost`: full PlaybackRequest load, late subtitles,
+  live-snapshot `appendSources` (meta/season/episode-matched), progress
+  autosave on interval/ended/dispose. Paste playback correctly gets no
+  appends (meta id "paste" never matches a detail).
+- Detail: Play/Resume/Finding state machine, live-updating source
+  sheet, `play(i)` into the same ranked list; quality badge = top
+  stream (first server post-tiering).
+- Player (both flavors): failover notice, failure overlay with
+  retry/other-sources, buffering %, preload-ahead bar, persisted
+  speed/preload, audio + subtitle panels from engine tracks, external
+  subs arriving after Play. In-stream HLS subs of website/paste
+  streams surface automatically.
+- Sources settings (both flavors): finder toggles/running/found
+  counts, server-pool fill/scramble/revert, websites add/remove,
+  addon remove, paste entry. Settings: autoplay/motion/preload/DNS/
+  English-audio/history/reload all wired to the same ViewModel state.
+
+### Still not wired / not adjusted (flagged, not fixed here)
+
+- **No quality readout or picker.** `PlayerPanel` = Sources/Audio/
+  Subtitles only, and `PlayerEngineState` exposes no video-track or
+  bitrate fields — quality is adaptive-only and invisible. Needs
+  engine plumbing (track enumeration) before any UI is possible.
+- **No probe status in pickers.** `SourceSnapshot.probes` is dropped
+  by both pre-play sheets (they receive only `streams`); rows show
+  tier/quality/size but not probe-ok/unprobed. Player panel shows
+  in-session Failed (tried) only.
+- **TV downloads management screen** (list/pause/resume/remove):
+  backend + mobile UI exist; TV can now start a download but cannot
+  see or manage jobs. Needs a Route + screen + rail entry.
+- **Paste entry-point discoverability:** only on the Sources settings
+  screen (both flavors) — not on Home or Detail.
+- **`play(i)` index race (pre-existing, low impact):** the sheet's
+  index is resolved against the *current* snapshot at click time; if
+  resolve re-ranked in between, a neighbouring stream may play.
+- **Panel duplication:** TV and mobile each implement `Panel(...)`
+  over `PlayerPanel` with identical logic — fixes must land twice.
+
+
