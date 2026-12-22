@@ -16,6 +16,21 @@
     "https://press4tv.st/watch/movie-the-odyssey-18ts23wq"
   ],
   "servers": {
+    "https://img1.fcxmb.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_266.m3u8?Expires=1797918150&KeyName=Signature&Signature=Zc1E5n8X8N-_ieXQ8Nl_uCdzFDy_n6KkY_xE3vl066zpo-lgFsn039Yc5NPwrYg6zopeNkkAoRwS_X7p29gWBA==": [
+      "playwright-sniff"
+    ],
+    "https://moon.goldenkite.top/vd/WkZVNTZ2Si1SYjdzSGRZQkdBZmhsZzo0OGRBaDFnRHh3LV9BMGJaWndRRWw2cXdrVGg4ZGZzQ1FtNVlFLVpwN2w0/index-s1080p-v1-a1.m3u8?s=s1.1797930254.4.mkxPWHjkIZCo0riGgWMjLp": [
+      "playwright-sniff"
+    ],
+    "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/audio/e7725776817136149dc1386e/index.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/master.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/video/720p/index.m3u8": [
+      "playwright-sniff"
+    ],
     "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09USTNNVGM1TGpRdWFVNVFjME52WDNsUU1tYzRiRk42TVMxSmMxQTBUU0lzSW1VaU9qRXpPQ3dpZUNJNk1UYzVOemt4T1RrNE1YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": [
       "playwright-sniff"
     ],
@@ -86,7 +101,7 @@
         "embed": "https://vixsrc.to/movie/1368337",
         "rc": 1,
         "urls": [],
-        "output_tail": "\u001b[91mError:\u001b[0m No se pudo obtener la página: Error al descargar la página: 403 Client Error: Forbidden for url: https://vixsrc.to/movie/1368337\n"
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
       },
       {
         "embed": "https://vidfast.vc/movie/1368337?autoPlay=true",
@@ -111,6 +126,11 @@
     ],
     "playwright": {
       "media_requests": [
+        "https://img1.fcxmb.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_266.m3u8?Expires=1797918150&KeyName=Signature&Signature=Zc1E5n8X8N-_ieXQ8Nl_uCdzFDy_n6KkY_xE3vl066zpo-lgFsn039Yc5NPwrYg6zopeNkkAoRwS_X7p29gWBA==",
+        "https://moon.goldenkite.top/vd/WkZVNTZ2Si1SYjdzSGRZQkdBZmhsZzo0OGRBaDFnRHh3LV9BMGJaWndRRWw2cXdrVGg4ZGZzQ1FtNVlFLVpwN2w0/index-s1080p-v1-a1.m3u8?s=s1.1797930254.4.mkxPWHjkIZCo0riGgWMjLp",
+        "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/audio/e7725776817136149dc1386e/index.m3u8",
+        "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/master.m3u8",
+        "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/video/720p/index.m3u8",
         "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09USTNNVGM1TGpRdWFVNVFjME52WDNsUU1tYzRiRk42TVMxSmMxQTBUU0lzSW1VaU9qRXpPQ3dpZUNJNk1UYzVOemt4T1RrNE1YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8",
         "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU1qY3hOemt1TkM1cFRsQnpRMjlmZVZBeVp6aHNVM294TFVselVEUk5JaXdpWlNJNk1UTTRMQ0o0SWpveE56azNPVEU1T1RneGZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8",
         "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09USTNNVGM1TGpRdWFVNVFjME52WDNsUU1tYzRiRk42TVMxSmMxQTBUU0lzSW1VaU9qRXpPQ3dpZUNJNk1UYzVOemt4T1RrNE1YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVEkzTVRjNUxqUXVhVTVRYzBOdlgzbFFNbWM0YkZONk1TMUpjMUEwVFNJc0ltVWlPakV6T0N3aWVDSTZNVGM1TnpreE9UazRNWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1TWpjeE56a3VOQzVwVGxCelEyOWZlVkF5Wnpoc1Uzb3hMVWx6VURSTklpd2laU0k2TVRNNExDSjRJam94TnprM09URTVPVGd4ZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVNamN4TnprdU5DNXBUbEJ6UTI5ZmVWQXlaemhzVTNveExVbHpVRFJOSWl3aVpTSTZNVE00TENKNElqb3hOemszT1RFNU9UZ3hmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8"
@@ -416,7 +436,7 @@
           "x": "0",
           "via": "goto",
           "found": "https://keepfast.st/embed/movie/1368337",
-          "title": "Watch The Odyssey Movie Online - Press4TV"
+          "title": "Watch The Odyssey Movie Online - Push2Play"
         },
         {
           "x": "2",
@@ -428,7 +448,7 @@
           "x": "3",
           "via": "goto",
           "found": "https://embed.vidrift.net/embed/movie/1368337",
-          "title": "Watch The Odyssey Movie Online - 1TapTV"
+          "title": "Watch The Odyssey Movie Online - Press4TV"
         },
         {
           "x": "4",
@@ -446,13 +466,13 @@
           "x": "6",
           "via": "goto",
           "found": "https://vidlink.pro/movie/1368337?autoplay=true&title=true",
-          "title": "Watch The Odyssey Movie Online - Press4TV"
+          "title": "Watch The Odyssey Movie Online - Push2Play"
         },
         {
           "x": "7",
           "via": "goto",
           "found": "https://vidnest.fun/movie/1368337",
-          "title": "Watch The Odyssey Movie Online - Press4TV"
+          "title": "Watch The Odyssey Movie Online - 1TapTV"
         },
         {
           "x": "8",
@@ -464,13 +484,13 @@
           "x": "9",
           "via": "goto",
           "found": "https://vidfast.vc/movie/1368337?autoPlay=true",
-          "title": "Watch The Odyssey Movie Online - Push2Play"
+          "title": "Watch The Odyssey Movie Online - Press4TV"
         },
         {
           "x": "10",
           "via": "goto",
           "found": "https://vidsrc.buzz/embed/movie/1368337",
-          "title": "Watch The Odyssey Movie Online - 1TapTV"
+          "title": "Watch The Odyssey Movie Online - Press4TV"
         },
         {
           "x": "11",
@@ -485,53 +505,127 @@
           "title": "Watch The Odyssey Movie Online - Press4TV"
         }
       ],
+      "embed_visits": [
+        {
+          "url": "https://keepfast.st/embed/movie/1368337",
+          "srv": "KeepFast (NO ADS)",
+          "title": "Player",
+          "media": [
+            "https://moon.goldenkite.top/vd/WkZVNTZ2Si1SYjdzSGRZQkdBZmhsZzo0OGRBaDFnRHh3LV9BMGJaWndRRWw2cXdrVGg4ZGZzQ1FtNVlFLVpwN2w0/index-s1080p-v1-a1.m3u8?s=s1.1797930254.4.mkxPWHjkIZCo0riGgWMjLp"
+          ]
+        },
+        {
+          "url": "https://111movies.net/movie/1368337",
+          "srv": "111movies",
+          "title": "Movie & TV embed player — embed any title by TMDB id | VidMario",
+          "media": []
+        },
+        {
+          "url": "https://embed.vidrift.net/embed/movie/1368337",
+          "srv": "vidrift",
+          "title": "Just a moment...",
+          "media": [
+            "https://img1.fcxmb.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_266.m3u8?Expires=1797918150&KeyName=Signature&Signature=Zc1E5n8X8N-_ieXQ8Nl_uCdzFDy_n6KkY_xE3vl066zpo-lgFsn039Yc5NPwrYg6zopeNkkAoRwS_X7p29gWBA=="
+          ]
+        },
+        {
+          "url": "https://embedmaster.link/movie/1368337",
+          "srv": "embedmaster",
+          "title": "Just a moment...",
+          "media": []
+        },
+        {
+          "url": "https://embedbandit.com/embed/movie?tmdb=1368337",
+          "srv": "embedbandit",
+          "title": "Player",
+          "media": [
+            "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/master.m3u8",
+            "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/video/720p/index.m3u8",
+            "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/audio/e7725776817136149dc1386e/index.m3u8"
+          ]
+        },
+        {
+          "url": "https://vidlink.pro/movie/1368337?autoplay=true&title=true",
+          "srv": "vidlink",
+          "title": "",
+          "media": []
+        },
+        {
+          "url": "https://vidnest.fun/movie/1368337",
+          "srv": "vidnest",
+          "title": "",
+          "media": [
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09USTNNVGM1TGpRdWFVNVFjME52WDNsUU1tYzRiRk42TVMxSmMxQTBUU0lzSW1VaU9qRXpPQ3dpZUNJNk1UYzVOemt4T1RrNE1YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVEkzTVRjNUxqUXVhVTVRYzBOdlgzbFFNbWM0YkZONk1TMUpjMUEwVFNJc0ltVWlPakV6T0N3aWVDSTZNVGM1TnpreE9UazRNWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1TWpjeE56a3VOQzVwVGxCelEyOWZlVkF5Wnpoc1Uzb3hMVWx6VURSTklpd2laU0k2TVRNNExDSjRJam94TnprM09URTVPVGd4ZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVNamN4TnprdU5DNXBUbEJ6UTI5ZmVWQXlaemhzVTNveExVbHpVRFJOSWl3aVpTSTZNVE00TENKNElqb3hOemszT1RFNU9UZ3hmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU1qY3hOemt1TkM1cFRsQnpRMjlmZVZBeVp6aHNVM294TFVselVEUk5JaXdpWlNJNk1UTTRMQ0o0SWpveE56azNPVEU1T1RneGZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09USTNNVGM1TGpRdWFVNVFjME52WDNsUU1tYzRiRk42TVMxSmMxQTBUU0lzSW1VaU9qRXpPQ3dpZUNJNk1UYzVOemt4T1RrNE1YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8"
+          ]
+        },
+        {
+          "url": "https://vixsrc.to/movie/1368337",
+          "srv": "vixsrc",
+          "title": "VixSrc",
+          "media": []
+        },
+        {
+          "url": "https://vidfast.vc/movie/1368337?autoPlay=true",
+          "srv": "vidfast",
+          "title": "Attention Required! | Cloudflare",
+          "media": []
+        },
+        {
+          "url": "https://vidsrc.buzz/embed/movie/1368337",
+          "srv": "VidBuzz",
+          "title": "403 Forbidden",
+          "media": []
+        }
+      ],
       "api_bodies": [],
-      "title": "Watch The Odyssey Movie Online - Push2Play",
-      "final_url": "https://press4tv.st/watch/movie-the-odyssey-18ts23wq?x=12",
+      "title": "Watch The Odyssey Movie Online - Press4TV",
+      "final_url": "https://vidsrc.buzz/embed/movie/1368337",
       "inner_text_sample": "Press4TV\nHome\nGenre\nCountry\nMovies\nTV-Series\nNew Episodes\nTV Calendar\nTrending\nTop 2026\nTop IMDb\nFilter\nLanguages: All\nFocus\nAuto Play\nAuto Next\nReport a problem\nServers\nfor this movie — choose where to watch it from\nVIP server\nRecommended\nNot working?\nTry the next server ›\nBEST SERVERS\n1\nServer 1\nKeepFast (NO ADS)\n3\nServer 3\n111movies\n4\nServer 4\nvidrift\n5\nServer 5\nembedmaster\n6\nServer 6\nembedbandit\n7\nServer 7\nvidlink\n8\nServer 8\nvidnest\n9\nServer 9\nvixsrc\n10\nServer 10\nvidfast\n11\nServer 11\nVidBuzz\n12\nServer 12\nvidsrc.mov\n13\nServer 13\nvidapi-V2\nPlaying\n14\nServer 14\nvidsrc-V1\n15\nServer 15\nvidcore-V2\n16\nServer 16\ncinextream\n17\nServer 17\nvidsrc.fyi\n18\nServer 18\nautoembed\n19\nServer 19\nembed-api\n20\nServer 20\nmappletv\n21\nServer 21\nnontongo\nShow all 29 servers ▾\nOTHER LANGUAGES\n29\nFrançais\nfrembed\nServer not working or site blocked? The Press4TV Telegram channel always has the newest link.\n Join\n Home\nMovie\nThe Odyssey\nThe Odyssey\nAdd to My List\n\n“Defy the gods.”\n\nIMDb8.0\nHD\n2026\n173 min\nOdysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War. Throughout his voyage, he is forced to confront the whims of gods, mythological monsters, and trials that stretch both his cunning and his humanity to the breaking point.\nGenres\nAction\nAdventure\nFantasy\nCountry\nUnited Kingdom\nUnited States\nReleased\n15 Jul 2026\nDirector\nChristopher Nolan\nCast\nMatt Damon, Tom Holland, Anne Hathaway\nProduction\nUniversal Pictures, Syncopy\nUpdated\n6 Jun 2026\n8.0\n/10\n6,194 votes\nShare this movie and let others know!\nWhatsApp\nTelegram\nFacebook\nX\nReddit\nCopy link\n Never lose Press4TV — press Ctrl + D to bookmark it\nComments\nNewest\nTop\nG\nSpoiler\n0 / 1000\nPost\nYou may also like\nHD\nAvatar Aang: The Last Airbender (2026)\nHD\nThe Mummy (1999)\nHD\nMortal Kombat II (2026)\nHD\nMortal Kombat (2021)\nHD\nThe Mummy Returns (2001)\nHD\nThe Odyssey (2026)\nHD\nPirates of the Caribbean.. (2003)\nHD\nThe Lord of the Rings.. (2003)\nHD\nThe Lord of the Rings.. (2001)\nHD\nThe Mummy: Tomb of the Dragon.. (2008)\nHD\nNe Zha 2 (2025)\nHD\nKung Fu Panda 4 (2024)\nHD\nThe Lord of the Rings.. (2002)\nHD\nHow to Train Your Dragon (2025)\nHD\nPirates of the Caribbean.. (2006)\nHD\nPirates of the Caribbean.. (2011)\nHD\nDoctor Strange in the.. (2022)\nHD\nThe Legend of Hei 2 (2025)\nHD\nBatman v Superman.. (2016)\nHD\nThe Hobbit.. (2014)\nMore from this cast & crew\nHD\nThe Odyssey.. (2026)\nHD\nInterstellar (2014)\nHD\nOppenheimer (2023)\nHD\nThe Dark Knight Rises (2012)\nHD\nTenet (2020)\nHD\nThe Lost City of Z (2017)\nHD\nThe Devil All the Time (2020)\nHD\nInside Christopher Nolan's.. (2023)\nHD\nLooking at the World in a New.. (2020)\nHD\nSpider-Man: Brand New Day (2026)\nHD\nThe Devil Wears Prada (2006)\nHD\nThe Devil Wears Prada 2 (2026)\nHD\nThe End of Oak Street (2026)\nHD\nAvengers: Infinity War (2018)\nHD\nInception (2010)\nHD\nThe Drama (2026)\nHD\nThe Dark Knight (2008)\nHD\nSpider-Man: No Way Home (2021)\nHD\nThe Rip (2026)\nHD\nSpider-Man: Homecoming (2017)\n\nA free hub for high-quality movies and shows.\n\nDisclaimer: This sit",
       "errors": [
         "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "REQFAIL GET https://push2play.st/api/comments?t=movie&id=1368337&sort=new&page=1 net::ERR_ABORTED",
+        "REQFAIL GET https://press4tv.st/api/comments?t=movie&id=1368337&sort=new&page=1 net::ERR_ABORTED",
         "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
         "console.error: Permissions policy violation: accelerometer is not allowed in this document.",
         "console.warning: The deviceorientation events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features",
         "console.error: Permissions policy violation: accelerometer is not allowed in this document.",
         "console.warning: The devicemotion events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features",
-        "console.warning: [.WebGL-0x2f6c0c25f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "console.warning: [.WebGL-0x2f6c0c25f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "console.error: Permissions policy violation: accelerometer is not allowed in this document.",
-        "console.warning: The deviceorientation events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features",
-        "console.error: Permissions policy violation: accelerometer is not allowed in this document.",
-        "console.warning: The devicemotion events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features",
-        "console.warning: [.WebGL-0x2f6c1036cc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "console.warning: [.WebGL-0x2f6c1036cc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
-        "REQFAIL GET https://push2play.st/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'."
+        "console.warning: [.WebGL-0x3c140fb2a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "console.warning: [.WebGL-0x3c140fb2a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F1&r=oc4ngs net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F21&r=xajxpi net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F0&r=9chryj net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F2&r=55a2wn net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F3&r=fkycp8 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F4&r=oi6cka net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F5&r=y4lv2h net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F6&r=3t2y6y net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F7&r=c15exq net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F8&r=53hozp net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F9&r=w2yem3 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F10&r=n7o5rg net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F11&r=m7ox85 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F12&r=66oouh net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F13&r=wd5eph net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F14&r=u42ujg net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F15&r=tfq8ta net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F16&r=1u70cb net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F17&r=3q6zh3 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F18&r=wpvuyb net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F19&r=vzklnu net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F20&r=y3lggp net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F21&r=7fx4bt net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F22&r=ir6na5 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F23&r=towip2 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F24&r=3w7njz net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F25&r=1912m7 net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F26&r=yxmt5z net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F27&r=ye2cav net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F1&r=ppey2d net::ERR_ABORTED",
+        "REQFAIL POST https://press4tv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=s2ovokz2&d=d&v=4.9%2F0%2F1&r=tm417j net::ERR_ABORTED"
       ],
-      "html_len": 154386
+      "html_len": 154685
     },
     "nova_postjs": {
       "direct": [],
