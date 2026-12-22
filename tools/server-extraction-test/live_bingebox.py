@@ -306,7 +306,7 @@ def playwright_sniff(watch_url):
                 if len(api_bodies) >= 30:
                     return
                 parsed_r = urlparse(resp.url)
-                if parsed_r.netloc == urlparse(watch_url).netloc and "/api/" in parsed_r.path:
+                if parsed_r.netloc == urlparse(watch_url).netloc and re.search(r"/(api|ajax)/", parsed_r.path):
                     ctype = (resp.headers.get("content-type") or "")
                     body = ""
                     if any(k in ctype for k in ("json", "html", "text", "javascript")):
@@ -340,7 +340,11 @@ def playwright_sniff(watch_url):
             " const v = document.querySelector('video'); if (v) { v.muted = true; v.play().catch(() => {}); }"
             " document.querySelectorAll('button,a,[role=button],li,div,span').forEach(b => {"
             "   const t = ((b.innerText || '') + '').trim().toLowerCase();"
-            "   if (t.length < 60 && /^(server \\d+|keepfast|vidfast|vidbuzz|vidsrc|vidapi|vidcore|cinextream|1taptv|111movies|vidrift|embedmaster|embedbandit|vidlink|vidnest|vixsrc|vip)/.test(t)) click(b); });"
+            "   if (t.length < 60 && /^(server \\d+|keepfast|vidfast|vidbuzz|vidsrc|vidapi|vidcore|cinextream|1taptv|111movies|vidrift|embedmaster|embedbandit|vidlink|vidnest|vixsrc|vip|vidstream|vidplay|hd[- ]?2|kiwi|gdrive|megacloud|upcloud|rapidcloud|vizcloud|gogocdn|streamsb|filemoon|streamwish|doodstream)/.test(t)) click(b); });"
+            " document.querySelectorAll('div,button,a,li,span').forEach(b => {"
+            "   const c = (b.className && b.className.toString) ? b.className.toString() : '';"
+            "   const t = ((b.innerText || '') + '').trim();"
+            "   if (t && t.length < 40 && /(^|[\\s_-])server($|[\\s_-])/.test(c)) click(b); });"
             " window.scrollTo(0, Math.floor(document.body.scrollHeight / 2));"
             " }")
 

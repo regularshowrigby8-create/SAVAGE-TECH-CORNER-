@@ -128,6 +128,7 @@ jobs:
             exit 0
           fi
           git commit -q -m "Live BingeBox24 extraction report (run ${{ github.run_id }}) [skip ci]"
+          git pull --rebase origin "${{ github.ref_name }}" || true
           git push origin "HEAD:${{ github.ref_name }}"
 
       - name: Upload live report artifact
