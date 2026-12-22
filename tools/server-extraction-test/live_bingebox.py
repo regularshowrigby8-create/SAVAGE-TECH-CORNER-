@@ -395,11 +395,26 @@ def playwright_sniff(watch_url):
             dbg = {"x": xv, "via": "goto", "found": None}
             try:
                 page.goto(base_url + "?x=" + xv, wait_until="domcontentloaded", timeout=45000)
-                page.wait_for_timeout(2500)
-                info = page.evaluate(
-                    "() => { const f = document.querySelector('#embed-iframe'); "
-                    "return f ? {src: f.src, srv: f.getAttribute('data-srv'), "
-                    "h: f.getAttribute('data-h')} : null; }")
+                try:
+                    page.evaluate(click_script)
+                except Exception:
+                    pass
+                info = None
+                for _wait in range(15):
+                    page.wait_for_timeout(1000)
+                    try:
+                        info = page.evaluate(
+                            "() => { const f = document.querySelector('#embed-iframe'); "
+                            "if (f && f.src) return {src: f.src, srv: f.getAttribute('data-srv'), "
+                            "h: f.getAttribute('data-h')}; "
+                            "const g = Array.from(document.querySelectorAll('iframe'))"
+                            ".find(x => x.src && x.src.startsWith('http')); "
+                            "return g ? {src: g.src, srv: g.getAttribute('data-srv'), "
+                            "h: g.getAttribute('data-h')} : null; }")
+                    except Exception:
+                        info = None
+                    if info and info.get("src"):
+                        break
                 try:
                     dbg["title"] = page.title()
                 except Exception:
