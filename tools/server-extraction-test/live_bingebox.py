@@ -384,6 +384,7 @@ def playwright_sniff(watch_url):
         harvested = []
         harvest_debug = []
         embed_visits = []
+        browser_playback = {}
         try:
             picker = page.evaluate(
                 "() => { const f = document.querySelector('#embed-iframe'); "
@@ -536,6 +537,19 @@ def playwright_sniff(watch_url):
                 visit["error"] = str(exc)[:200]
             visit["media"] = list(dict.fromkeys(media[before:]))
             embed_visits.append(visit)
+        for v in embed_visits:
+            for mu in v.get("media", []):
+                if mu in browser_playback:
+                    continue
+                entry_bp = {"status": None, "extm3u": False}
+                try:
+                    resp = ctx.request.get(mu, headers={"Referer": v.get("url") or ""}, timeout=20000)
+                    body = resp.text() or ""
+                    entry_bp["status"] = resp.status
+                    entry_bp["extm3u"] = "#EXTM3U" in body[:4096]
+                except Exception as exc:  # noqa: BLE001
+                    entry_bp["error"] = str(exc)[:160]
+                browser_playback[mu] = entry_bp
         final_url = page.url
         browser.close()
     return {"media_requests": sorted(set(media)),
@@ -548,6 +562,7 @@ def playwright_sniff(watch_url):
             "harvested_embeds": harvested,
             "harvest_debug": harvest_debug,
             "embed_visits": embed_visits,
+            "browser_playback": browser_playback,
             "api_bodies": api_bodies,
             "title": title,
             "final_url": final_url,
@@ -685,6 +700,14 @@ def phase_extract(args):
                     break
             except Exception as exc:  # noqa: BLE001
                 verdict["attempts"].append({"via": label, "error": str(exc)[:160]})
+        if not verdict["playable"]:
+            bp = (pw_entry.get("browser_playback") or {}).get(url) or {}
+            bp_ok = bp.get("status") == 200 and bp.get("extm3u")
+            verdict["attempts"].append({"via": "browser-session", "status": bp.get("status"),
+                                        "extm3u": bool(bp.get("extm3u")), "ok": bp_ok})
+            if bp_ok:
+                verdict["playable"] = True
+                verdict["via"] = "browser-session"
         playback[url] = verdict
         log("playback", urlparse(url).netloc, verdict["playable"], verdict["via"])
     detail["playback"] = playback
