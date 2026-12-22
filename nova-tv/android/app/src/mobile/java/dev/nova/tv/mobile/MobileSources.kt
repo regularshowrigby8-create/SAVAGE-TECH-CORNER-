@@ -243,7 +243,10 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                             ) {
                                 items(state.pastedResults.size) { index ->
                                     val media = state.pastedResults[index]
-                                    SettingRow(media.url, onClick = { viewModel.playPasted(index) }) {
+                                    SettingRow(
+                                        runCatching { java.net.URL(media.url).host }.getOrDefault("").ifBlank { "server" },
+                                        onClick = { viewModel.playPasted(index) }
+                                    ) {
                                         Text("Play", style = MType.meta.copy(color = NovaPalette.accent))
                                     }
                                 }

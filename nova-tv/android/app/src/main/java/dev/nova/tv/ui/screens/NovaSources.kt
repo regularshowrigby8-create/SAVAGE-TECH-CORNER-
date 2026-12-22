@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -227,6 +229,89 @@ private fun AddWebsiteSheet(state: NovaState, viewModel: NovaViewModel) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PrimaryButton("Save", onClick = viewModel::saveWebsite)
                 SecondaryButton("Cancel", onClick = viewModel::cancelAddWebsite)
+            }
+        }
+    }
+}
+
+/**
+ * Paste-a-link sheet (TV twin of the mobile dialog): type or pick a URL,
+ * extract its servers, then play one — the rest stay as failover sources.
+ * Written to mirror [AddWebsiteSheet]; the ViewModel side (startPaste /
+ * typePaste / backspacePaste / submitPaste / playPasted) was already
+ * complete, only this composable was missing.
+ */
+@Composable
+private fun PasteLinkSheet(state: NovaState, viewModel: NovaViewModel) {
+    val firstKey = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        runCatching { firstKey.requestFocus() }
+    }
+    val error = state.pasteError
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(NovaPalette.background.copy(alpha = 0.94f))
+            .focusProperties { onExit = { cancelFocusChange() } }
+            .arvioDpadFocusGroup(enableFocusRestorer = false),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(Modifier.width(600.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Text("Paste a link", style = NovaType.display)
+            QueryField(state.pasteDraft.ifEmpty { "https://…" }, placeholder = state.pasteDraft.isEmpty())
+            when {
+                state.pasting -> Text(
+                    "Extracting servers…",
+                    style = NovaType.meta,
+                    color = NovaPalette.accent
+                )
+                state.pastedResults.isNotEmpty() -> {
+                    Text(
+                        "${state.pastedResults.size} server(s) found — pick one to play",
+                        style = NovaType.meta,
+                        color = NovaPalette.accent
+                    )
+                    LazyColumn(
+                        Modifier.fillMaxWidth().heightIn(max = 264.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        itemsIndexed(state.pastedResults, key = { index, _ -> index }) { index, media ->
+                            FocusableRow(
+                                onClick = { viewModel.playPasted(index) },
+                                trailing = { Text("Play", style = NovaType.meta, color = NovaPalette.accent) }
+                            ) {
+                                // Host label, never the raw (signed, tokenised) URL.
+                                Text(
+                                    runCatching { java.net.URL(media.url).host }.getOrDefault("").ifBlank { "server" },
+                                    style = NovaType.body,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+                else -> {
+                    if (error != null) {
+                        Text(error, style = NovaType.meta, color = NovaPalette.accent)
+                    }
+                    OnScreenKeyboard(
+                        layout = KeyboardLayout.URL,
+                        onKey = viewModel::typePaste,
+                        onBackspace = viewModel::backspacePaste,
+                        onClear = { repeat(state.pasteDraft.length) { viewModel.backspacePaste() } },
+                        firstKey = firstKey,
+                        extra = listOf(
+                            "https://" to { "https://".forEach(viewModel::typePaste) },
+                            ".com" to { ".com".forEach(viewModel::typePaste) }
+                        )
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PrimaryButton("Find servers", onClick = viewModel::submitPaste)
+                SecondaryButton("Cancel", onClick = viewModel::cancelPaste)
             }
         }
     }

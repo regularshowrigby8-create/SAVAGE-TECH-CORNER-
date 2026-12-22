@@ -306,7 +306,7 @@ private fun Controls(
         Text(title, style = NovaType.sectionTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (sourceLabel != null) {
             Text(
-                text = sourceLabel,
+                text = if (sourceCount > 1) "$sourceLabel · ${sourceIndex + 1}/$sourceCount" else sourceLabel,
                 style = NovaType.meta,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -408,11 +408,14 @@ private fun Panel(
             val tried = i in session.tried && i != session.index
             PanelOption(
                 label = stream.label,
-                detail = when {
-                    i == session.index -> "Playing"
-                    tried -> "Failed"
-                    else -> null
-                },
+                detail = listOfNotNull(
+                    when {
+                        i == session.index -> "Playing"
+                        tried -> "Failed"
+                        else -> null
+                    },
+                    "Server".takeIf { stream.isWebsiteServer }
+                ).joinToString(" · ").ifBlank { null },
                 selected = i == session.index
             ) {
                 player.selectSource(i)

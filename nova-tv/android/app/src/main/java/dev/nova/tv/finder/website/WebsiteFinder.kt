@@ -289,6 +289,10 @@ class WebsiteFinder(
 
     private fun toStream(site: SavedWebsite, media: String, referer: String, query: WebsiteRules.Query): Stream {
         val host = runCatching { java.net.URL(site.url).host.removePrefix("www.") }.getOrDefault(site.name)
+        // Label by site AND media host: every server from one site otherwise
+        // shares an identical label in the source pickers (the paste-flow
+        // fix in playPasted applies here too).
+        val mediaHost = runCatching { java.net.URL(media).host.removePrefix("www.") }.getOrDefault("")
         return Stream(
             url = media,
             name = site.name.ifBlank { host },
@@ -297,7 +301,9 @@ class WebsiteFinder(
                 proxyHeaders = ProxyHeaders(request = mapOf("Referer" to referer, "User-Agent" to WebsiteRules.BROWSER_UA)),
                 bingeGroup = "website:$host"
             ),
-            sourceName = site.name.ifBlank { host },
+            sourceName = site.name.ifBlank { host }.let { label ->
+                if (mediaHost.isNotBlank() && mediaHost != host) "$label · $mediaHost" else label
+            },
             sourceBase = site.url
         ).let { s -> if (FinderRules.classifyStream(s) is FinderRules.Verdict.Rejected) s.copy(url = null) else s }
     }

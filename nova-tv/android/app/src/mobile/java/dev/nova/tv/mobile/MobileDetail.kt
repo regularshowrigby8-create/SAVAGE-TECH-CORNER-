@@ -381,6 +381,7 @@ private fun SourcesSheet(streams: List<Stream>, resolving: Boolean, viewModel: N
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (i == 0) Badge("Best", accent = true)
+                            if (stream.isWebsiteServer) Badge("Server")
                             if (DualAudio.hasEnglishPlusOther(stream)) Badge("Dual")
                             stream.quality.takeIf { it.isNotBlank() }?.let { Badge(it) }
                         }

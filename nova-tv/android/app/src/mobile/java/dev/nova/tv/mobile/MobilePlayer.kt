@@ -394,7 +394,12 @@ private fun Controls(player: NovaPlayer, title: String, viewModel: NovaViewModel
             IconButton(onClick = viewModel::stopPlayback) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Close") }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MType.section, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                session.current?.label?.let { Text(it, style = MType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                session.current?.label?.let {
+                    Text(
+                        if (session.sources.size > 1) "$it · ${session.index + 1}/${session.sources.size}" else it,
+                        style = MType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
             TextButtonPill("PiP", onClick = onPip)
         }
@@ -586,7 +591,14 @@ private fun Panel(
     val options: List<PanelOption> = when (panel) {
         PlayerPanel.SOURCES -> session.sources.mapIndexed { i, stream ->
             val tried = i in session.tried && i != session.index
-            PanelOption(stream.label, if (i == session.index) "Playing" else if (tried) "Failed" else null, i == session.index) {
+            PanelOption(
+                stream.label,
+                listOfNotNull(
+                    if (i == session.index) "Playing" else if (tried) "Failed" else null,
+                    "Server".takeIf { stream.isWebsiteServer }
+                ).joinToString(" · ").ifBlank { null },
+                i == session.index
+            ) {
                 player.selectSource(i)
                 viewModel.closePlayerPanel()
             }

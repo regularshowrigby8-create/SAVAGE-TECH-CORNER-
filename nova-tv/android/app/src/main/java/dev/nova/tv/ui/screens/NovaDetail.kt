@@ -159,7 +159,7 @@ fun DetailScreen(state: NovaState, viewModel: NovaViewModel) {
             exit = if (reduced) fadeOut(tween(0)) else slideOutHorizontally(tween(200)) { it } + fadeOut(),
             modifier = Modifier.align(Alignment.CenterEnd)
         ) {
-            SourceSheet(detail.sources.streams, viewModel)
+            SourceSheet(detail.sources.streams, detail.resolving, viewModel)
         }
     }
 }
@@ -215,6 +215,7 @@ private fun Actions(detail: DetailState, viewModel: NovaViewModel, primary: Focu
             onClick = viewModel::toggleMyList
         )
         if (streams.size > 1) SecondaryButton("Sources  ${streams.size}", onClick = viewModel::toggleSourcesSheet)
+        if (ready) SecondaryButton("Download", onClick = viewModel::downloadBest)
     }
     if (resume != null && ready) {
         Box(Modifier.padding(top = 12.dp).width(160.dp).height(3.dp).background(Color.White.copy(alpha = 0.2f))) {
@@ -271,7 +272,7 @@ private fun Episodes(detail: DetailState, viewModel: NovaViewModel) {
 
 /** Every ranked source, best first. Hidden until asked for. */
 @Composable
-private fun SourceSheet(streams: List<Stream>, viewModel: NovaViewModel) {
+private fun SourceSheet(streams: List<Stream>, resolving: Boolean, viewModel: NovaViewModel) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         withFrameNanos { }
@@ -289,6 +290,10 @@ private fun SourceSheet(streams: List<Stream>, viewModel: NovaViewModel) {
     ) {
         Text("Sources", style = NovaType.sectionTitle)
         Spacer(Modifier.height(14.dp))
+        if (resolving) {
+            Text("Finding sources" + dots(), style = NovaType.meta, color = NovaPalette.accent)
+            Spacer(Modifier.height(10.dp))
+        }
         LazyColumn(modifier = Modifier.arvioDpadFocusGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             itemsIndexed(streams, key = { i, s -> s.url ?: "$i" }) { i, stream ->
                 FocusableRow(
@@ -296,6 +301,7 @@ private fun SourceSheet(streams: List<Stream>, viewModel: NovaViewModel) {
                     modifier = if (i == 0) Modifier.focusRequester(first) else Modifier,
                     trailing = {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (stream.isWebsiteServer) Badge("Server")
                             if (dev.nova.tv.finder.DualAudio.hasEnglishPlusOther(stream)) Badge("Dual")
                             stream.quality.takeIf { it.isNotBlank() }?.let { Badge(it) }
                         }
