@@ -1,18 +1,18 @@
 {
   "playback": {
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-f1-v1-a1.m3u8": {
+    "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/audio/native.m3u8": {
       "playable": false,
       "via": null,
       "attempts": [
         {
           "via": "bare",
-          "status": 403,
+          "status": 200,
           "extm3u": false,
           "ok": false
         },
         {
           "via": "nova-referer",
-          "status": 403,
+          "status": 200,
           "extm3u": false,
           "ok": false
         },
@@ -23,21 +23,21 @@
           "ok": false
         }
       ],
-      "referer_used": "https://vidtube.site/stream/s-2/2142/sub?autostart=true"
+      "referer_used": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest"
     },
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/master.m3u8?token=MTc5Nzk2MjgyM3xmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC82MWI4NzE4NmFiMjYwZDA1MDAzNDI3ZTE2Y2NmNTY1Nw.MQbGy3w1dnnrow36Ye0OBwPkugzxjjDCjq738ppMoV0": {
+    "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/video.m3u8": {
       "playable": false,
       "via": null,
       "attempts": [
         {
           "via": "bare",
-          "status": 403,
+          "status": 200,
           "extm3u": false,
           "ok": false
         },
         {
           "via": "nova-referer",
-          "status": 403,
+          "status": 200,
           "extm3u": false,
           "ok": false
         },
@@ -48,21 +48,21 @@
           "ok": false
         }
       ],
-      "referer_used": "https://vidtube.site/stream/s-2/2142/sub?autostart=true"
+      "referer_used": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest"
     },
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8": {
+    "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD9fsGFPgNeLovjry7erGi9g1dE9LkIaBGqgh/master.m3u8": {
       "playable": false,
       "via": null,
       "attempts": [
         {
           "via": "bare",
-          "status": 403,
+          "status": 200,
           "extm3u": false,
           "ok": false
         },
         {
           "via": "nova-referer",
-          "status": 403,
+          "status": 200,
           "extm3u": false,
           "ok": false
         },
@@ -73,165 +73,53 @@
           "ok": false
         }
       ],
-      "referer_used": "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
-    },
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f1.m3u8": {
-      "playable": false,
-      "via": null,
-      "attempts": [
-        {
-          "via": "bare",
-          "status": 403,
-          "extm3u": false,
-          "ok": false
-        },
-        {
-          "via": "nova-referer",
-          "status": 403,
-          "extm3u": false,
-          "ok": false
-        },
-        {
-          "via": "browser-session",
-          "status": null,
-          "extm3u": false,
-          "ok": false
-        }
-      ],
-      "referer_used": "https://anisuge.tv/anime/one-piece-odmau/ep-1"
-    },
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f2.m3u8": {
-      "playable": false,
-      "via": null,
-      "attempts": [
-        {
-          "via": "bare",
-          "status": 403,
-          "extm3u": false,
-          "ok": false
-        },
-        {
-          "via": "nova-referer",
-          "status": 403,
-          "extm3u": false,
-          "ok": false
-        },
-        {
-          "via": "browser-session",
-          "status": null,
-          "extm3u": false,
-          "ok": false
-        }
-      ],
-      "referer_used": "https://anisuge.tv/anime/one-piece-odmau/ep-1"
-    },
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk2MjgxMHxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.GhlqX1JE4d2LRryR9DraNxo9yW63X-DoPbHvGwgJkxM": {
-      "playable": false,
-      "via": null,
-      "attempts": [
-        {
-          "via": "bare",
-          "status": 403,
-          "extm3u": false,
-          "ok": false
-        },
-        {
-          "via": "nova-referer",
-          "status": 403,
-          "extm3u": false,
-          "ok": false
-        },
-        {
-          "via": "browser-session",
-          "status": null,
-          "extm3u": false,
-          "ok": false
-        }
-      ],
-      "referer_used": "https://anisuge.tv/anime/one-piece-odmau/ep-1"
-    },
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk2MjgxNXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.EFRCl64_e-WfzJwY996mcKCKs8X9CLO_2M1c7FQpkfk": {
-      "playable": false,
-      "via": null,
-      "attempts": [
-        {
-          "via": "bare",
-          "status": 403,
-          "extm3u": false,
-          "ok": false
-        },
-        {
-          "via": "nova-referer",
-          "status": 403,
-          "extm3u": false,
-          "ok": false
-        },
-        {
-          "via": "browser-session",
-          "status": null,
-          "extm3u": false,
-          "ok": false
-        }
-      ],
-      "referer_used": "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
+      "referer_used": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest"
     }
   },
   "app_listing": [
     {
-      "embed": "https://vidtube.site/stream/s-2/2142/sub?autostart=true",
-      "label": "vidtube.site",
-      "listed": true,
-      "media_count": 2,
+      "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
+      "label": "HD-1",
+      "listed": false,
+      "media_count": 0,
       "static_hits": 0,
-      "via": "stage5-sniff"
+      "via": "none"
     },
     {
-      "embed": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
-      "label": "vidtube.site",
-      "listed": true,
-      "media_count": 2,
+      "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951",
+      "label": "flixcloud.cc",
+      "listed": false,
+      "media_count": 0,
       "static_hits": 0,
-      "via": "stage5-sniff"
+      "via": "none"
     }
   ],
-  "watch_url": "https://anisuge.tv/anime/one-piece-odmau/ep-1",
+  "watch_url": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest",
   "all_embeds": [
-    "https://vidtube.site/stream/s-2/2142/sub?autostart=true",
-    "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
+    "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
+    "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951"
   ],
   "servers": {
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-f1-v1-a1.m3u8": [
+    "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/audio/native.m3u8": [
       "playwright-sniff"
     ],
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/master.m3u8?token=MTc5Nzk2MjgyM3xmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC82MWI4NzE4NmFiMjYwZDA1MDAzNDI3ZTE2Y2NmNTY1Nw.MQbGy3w1dnnrow36Ye0OBwPkugzxjjDCjq738ppMoV0": [
+    "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/video.m3u8": [
       "playwright-sniff"
     ],
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8": [
-      "playwright-sniff"
-    ],
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f1.m3u8": [
-      "playwright-sniff"
-    ],
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f2.m3u8": [
-      "playwright-sniff"
-    ],
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk2MjgxMHxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.GhlqX1JE4d2LRryR9DraNxo9yW63X-DoPbHvGwgJkxM": [
-      "playwright-sniff"
-    ],
-    "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk2MjgxNXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.EFRCl64_e-WfzJwY996mcKCKs8X9CLO_2M1c7FQpkfk": [
+    "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD9fsGFPgNeLovjry7erGi9g1dE9LkIaBGqgh/master.m3u8": [
       "playwright-sniff"
     ]
   },
   "detail": {
     "streamvid": [
       {
-        "embed": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
+        "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951",
         "rc": 1,
         "urls": [],
         "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
       },
       {
-        "embed": "https://vidtube.site/stream/s-2/2142/sub?autostart=true",
+        "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
         "rc": 1,
         "urls": [],
         "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
@@ -239,583 +127,343 @@
     ],
     "yt_dlp": [
       {
-        "target": "https://anisuge.tv/anime/one-piece-odmau/ep-1",
+        "target": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest",
         "rc": 1,
         "urls": [],
-        "output_tail": "ERROR: Unsupported URL: https://anisuge.tv/anime/one-piece-odmau/ep-1\n"
+        "output_tail": "ERROR: Unsupported URL: https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest\n"
       }
     ],
     "playwright": {
       "media_requests": [
-        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-f1-v1-a1.m3u8",
-        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/master.m3u8?token=MTc5Nzk2MjgyM3xmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC82MWI4NzE4NmFiMjYwZDA1MDAzNDI3ZTE2Y2NmNTY1Nw.MQbGy3w1dnnrow36Ye0OBwPkugzxjjDCjq738ppMoV0",
-        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8",
-        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f1.m3u8",
-        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f2.m3u8",
-        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk2MjgxMHxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.GhlqX1JE4d2LRryR9DraNxo9yW63X-DoPbHvGwgJkxM",
-        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk2MjgxNXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.EFRCl64_e-WfzJwY996mcKCKs8X9CLO_2M1c7FQpkfk"
+        "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/audio/native.m3u8",
+        "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/video.m3u8",
+        "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD9fsGFPgNeLovjry7erGi9g1dE9LkIaBGqgh/master.m3u8"
       ],
       "interesting_requests": [
-        "GET https://anisuge.tv/api/seasons/1642",
-        "GET https://anisuge.tv/ajax/server/list?servers=cTFsbUc1WkRESy9LdjF0QWw0WHcva1drYWRyMzRSTE5IUFRHSVlLRVkxbmVlUWdzS1BIRFcyekVQNjErNm9WZ044Zk96UnIwbTQ3UXExSVVTWFdKWExjNzJoejl4b2Y1K2JjU3ZQK0NQdlBldGdUN2UvR21pUTk2S29MaWRuNGlETXBh",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-        "GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9"
+        "GET https://reanime.cz/api/v1/community/unread-count",
+        "GET https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/rating",
+        "GET https://reanime.cz/api/v1/anime/comments/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/12?page=1&sort=new",
+        "GET https://reanime.cz/api/thumbnails/207329?mal=63431",
+        "GET https://reanime.cz/api/flix/207329/12?mal=63431",
+        "GET https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/recommendations"
       ],
       "labels": [
-        "GENRES\nTYPES\nUPDATES\nADDED\nPOPULAR\nUPCOMING\nONGOING\nCOMPLETED\nSCHEDULE\nRANDOM\nEN\nJP\nFilter\nSign In\nAuto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark\nJoin Animesuge Anime Telegram \n@animesugetv\nThe next",
-        "Auto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark\nJoin Animesuge Anime Telegram \n@animesugetv\nThe next episode is predicted to arrive on 2027/01/03 02:16 PM GMT (\n11 days, 20 hours, 10 minutes, 35 seco",
-        "Auto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark\nJoin Animesuge Anime Telegram \n@animesugetv\nThe next episode is predicted to arrive on 2027/01/03 02:16 PM GMT (\n11 days, 20 hours, 10 minutes, 35 seco",
-        "Auto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark",
-        "Auto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark",
+        "Search anime...\n⌘\nS\nEN\nJP\nSIGN IN\nWatch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12\nHome\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoadin",
+        "Search anime...\n⌘\nS\nEN\nJP\nSIGN IN\nWatch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12\nHome\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoadin",
+        "Home\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n2K\nWATCHING\nEna",
+        "Home\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n2K\nWATCHING\nEna",
+        "Home\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n2K\nWATCHING\nEna",
+        "Loading player...",
+        "Loading player...",
+        "Loading player...",
+        "If episode is not working, please report it, and we will fix it as soon as possible.\n\n2K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–9",
+        "2K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .",
+        "2K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .",
+        "KEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen",
+        "KEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen",
+        "KEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen",
+        "KEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen",
+        "Space K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen\nT\nTheater mode\nN P\n",
+        "Play / Pause",
+        "Slower / Faster",
+        "Disable Auto Play",
+        "Disable Auto Play",
+        "Disable Auto Play",
         "Auto Play",
-        "You are watching Episode 1\n(If the current server doesn't work, please try other servers beside.)\n SUB:\nVidstream-2\nHD-2\nVidPlay\n DUB:\nVidstream-2\nHD-2\nVidPlay\n DL:\nKiwi Sub",
-        "You are watching Episode 1\n(If the current server doesn't work, please try other servers beside.)",
-        "(If the current server doesn't work, please try other servers beside.)",
-        "SUB:\nVidstream-2\nHD-2\nVidPlay\n DUB:\nVidstream-2\nHD-2\nVidPlay\n DL:\nKiwi Sub",
-        "SUB:\nVidstream-2\nHD-2\nVidPlay",
-        "Vidstream-2\nHD-2\nVidPlay",
+        "Disable Auto Play",
+        "You are watching Episode 12 If the current server is not working, please try switching to other servers.  SUB: HD-2HD-1   DUB: HD-2HD-1",
+        "You are watching Episode 12 If the current server is not working, please try switching to other servers.  SUB: HD-2HD-1   DUB: HD-2HD-1",
+        "You are watching Episode 12 If the current server is not working, please try switching to other servers.",
+        "If the current server is not working, please try switching to other servers.",
+        "SUB: HD-2HD-1",
+        "HD-2HD-1",
         "HD-2",
         "HD-2",
-        "HD-2",
-        "VidPlay",
-        "VidPlay",
-        "VidPlay",
-        "DUB:\nVidstream-2\nHD-2\nVidPlay",
-        "Vidstream-2\nHD-2\nVidPlay",
+        "HD-1",
+        "HD-1",
+        "DUB: HD-2HD-1",
+        "HD-2HD-1",
         "HD-2",
         "HD-2",
+        "HD-1",
+        "HD-1",
+        "You are Watching\nEpisode 12\nIf current server doesn't work please try other servers beside.\nSUB:\nHD-2\nHD-1\nDUB:\nHD-2\nHD-1",
+        "You are Watching\nEpisode 12\nIf current server doesn't work please try other servers beside.\nSUB:\nHD-2\nHD-1\nDUB:\nHD-2\nHD-1",
+        "You are Watching\nEpisode 12\nIf current server doesn't work please try other servers beside.",
+        "If current server doesn't work please try other servers beside.",
+        "SUB:\nHD-2\nHD-1\nDUB:\nHD-2\nHD-1",
+        "SUB:\nHD-2\nHD-1",
+        "HD-2\nHD-1",
         "HD-2",
-        "VidPlay",
-        "VidPlay",
-        "VidPlay",
-        "One Piece\nTV\nPG-13\nHD\n1180\n1165\nGold Roger was known as the \"Pirate King,\" the strongest and most infamous being to have sailed the Grand Line. The capture and execution of...\nmore+\nType:\nTV\nPremiered",
-        "One Piece\nTV\nPG-13\nHD\n1180\n1165\nGold Roger was known as the \"Pirate King,\" the strongest and most infamous being to have sailed the Grand Line. The capture and execution of...\nmore+\nType:\nTV\nPremiered",
-        "One Piece\nTV\nPG-13\nHD\n1180\n1165\nGold Roger was known as the \"Pirate King,\" the strongest and most infamous being to have sailed the Grand Line. The capture and execution of...\nmore+",
-        "TV\nPG-13\nHD\n1180\n1165",
-        "HD",
-        "Type:\nTV\nPremiered:\n? 1999\nAired:\nOct 20, 1999 to ?\nStatus:\nCurrently Airing\nMAL:\n8.73\nDuration:\n24\nEpisodes:\n?\nStudios:\nToei Animation\nGenre:\nAction , Adventure , Fantasy , Comedy , Shounen , Super P",
-        "Producers:\nShueisha , Funimation , Fuji TV , Toei Animation , 4Kids Entertainment , TAP",
-        "Shueisha , Funimation , Fuji TV , Toei Animation , 4Kids Entertainment , TAP",
-        "4Kids Entertainment",
-        "4Kids Entertainment",
-        "BACK TO TOP\nHome\nContact Us\n Copyright © anisuge.tv. All Rights Reserved\n© anisuge.tv. All rights reserved.\nDisclaimer: This site does not store any files on its server. All contents are provided by n",
-        "Copyright © anisuge.tv. All Rights Reserved\n© anisuge.tv. All rights reserved.\nDisclaimer: This site does not store any files on its server. All contents are provided by non-affiliated third parties.",
-        "© anisuge.tv. All rights reserved.\nDisclaimer: This site does not store any files on its server. All contents are provided by non-affiliated third parties.",
-        "Disclaimer: This site does not store any files on its server. All contents are provided by non-affiliated third parties."
+        "HD-2",
+        "HD-1",
+        "HD-1",
+        "DUB:\nHD-2\nHD-1",
+        "HD-2\nHD-1",
+        "HD-2",
+        "HD-2",
+        "HD-1",
+        "HD-1",
+        "Your ultimate destination for anime streaming, discussions, and community. Discover, watch, and connect with fellow anime enthusiasts.\n\nEN\n/\nJP\n\n© 2026 Re:ANIME. All rights reserved.\n\nRe:ANIME does no",
+        "© 2026 Re:ANIME. All rights reserved.\n\nRe:ANIME does not store any files on our server, we only link to media hosted on 3rd party services.\n\nNews\nPrivacy\nTerms\nContact\nStatus",
+        "© 2026 Re:ANIME. All rights reserved.\n\nRe:ANIME does not store any files on our server, we only link to media hosted on 3rd party services.\n\nNews\nPrivacy\nTerms\nContact\nStatus",
+        "Server changed to HD-1 (DUB)",
+        "Server changed to HD-1 (DUB)",
+        "Server changed to HD-1 (DUB)",
+        "Server changed to HD-2 (DUB)",
+        "Server changed to HD-2 (DUB)",
+        "Server changed to HD-2 (DUB)",
+        "Server changed to HD-1 (SUB)",
+        "Server changed to HD-1 (SUB)",
+        "Server changed to HD-1 (SUB)",
+        "Server changed to HD-2 (SUB)",
+        "Server changed to HD-2 (SUB)",
+        "Server changed to HD-2 (SUB)",
+        "Server changed to HD-1 (DUB)",
+        "Server changed to HD-1 (DUB)",
+        "Server changed to HD-1 (DUB)",
+        "Server changed to HD-2 (DUB)",
+        "Server changed to HD-2 (DUB)",
+        "Server changed to HD-2 (DUB)",
+        "Server changed to HD-1 (SUB)",
+        "Server changed to HD-1 (SUB)",
+        "Server changed to HD-1 (SUB)"
       ],
       "clickables": [
-        "GENRES",
-        "Action",
-        "Action & Adventure",
+        "Navigation menu",
+        "Search anime...\n⌘\nS",
+        "Search",
+        "EN\nJP",
+        "Switch the Christmas look on",
+        "SIGN IN",
+        "Home",
+        "Search",
+        "Random",
+        "Schedule",
+        "Community",
+        "News",
+        "Show more",
+        "Watch2gether",
+        "Leaderboard",
+        "Requests",
+        "Guides",
+        "Support",
+        "Hide sidebar",
+        "Settings",
+        "Status",
+        "2026",
         "Adventure",
-        "Animation",
-        "Avant Garde",
-        "Award Winning",
-        "Boys Love",
-        "Cars",
         "Comedy",
-        "Dementia",
-        "Demons",
-        "Drama",
-        "Ecchi",
-        "Erotica",
         "Fantasy",
-        "Game",
-        "Girls Love",
-        "Gourmet",
-        "Harem",
-        "Hentai",
-        "Historical",
-        "Horror",
-        "Isekai",
-        "Josei",
-        "Kids",
-        "Magic",
-        "Mahou Shoujo",
-        "Martial Arts",
-        "Mecha",
-        "Military",
-        "Music",
-        "Mystery",
-        "Parody",
-        "Police",
-        "Psychological",
-        "Romance",
-        "Samurai",
-        "School",
-        "Sci-Fi",
-        "Sci-Fi & Fantasy",
-        "Seinen",
-        "Shoujo",
-        "Shoujo Ai",
-        "Shounen",
-        "Shounen Ai",
         "Slice of Life",
-        "Space",
-        "Sports",
-        "Super Power",
-        "Supernatural",
-        "Suspense",
-        "Thriller",
-        "unknown",
-        "Vampire",
-        "TYPES",
-        "CM",
-        "MOVIE",
-        "MUSIC",
-        "ONA",
-        "OVA",
-        "PV",
-        "SCRIPTED (ANIME INSPIRED)",
-        "SCRIPTED (ARTIFICIAL INTELLIGENCE (A.I.)",
-        "SCRIPTED (FIGHT",
-        "SPECIAL",
-        "TV",
-        "TV_SHORT",
-        "TV SPECIAL",
-        "UNKNOWN",
-        "UPDATES",
-        "ADDED",
-        "POPULAR",
-        "UPCOMING",
-        "ONGOING",
-        "COMPLETED",
-        "SCHEDULE",
-        "RANDOM",
-        "Filter",
-        "Sign In",
-        "Contribute",
-        "@animesugetv",
-        "Kiwi Sub",
-        "720p",
-        "1080p",
-        "001-100",
-        "001-100",
-        "101-200",
-        "201-300",
-        "301-400",
-        "401-500",
-        "501-600",
-        "601-700",
-        "701-800",
-        "801-900",
-        "901-1000",
-        "1001-1100",
-        "1101-1180",
-        "1",
-        "2"
+        "P.A.WORKS",
+        "Shouchiku",
+        "Kodansha",
+        "TV Tokyo",
+        "Crunchyroll",
+        "Good Smile Company",
+        "JR Toukai Agency",
+        "Surreal Comedy",
+        "Slapstick",
+        "Found Family",
+        "Urban Fantasy",
+        "Male Protagonist",
+        "Exiled",
+        "Rate 1 out of 10",
+        "Rate 2 out of 10",
+        "Rate 3 out of 10",
+        "Rate 4 out of 10",
+        "Rate 5 out of 10",
+        "Rate 6 out of 10",
+        "Rate 7 out of 10",
+        "Rate 8 out of 10",
+        "Rate 9 out of 10",
+        "Rate 10 out of 10",
+        "View Details",
+        "Home",
+        "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
+        "Theater Mode",
+        "Keyboard Shortcuts",
+        "Create Watch2Gether Room",
+        "Auto Play",
+        "Auto Next",
+        "Auto Skip Intro & Outro",
+        "Add to Watchlist",
+        "Report an Issue",
+        "HD-2",
+        "HD-1",
+        "HD-2",
+        "HD-1",
+        "HD-2",
+        "HD-1",
+        "HD-2",
+        "HD-1",
+        "P.A.WORKS",
+        "Shouchiku",
+        "Kodansha",
+        "TV Tokyo",
+        "Crunchyroll",
+        "Good Smile Company",
+        "JR Toukai Agency",
+        "2026",
+        "Adventure",
+        "Comedy",
+        "Fantasy",
+        "Slice of Life",
+        "Rate 1 out of 10",
+        "Rate 2 out of 10",
+        "Rate 3 out of 10",
+        "Rate 4 out of 10",
+        "Rate 5 out of 10",
+        "Rate 6 out of 10",
+        "Rate 7 out of 10",
+        "Rate 8 out of 10",
+        "Rate 9 out of 10",
+        "Rate 10 out of 10",
+        "VIEW DETAILS",
+        "ALL",
+        "Subbed episodes",
+        "Dubbed episodes",
+        "Toggle episode view",
+        "Toggle spoiler shield",
+        "07. Episode 7\n\nNo synopsis yet.\n\nSUB\nDUB\nNOV 17, 2026",
+        "08. Episode 8\n\nNo synopsis yet.\n\nSUB\nDUB\nNOV 24, 2026",
+        "09. Episode 9\n\nNo synopsis yet.\n\nSUB\nDUB\nDEC 1, 2026",
+        "10. Episode 10\n\nNo synopsis yet.\n\nSUB\nDUB\nDEC 8, 2026"
       ],
       "iframes": [
-        "https://vidtube.site/stream/s-2/2142/sub?autostart=true"
+        "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951"
       ],
       "iframe_history": [
-        "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
+        "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951"
       ],
       "server_names": [],
       "harvested_embeds": [
         {
-          "url": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
-          "srv": "",
-          "host": "vidtube.site"
-        },
-        {
-          "url": "https://vidtube.site/stream/s-2/2142/sub?autostart=true",
-          "srv": "",
-          "host": "vidtube.site"
+          "url": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
+          "srv": "HD-1",
+          "host": "flixcloud.cc"
         }
       ],
       "harvest_debug": [],
       "embed_visits": [
         {
-          "url": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
-          "srv": "",
-          "title": "File 36382 - MegaPlay",
-          "media": [
-            "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk2MjgxNXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.EFRCl64_e-WfzJwY996mcKCKs8X9CLO_2M1c7FQpkfk",
-            "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8"
-          ]
-        },
-        {
-          "url": "https://vidtube.site/stream/s-2/2142/sub?autostart=true",
-          "srv": "",
-          "title": "File 36396 - MegaPlay",
-          "media": [
-            "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/master.m3u8?token=MTc5Nzk2MjgyM3xmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC82MWI4NzE4NmFiMjYwZDA1MDAzNDI3ZTE2Y2NmNTY1Nw.MQbGy3w1dnnrow36Ye0OBwPkugzxjjDCjq738ppMoV0",
-            "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-f1-v1-a1.m3u8"
-          ]
+          "url": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
+          "srv": "HD-1",
+          "title": "404: File not found - FlixCloud",
+          "media": []
         }
       ],
-      "browser_playback": {
-        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk2MjgxNXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.EFRCl64_e-WfzJwY996mcKCKs8X9CLO_2M1c7FQpkfk": {
-          "status": null,
-          "extm3u": false,
-          "error": "TypeError: Failed to fetch"
-        },
-        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8": {
-          "status": null,
-          "extm3u": false,
-          "error": "TypeError: Failed to fetch"
-        },
-        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/master.m3u8?token=MTc5Nzk2MjgyM3xmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC82MWI4NzE4NmFiMjYwZDA1MDAzNDI3ZTE2Y2NmNTY1Nw.MQbGy3w1dnnrow36Ye0OBwPkugzxjjDCjq738ppMoV0": {
-          "status": null,
-          "extm3u": false,
-          "error": "TypeError: Failed to fetch"
-        },
-        "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-f1-v1-a1.m3u8": {
-          "status": null,
-          "extm3u": false,
-          "error": "TypeError: Failed to fetch"
-        }
-      },
+      "browser_playback": {},
       "api_bodies": [
         {
-          "url": "https://anisuge.tv/api/seasons/1642",
+          "url": "https://reanime.cz/api/v1/community/unread-count",
           "status": 200,
-          "body": "{\"status\":200,\"result\":false,\"message\":\"\",\"messages\":\"\"}"
+          "body": "{\"unread_count\":0}"
         },
         {
-          "url": "https://anisuge.tv/auth/ajax/user/panel",
+          "url": "https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/rating",
           "status": 200,
-          "body": "{\"status\":200,\"result\":{\"html\":\"<a class=\\\"unix-head-btn guest btn\\\" data-toggle=\\\"modal\\\" data-target=\\\"#sign\\\"><i class=\\\"lar la-user-circle\\\"><\\/i> Sign In<\\/a>\",\"user\":{\"id\":0,\"settings\":[],\"folders\":[]}}}"
+          "body": "{\"animeId\":\"7nmwuu\",\"average\":9.1,\"count\":2759,\"userScore\":0}"
         },
         {
-          "url": "https://anisuge.tv/ajax/episode/list/1642?vrf=F01BB19fDHV%3D",
+          "url": "https://reanime.cz/api/thumbnails/207329?mal=63431",
           "status": 200,
-          "body": "{\"status\":200,\"result\":\"<div class=\\\"head\\\">\\n        <div class=\\\"d-flex head-left\\\">\\n            <div class=\\\"dropdown limit-h\\\"> <button class=\\\"btn dropdown-toggle range-view\\\" data-toggle=\\\"dropdown\\\"\\n                    data-placeholder=\\\"false\\\" href=\\\"#\\\">Range<\\/button>\\n                <div class=\\\"dropdown-menu range-options\\\"> <a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" data-value=\\\"001-100\\\">\\n                                            001-100\\n                                        <\\/a><a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" data-value=\\\"101-200\\\">\\n                                            101-200\\n                                        <\\/a><a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" data-value=\\\"201-300\\\">\\n                                            201-300\\n                                        <\\/a><a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" data-value=\\\"301-400\\\">\\n                                            301-400\\n                                        <\\/a><a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" data-value=\\\"401-500\\\">\\n                                            401-500\\n                                        <\\/a><a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" data-value=\\\"501-600\\\">\\n                                            501-600\\n                                        <\\/a><a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" data-value=\\\"601-700\\\">\\n                                            601-700\\n                                        <\\/a><a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" data-value=\\\"701-800\\\">\\n                                            701-800\\n                                        <\\/a><a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" data-value=\\\"801-900\\\">\\n                                            801-900\\n                                        <\\/a><a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" data-value=\\\"901-1000\\\">\\n                                            901-1000\\n                                        <\\/a><a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" data-value=\\\"1001-1100\\\">\\n                                            1001-1100\\n                                        <\\/a><a class=\\\"dropdown-item item\\\" href=\\\"javascript:;\\\" data-value=\\\"1101-1180\\\">\\n                                            1101-1180\\n                                        <\\/a> <\\/div>\\n            <"
+          "body": "{\"success\":true,\"thumbnails\":{\"1\":\"https://fetch8.flixcloud.cc/thumbnail/52bf8da9-54b5-4c65-9f6a-c5d4f5668d81\",\"2\":\"https://fetch8.flixcloud.cc/thumbnail/4ff636a4-43cc-42bb-9720-8c0f7f6cb8e1\",\"3\":\"https://fetch8.flixcloud.cc/thumbnail/d8a07603-8e10-4ccd-b213-f6a17e5dc1d5\",\"4\":\"https://fetch8.flixcloud.cc/thumbnail/97e8b2f6-d521-4da5-adb2-8560baa621c8\",\"5\":\"https://fetch8.flixcloud.cc/thumbnail/601bc763-8cdb-41ea-b3ff-11f3b87eeb3c\",\"6\":\"https://fetch8.flixcloud.cc/thumbnail/4828af58-633b-4981-919b-468d02ca4cbf\",\"7\":\"https://fetch8.flixcloud.cc/thumbnail/85441ae0-bd58-488e-ba4e-10e5b4a7ae68\",\"8\":\"https://fetch8.flixcloud.cc/thumbnail/515747c8-0e9f-4465-b3bb-1adb51f95121\",\"9\":\"https://fetch8.flixcloud.cc/thumbnail/efebeaca-1d89-4eef-85ae-27bb8b91a213\",\"10\":\"https://fetch8.flixcloud.cc/thumbnail/0e9006a5-f646-4361-880f-ea80096eea35\",\"11\":\"https://fetch8.flixcloud.cc/thumbnail/ce52a683-67c7-4a58-a4e7-e4bd51a91359\",\"12\":\"https://fetch8.flixcloud.cc/thumbnail/b160c68f-9270-4d0c-b130-97c5fb93314f\"},\"episode_count\":12}"
         },
         {
-          "url": "https://anisuge.tv/ajax/server/list?servers=cTFsbUc1WkRESy9LdjF0QWw0WHcva1drYWRyMzRSTE5IUFRHSVlLRVkxbmVlUWdzS1BIRFcyekVQNjErNm9WZ044Zk96UnIwbTQ3UXExSVVTWFdKWExjNzJoejl4b2Y1K2JjU3ZQK0NQdlBldGdUN2UvR21pUTk2S29MaWRuNGlETXBh",
+          "url": "https://reanime.cz/api/flix/207329/12?mal=63431",
           "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": \"<div class=\\\"server-notice\\\">\\n            <div>You are watching <b>Episode 1<\\/b><\\/div> <span>(If the current server doesn't work, please try other servers beside.)<\\/span>\\n        <\\/div>\\n        <div class=\\\"server-wrapper\\\"><div class=\\\"server-type type mb-2\\\" data-type=\\\"sub\\\">\\n        <div class=\\\"name\\\">\\n            <span data-toggle=\\\"tooltip\\\" title=\\\"Soft sub that can be toggled on\\/off\\\">\\n                <svg>\\n                    <use xlink:href=\\\"#icon-sub\\\"><\\/use>\\n                <\\/svg> Sub:\\n            <\\/span>\\n        <\\/div>\\n        <div class=\\\"server-list\\\">\\n            <div class=\\\"server\\\" data-ep-id=\\\"30298\\\" data-cmid=\\\"animixplay-fqsqfvdf4u\\\" data-sv-id=\\\"1a7\\\" data-link-id=\\\"MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9\\\">\\n                        <div><span>Vidstream-2<\\/span><\\/div>\\n                    <\\/div><div class=\\\"server\\\" data-ep-id=\\\"30298\\\" data-cmid=\\\"animixplay-fqsqfvdf4u\\\" data-sv-id=\\\"323\\\" data-link-id=\\\"MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc\\\">\\n                        <div><span>HD-2<\\/span><\\/div>\\n                    <\\/div><div class=\\\"server\\\" data-ep-id=\\\"30298\\\" data-cmid=\\\"animixplay-fqsqfvdf4u\\\" data-sv-id=\\\"8e4\\\" data-link-id=\\\"MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89\\\">\\n                        <div><span>VidPlay<\\/span><\\/div>\\n                    <\\/div>\\n        <\\/div>\\n    <\\/div><div class=\\\"server-type type mb-2\\\" data-type=\\\"dub\\\">\\n        <div class=\\\"name\\\">\\n            <span data-toggle=\\\"tooltip\\\" title=\\\"\\\">\\n                <svg>\\n                    <use xlink:href=\\\"#icon-dub\\\"><\\/use>\\n                <\\/svg> Dub:\\n            <\\/span>\\n        <\\/div>\\n        <div class=\\\"server-list\\\">\\n            <div class=\\\"server\\\" data-ep-id=\\\"30298\\\" data-cmid=\\\"animixplay-fqsqfvdf4u\\\" data-sv-id=\\\"1a7\\\" data-link-id=\\\"MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9\\\">\\n                        <div><span>Vidstream-2<\\/span><\\/div>\\n                    <\\/div><div class=\\\"server\\\" data-ep-id=\\\"30298\\\" data-cmid=\\\"anim"
+          "body": "{\"success\":true,\"servers\":[{\"$id\":\"hd1-m4qqb5ua1vqh-sub\",\"serverName\":\"HD-1\",\"dataLink\":\"https://flixcloud.cc/e/m4qqb5ua1vqh?v=1\",\"dataType\":\"sub\",\"continue\":false,\"softsub\":false,\"hardsub\":false},{\"$id\":\"hd1-m4qqb5ua1vqh-dub\",\"serverName\":\"HD-1\",\"dataLink\":\"https://flixcloud.cc/e/m4qqb5ua1vqh?v=1\",\"dataType\":\"dub\",\"continue\":false,\"softsub\":false,\"hardsub\":false},{\"$id\":\"hd2-m4qqb5ua1vqh-sub\",\"serverName\":\"HD-2\",\"dataLink\":\"https://flixcloud.cc/e/m4qqb5ua1vqh?v=2\",\"dataType\":\"sub\",\"continue\":false,\"softsub\":false,\"hardsub\":false},{\"$id\":\"hd2-m4qqb5ua1vqh-dub\",\"serverName\":\"HD-2\",\"dataLink\":\"https://flixcloud.cc/e/m4qqb5ua1vqh?v=2\",\"dataType\":\"dub\",\"continue\":false,\"softsub\":false,\"hardsub\":false}]}"
         },
         {
-          "url": "https://anisuge.tv/ajax/comment/widget/1642?episodeId=30298&type=episode&sort=newest&page=1&tree=1",
+          "url": "https://reanime.cz/api/v1/anime/comments/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/12?page=1&sort=new",
           "status": 200,
-          "body": "{\"status\":true,\"nextPage\":2,\"html\":\"<div class=\\\"ku-cm cm-rules-note alert alert-info py-2 px-3 mb-3\\\" role=\\\"note\\\">\\n    <strong>Note:<\\/strong>\\n    Please take a moment to read the    <a href=\\\"https:\\/\\/rentry.co\\/animesugecommentpolicy\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\">comment rules<\\/a>\\n    before posting.<\\/div>\\n\\n<div class=\\\"ku-cm sc-header\\\">\\n    <div class=\\\"sc-h-from\\\">\\n        <a class=\\\"btn btn-sm\\\" data-toggle=\\\"dropdown\\\" aria-haspopup=\\\"true\\\" aria-expanded=\\\"false\\\">\\n            Episode 1<i\\n                class=\\\"fa-solid fa-angle-down ml-2\\\" aria-hidden=\\\"true\\\"><\\/i>\\n        <\\/a>\\n        <div class=\\\"dropdown-menu dropdown-menu-model dropdown-menu-normal\\\" aria-labelledby=\\\"ssc-list\\\">\\n            <a class=\\\"dropdown-item cm-by active\\\" data-value=\\\"episode\\\"\\n                href=\\\"javascript:;\\\">\\n                Episode 1                <i class=\\\"fa-solid fa-check mt-2\\\" aria-hidden=\\\"true\\\"><\\/i>            <\\/a>\\n            <a class=\\\"dropdown-item cm-by \\\" data-value=\\\"all\\\"\\n                href=\\\"javascript:;\\\">All Episode\\n                <\\/a>\\n        <\\/div>\\n    <\\/div>\\n    <div class=\\\"sc-h-title\\\">\\n        <i class=\\\"fa-regular fa-comments mr-2\\\" aria-hidden=\\\"true\\\"><\\/i> 581 <span> Comments<\\/span>\\n    <\\/div>\\n    <div class=\\\"sc-h-sort\\\">\\n        <a class=\\\"btn btn-sm\\\" data-toggle=\\\"dropdown\\\" aria-haspopup=\\\"true\\\" aria-expanded=\\\"false\\\">\\n            Sort by <i class=\\\"fa-solid fa-sort ml-2\\\" aria-hidden=\\\"true\\\"><\\/i>\\n        <\\/a>\\n        <div class=\\\"dropdown-menu dropdown-menu-model dropdown-menu-normal\\\" aria-labelledby=\\\"ssc-list\\\">\\n            <a class=\\\"dropdown-item cm-sort \\\" data-value=\\\"top\\\"\\n                href=\\\"javascript:;\\\">Top <\\/a>\\n            <a class=\\\"dropdown-item cm-sort active\\\" data-value=\\\"newest\\\"\\n                href=\\\"javascript:;\\\">\\n                Newest <i class=\\\"fa-solid fa-check mt-2\\\" aria-hidden=\\\"true\\\"><\\/i>            <\\/a>\\n            <a class=\\\"dropdown-item cm-sort \\\" data-value=\\\"oldest\\\"\\n                href=\\\"javascript:;\\\">Oldest <\\/a>\\n        <\\/div>\\n    <\\/div>\\n\\n    <div class=\\\"clearfix\\\"><\\/div>\\n<\\/div>\\n\\n<div class=\\\"ku-cm comment-input\\\">\\n    <div class=\\\"user-avatar\\\" data-initial=\\\"G\\\">\\n        <img class=\\\"user-avatar-img\\\"\\n            src=\\\"https:\\/\\/anisuge.tv\\/animesuge\\/avatar\\/dragon_ball\\/av-db-01.jpeg\\\"\\n            alt=\\\"Guest\\\">\\n    <\\/div>\\n\\n    <div class=\\\"ci-form\\\">\\n        <div class=\\\"cm-co"
+          "body": "{\"comments\":[{\"id\":\"6b2abbd16d01fdc58d22\",\"author\":\"Daiyan\",\"author_display_name\":\"Daiyan\",\"authorId\":\"6a8bf1b7fb7b56d1e1fd\",\"authorPfp\":\"https://static.anicdn.cc/uploads/Daiyan.png?t=1795600950059\",\"authorFrame\":\"the_mark\",\"authorPlate\":\"royal\",\"author_level\":80,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T18:05:05Z\",\"content\":\"10/10 anime was really good. Apparently the og story was supposed to be your typical kicked out of the party type anime with harem elements the ln and the anime are 99% different storywise the main cast was more serious rather than being goofy in the ln ||Nina even confessed her feelings to rein||But the ln was discontinued as the manga which the anime is based on was more successful than the ln tho the wn written by the author still continues. Rein became a hero candidate in the ln alongside Martina who in the anime fakes her rank as A rank. So Martina in the ln is much stronger and the part abt margaret holding grudge against lily wasn't in the ln\",\"parentCommentId\":\"\",\"reply_count\":0,\"replies\":[],\"likes\":0,\"dislikes\":0,\"isLiked\":false,\"isUnliked\":false,\"highlight\":false,\"edited\":false},{\"id\":\"6b2abbae47df4f84e4a6\",\"author\":\"ChibiGear5\",\"author_display_name\":\"Chibi Gear 5 Luffy\",\"authorId\":\"6a32f071bf4990ee55fa\",\"authorPfp\":\"https://static.anicdn.cc/uploads/LuffyChibi.png?t=1796671447727\",\"authorFrame\":\"aurora_ice_fox\",\"authorPlate\":\"raijin\",\"author_level\":80,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T18:04:30Z\",\"content\":\"NOOOO IT CANT BE OVER, I NEED THE HEHEHAWHAW STUPIDITY THIS PROVIDES ME WEEKLY\",\"parentCommentId\":\"\",\"reply_count\":0,\"replies\":[],\"likes\":0,\"dislikes\":0,\"isLiked\":false,\"isUnliked\":false,\"highlight\":false,\"edited\":false},{\"id\":\"6b2aba8a4835322bc22e\",\"author\":\"onishinmon\",\"authorId\":\"6aa31c853c43befefd13\",\"authorPfp\":\"\",\"author_level\":62,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T17:59:38Z\",\"content\":\"this is an anime not meant to be taken serious like most anime out lately and enjoy it untill it got to the two episodes and fell off\",\"parentCommentId\":\"\",\"reply_count\":0,\"replies\":[],\"likes\":0,\"dislikes\":0,\"isLiked\":false,\"isUnliked\":false,\"highlight\":false,\"edited\":false},{\"id\":\"6b2ab7a87b394f704ae6\",\"author\":\"yomiKo\",\"authorId\":\"6afa0350267a2ad5184b\",\"authorPfp\":\"https://static.anicdn.cc/uploads/yomiKo.png?t=1794770232371\",\"authorFrame\":\"electric_aura_icy\",\"authorPlate\":\"nebula\",\"author_level\":45,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"20"
         },
         {
-          "url": "https://anisuge.tv/ajax/comment/reactions?ids=558319%2C550690%2C551039%2C549842%2C545952%2C545458%2C544888%2C542258%2C541793%2C538930%2C535820",
+          "url": "https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/recommendations",
           "status": 200,
-          "body": "{\"status\":true,\"reactions\":{\"544888\":[{\"emoji_id\":37,\"name\":\"PepeLaugh\",\"url\":\"https:\\/\\/cdn.discordapp.com\\/emojis\\/832960852701216830.gif?size=32\",\"count\":1,\"mine\":false}]}}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/vidtube.site\\/stream\\/s-2\\/2142\\/dub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/dub?s=bcdn\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
-        },
-        {
-          "url": "https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9",
-          "status": 200,
-          "body": "{\n    \"status\": 200,\n    \"result\": {\n        \"url\": \"https:\\/\\/megaplay.buzz\\/stream\\/s-2\\/2142\\/sub\",\n        \"skip_data\": {\n            \"intro\": [\n                0,\n                0\n            ],\n            \"outro\": [\n                0,\n                0\n            ]\n        }\n    }\n}"
+          "body": "{\"recommendations\":[{\"id\":\"yc3tmq\",\"title\":{\"english\":\"Welcome to the Outcast's Restaurant!\",\"romaji\":\"Tsuihousha Shokudou e Youkoso!\"},\"cover_image\":{\"color\":\"#d6a11a\",\"extra_large\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx185544-V9XoC8yJ906f.jpg\",\"large\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx185544-V9XoC8yJ906f.jpg\",\"medium\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx185544-V9XoC8yJ906f.jpg\"},\"format\":\"TV\",\"year\":2025,\"status\":\"Finished\",\"episodeCount\":12,\"genres\":[\"Adventure\",\"Comedy\",\"Fantasy\",\"Slice of Life\"],\"average_score\":69,\"duration\":\"24m\",\"subbed\":12,\"dubbed\":0},{\"id\":\"4qk9mx\",\"title\":{\"english\":\"Handyman Saitou in Another World\",\"romaji\":\"Benriya Saitou-san, Isekai ni Iku\"},\"cover_image\":{\"color\":\"#d6bb78\",\"extra_large\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx144092-8EKzzZQofFlW.jpg\",\"large\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx144092-8EKzzZQofFlW.jpg\",\"medium\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx144092-8EKzzZQofFlW.jpg\"},\"format\":\"TV\",\"year\":2023,\"status\":\"Finished\",\"episodeCount\":12,\"genres\":[\"Adventure\",\"Comedy\",\"Fantasy\",\"Slice of Life\"],\"average_score\":72,\"duration\":\"24m\",\"subbed\":12,\"dubbed\":12},{\"id\":\"xw3paq\",\"title\":{\"english\":\"Jack-of-All-Trades, Party of None\",\"romaji\":\"Yuusha Party wo Oidasareta Kiyou Binbou\"},\"cover_image\":{\"color\":\"#d61a50\",\"extra_large\":\"https://image.tmdb.org/t/p/w780/qRvICaz6LJXz96DaYcpTjQf6QN8.jpg\",\"large\":\"https://image.tmdb.org/t/p/w780/qRvICaz6LJXz96DaYcpTjQf6QN8.jpg\",\"medium\":\"https://image.tmdb.org/t/p/w780/qRvICaz6LJXz96DaYcpTjQf6QN8.jpg\"},\"format\":\"ONA\",\"year\":2026,\"status\":\"Finished\",\"episodeCount\":12,\"genres\":[\"Action\",\"Adventure\",\"Fantasy\"],\"average_score\":67,\"duration\":\"24m\",\"subbed\":12,\"dubbed\":12},{\"id\":\"ry9ayd\",\"title\":{\"english\":\"Don’t Hurt Me, My Healer!\",\"romaji\":\"Kono Healer, Mendokusai\"},\"cover_image\":{\"color\":\"#d6bb6b\",\"extra_large\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx132351-1zyxbcJ86aoB.png\",\"large\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx132351-1zyxbcJ86aoB.png\",\"medium\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx132351-1zyxbcJ86aoB.png\"},\"format\":\"TV\",\"year\":2022,\"status\":\"Finished\",\"episodeCount\":12,\"genres\":[\"Adventure\",\"Comedy\",\"Fantasy\",\"Slice of Life\"],\"average_score\":58,\"rating\":\"PG-13 - Teens 13 or older\",\"duration\":\"24m\",\"subbed\":12,\"dubbed\":12},{\"id\""
         }
       ],
-      "title": "One Piece Episode 1 – Watch Anime Online in HD | AnimeSuge",
-      "final_url": "https://vidtube.site/stream/s-2/2142/sub?autostart=true",
-      "inner_text_sample": "GENRES\nTYPES\nUPDATES\nADDED\nPOPULAR\nUPCOMING\nONGOING\nCOMPLETED\nSCHEDULE\nRANDOM\nEN\nJP\nFilter\nSign In\nAuto Play\nAuto Next\nAuto Skip\nLight\nAdd Bookmark\nJoin Animesuge Anime Telegram \n@animesugetv\nThe next episode is predicted to arrive on 2027/01/03 02:16 PM GMT (\n11 days, 20 hours, 10 minutes, 35 seconds\n)\nYou are watching Episode 1\n(If the current server doesn't work, please try other servers beside.)\n SUB:\nVidstream-2\nHD-2\nVidPlay\n DUB:\nVidstream-2\nHD-2\nVidPlay\n DL:\nKiwi Sub\n001-100\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n\nComments for this episode\n\nJump to comments\n×\n72\nShares\n Share Post Share Share Share Share\nOne Piece\nTV\nPG-13\nHD\n1180\n1165\nGold Roger was known as the \"Pirate King,\" the strongest and most infamous being to have sailed the Grand Line. The capture and execution of...\nmore+\nType:\nTV\nPremiered:\n? 1999\nAired:\nOct 20, 1999 to ?\nStatus:\nCurrently Airing\nMAL:\n8.73\nDuration:\n24\nEpisodes:\n?\nStudios:\nToei Animation\nGenre:\nAction , Adventure , Fantasy , Comedy , Shounen , Super Power , Drama\nProducers:\nShueisha , Funimation , Fuji TV , Toei Animation , 4Kids Entertainment , TAP\n 8.73 /10\nCOMMENTS\n— EPISODE 1\nNote: Please take a moment to read the comment rules before posting.\nEpisode 1\n581\nComments\nSort by\nPlease sign in to post a comment.\nB\nI\nS\nSpoil?\nClose\nComment\nKanRyu\n3 days, 16 hours ago\n1\nMore\nGhoazer\n3 weeks ago\nthe power of colabs is so strong im starting to give 1180 episodes a shot\n1\nMore\nUnhealthyAnime\n2 weeks, 6 days ago\n@Ghoazer lol\nMore\nSatoruGojo12345\n3 weeks, 2 days ago\ngreat to rewatch while waiting for more new episodes\n1\nMore\nDenzeltara2\n1 month, 1 day ago\nan actual good app to watch one piece on without ads. 4.7 stars for the app rating. i wonder if its on the app store.\nMore\nHyperBytes\non 11/19/26\n1st time watching, let’s see all the hype\nMore\nkaisen77\non 11/18/26\nwatching this so i can get the pirate token\n2\nMore\n1\nMDABIR\non 11/11/26\nOGs\n1\nMore\n101992531189487076370\non 11/10/26\n1\nMore\nTjmax\non 11/1/26\nOne piece needs to start releasing more dub episodes instead of a few once a year\nMore\nMONKEYDNAFIZ\non 10/24/26\nSo the Monster trio is waiting to cook that navy💀 Bros lucky... Shanks saved him\nMore\nView more\nRECOMMENDED\n\nOne Piece: Episode of Sabo - The Three Brothers' Bond\n\nSPECIAL\n\nOne Piece: Episode of Skypiea\n\nSPECIAL\n\nOne Piece: Episode of East Blue\n\nSPECIAL\n\nOne Piece: Episode of Merry - The Tale of One More Friend\n\nSPECIAL\n\nOne Piece: The Movie 14 - Stampede\n\nMOVIE\n\nOne Piece: Episode of Nami - Tears of a Navigator and the Bonds of Friends\n\nSPECIAL\n\nOne Piece - Wano Kuni SP\n\nSPECIAL\n\nFullmetal Alchemist: Brotherhood\n\nTV\n64\n\nDragon Ball Z Kai: The Final Chapters\n\nTV\n69\n\nDragon Ball Super\n\nTV\n131\n BACK TO TOP\nHome\nContact Us\n Copyright © anisuge.tv. All Rights Reser",
+      "title": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life - Episode 12 | Re:ANIME",
+      "final_url": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
+      "inner_text_sample": "Search anime...\n⌘\nS\nEN\nJP\nSIGN IN\nWatch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12\nHome\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n2K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen\nT\nTheater mode\nN P\nNext / Previous episode\n\nShortcuts pause after clicking inside the player. Click anywhere on the page to get them back.\n\nCreate Watch Party\nDisable Auto Play\nDisable Auto Next\nEnable Auto Skip\nReport an Issue\nYou are Watching\nEpisode 12\nIf current server doesn't work please try other servers beside.\nSUB:\nHD-2\nHD-1\nDUB:\nHD-2\nHD-1\nAbout Anime\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\n\nTsuihou Sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka Suru.: Ore wa Buki dake ja Naku, Arayuru Mono ni \"Kyouka Point\" wo Fuyo Dekiru shi, Ore no Ishi de Itsudemo Kouka wo Kaijo Dekiru kedo, Nokotta Hitotachi Daijoubu?\n\n12\n12\nFINISHED\nRein, an enchanter, is suddenly expelled from his guild one day. But instead of despairing, he declares, “Now I can do anything!” and begins reclaiming the massive number of enhancement points he once poured into his guildmates’ gear, setting off on a brand-new path as an adventurer.\n\nGathering around him are people carrying wounds that don’t fade easily: a genius adventurer who shut her heart after her party was slaughtered, a warrior who lost her family, and an assassin raised from childhood to kill. Yet Rein never rejects their pasts or their scars—he accepts them all with bright, straightforward warmth.\n\nThe stage is a unique fantasy world where Uzis, slingshots, and even yakuza exist side by side. But in this world, the more people rely on convenient technology, the more their magic weakens, and adventurers grow fragile.\n\nIntelligent, vicious monsters roam freely, while in the underworld, outlaws bare their greed and ambition as schemes and betrayals intertwine. In a world where ideals and justice are easily crushed, adventurers fight on with nothing but their magic and their convictions.\n\nThis is the story of those who have lost their place in the world finding a new way to live. Rein and his companions’ wild, free-spirited second life begins now!\n\n(Source: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Site)\nStudio:\nP.A.WORKS,Shouchiku,Kodansha,TV Tokyo,Crunchyroll,Good Smile Company,JR Toukai Agency\nAired:\n2026\nGenres:\nAdventure,Comedy,Fantasy,Slice of Life\nRATE THIS ANIME\n9.1\n· 2759 votes\nVIEW DETAILS\nEpisodes\n12\nALL\n01. Everyone Knows What It's Like When Nothing Goes Right, but What Do I Do When That Happens? Why, It's Obvious! I Run and Scream My Head Off!\n\nRein is unceremoniously kicked out of the Beast's Fangs, so he decides to beco",
       "errors": [
-        "REQFAIL GET https://dump.mewcdn.online/ net::ERR_ABORTED",
-        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://vidtube.site/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://vidtube.site/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://vidtube.site/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://vidtube.site/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true net::ERR_ABORTED",
-        "console.warning: document.domain mutation is ignored because the surrounding agent cluster is origin-keyed.",
-        "console.error: Permissions policy violation: screen-wake-lock is not allowed in this document.",
-        "console.error: Permissions policy violation: screen-wake-lock is not allowed in this document.",
-        "REQFAIL POST https://vidtube.site/cdn-cgi/rum? net::ERR_ABORTED",
-        "REQFAIL POST https://statlytic.net/api/event net::ERR_ABORTED",
-        "REQFAIL POST https://plausible.io/api/event net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED",
-        "REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED"
+        "console.warning: An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.",
+        "console.error: Access to fetch at 'https://stats.reanime.to/api/event' from origin 'https://reanime.cz' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "REQFAIL POST https://stats.reanime.to/api/event net::ERR_FAILED",
+        "console.error: Failed to load resource: net::ERR_FAILED",
+        "console.warning: <link rel=preload> uses an unsupported `as` value",
+        "REQFAIL GET https://fernbucket.cc/subtitles/b160c68f-9270-4d0c-b130-97c5fb93314f/b160c68f-9270-4d0c-b130-97c5fb93314f_ara_5.ass net::ERR_ABORTED",
+        "REQFAIL GET https://fetch8.flixcloud.cc/thumbnail/b160c68f-9270-4d0c-b130-97c5fb93314f net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin",
+        "console.error: Failed to load resource: net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin",
+        "console.warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/ARIALBD.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/Adobe_Arabic_Bold_Italic.otf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/ARIALBI.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/NotoSansThai-Bold.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/Trebuchet-MS-Italic.ttf net::ERR_ABORTED",
+        "console.error: wasm streaming compile failed: TypeError: Failed to execute 'compile' on 'WebAssembly': HTTP status code is not ok",
+        "console.error: falling back to ArrayBuffer instantiation",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/ARIAL.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/tahomaitalic.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/trebucbi.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/arial-unicode-ms-bold.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/verdanab.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/impact.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/timesbd.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/trebucbd.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/verdanaz.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/Tahoma_Regular_font.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/trebuc.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/design.graffiti.comicsansmsgras.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/tahomabd.ttf net::ERR_ABORTED",
+        "console.error: failed to asynchronously prepare wasm: CompileError: WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 3c 21 44 4f @+0",
+        "console.error: Aborted(CompileError: WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 3c 21 44 4f @+0)",
+        "REQFAIL GET https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951 net::ERR_BLOCKED_BY_RESPONSE",
+        "REQFAIL POST https://flixcloud.cc/cdn-cgi/rum? net::ERR_ABORTED",
+        "console.error: Failed to load resource: the server responded with a status of 403 ()",
+        "console.error: Refused to display 'https://flixcloud.cc/' in a frame because it set 'X-Frame-Options' to 'sameorigin'.",
+        "console.error: Failed to load resource: the server responded with a status of 404 ()"
       ],
-      "html_len": 894764
+      "html_len": 384704
     },
     "nova_postjs": {
       "direct": [],
       "embeds": [
-        "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
+        "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951"
       ],
       "stage2": [],
       "tier13": []
     },
     "moonggetter": [
       {
-        "url": "https://keepfast.st/embed/movie/1368337",
+        "url": "https://vidtube.site/stream/s-2/2142/sub?autostart=true",
         "identifier": "null",
         "error": "Unknown url entry: no_evidence"
       },
       {
-        "url": "https://111movies.net/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://embed.vidrift.net/embed/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://embedmaster.link/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: challenge"
-      },
-      {
-        "url": "https://embedbandit.com/embed/movie?tmdb=1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidlink.pro/movie/1368337?autoplay=true&title=true",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidnest.fun/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vixsrc.to/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidfast.vc/movie/1368337?autoPlay=true",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidsrc.buzz/embed/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidsrc.mov/embed/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vaplayer.ru/embed/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidsrc.sh/embed/movie/1368337",
-        "identifier": "null",
-        "error": "Unknown url entry: no_evidence"
-      },
-      {
-        "url": "https://vidcore.io/movie/1368337",
+        "url": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
         "identifier": "null",
         "error": "Unknown url entry: no_evidence"
       }
     ],
     "playback": {
-      "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-f1-v1-a1.m3u8": {
+      "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/audio/native.m3u8": {
         "playable": false,
         "via": null,
         "attempts": [
           {
             "via": "bare",
-            "status": 403,
+            "status": 200,
             "extm3u": false,
             "ok": false
           },
           {
             "via": "nova-referer",
-            "status": 403,
+            "status": 200,
             "extm3u": false,
             "ok": false
           },
@@ -826,21 +474,21 @@
             "ok": false
           }
         ],
-        "referer_used": "https://vidtube.site/stream/s-2/2142/sub?autostart=true"
+        "referer_used": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest"
       },
-      "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/master.m3u8?token=MTc5Nzk2MjgyM3xmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC82MWI4NzE4NmFiMjYwZDA1MDAzNDI3ZTE2Y2NmNTY1Nw.MQbGy3w1dnnrow36Ye0OBwPkugzxjjDCjq738ppMoV0": {
+      "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/video.m3u8": {
         "playable": false,
         "via": null,
         "attempts": [
           {
             "via": "bare",
-            "status": 403,
+            "status": 200,
             "extm3u": false,
             "ok": false
           },
           {
             "via": "nova-referer",
-            "status": 403,
+            "status": 200,
             "extm3u": false,
             "ok": false
           },
@@ -851,21 +499,21 @@
             "ok": false
           }
         ],
-        "referer_used": "https://vidtube.site/stream/s-2/2142/sub?autostart=true"
+        "referer_used": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest"
       },
-      "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8": {
+      "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD9fsGFPgNeLovjry7erGi9g1dE9LkIaBGqgh/master.m3u8": {
         "playable": false,
         "via": null,
         "attempts": [
           {
             "via": "bare",
-            "status": 403,
+            "status": 200,
             "extm3u": false,
             "ok": false
           },
           {
             "via": "nova-referer",
-            "status": 403,
+            "status": 200,
             "extm3u": false,
             "ok": false
           },
@@ -876,125 +524,25 @@
             "ok": false
           }
         ],
-        "referer_used": "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
-      },
-      "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f1.m3u8": {
-        "playable": false,
-        "via": null,
-        "attempts": [
-          {
-            "via": "bare",
-            "status": 403,
-            "extm3u": false,
-            "ok": false
-          },
-          {
-            "via": "nova-referer",
-            "status": 403,
-            "extm3u": false,
-            "ok": false
-          },
-          {
-            "via": "browser-session",
-            "status": null,
-            "extm3u": false,
-            "ok": false
-          }
-        ],
-        "referer_used": "https://anisuge.tv/anime/one-piece-odmau/ep-1"
-      },
-      "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-new-f2.m3u8": {
-        "playable": false,
-        "via": null,
-        "attempts": [
-          {
-            "via": "bare",
-            "status": 403,
-            "extm3u": false,
-            "ok": false
-          },
-          {
-            "via": "nova-referer",
-            "status": 403,
-            "extm3u": false,
-            "ok": false
-          },
-          {
-            "via": "browser-session",
-            "status": null,
-            "extm3u": false,
-            "ok": false
-          }
-        ],
-        "referer_used": "https://anisuge.tv/anime/one-piece-odmau/ep-1"
-      },
-      "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk2MjgxMHxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.GhlqX1JE4d2LRryR9DraNxo9yW63X-DoPbHvGwgJkxM": {
-        "playable": false,
-        "via": null,
-        "attempts": [
-          {
-            "via": "bare",
-            "status": 403,
-            "extm3u": false,
-            "ok": false
-          },
-          {
-            "via": "nova-referer",
-            "status": 403,
-            "extm3u": false,
-            "ok": false
-          },
-          {
-            "via": "browser-session",
-            "status": null,
-            "extm3u": false,
-            "ok": false
-          }
-        ],
-        "referer_used": "https://anisuge.tv/anime/one-piece-odmau/ep-1"
-      },
-      "https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk2MjgxNXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.EFRCl64_e-WfzJwY996mcKCKs8X9CLO_2M1c7FQpkfk": {
-        "playable": false,
-        "via": null,
-        "attempts": [
-          {
-            "via": "bare",
-            "status": 403,
-            "extm3u": false,
-            "ok": false
-          },
-          {
-            "via": "nova-referer",
-            "status": 403,
-            "extm3u": false,
-            "ok": false
-          },
-          {
-            "via": "browser-session",
-            "status": null,
-            "extm3u": false,
-            "ok": false
-          }
-        ],
-        "referer_used": "https://vidtube.site/stream/s-2/2142/dub?autostart=true"
+        "referer_used": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest"
       }
     },
     "app_listing": [
       {
-        "embed": "https://vidtube.site/stream/s-2/2142/sub?autostart=true",
-        "label": "vidtube.site",
-        "listed": true,
-        "media_count": 2,
+        "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
+        "label": "HD-1",
+        "listed": false,
+        "media_count": 0,
         "static_hits": 0,
-        "via": "stage5-sniff"
+        "via": "none"
       },
       {
-        "embed": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
-        "label": "vidtube.site",
-        "listed": true,
-        "media_count": 2,
+        "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951",
+        "label": "flixcloud.cc",
+        "listed": false,
+        "media_count": 0,
         "static_hits": 0,
-        "via": "stage5-sniff"
+        "via": "none"
       }
     ]
   }
