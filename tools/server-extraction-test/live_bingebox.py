@@ -260,27 +260,68 @@ def playwright_sniff(watch_url):
     from playwright.sync_api import sync_playwright
     media = []
     labels = []
+    errors = []
+    iframes = []
+    title = ""
+    inner_sample = ""
     html = ""
+    final_url = watch_url
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True, args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"])
-        page = browser.new_page(user_agent=UA)
+        browser = pw.chromium.launch(
+            headless=True,
+            ignore_default_args=["--enable-automation"],
+            args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required",
+                  "--disable-blink-features=AutomationControlled", "--window-size=1280,800"],
+        )
+        ctx = browser.new_context(user_agent=UA, viewport={"width": 1280, "height": 800}, locale="en-US")
+        page = ctx.new_page()
 
         def on_request(req):
             if MEDIA_REQ_RE.search(req.url):
                 media.append(req.url)
 
+        def on_failed(req):
+            errors.append("REQFAIL %s %s %s" % (req.method, req.url[:160], req.failure))
+
+        def on_console(msg):
+            if msg.type in ("error", "warning"):
+                errors.append("console.%s: %s" % (msg.type, msg.text[:200]))
+
         page.on("request", on_request)
+        page.on("requestfailed", on_failed)
+        page.on("console", on_console)
         page.goto(watch_url, wait_until="domcontentloaded", timeout=60000)
-        page.wait_for_timeout(9000)
-        try:
-            page.evaluate(
-                "() => { const v = document.querySelector('video'); "
-                "if (v) { v.muted = true; v.play().catch(() => {}); } "
-                "document.querySelectorAll('.vjs-big-play-button,.play-btn,#playbutton,[class*=big-play],[class*=play-btn]')"
-                ".forEach(b => { try { b.click(); } catch(e) {} }); }")
-        except Exception:
-            pass
-        page.wait_for_timeout(18000)
+
+        # The watch page sits behind a JS proof-of-work "Quick check" gate.
+        # Poll: click whatever play/verify/server controls exist, stop when
+        # media flows or an embed iframe/video has had time to load.
+        iframe_seen_at = None
+        for i in range(18):
+            page.wait_for_timeout(5000)
+            try:
+                page.evaluate(
+                    "() => { const v = document.querySelector('video'); "
+                    "if (v) { v.muted = true; v.play().catch(() => {}); } "
+                    "document.querySelectorAll('button,a,[role=button],iframe').forEach(b => { "
+                    "const t = ((b.innerText || b.title || '') + '').toLowerCase(); "
+                    "if (/play|server|watch|verify|check|continue|start/.test(t)) { try { b.click(); } catch(e) {} } }); "
+                    "window.scrollTo(0, Math.floor(document.body.scrollHeight / 3)); }")
+            except Exception:
+                pass
+            try:
+                state = page.evaluate(
+                    "() => ({ iframes: document.querySelectorAll('iframe').length, "
+                    "videos: document.querySelectorAll('video').length, title: document.title || '' })")
+            except Exception:
+                state = {}
+            title = state.get("title", title)
+            if state.get("iframes") or state.get("videos"):
+                if iframe_seen_at is None:
+                    iframe_seen_at = i
+                elif i - iframe_seen_at >= 2:
+                    break
+            if media:
+                break
         try:
             labels = page.evaluate(
                 "() => Array.from(document.querySelectorAll('button,a,li,span,div'))"
@@ -289,14 +330,29 @@ def playwright_sniff(watch_url):
         except Exception:
             labels = []
         try:
+            iframes = page.evaluate(
+                "() => Array.from(document.querySelectorAll('iframe')).map(f => f.src).filter(Boolean)")
+        except Exception:
+            iframes = []
+        try:
+            inner_sample = page.evaluate(
+                "() => document.body ? document.body.innerText.slice(0, 3000) : ''") or ""
+        except Exception:
+            inner_sample = ""
+        try:
             html = page.content()
         except Exception:
             html = ""
+        final_url = page.url
         browser.close()
     return {"media_requests": sorted(set(media)),
             "labels": [str(x).strip()[:200] for x in labels if str(x).strip()],
+            "iframes": iframes,
+            "title": title,
+            "final_url": final_url,
+            "inner_text_sample": inner_sample,
+            "errors": errors[:40],
             "html_len": len(html)}, html
-
 
 def phase_extract(args):
     data = load_json("results_fetch.json", {}) or {}
@@ -437,6 +493,20 @@ def phase_report(args):
                 lines.append("- server-picker / play labels seen in DOM:")
                 for lab in labels:
                     lines.append("  - %s" % lab.replace("\n", " / ")[:160])
+            if entry.get("title") or entry.get("final_url"):
+                lines.append("- page title: %s | final url: %s" % (entry.get("title"), entry.get("final_url")))
+            for u in entry.get("iframes", [])[:12]:
+                lines.append("- iframe: `%s`" % u)
+                add_isolated = u
+            sample = entry.get("inner_text_sample") or ""
+            if sample:
+                lines.append("- visible text sample:")
+                lines.append("  ```")
+                for ln in sample.splitlines()[:25]:
+                    lines.append("  " + ln[:160])
+                lines.append("  ```")
+            for err in entry.get("errors", [])[:10]:
+                lines.append("- page error: `%s`" % err[:240])
             if entry.get("error"):
                 lines.append("- error: `%s`" % entry["error"][:500])
         elif tool == "moonggetter":

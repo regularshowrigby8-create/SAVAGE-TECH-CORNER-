@@ -73,6 +73,13 @@ jobs:
           echo "--- after fetch ---" >> artifacts/live/harness-output.txt
           ls -la artifacts/live >> artifacts/live/harness-output.txt 2>&1
 
+      - name: Probe MoonGetter artifacts on Maven Central
+        continue-on-error: true
+        run: |
+          mkdir -p artifacts/live
+          curl -s https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/ | grep -o 'href="[^"]*"' | sort -u > artifacts/live/maven-artifacts.txt || true
+          cat artifacts/live/maven-artifacts.txt
+
       - name: MoonGetter (real library, JVM harness)
         continue-on-error: true
         working-directory: tools/server-extraction-test/moongetter-harness
