@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="en" style="--acc: #6c5ce7; --acc2: #9f95ef; --accs: rgba(108,92,231,.35);"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Quick check</title>
+<style>:root{--bg:#1a1a3e;--bg2:#222255;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--fg:#e8e8f0;--mute:#a0a0c0;--acc:#6c5ce7;--acc2:#a29bfe;--ok:#4ade80;--accs:rgba(108,92,231,.35)}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);background:radial-gradient(1200px 600px at 50% -10%,var(--bg2),var(--bg) 60%);display:flex;align-items:center;justify-content:center;padding:24px 16px}
+#m{color:var(--mute);font-size:14px}
+#c{display:none;width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45);text-align:center;animation:in .35s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin:0 0 16px}
+.brand img{max-height:40px;max-width:200px;display:none}.brand .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2))}.brand .ic svg{width:16px;height:16px;fill:#fff}
+.brand #h{font-size:24px;font-weight:800;letter-spacing:-.01em;color:var(--fg)}
+h1{font-size:22px;line-height:1.25;margin:0 0 8px;font-weight:700}
+p{margin:0 0 18px;color:var(--mute);font-size:15px}
+#t{min-height:22px;margin:0 0 14px;color:var(--mute);font-size:14px}
+#bar{display:none;height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:0 0 16px}.pow #bar{display:block}#fill{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .3s}
+button{width:100%;height:50px;border:0;border-radius:12px;font:600 16px/1 inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer;box-shadow:0 10px 24px var(--accs);transition:transform .08s,filter .15s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.985)}button:disabled{filter:saturate(.3) brightness(.75);cursor:default;box-shadow:none}
+#rl{display:none;margin-top:10px;height:44px;background:transparent;border:1px solid var(--line);color:var(--mute);box-shadow:none}#rl:hover{color:#fff;filter:none}
+.ft{margin:16px 0 0;font-size:12px;color:var(--mute);opacity:.8}
+.chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}.chips span{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.04)}
+.chips svg{width:12px;height:12px;vertical-align:-1px;margin-right:4px;fill:var(--ok)}
+details{margin:14px 0 0;text-align:left}summary{cursor:pointer;list-style:none;text-align:center;font-size:13px;color:var(--acc2)}summary::-webkit-details-marker{display:none}
+details p{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--mute);background:rgba(255,255,255,.05);border-radius:10px;padding:10px 12px}
+.ok .brand .ic{background:linear-gradient(135deg,#22c55e,#16a34a)}.ok #t{color:var(--ok);font-weight:600}
+@media(min-width:1100px){#c{max-width:500px;padding:36px 34px 26px}h1{font-size:26px}p{font-size:16px}button{height:54px;font-size:17px}}</style>
+<script>(function(){
+  var eh = {"flixember.st":1,"flixfun.st":1,"flixmuffin.st":1,"flixwaffle.st":1,"streambambam.cyou":1,"streambambino.cyou":1,"streambanana.cyou":1,"streambingo.cyou":1,"streambingobop.cyou":1,"streambiscuit.cyou":1,"streambloop.cyou":1,"streambobo.cyou":1,"streambonbon.cyou":1,"streambongozo.cyou":1,"streamboop.cyou":1,"streamboppo.cyou":1,"streambubbles.cyou":1,"streambubu.cyou":1,"streamburrito.cyou":1,"streamcheeky.cyou":1,"streamchubby.cyou":1,"streamchurro.cyou":1,"streamcoconut.cyou":1,"streamdingdong.cyou":1,"streamdizzy.cyou":1,"streamdoodle.cyou":1,"streamducky.cyou":1,"streamdude.cyou":1,"streamdumpling.cyou":1,"streamgiggle.cyou":1,"streamgizmo.cyou":1,"streamgoblin.cyou":1,"streamgoofy.cyou":1,"streamjuju.cyou":1,"streamketchup.cyou":1,"streamkiki.cyou":1,"streammuffin.cyou":1,"streammunch.cyou":1,"streammuppet.cyou":1,"streamnibbles.cyou":1,"streamnono.cyou":1,"streamnoodle.cyou":1,"streamnugget.cyou":1,"streampickle.cyou":1,"streampipo.cyou":1,"streampompom.cyou":1,"streampudding.cyou":1,"streampuff.cyou":1,"streampunky.cyou":1,"streamsnappy.cyou":1,"streamsquid.cyou":1,"streamtater.cyou":1,"streamtonton.cyou":1,"streamtutu.cyou":1,"streamwaffle.cyou":1,"streamwawa.cyou":1,"streamwiggle.cyou":1,"streamwobble.cyou":1,"streamyoyo.cyou":1,"streamzippy.cyou":1,"streamzuzu.cyou":1};
+  var lh = {};
+  var la = 1;
+  var THEMES = {"123movie.sx":["#05AB4A","/assets/brands/123movies/logo.png","123Movies"],"actvid.sx":["#ee4200","/assets/brands/actvid/logo.png","Actvid"],"afdah.cx":["#1985df","/assets/brands/afdah/logo.png","Afdah"],"andyday.sx":["#FFE400","/assets/brands/andyday/logo.png","Andyday"],"arc018.cx":["#FFE400","/assets/brands/arc018/logo.png","Arc018"],"bflix.vg":["#8ec641","/assets/brands/bflix/logo.png","Bflix"],"cineb.sx":["#8ec641","/assets/brands/cineb/logo.png","Cineb"],"cineby.vg":["#dc2626","/assets/brands/cineby/logo.png","Cineby"],"cinego.gd":["#0feffd","/assets/brands/cinego/logo.png","Cinego"],"dopebox.sx":["#FDAA0D","/assets/brands/dopebox/logo.png","DopeBox"],"ev01.ws":["#d41f1c","/assets/brands/ev01/logo.png","Ev01"],"f2movies.sx":["#e4ff00","/assets/brands/f2movies/logo.png","F2movies"],"fbox.gd":["#fcc409","/assets/brands/fbox/logo.png","Fbox"],"flixarena.cyou":["#d87b59","/assets/brands/flixarena/logo.png","FlixArena"],"flixbeam.cyou":["#40dd76","/assets/brands/flixbeam/logo.png","FlixBeam"],"flixblast.cyou":["#9083e1","/assets/brands/flixblast/logo.png","FlixBlast"],"flixbox.cyou":["#e3d462","/assets/brands/flixbox/logo.png","FlixBox"],"flixbuzz.cyou":["#62e3ad","/assets/brands/flixbuzz/logo.png","FlixBuzz"],"flixcentral.cyou":["#7c89e8","/assets/brands/flixcentral/logo.png","FlixCentral"],"flixcinema.cyou":["#7cbfe8","/assets/brands/flixcinema/logo.png","FlixCinema"],"flixcity.st":["#40ddaa","/assets/brands/flixcity-st/logo.png","FlixCity"],"flixclub.cyou":["#62e369","/assets/brands/flixclub/logo.png","FlixClub"],"flixdash.cyou":["#e051ae","/assets/brands/flixdash/logo.png","FlixDash"],"flixdrop.cyou":["#51c3e0","/assets/brands/flixdrop/logo.png","FlixDrop"],"flixecho.cyou":["#ddb440","/assets/brands/flixecho/logo.png","FlixEcho"],"flixfever.cyou":["#37e6c1","/assets/brands/flixfever/logo.png","FlixFever"],"flixflash.cyou":["#dc6a9f","/assets/brands/flixflash/logo.png","FlixFlash"],"flixflick.cyou":["#62dce3","/assets/brands/flixflick/logo.png","FlixFlick"],"flixflip.cyou":["#5bead9","/assets/brands/flixflip/logo.png","FlixFlip"],"flixflow.cyou":["#aed859","/assets/brands/flixflow/logo.png","FlixFlow"],"flixframe.cyou":["#49e8e1","/assets/brands/flixframe/logo.png","FlixFrame"],"flixfusion.cyou":["#dc7d6a","/assets/brands/flixfusion/logo.png","FlixFusion"],"flixgalaxy.cyou":["#51c1e0","/assets/brands/flixgalaxy/logo.png","FlixGalaxy"],"flixglow.cyou":["#d4498e","/assets/brands/flixglow/logo.png","FlixGlow"],"flixhaven.cyou":["#76b8ee","/assets/brands/flixhaven/logo.png","FlixHaven"],"flixhq.gd":["#79c142","/assets/brands/flixhq/logo.png","FlixHQ"],"flixhub.cyou":["#a772de","/assets/brands/flixhub/logo.png","FlixHub"],"flixjoy.cyou":["#e051ce","/assets/brands/flixjoy/logo.png","FlixJoy"],"flixjump.cyou":["#b193e5","/assets/brands/flixjump/logo.png","FlixJump"],"flixland.cyou":["#d38eeb","/assets/brands/flixland/logo.png","FlixLand"],"flixloop.cyou":["#76b2ee","/assets/brands/flixloop/logo.png","FlixLoop"],"flixlounge.cyou":["#d89959","/assets/brands/flixlounge/logo.png","FlixLounge"],"flixmagic.cyou":["#b293e5","/assets/brands/flixmagic/logo.png","FlixMagic"],"flixmania.cyou":["#ea905b","/assets/brands/flixmania/logo.png","FlixMania"],"flixmax.cyou":["#6ad859","/assets/brands/flixmax/logo.png","FlixMax"],"flixmotion.cyou":["#dc6a88","/assets/brands/flixmotion/logo.png","FlixMotion"],"flixmovie.cc":["#64a2eb","/assets/brands/flixmovie-cc/logo.png","FlixMovie"],"flixmovie.st":["#64a2eb","/assets/brands/flixmovie-st/logo.png","FlixMovie"],"flixnest.cyou":["#e637c7","/assets/brands/flixnest/logo.png","FlixNest"],"flixnova.cyou":["#37e63d","/assets/brands/flixnova/logo.png","FlixNova"],"flixnow.cyou":["#ba83e1","/assets/brands/flixnow/logo.png","FlixNow"],"flixorbit.cyou":["#87e362","/assets/brands/flixorbit/logo.png","FlixOrbit"],"flixparadise.cyou":["#88a8f0","/assets/brands/flixparadise/logo.png","FlixParadise"],"flixpeak.cyou":["#62e3da","/assets/brands/flixpeak/logo.png","FlixPeak"],"flixpixel.cyou":["#cc40dd","/assets/brands/flixpixel/logo.png","FlixPixel"],"flixplanet.cyou":["#6adc9b","/assets/brands/flixplanet/logo.png","FlixPlanet"],"flixplay.cyou":["#b7e051","/assets/brands/flixplay/logo.png","FlixPlay"],"flixplus.st":["#716ded","/assets/brands/flixplus-st/logo.png","FlixPlus"],"flixpop.cyou":["#cde637","/assets/brands/flixpop/logo.png","FlixPop"],"flixpoppy.st":["#e63837","/assets/brands/flixpoppy/logo.png","FlixPoppy"],"flixprime.cyou":["#dc6ac2","/assets/brands/flixprime/logo.png","FlixPrime"],"flixpulse.cyou":["#ddc840","/assets/brands/flixpulse/logo.png","FlixPulse"],"flixquest.cyou":["#6476eb","/assets/brands/flixquest/logo.png","FlixQuest"],"flixreel.cyou":["#e08e51","/assets/brands/flixreel/logo.png","FlixReel"],"flixrocket.cyou":["#a9e051","/assets/brands/flixrocket/logo.png","FlixRocket"],"flixrush.cyou":["#d45249","/assets/brands/flixrush/logo.png","FlixRush"],"flixscene.cyou":["#c8d859","/assets/brands/flixscene/logo.png","FlixScene"],"flixscreen.cyou":["#8be849","/assets/brands/flixscreen/logo.png","FlixScreen"],"flixseries.cyou":["#ea5baa","/assets/brands/flixseries/logo.png","FlixSeries"],"flixshow.cyou":["#dc6ad8","/assets/brands/flixshow/logo.png","FlixShow"],"flixsnap.cyou":["#6485eb","/assets/brands/flixsnap/logo.png","FlixSnap"],"flixspark.cyou":["#5fe637","/assets/brands/flixspark/logo.png","FlixSpark"],"flixspot.cyou":["#5beaa3","/assets/brands/flixspot/logo.png","FlixSpot"],"flixstar.cyou":["#796be4","/assets/brands/flixstar/logo.png","FlixStar"],"flixstorm.cyou":["#dc6a94","/assets/brands/flixstorm/logo.png","FlixStorm"],"flixstream.cyou":["#9e83e1","/assets/brands/flixstream/logo.png","FlixStream"],"flixtaffy.st":["#e05251","/assets/brands/flixtaffy-st/logo.png","FlixTaffy"],"flixtorz.sx":["#FCDE18","/assets/brands/flixtor/logo.png","Flixtor"],"flixtune.cyou":["#8ce637","/assets/brands/flixtune/logo.png","FlixTune"],"flixvault.cyou":["#de4865","/assets/brands/flixvault/logo.png","FlixVault"],"flixverse.cyou":["#e0b751","/assets/brands/flixverse/logo.png","FlixVerse"],"flixvibe.cyou":["#49e864","/assets/brands/flixvibe/logo.png","FlixVibe"],"flixview.cyou":["#d8d859","/assets/brands/flixview/logo.png","FlixView"],"flixvision.st":["#e3ad62","/assets/brands/flixvision-st/logo.png","FlixVision"],"flixwatch.cyou":["#e63837","/assets/brands/flixwatch/logo.png","FlixWatch"],"flixwave.cyou":["#cd88f0","/assets/brands/flixwave/logo.png","FlixWave"],"flixworld.cyou":["#d976ee","/assets/brands/flixworld/logo.png","FlixWorld"],"flixzone.cyou":["#e05161","/assets/brands/flixzone/logo.png","FlixZone"],"flixzoom.cyou":["#77dc6a","/assets/brands/flixzoom/logo.png","FlixZoom"],"fmovie.sx":["#12D2E4","/assets/brands/fmovies/logo.png","Fmovies"],"gomovies.gd":["#33BEEF","/assets/brands/gomovies/logo.png","GoMovies"],"hdobox.cx":["#E55325","/assets/brands/hdobox/logo.webp","HDOBox"],"hdtoday.sx":["#FFB305","/assets/brands/hdtoday/logo.png","HDToday"],"himovies.vg":["#ffe400","/assets/brands/himovies/logo.png","Himovies"],"hurawatch.gd":["#68A838","/assets/brands/hurawatch/logo.png","HuraWatch"],"lekuluent.to":["#FFD700","/assets/brands/lekuluent/logo.png","Lekuluent"],"levidia.cx":["#7DD957","/assets/brands/levidia/logo.png","Levidia"],"lookmovie.sx":["#F6B304","/assets/brands/lookmovie/logo.webp","LookMovie"],"losmovies.vg":["#F24920","/assets/brands/losmovies/logo.png","LosMovies"],"m4ufree.gd":["#3dd7fc","/assets/brands/m4ufree/logo.png","M4uFree"],"movies2watch.gs":["#d41f1c","/assets/brands/movies2watch/logo.png","Movies2Watch"],"moviesjoy.sx":["#9B92FF","/assets/brands/moviesjoy/logo.png","Moviesjoy"],"moviesubtitles.click":["#3c7fc7","/assets/uploads/logo.png","MadFlix"],"myflixer.vg":["#3c7fc7","/assets/brands/myflixer/logo.png","Myflixer"],"nunflix.cx":["#3c7fc7","/assets/brands/nunflix/logo.png","Nunflix"],"nyafilmer.gd":["#8BCA31","/assets/brands/nyafilmer/logo.png","NyaFilmer"],"onionplay.sx":["#F6C603","/assets/brands/onionplay/logo.png","OnionPlay"],"primewire.gy":["#2A7EFF","/assets/brands/primewire/logo.png","PrimeWire"],"putlockerz.gd":["#8ec641","/assets/brands/putlocker/logo.png","Putlocker"],"qmovies.sx":["#3BB7F0","/assets/brands/qmovies/logo.png","Qmovies"],"sflix.gd":["#01ACC1","/assets/brands/sflix/logo.png","Sflix"],"soap2days.sx":["#13C7BA","/assets/brands/soap2day/logo.png","Soap2day"],"solarmovies.gd":["#EA8420","/assets/brands/solarmovies/logo.png","SolarMovies"],"swatchseries.cx":["#01A2EC","/assets/brands/swatchseries/logo.png","SwatchSeries"],"theflixer.sx":["#4B3E8C","/assets/brands/theflixer/logo.png","TheFlixer"],"tinyzone.sx":["#d41f1c","/assets/brands/tinyzone/logo.png","TinyZone"],"vumoo.gd":["#C92C00","/assets/brands/vumoo/logo.png","Vumoo"],"watch32.gd":["#559AFF","/assets/brands/watch32/logo.png","Watch32"],"watchseries.gd":["#F3142B","/assets/brands/watchseries/logo.png","WatchSeries"],"yesmovies.gd":["#C91C54","/assets/brands/yesmovies/logo.png","YesMovies"],"zoechip.gd":["#1baf69","/assets/brands/zoechip/logo.png","Zoechip"]};
+  function mix(hex, w){ var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex); if (!m) return "#a29bfe"; var o = "#"; for (var i = 1; i <= 3; i++) { var v = Math.round(parseInt(m[i], 16) * (1 - w) + 255 * w); o += ("0" + v.toString(16)).slice(-2); } return o; }
+  function theme(host){ try { var T = THEMES[host], acc = T ? T[0] : "#6c5ce7", name = T ? T[2] : host.split(".")[0].replace(/^./, function(c){ return c.toUpperCase(); });
+      var r = document.documentElement.style; r.setProperty("--acc", acc); r.setProperty("--acc2", mix(acc, .35));
+      var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(acc); if (m) r.setProperty("--accs", "rgba(" + parseInt(m[1],16) + "," + parseInt(m[2],16) + "," + parseInt(m[3],16) + ",.35)");
+      if (T) { r.setProperty("--bg", "#0f1116"); r.setProperty("--bg2", "#1b1f2a"); }
+      document.getElementById("h").textContent = name; var b = document.getElementById("b"); if (b) b.textContent = "Continue to " + name;
+      if (T && T[1]) { var im = document.getElementById("lg"); im.onload = function(){ im.style.display = "block"; document.getElementById("bi").style.display = "none"; document.getElementById("h").style.display = "none"; }; im.src = T[1]; }
+    } catch (e) {} }
+  var ea = 1;
+  function ck(){ document.cookie = "hv=1; path=/; max-age=86400; SameSite=Lax; Secure"; document.cookie = "hv2=1; path=/; max-age=86400; SameSite=Lax; Secure"; return document.cookie.indexOf("hv2=1") >= 0; }
+  var EP = location.pathname + "?__hvtok=1";
+  function go(){ try { if (/[?&]hv=/.test(location.search)) { var q = location.search.replace(/([?&])hv=[^&]*(&|$)/, function(m, a, b){ return b ? a : ""; }); location.replace(location.pathname + (q === "?" ? "" : q) + location.hash); return; } } catch (e) {} location.reload(); }
+  function pass(){ ck();
+    if (document.cookie.indexOf("hv2=1") >= 0) { location.reload(); }
+    else { var m = document.getElementById("m"); if (m) m.textContent = "Please enable cookies to continue."; } }
+  function px(q){ try { fetch("/__hv/b?" + q, {method:"GET", keepalive:true, credentials:"omit", cache:"no-store"}).catch(function(){}); } catch(e){} }
+  try {
+    var host = location.hostname.replace(/^www\./, "");
+    var AUTO = true;   /* 2026-11-21 auto-continue on every dummy (s1 test: card loss 11 % → 2 %) */
+    var gl = "";
+    try { var c = document.createElement("canvas"); var g = c.getContext("webgl") || c.getContext("experimental-webgl");
+          var d = g && g.getExtension("WEBGL_debug_renderer_info"); gl = d ? String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)) : "masked"; } catch (e) { gl = "none"; }
+    /* 2026-11-22 (owner go): VPN / datacenter addresses (class dc, harder puzzle) lost 14 % of real people at the Continue click.
+       They now continue by themselves too, unless the browser draws with a software renderer (screenless Chrome) — those still click. */
+    var soft = /swiftshader|llvmpipe|^ANGLE \(Google,/i.test(gl);
+    var f = { sw: screen.width, sh: screen.height, iw: innerWidth, ih: innerHeight, hc: navigator.hardwareConcurrency || 0,
+              dm: navigator.deviceMemory || 0, lg: (navigator.languages || []).length, pl: navigator.plugins ? navigator.plugins.length : 0,
+              mt: navigator.maxTouchPoints || 0, wd: navigator.webdriver ? 1 : 0, ch: window.chrome ? 1 : 0 };
+    var rf = 0; try { var rr = (document.referrer || "").split("#")[0].replace(/\?.*$/, ""), me = location.href.split("#")[0].replace(/\?.*$/, "");
+      rf = !rr ? 0 : (rr === me ? 1 : (rr.indexOf(location.protocol + "//" + location.host + "/") === 0 ? 2 : 3)); } catch (e) { rf = 9; }
+    var rk = 0;
+    if (f.sw === 1920 && f.sh === 1080 && f.iw === 1280 && f.ih === 720 && f.hc === 8 && f.dm === 8 && f.lg === 1 && f.pl === 5 && f.mt === 0 && /NVIDIA.*RTX/i.test(gl)) rk = 1;
+    else if (f.sw === 1280 && f.sh === 1200 && f.iw === 1280 && f.ih === 1200) rk = 2;
+    else if (f.dm > 8) rk = 3;
+    else if (f.sw === 1440 && f.sh === 900 && f.iw === 1280 && f.ih === 800 && f.hc === 2 && f.dm === 8 && f.lg === 1 && f.pl === 0 && f.mt === 0 && gl === "masked") rk = 4;
+    var q1 = (rk === 1 || rk === 2 || rk === 4) ? 1 : 0;
+    var fp = "f=" + q1 + "&r=" + rk + "&rf=" + rf + "&sw=" + f.sw + "&sh=" + f.sh + "&iw=" + f.iw + "&ih=" + f.ih + "&hc=" + f.hc + "&dm=" + f.dm + "&lg=" + f.lg + "&pl=" + f.pl + "&mt=" + f.mt + "&wd=" + f.wd + "&ch=" + f.ch + "&gl=" + encodeURIComponent(gl.slice(0, 40)) + "&u=" + encodeURIComponent(location.pathname.slice(0, 60));
+    var T0 = Date.now(); px((q1 ? "k=g3&o=challenged&" : "k=g2&") + fp);
+    document.addEventListener("DOMContentLoaded", function(){
+      document.getElementById("m").style.display = "none"; var box = document.getElementById("c"); box.style.display = "block";
+      theme(host);
+      var btn = document.getElementById("b"), txt = document.getElementById("t"), fill = document.getElementById("fill");
+      var rl = document.getElementById("rl"); var rlTimer = 0;
+      rl.onclick = function(){ px("k=g4&o=reload&n=" + tries + "&c=" + cls); location.reload(); };
+      function failed(){ try { btn.textContent = "Try again"; rl.style.display = "block"; } catch (e3) {}
+        if (tries >= 3 && !rlTimer) { txt.textContent = "Still not working — reloading the page…";
+          rlTimer = setTimeout(function(){ px("k=g4&o=autoreload&n=" + tries + "&c=" + cls); location.reload(); }, 3000); } }
+      var sv = 0, nn = 0, seed = "", bits = 0, cls = "", hard = q1, T1 = Date.now(), TS = 0, cp = !!(window.crypto && crypto.subtle && window.TextEncoder);
+      function sp(){ box.className = "pow"; txt.textContent = "Checking your browser…"; }
+      function ready(why){ btn.disabled = false; txt.textContent = hard ? "All set — click Continue." : "You’re good to go."; fill.style.width = "100%"; }
+      var as1 = false, retried = 0;
+      function gs(then){ fetch(EP + "&s=1&r=" + (q1 ? rk : 0) + "&z=" + Math.random().toString(36).slice(2), {method: "GET", credentials: "same-origin", cache: "no-store"})
+        .then(function(r){ return r.json(); })
+        .then(function(j){ seed = String(j.seed || ""); bits = +j.bits || 0; cls = String(j.c || ""); TS = Date.now(); if (bits > 14) hard = true; then(true); })
+        .catch(function(){ then(false); }); }
+      if (q1) { ready("q1-click-first"); }
+      else {
+        ck();
+        gs(function(ok){ if (hard) sp(); if (ok && cp && seed && bits > 0) solve(); else ready(ok ? "nopow" : "noseed"); });
+        setTimeout(function(){ if (btn.disabled && !hard) ready("timeout"); }, 8000);
+        setTimeout(function(){ if (btn.disabled) ready("timeout2"); }, 25000);
+      }
+      function solve(){
+        var enc = new TextEncoder(), n = 0, target = Math.pow(2, 32 - bits), expect = Math.pow(2, bits);
+        (function loop(){ var batch = 0; (function step(){
+          if (batch++ >= 1500) { if (hard) fill.style.width = Math.min(96, Math.round(100 * n / expect)) + "%"; setTimeout(loop, 0); return; }
+          n++; crypto.subtle.digest("SHA-256", enc.encode(seed + ":" + n)).then(function(h){ var v = new Uint8Array(h);
+            if ((((v[0] << 24) | (v[1] << 16) | (v[2] << 8) | v[3]) >>> 0) < target) { sv = 1; nn = n;
+              px((q1 ? "k=g3&o=sv&r=" + rk : "k=g4&o=sv") + "&b=" + bits + "&c=" + cls + "&ms=" + (Date.now() - T1) + "&n=" + n);
+              if (as1) submit(); else if (AUTO && !q1 && ((!hard && cls === "res") || (cls === "dc" && !soft)) && ck()) { px("k=g4&o=auto&c=" + cls + "&ms=" + (Date.now() - T0)); submit(); } else ready("sv"); }
+            else step(); }, function(){ ready("err"); });
+        })(); })();
+      }
+      var tries = 0;
+      btn.onclick = function(){ if (btn.disabled) return; btn.disabled = true; txt.textContent = "Verifying…";
+        if (!ck()) { txt.textContent = "Please enable cookies to continue."; btn.disabled = false; return; }
+        if (q1) { document.cookie = "hvp=" + nn + "; path=/; max-age=86400; SameSite=Lax; Secure"; px("k=g3&o=clicked&r=" + rk + "&ms=" + (Date.now() - T0) + "&n=" + nn + "&s=" + sv); }
+        else px("k=g4&o=clicked&r=0&rf=" + rf + "&ms=" + (Date.now() - T0) + "&s=" + sv + "&c=" + cls);
+        if (q1 && !sv && !seed) { sp(); T1 = Date.now(); as1 = true;
+          gs(function(ok){ if (ok && cp && seed && bits > 0) solve(); else submit(); }); return; }
+        /* 2026-11-02: a seed pre-solved at load is refused once it is older than the server window; if this card has been
+           open for more than 8 minutes, fetch a fresh seed and re-solve (well under a second for ordinary visitors). */
+        if (sv && seed && TS && (Date.now() - TS) > 480000) { sv = 0; seed = ""; nn = 0; sp(); T1 = Date.now(); as1 = true; px("k=g4&o=reseed&c=" + cls + "&age=" + Math.round((Date.now() - TS) / 1000));
+          gs(function(ok){ if (ok && cp && seed && bits > 0) solve(); else submit(); }); return; }
+        submit(); };
+      function submit(){ btn.disabled = true; txt.textContent = "Verifying…";
+        var q = sv ? "seed=" + encodeURIComponent(seed) + "&n=" + nn : "nc=1";
+        fetch(EP + "&" + q + "&r=" + (q1 ? rk : 0) + "&z=" + Math.random().toString(36).slice(2), {method: "GET", credentials: "same-origin", cache: "no-store"})
+          .then(function(r){ return r.ok ? r.text() : Promise.reject(r.status); })
+          .then(function(t){ if (!/^[0-9a-f]{32}/.test(t)) throw "bad"; px("k=g4&o=tok&ok=1&c=" + cls + "&s=" + sv); try { box.className += " ok"; txt.textContent = "Verified ✓ Opening…"; } catch (e1) {} setTimeout(go, 350); })
+          .catch(function(e){ tries++; px("k=g4&o=tok&ok=0&c=" + cls + "&s=" + sv + "&e=" + encodeURIComponent(String(e).slice(0, 20)) + "&n=" + tries);
+            if (String(e) === "403" && retried < 1) { retried++; hard = true; sv = 0; seed = ""; sp(); txt.textContent = "Almost there — one moment…"; as1 = true;
+              gs(function(ok){ if (ok && cp && seed && bits > 0) solve(); else { txt.textContent = "That didn’t work — please click again."; btn.disabled = false; failed(); } }); return; }
+            txt.textContent = tries < 3 ? "That didn’t work — please click again." : "Still not working — reloading the page…";
+            btn.disabled = tries >= 3 && sv; failed(); }); }
+    });
+  } catch (e) {
+    document.addEventListener("DOMContentLoaded", function(){ try { document.getElementById("m").style.display = "none"; document.getElementById("c").style.display = "block";
+      var b2 = document.getElementById("b"); b2.disabled = false; document.getElementById("t").textContent = "You’re good to go.";
+      b2.onclick = function(){ ck(); fetch(location.pathname + "?__hvtok=1&nc=1&r=" + Math.random(), {credentials: "same-origin", cache: "no-store"}).then(function(r){ return r.text(); }).then(function(t){ if (/^[0-9a-f]{32}/.test(t)) location.reload(); else { var r2 = document.getElementById("rl"); if (r2) { r2.style.display = "block"; r2.onclick = function(){ location.reload(); }; } } }).catch(function(){}); }; } catch (e2) {} }); }
+})();</script></head><body>
+<p id="m" style="display: none;">Loading…</p>
+<div id="c" class="pow" style="display: block;">
+  <div class="brand"><img id="lg" alt=""><span class="ic" id="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span><span id="h">Bingebox24</span></div>
+  <h1>Just a quick check</h1>
+  <p>We make sure you’re a real person, not a bot. One click and you’re in — nothing to install, nothing to sign up for.</p>
+  <div class="chips"><span><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path></svg>No sign-up</span><span><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path></svg>Takes a second</span><span><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path></svg>Remembered for a day</span></div>
+  <div id="bar"><div id="fill" style="width: 100%;"></div></div>
+  <div id="t">All set — click Continue.</div>
+  <button id="b">Continue to Bingebox24</button>
+  <button id="rl" type="button">Reload page</button>
+  <details><summary>Why am I seeing this?</summary><p>Automated bots were opening thousands of pages a minute, which slows the site down for real viewers. This short step keeps them out. It only sets a small cookie that remembers you passed — no personal data is collected.</p></details>
+  <div class="ft">Cookies and JavaScript need to be enabled.</div>
+</div>
+<noscript><p style="color:#9aa3b2">Please enable JavaScript to watch.</p></noscript>
+</body></html>

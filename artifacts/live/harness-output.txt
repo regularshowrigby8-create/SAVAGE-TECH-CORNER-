@@ -1,0 +1,60 @@
+/home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-
+-rw-r--r-- 1 runner runner 18912 Dec 22 02:23 tools/server-extraction-test/live_bingebox.py
+home: https://bingebox24.org/ 200 71086 bytes
+watch candidates: [('https://bingebox24.org/watch/movie-the-odyssey-18ts23wq', 65), ('https://bingebox24.org/watch/movie-project-hail-mary-1w8okccl', 65), ('https://bingebox24.org/watch/movie-dune-part-three-2ysl99rc', 65), ('https://bingebox24.org/watch/movie-avengers-doomsday-3gky6voq', 65), ('https://bingebox24.org/watch/tv-tulsa-king-hiwgqvn4', 45)]
+watch: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq 200 26232 bytes
+fetch done: embeds=0 direct_servers=0
+--- after fetch ---
+total 120
+drwxr-xr-x 2 runner runner  4096 Dec 22 02:24 .
+drwxr-xr-x 8 runner runner  4096 Dec 22 02:23 ..
+-rw-r--r-- 1 runner runner     0 Dec 22 02:24 embeds.txt
+-rw-r--r-- 1 runner runner   689 Dec 22 02:24 harness-output.txt
+-rw-r--r-- 1 runner runner 71208 Dec 22 02:24 home.html
+-rw-r--r-- 1 runner runner  1939 Dec 22 02:23 moonggetter-gradle.log
+-rw-r--r-- 1 runner runner  1287 Dec 22 02:24 results_fetch.json
+-rw-r--r-- 1 runner runner 26310 Dec 22 02:24 watch.html
+yt-dlp https://bingebox24.org/watch/movie-the-odyssey-18ts23wq rc= 1 urls= 0
+playwright media requests: 0 labels: 0
+post-JS new embeds: 0
+extract done: 0 servers via []
+# BingeBox24 live extraction report
+
+- Watch page: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq
+- Embed URLs discovered: 0 {}
+- **Servers extracted: 0**
+
+## Servers
+
+No direct media URLs extracted by any method on this run (see per-method detail below).
+
+## Embeds discovered
+
+
+## Per-method detail
+
+### nova_postjs
+
+- direct: []
+- stage2: []
+- tier13: []
+- embeds: []
+
+### playwright
+
+- media requests captured: 0
+
+### moonggetter
+
+_Not run / no results file._
+
+### streamvid
+
+
+### yt_dlp
+
+- `https://bingebox24.org/watch/movie-the-odyssey-18ts23wq` rc=1 urls=[]
+  ```
+  ERROR: Unsupported URL: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq
+  ```
+

@@ -1,0 +1,28 @@
+{
+  "watch_url": "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq",
+  "all_embeds": [],
+  "servers": {},
+  "detail": {
+    "streamvid": [],
+    "yt_dlp": [
+      {
+        "target": "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "ERROR: Unsupported URL: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq\n"
+      }
+    ],
+    "playwright": {
+      "media_requests": [],
+      "labels": [],
+      "html_len": 26384
+    },
+    "nova_postjs": {
+      "direct": [],
+      "embeds": [],
+      "stage2": [],
+      "tier13": []
+    },
+    "moonggetter": null
+  }
+}
