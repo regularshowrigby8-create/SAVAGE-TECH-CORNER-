@@ -185,6 +185,25 @@ object WebsiteRules {
 
     fun isM3uText(text: String): Boolean = text.trim().startsWith("#EXTM3U", ignoreCase = true)
 
+    /**
+     * Dedupe identity for embed/player URLs. Player iframes frequently carry
+     * rotating cache-buster/token query params (project_r_ts, ts, token…)
+     * for the SAME embed — identity is host + path plus meaningful params.
+     */
+    fun embedKey(rawUrl: String): String {
+        val u = runCatching { URL(rawUrl.trim()) }.getOrNull() ?: return rawUrl
+        val volatile = setOf(
+            "project_r_ts", "ts", "_ts", "timestamp", "_t", "r", "rand", "_rand",
+            "random", "token", "_token", "sig", "signature", "expires", "exp", "_"
+        )
+        val kept = u.query.orEmpty().split("&").filter { part ->
+            val k = part.substringBefore("=").trim().lowercase()
+            k.isNotEmpty() && k !in volatile
+        }.sorted()
+        val q = if (kept.isEmpty()) "" else kept.joinToString("&", "?")
+        return "${u.protocol.lowercase()}://${u.host.lowercase()}${u.path.orEmpty()}$q"
+    }
+
     fun m3uPlaylistInfo(text: String, base: String): PlaylistInfo {
         val variants = LinkedHashSet<String>()
         var pendingVariant = false

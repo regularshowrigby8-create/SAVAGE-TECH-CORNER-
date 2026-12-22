@@ -876,7 +876,7 @@ class NovaViewModel : ViewModel() {
         viewModelScope.launch {
             val target = WebsiteFinder.normaliseInput(draft)
             val results = withTimeoutOrNull(90_000L) {
-                runCatching { app.websiteFinder.resolveMedia(target) }.getOrDefault(emptyList())
+                runCatching { app.websiteFinder.resolveMedia(target, collectAll = true) }.getOrDefault(emptyList())
             }.orEmpty()
             _state.update {
                 it.copy(

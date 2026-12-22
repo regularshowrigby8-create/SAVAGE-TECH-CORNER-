@@ -52,7 +52,13 @@ class NovaApplication : Application(), ImageLoaderFactory {
         // for JS-player sites (see WebEmbedSniffer). Static stages run first.
         WebsiteFinder(
             http,
-            webSniff = { url -> WebEmbedSniffer.sniff(applicationContext, url) },
+            webSniff = { url, collectAll ->
+                WebEmbedSniffer.sniff(
+                    applicationContext, url,
+                    timeoutMs = if (collectAll) 20_000L else WebEmbedSniffer.DEFAULT_TIMEOUT_MS,
+                    stopOnFirstMedia = !collectAll
+                )
+            },
             bundle = extractorBundle
         )
     }

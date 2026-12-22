@@ -44,11 +44,18 @@ data class ResolvedMedia(val url: String, val referer: String)
  *  5. last resort: render the page in a hidden WebView and sniff its media
  *     requests — the only stage that works on JS-player sites. Injected via
  *     [webSniff]; null disables it.
+ *
+ * The search flow ([findStreams]) uses the fast path: first hit wins. The
+ * paste-a-link flow passes `collectAll = true` to [resolveMedia]: the
+ * sniffer runs FIRST to surface embeds on JS/API-driven sites, every stage
+ * then runs on every reachable page, and embeds the static stages could not
+ * crack get individual WebView visits — so a pasted watch link lists each
+ * server on the page as its own result, whatever the site's layout.
  */
 class WebsiteFinder(
     private val http: HttpClient,
     extractors: HosterExtractors? = null,
-    private val webSniff: (suspend (String) -> List<String>)? = null,
+    private val webSniff: (suspend (String, Boolean) -> SniffResult)? = null,
     bundle: RemoteExtractorBundle? = null,
     providers: ProviderExtractors? = null
 ) {
@@ -177,59 +184,101 @@ class WebsiteFinder(
      * stage on every reachable page comes up empty does the injected WebView
      * sniffer get its turn.
      */
-    suspend fun resolveMedia(pageUrl: String): List<ResolvedMedia> {
+    suspend fun resolveMedia(pageUrl: String, collectAll: Boolean = false): List<ResolvedMedia> {
         val out = LinkedHashMap<String, ResolvedMedia>()
         fun add(url: String, referer: String) {
             if (url !in out && WebsiteRules.guardUrl(url) != null) out[url] = ResolvedMedia(url, referer)
         }
+        val maxPages = if (collectAll) MAX_PAGES_ALL else MAX_PAGES
+        val embedsPerPage = if (collectAll) EMBEDS_PER_PAGE_ALL else 3
+        val maxDirect = if (collectAll) MAX_DIRECT_ALL else MAX_DIRECT
         val queue = ArrayDeque<Pair<String, Int>>()
-        queue.addLast(pageUrl to 0)
         val visited = HashSet<String>()
+        val seenKeys = HashSet<String>()
+        val allEmbeds = LinkedHashSet<String>()
+        val productive = HashSet<String>()
+        fun enqueue(u: String, depth: Int) {
+            if (seenKeys.add(WebsiteRules.embedKey(u))) {
+                queue.addLast(u to depth)
+                if (depth > 0) allEmbeds += u
+            }
+        }
+        enqueue(pageUrl, 0)
+        // Collect-all (paste-a-link): sniff the watch page FIRST. On modern
+        // SPA sites the server list lives behind JS/API calls; the sniffer's
+        // fetch/XHR hooks, DOM scan and generic server clicks surface embeds
+        // no static HTML scan can see, and those join the BFS queue below.
+        if (collectAll && webSniff != null) {
+            val beforeSniff = out.size
+            runCatching { webSniff(pageUrl, true) }.getOrNull()?.let { sniffed ->
+                sniffed.media.forEach { add(it, pageUrl) }
+                sniffed.embeds.forEach { enqueue(it, 1) }
+            }
+            if (out.size > beforeSniff) productive += pageUrl
+        }
         var pages = 0
-        while (queue.isNotEmpty() && pages < MAX_PAGES && out.isEmpty()) {
+        while (queue.isNotEmpty() && pages < maxPages && (collectAll || out.isEmpty())) {
             val (url, depth) = queue.removeFirst()
             if (!visited.add(url)) continue
             pages++
+            val before = out.size
             val doc = runCatching { fetchDocument(url) }.getOrNull() ?: continue
             if (WebsiteRules.isM3uText(doc.text)) {
                 add(doc.finalUrl, url)
-                break
-            }
-            // Stage 1 — static regex over the raw HTML (original behavior).
-            val watch = WebsiteRules.parseWatch(doc.text, doc.finalUrl)
-            watch.direct.forEach { add(it, doc.finalUrl) }
-            // Stage 2 — unpack p.a.c.k.e.r scripts, then host-config regexes.
-            if (out.isEmpty()) {
-                extractors.extractFromHtml(doc.text, doc.finalUrl).forEach { add(it.url, it.referer) }
-            }
-            // Stages 3-4 — per-host extractor by URL (FileMoon's includes the Byse API).
-            if (out.isEmpty()) {
-                if (extractors.supports(doc.finalUrl)) {
-                    extractors.extract(doc.finalUrl, referer = url).forEach { add(it.url, it.referer) }
+                if (!collectAll) break
+            } else {
+                // Stage 1 — static regex over the raw HTML (original behavior).
+                val watch = WebsiteRules.parseWatch(doc.text, doc.finalUrl)
+                watch.direct.forEach { add(it, doc.finalUrl) }
+                // Stage 2 — unpack p.a.c.k.e.r scripts, then host-config regexes.
+                if (collectAll || out.isEmpty()) {
+                    extractors.extractFromHtml(doc.text, doc.finalUrl).forEach { add(it.url, it.referer) }
                 }
-                if (out.isEmpty() && doc.finalUrl != url && extractors.supports(url)) {
-                    extractors.extract(url, referer = url).forEach { add(it.url, it.referer) }
+                // Stages 3-4 — per-host extractor by URL (FileMoon's includes the Byse API).
+                if (collectAll || out.isEmpty()) {
+                    if (extractors.supports(doc.finalUrl)) {
+                        extractors.extract(doc.finalUrl, referer = url).forEach { add(it.url, it.referer) }
+                    }
+                    if (doc.finalUrl != url && extractors.supports(url)) {
+                        extractors.extract(url, referer = url).forEach { add(it.url, it.referer) }
+                    }
+                }
+                // Stage 4b — provider protocols: encrypted/encoded source lists
+                // (VidCloud AES, VidPlay RC4+fuToken, VidSrc.to, Miruro pipe)
+                // that no page-shape regex can see.
+                if (collectAll || out.isEmpty()) {
+                    if (providers.supports(doc.finalUrl)) {
+                        providers.extract(doc.finalUrl, referer = url).forEach { add(it.url, it.referer) }
+                    }
+                    if (providers.supports(url)) {
+                        providers.extract(url, referer = url).forEach { add(it.url, it.referer) }
+                    }
+                }
+                if (depth < MAX_FRAME_DEPTH) {
+                    watch.embeds.take(embedsPerPage).forEach { enqueue(it, depth + 1) }
                 }
             }
-            // Stage 4b — provider protocols: encrypted/encoded source lists
-            // (VidCloud AES, VidPlay RC4+fuToken, VidSrc.to, Miruro pipe)
-            // that no page-shape regex can see.
-            if (out.isEmpty() && providers.supports(doc.finalUrl)) {
-                providers.extract(doc.finalUrl, referer = url).forEach { add(it.url, it.referer) }
-            }
-            if (out.isEmpty() && providers.supports(url)) {
-                providers.extract(url, referer = url).forEach { add(it.url, it.referer) }
-            }
-            if (out.isNotEmpty()) break
-            if (depth < MAX_FRAME_DEPTH) {
-                watch.embeds.take(3).forEach { queue.addLast(it to depth + 1) }
-            }
+            if (out.size > before) productive += url
+            if (out.isNotEmpty() && !collectAll) break
         }
         // Stage 5 — last resort: render the page and sniff its media requests.
-        if (out.isEmpty() && webSniff != null) {
-            runCatching { webSniff(pageUrl) }.getOrNull()?.forEach { add(it, pageUrl) }
+        if (!collectAll && out.isEmpty() && webSniff != null) {
+            runCatching { webSniff(pageUrl, false) }.getOrNull()?.media?.forEach { add(it, pageUrl) }
         }
-        return out.values.take(MAX_DIRECT).toList()
+        // Collect-all: WebView-visit every discovered embed the static stages
+        // could not crack (generic per-embed play + sniff; capped so the
+        // paste budget holds). Embeds load top-level here, so sites that
+        // block framing still play.
+        if (collectAll && webSniff != null) {
+            var visits = 0
+            for (embed in allEmbeds) {
+                if (visits >= MAX_SNIFF_VISITS || out.size >= maxDirect) break
+                if (embed in productive) continue
+                visits++
+                runCatching { webSniff(embed, false) }.getOrNull()?.media?.forEach { add(it, embed) }
+            }
+        }
+        return out.values.take(maxDirect).toList()
     }
 
     private fun toStream(site: SavedWebsite, media: String, referer: String, query: WebsiteRules.Query): Stream {
@@ -253,6 +302,12 @@ class WebsiteFinder(
         private const val MAX_FRAME_DEPTH = 2
         private const val MAX_PAGES = 4
         private const val MAX_DIRECT = 6
+        // Collect-all (paste-a-link) budgets: wider page/embed sweep, more
+        // results kept, and a cap on per-embed WebView visits.
+        private const val MAX_PAGES_ALL = 10
+        private const val EMBEDS_PER_PAGE_ALL = 5
+        private const val MAX_DIRECT_ALL = 24
+        private const val MAX_SNIFF_VISITS = 3
 
         /** "example.com" -> "https://example.com/". */
         fun normaliseInput(raw: String): String {

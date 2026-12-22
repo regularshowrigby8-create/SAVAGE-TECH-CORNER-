@@ -80,4 +80,19 @@ class WebsiteRulesTest {
             WebsiteRules.findEpisodeUrl(page, "https://bingebox24.org/watch/tv-breaking-bad-3gpmifjb", 2, 5)
         )
     }
+
+    @Test
+    fun `embedKey collapses rotating player params but keeps identity`() {
+        val a = WebsiteRules.embedKey("https://flixcloud.cc/e/abc?v=1&autoPlay=true&project_r_ts=111")
+        val b = WebsiteRules.embedKey("https://flixcloud.cc/e/abc?v=1&autoPlay=true&project_r_ts=222")
+        assertEquals(a, b)
+        val sub = WebsiteRules.embedKey("https://vidtube.site/stream/s-2/2142/sub?autostart=true")
+        val dub = WebsiteRules.embedKey("https://vidtube.site/stream/s-2/2142/dub?autostart=true")
+        assertFalse(a == sub)
+        assertFalse(sub == dub)
+        assertEquals(
+            sub,
+            WebsiteRules.embedKey("https://vidtube.site/stream/s-2/2142/sub?autostart=true&token=xyz")
+        )
+    }
 }
