@@ -1,6 +1,6 @@
 Fetching distribution.
 Downloading https://services.gradle.org/distributions/gradle-9.7.0-bin.zip
-..............10%..............20%...............30%..............40%..............50%...............60%..............70%..............80%...............90%..............100%
+..............10%..............20%..............30%...............40%..............50%...............60%..............70%..............80%...............90%..............100%
 
 Welcome to Gradle 9.7.0!
 
@@ -19,26 +19,14 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :classes UP-TO-DATE
 
 > Task :run
-moonggetter-harness: 14 urls
+moonggetter-harness: 2 urls
 SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
-[0] https://keepfast.st/embed/movie/1368337 -> ERROR Unknown url entry: no_evidence
-[1] https://111movies.net/movie/1368337 -> ERROR Unknown url entry: no_evidence
-[2] https://embed.vidrift.net/embed/movie/1368337 -> ERROR Unknown url entry: no_evidence
-[3] https://embedmaster.link/movie/1368337 -> ERROR Unknown url entry: challenge
-[4] https://embedbandit.com/embed/movie?tmdb=1368337 -> ERROR Unknown url entry: no_evidence
-[5] https://vidlink.pro/movie/1368337?autoplay=true&title=true -> ERROR Unknown url entry: no_evidence
-[6] https://vidnest.fun/movie/1368337 -> ERROR Unknown url entry: no_evidence
-[7] https://vixsrc.to/movie/1368337 -> ERROR Unknown url entry: no_evidence
-[8] https://vidfast.vc/movie/1368337?autoPlay=true -> ERROR Unknown url entry: no_evidence
-[9] https://vidsrc.buzz/embed/movie/1368337 -> ERROR Unknown url entry: no_evidence
-[10] https://vidsrc.mov/embed/movie/1368337 -> ERROR Unknown url entry: no_evidence
-[11] https://vaplayer.ru/embed/movie/1368337 -> ERROR Unknown url entry: no_evidence
-[12] https://vidsrc.sh/embed/movie/1368337 -> ERROR Unknown url entry: no_evidence
-[13] https://vidcore.io/movie/1368337 -> ERROR Unknown url entry: no_evidence
+[0] https://vidtube.site/stream/s-2/2142/sub?autostart=true -> ERROR Unknown url entry: no_evidence
+[1] https://vidtube.site/stream/s-2/2142/dub?autostart=true -> ERROR Unknown url entry: no_evidence
 wrote ../../../artifacts/live/moongetter-results.json
 
-BUILD SUCCESSFUL in 1m 50s
+BUILD SUCCESSFUL in 1m 40s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html
