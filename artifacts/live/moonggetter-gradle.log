@@ -1,6 +1,6 @@
 Fetching distribution.
 Downloading https://services.gradle.org/distributions/gradle-9.7.0-bin.zip
-..............10%..............20%..............30%...............40%..............50%...............60%..............70%..............80%...............90%..............100%
+..............10%..............20%..............30%...............40%..............50%..............60%...............70%..............80%...............90%..............100%
 
 Welcome to Gradle 9.7.0!
 
@@ -19,32 +19,13 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :classes UP-TO-DATE
 
 > Task :run
-moonggetter-harness: 2 urls
-Exception in thread "main" java.lang.UnsupportedClassVersionError: com/ead/lib/moongetter/client/ktor/KtorMoonClient has been compiled by a more recent version of the Java Runtime (class file version 65.0), this version of the Java Runtime only recognizes class file versions up to 61.0
-	at java.base/java.lang.ClassLoader.defineClass1(Native Method)
-	at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1017)
-	at java.base/java.security.SecureClassLoader.defineClass(SecureClassLoader.java:150)
-	at java.base/jdk.internal.loader.BuiltinClassLoader.defineClass(BuiltinClassLoader.java:862)
-	at java.base/jdk.internal.loader.BuiltinClassLoader.findClassOnClassPathOrNull(BuiltinClassLoader.java:760)
-	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClassOrNull(BuiltinClassLoader.java:681)
-	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:639)
-	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
-	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:525)
-	at MainKt.main(Main.kt:26)
+moonggetter-harness: 1 urls
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+[0] https://bingebox24.org/watch/movie-the-odyssey-18ts23wq -> ERROR Unknown url entry: no_evidence
+wrote ../../../artifacts/live/moongetter-results.json
 
-> Task :run FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':run' (registered by plugin 'org.gradle.application').
-> Process 'command '/usr/lib/jvm/temurin-17-jdk-amd64/bin/java'' finished with non-zero exit value 1
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 45s
+BUILD SUCCESSFUL in 1m 46s
 2 actionable tasks: 2 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html
