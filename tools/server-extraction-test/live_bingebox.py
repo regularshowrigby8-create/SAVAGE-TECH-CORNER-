@@ -367,6 +367,7 @@ def playwright_sniff(watch_url):
         picker = {}
         server_names = []
         harvested = []
+        harvest_debug = []
         try:
             picker = page.evaluate(
                 "() => { const f = document.querySelector('#embed-iframe'); "
@@ -391,22 +392,26 @@ def playwright_sniff(watch_url):
             xs.insert(0, str(picker["curx"]))
         base_url = watch_url.split("?")[0]
         for xv in xs[:12]:
+            dbg = {"x": xv, "via": "goto", "found": None}
             try:
-                resp = ctx.request.get(base_url + "?x=" + xv, timeout=30000)
-                body = resp.text() or ""
-                tag_m = re.search(r'<iframe[^>]*id="embed-iframe"[^>]*>', body)
-                if not tag_m:
-                    continue
-                tag = tag_m.group(0)
-                src_m = re.search(r'src="([^"]+)"', tag)
-                srv_m = re.search(r'data-srv="([^"]*)"', tag)
-                host_m = re.search(r'data-h="([^"]*)"', tag)
-                if src_m:
-                    harvested.append({"x": xv, "url": src_m.group(1),
-                                      "srv": srv_m.group(1) if srv_m else "",
-                                      "host": host_m.group(1) if host_m else ""})
-            except Exception:
-                pass
+                page.goto(base_url + "?x=" + xv, wait_until="domcontentloaded", timeout=45000)
+                page.wait_for_timeout(2500)
+                info = page.evaluate(
+                    "() => { const f = document.querySelector('#embed-iframe'); "
+                    "return f ? {src: f.src, srv: f.getAttribute('data-srv'), "
+                    "h: f.getAttribute('data-h')} : null; }")
+                try:
+                    dbg["title"] = page.title()
+                except Exception:
+                    dbg["title"] = ""
+                if info and info.get("src"):
+                    harvested.append({"x": xv, "url": info["src"],
+                                      "srv": info.get("srv") or "",
+                                      "host": info.get("h") or ""})
+                    dbg["found"] = info["src"]
+            except Exception as exc:  # noqa: BLE001
+                dbg["error"] = str(exc)[:200]
+            harvest_debug.append(dbg)
         try:
             labels = page.evaluate(
                 "() => Array.from(document.querySelectorAll('button,a,li,span,div'))"
@@ -445,6 +450,7 @@ def playwright_sniff(watch_url):
             "iframe_history": iframe_history,
             "server_names": server_names,
             "harvested_embeds": harvested,
+            "harvest_debug": harvest_debug,
             "api_bodies": api_bodies,
             "title": title,
             "final_url": final_url,
@@ -632,6 +638,10 @@ def phase_report(args):
             names = entry.get("server_names") or []
             if names:
                 lines.append("- server names (%d): %s" % (len(names), ", ".join(str(x) for x in names)))
+            for d in entry.get("harvest_debug", [])[:15]:
+                if isinstance(d, dict):
+                    lines.append("- harvest ?x=%s via=%s title=%r found=%s err=%s" % (
+                        d.get("x"), d.get("via"), d.get("title"), d.get("found"), d.get("error")))
             for h in entry.get("harvested_embeds", [])[:15]:
                 if isinstance(h, dict):
                     lines.append("- harvested ?x=%s srv=%s host=%s: `%s`" % (

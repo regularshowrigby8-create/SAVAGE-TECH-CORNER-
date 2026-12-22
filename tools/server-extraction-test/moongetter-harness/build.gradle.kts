@@ -25,7 +25,7 @@ application {
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
 }
 
 // MoonGetter 2.0.0-beta02 artifacts carry Kotlin metadata 2.4.0 while the
