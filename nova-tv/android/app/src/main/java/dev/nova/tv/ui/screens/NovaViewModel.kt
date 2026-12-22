@@ -1140,7 +1140,7 @@ class NovaViewModel : ViewModel() {
         }
     }
 
-    private companion object {
+    companion object {
         const val SEARCH_DEBOUNCE_MS = 400L
         const val TOAST_MS = 2_600L
         const val INITIAL_SHELVES = 6

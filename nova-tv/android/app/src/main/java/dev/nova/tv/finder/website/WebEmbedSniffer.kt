@@ -180,7 +180,7 @@ return true;})()"""
                         if (hit.isNotEmpty() && WebsiteRules.guardUrl(hit) != null) {
                             if (MEDIA.containsMatchIn(hit)) {
                                 synchronized(found) { found += hit }
-                            } else if (request.isForMainFrame == false && EMBED_PATH.containsMatchIn(hit)) {
+                            } else if (request?.isForMainFrame == false && EMBED_PATH.containsMatchIn(hit)) {
                                 recordEmbed(hit)
                             }
                         }

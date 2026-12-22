@@ -131,6 +131,7 @@ class NovaPlayer(
     private val stalls = StallTracker()
     private val serverEngine = ServerEngine()
     private var ffJob: Job? = null
+    private var currentRate = 1f
     private var ffPrevRate = 1f
     private var preloadRunning = false
     private var preloadPausedByBuffer = false
@@ -724,7 +725,7 @@ class NovaPlayer(
 
     /** Short forward hop at double speed on a source that cannot jump. */
     private fun fastForwardTo(targetMs: Long) {
-        ffPrevRate = exo.playbackSpeed
+        ffPrevRate = currentRate
         engine.setPlaybackSpeed(2f)
         ffJob = scope.launch {
             while (true) {
@@ -759,7 +760,10 @@ class NovaPlayer(
         }
     }
 
-    fun setRate(rate: Float) = engine.setPlaybackSpeed(rate.coerceIn(0.25f, 3f))
+    fun setRate(rate: Float) {
+        currentRate = rate.coerceIn(0.25f, 3f)
+        engine.setPlaybackSpeed(currentRate)
+    }
 
     /**
      * Global playback ceiling: auto allows 4K only when the measured
@@ -779,8 +783,7 @@ class NovaPlayer(
         }
         runCatching {
             exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
-                .setMaxVideoWidth(maxW)
-                .setMaxVideoHeight(maxH)
+                .setMaxVideoSize(maxW, maxH)
                 .build()
         }
     }
