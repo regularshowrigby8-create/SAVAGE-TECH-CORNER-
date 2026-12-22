@@ -35,6 +35,8 @@ interface PlayerEngine {
         }
         setResizeMode(next)
     }
+    /** -1 = auto. Default no-op so alternate engines stay compatible. */
+    fun selectVideoTrack(index: Int) {}
     fun selectAudioTrack(index: Int)
     fun selectSubtitleTrack(track: SubtitleTrackItem?)
     fun setAudioDelayMs(delayMs: Long)

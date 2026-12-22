@@ -60,7 +60,21 @@ object StreamRanker {
             score += qualityPreference(stream.quality, ctx.preferredQuality)
         }
         val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
-        if (kind == FinderRules.StreamKind.HLS || kind == FinderRules.StreamKind.DASH) score += 15
+        if (kind == FinderRules.StreamKind.HLS || kind == FinderRules.StreamKind.DASH) {
+            score += 15
+            // Extra preference when the measured link comfortably exceeds
+            // what this rendition needs (nominal bitrates by resolution).
+            val bps = (probe?.bytesPerSecond ?: 0L) * 8
+            val needed = nominalBitrateBps(stream.quality)
+            if (bps > 0 && needed > 0) {
+                val margin = bps.toDouble() / needed.toDouble()
+                score += when {
+                    margin >= 2.5 -> 20
+                    margin >= 1.8 -> 10
+                    else -> 0
+                }
+            }
+        }
 
         val size = maxOf(stream.sizeBytes, probe?.totalBytes ?: 0)
         val headroom = headroom(size, ctx.runtimeSeconds, probe?.bytesPerSecond ?: -1)
@@ -98,6 +112,16 @@ object StreamRanker {
     /** bits/s estimate to seed ExoPlayer's bandwidth meter, or 0 for "let it measure". */
     fun bandwidthEstimate(probe: ProbeResult?): Long =
         probe?.bytesPerSecond?.takeIf { it > 0 }?.times(8)?.coerceIn(500_000, 200_000_000) ?: 0
+
+    /** Typical bitrate a rendition of this resolution needs, bits/s. */
+    private fun nominalBitrateBps(quality: String): Long = when (FinderRules.qualityRank(quality)) {
+        in 2000..4400 -> 25_000_000L
+        in 1080..1999 -> 10_000_000L
+        in 700..1079 -> 5_000_000L
+        in 480..699 -> 2_500_000L
+        in 1..479 -> 1_200_000L
+        else -> 0L
+    }
 
     fun qualityScore(quality: String): Int = when (FinderRules.qualityRank(quality)) {
         in 1080..1440 -> 100

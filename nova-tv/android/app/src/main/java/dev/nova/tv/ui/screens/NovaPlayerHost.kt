@@ -50,6 +50,10 @@ fun NovaPlayerHost(
         player.setRate(state.playbackRate)
     }
 
+    LaunchedEffect(request.token, state.qualityCeiling) {
+        player.setQualityCeiling(state.qualityCeiling)
+    }
+
     // Subtitles arrive after playback starts (a separate addon call).
     LaunchedEffect(request.token, request.subtitles) {
         player.setSubtitles(request.subtitles)

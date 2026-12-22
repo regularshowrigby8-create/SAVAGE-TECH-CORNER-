@@ -761,6 +761,30 @@ class NovaPlayer(
 
     fun setRate(rate: Float) = engine.setPlaybackSpeed(rate.coerceIn(0.25f, 3f))
 
+    /**
+     * Global playback ceiling: auto allows 4K only when the measured
+     * connection can sustain it; 1080p / 4k cap the rendition size.
+     * Independent of the stall-downshift bitrate cap, and survives
+     * source switches (only the bitrate cap resets per source).
+     */
+    fun setQualityCeiling(ceiling: String) {
+        val (maxW, maxH) = when (ceiling) {
+            "1080p" -> 1920 to 1080
+            "4k" -> 3840 to 2160
+            else -> {
+                val estimate = bundle.bandwidthMeter.bitrateEstimate
+                if (estimate > 0 && estimate < AUTO_4K_MIN_BPS) 1920 to 1080
+                else Int.MAX_VALUE to Int.MAX_VALUE
+            }
+        }
+        runCatching {
+            exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+                .setMaxVideoWidth(maxW)
+                .setMaxVideoHeight(maxH)
+                .build()
+        }
+    }
+
     fun resumePosition(): Long = exo.currentPosition.coerceAtLeast(0L)
 
     fun release() {
@@ -787,6 +811,7 @@ class NovaPlayer(
          */
         const val STARTUP_TIMEOUT_MS = 8_000L
         const val SHORT_FF_MAX_MS = 60_000L
+        private const val AUTO_4K_MIN_BPS = 25_000_000L
         private const val FF_CHECK_MS = 250L
         private const val SEEK_CHECK_MS = 1_500L
         private const val SEEK_TOLERANCE_MS = 5_000L

@@ -83,6 +83,36 @@ object DualAudio {
 
     fun isDual(stream: Stream): Boolean = DUAL.containsMatchIn(text(stream)) || languagesOf(stream).size >= 2
 
+    /** Presentation lanes for source lists: dual/multi first, then English,
+     *  original-language, and unspecified. Order inside a lane keeps the
+     *  caller's ranking; failover order is never changed by grouping. */
+    enum class AudioLane(val label: String) {
+        DUAL("Dual / multi audio"),
+        ENGLISH("English audio"),
+        ORIGINAL("Original language"),
+        UNSPECIFIED("Audio not specified")
+    }
+
+    fun audioLane(stream: Stream): AudioLane {
+        val langs = languagesOf(stream)
+        return when {
+            isDual(stream) -> AudioLane.DUAL
+            langs.size == 1 && langs.first() == "en" -> AudioLane.ENGLISH
+            langs.size == 1 -> AudioLane.ORIGINAL
+            else -> AudioLane.UNSPECIFIED
+        }
+    }
+
+    /** Streams grouped by lane (empty lanes omitted), each entry keeping
+     *  its index in the original ranked list for play(index) calls. */
+    fun groupByLane(streams: List<Stream>): List<Pair<AudioLane, List<Pair<Int, Stream>>>> =
+        AudioLane.entries.mapNotNull { lane ->
+            val entries = streams.mapIndexedNotNull { index, stream ->
+                if (audioLane(stream) == lane) index to stream else null
+            }
+            if (entries.isEmpty()) null else lane to entries
+        }
+
     /** English plus at least one other language, or a release marked dual/multi. */
     fun hasEnglishPlusOther(stream: Stream): Boolean {
         val langs = languagesOf(stream)

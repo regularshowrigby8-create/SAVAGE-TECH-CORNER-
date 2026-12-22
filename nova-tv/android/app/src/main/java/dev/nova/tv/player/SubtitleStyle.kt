@@ -38,6 +38,66 @@ enum class CaptionTone(val label: String) {
     }
 }
 
+/**
+     * Independent caption axes (the four [CaptionTone] presets now only
+     * seed the defaults for installs that predate the axes). Fonts are
+     * the platform faces; "rounded" has no Android system face and is
+     * honestly not offered — condensed uses the system condensed family
+     * when the device ships one. Border thickness is not variable in
+     * media3, so the choices are the real edge types.
+     */
+enum class CaptionFont(val label: String) {
+    DEFAULT("Sans"),
+    BOLD("Sans bold"),
+    SERIF("Serif"),
+    MONOSPACE("Monospace"),
+    CONDENSED("Condensed");
+
+    fun next(): CaptionFont = entries[(ordinal + 1) % entries.size]
+    fun typeface(): Typeface = when (this) {
+        DEFAULT -> Typeface.DEFAULT
+        BOLD -> Typeface.DEFAULT_BOLD
+        SERIF -> Typeface.SERIF
+        MONOSPACE -> Typeface.MONOSPACE
+        CONDENSED -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+    }
+
+    companion object {
+        fun fromString(name: String?): CaptionFont? =
+            entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
+    }
+}
+
+enum class CaptionTextColor(val label: String, val colorValue: Int) {
+    WHITE("White", Color.WHITE),
+    YELLOW("Yellow", Color.YELLOW),
+    CYAN("Cyan", Color.argb(255, 0, 229, 255)),
+    GREEN("Green", Color.argb(255, 105, 240, 174)),
+    ORANGE("Orange", Color.argb(255, 255, 171, 64));
+
+    fun next(): CaptionTextColor = entries[(ordinal + 1) % entries.size]
+
+    companion object {
+        fun fromString(name: String?): CaptionTextColor? =
+            entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
+    }
+}
+
+enum class CaptionBorder(val label: String) {
+    NONE("None"),
+    OUTLINE("Outline"),
+    SHADOW("Soft shadow"),
+    RAISED("Raised"),
+    DEPRESSED("Depressed");
+
+    fun next(): CaptionBorder = entries[(ordinal + 1) % entries.size]
+
+    companion object {
+        fun fromString(name: String?): CaptionBorder? =
+            entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
+    }
+}
+
 data class SubtitleStyle(
     /** 80..150, 100 = player default. */
     val sizePercent: Int = 100,
@@ -45,7 +105,10 @@ data class SubtitleStyle(
     val backgroundPercent: Int = 55,
     /** How far from the bottom edge the captions sit, in percent of height. */
     val bottomPercent: Int = 8,
-    val tone: CaptionTone = CaptionTone.CINEMA
+    val tone: CaptionTone = CaptionTone.CINEMA,
+    val font: CaptionFont = CaptionFont.DEFAULT,
+    val textColor: CaptionTextColor = CaptionTextColor.WHITE,
+    val border: CaptionBorder = CaptionBorder.NONE
 ) {
     fun nextSize(): SubtitleStyle {
         val i = SIZES.indexOf(sizePercent).takeIf { it >= 0 } ?: 1
@@ -64,12 +127,16 @@ data class SubtitleStyle(
 
     fun nextTone(): SubtitleStyle = copy(tone = tone.next())
 
+    fun nextFont(): SubtitleStyle = copy(font = font.next())
+    fun nextTextColor(): SubtitleStyle = copy(textColor = textColor.next())
+    fun nextBorder(): SubtitleStyle = copy(border = border.next())
+
     val sizeLabel: String get() = "$sizePercent%"
     val backgroundLabel: String get() = if (backgroundPercent <= 0) "No box" else "$backgroundPercent%"
     val bottomLabel: String get() = "$bottomPercent% up"
 
     companion object {
-        val SIZES = listOf(80, 100, 115, 130, 150)
+        val SIZES = listOf(80, 100, 115, 130, 150, 175)
         val BACKGROUNDS = listOf(0, 35, 55, 75, 100)
         val BOTTOMS = listOf(3, 5, 8, 12, 16)
 
@@ -77,26 +144,57 @@ data class SubtitleStyle(
         const val BASE_TEXT_FRACTION = 0.0533f
 
         fun from(sizePercent: Int, backgroundPercent: Int, bottomPercent: Int, tone: String?): SubtitleStyle =
-            SubtitleStyle(sizePercent, backgroundPercent, bottomPercent, CaptionTone.fromString(tone))
+            from(sizePercent, backgroundPercent, bottomPercent, tone, null, null, null)
+
+        /**
+         * Axes not yet stored derive from the legacy tone preset, so an
+         * established Cinema/Outline/Minimal/High-contrast choice keeps
+         * looking exactly as it did before the axes existed.
+         */
+        fun from(
+            sizePercent: Int,
+            backgroundPercent: Int,
+            bottomPercent: Int,
+            tone: String?,
+            font: String?,
+            textColor: String?,
+            border: String?
+        ): SubtitleStyle {
+            val legacy = CaptionTone.fromString(tone)
+            return SubtitleStyle(
+                sizePercent = sizePercent,
+                backgroundPercent = backgroundPercent,
+                bottomPercent = bottomPercent,
+                tone = legacy,
+                font = CaptionFont.fromString(font) ?: when (legacy) {
+                    CaptionTone.HIGH_CONTRAST -> CaptionFont.BOLD
+                    else -> CaptionFont.DEFAULT
+                },
+                textColor = CaptionTextColor.fromString(textColor) ?: when (legacy) {
+                    CaptionTone.HIGH_CONTRAST -> CaptionTextColor.YELLOW
+                    else -> CaptionTextColor.WHITE
+                },
+                border = CaptionBorder.fromString(border) ?: when (legacy) {
+                    CaptionTone.OUTLINE -> CaptionBorder.OUTLINE
+                    CaptionTone.MINIMAL -> CaptionBorder.SHADOW
+                    else -> CaptionBorder.NONE
+                }
+            )
+        }
     }
 }
 
 fun SubtitleStyle.toCaptionStyle(): CaptionStyleCompat {
-    val foreground = when (tone) {
-        CaptionTone.HIGH_CONTRAST -> Color.YELLOW
-        else -> Color.WHITE
+    val background = if (backgroundPercent <= 0) Color.TRANSPARENT
+        else Color.argb(backgroundPercent * 255 / 100, 0, 0, 0)
+    val (edgeType, edgeColor) = when (border) {
+        CaptionBorder.NONE -> CaptionStyleCompat.EDGE_TYPE_NONE to Color.TRANSPARENT
+        CaptionBorder.OUTLINE -> CaptionStyleCompat.EDGE_TYPE_OUTLINE to Color.BLACK
+        CaptionBorder.SHADOW -> CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW to Color.BLACK
+        CaptionBorder.RAISED -> CaptionStyleCompat.EDGE_TYPE_RAISED to Color.BLACK
+        CaptionBorder.DEPRESSED -> CaptionStyleCompat.EDGE_TYPE_DEPRESSED to Color.BLACK
     }
-    val background = when {
-        tone == CaptionTone.OUTLINE || tone == CaptionTone.MINIMAL || backgroundPercent <= 0 -> Color.TRANSPARENT
-        else -> Color.argb(backgroundPercent * 255 / 100, 0, 0, 0)
-    }
-    val (edgeType, edgeColor) = when (tone) {
-        CaptionTone.OUTLINE -> CaptionStyleCompat.EDGE_TYPE_OUTLINE to Color.BLACK
-        CaptionTone.MINIMAL -> CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW to Color.BLACK
-        else -> CaptionStyleCompat.EDGE_TYPE_NONE to Color.TRANSPARENT
-    }
-    val typeface = if (tone == CaptionTone.HIGH_CONTRAST) Typeface.DEFAULT_BOLD else null
-    return CaptionStyleCompat(foreground, background, Color.TRANSPARENT, edgeType, edgeColor, typeface)
+    return CaptionStyleCompat(textColor.colorValue, background, Color.TRANSPARENT, edgeType, edgeColor, font.typeface())
 }
 
 /**

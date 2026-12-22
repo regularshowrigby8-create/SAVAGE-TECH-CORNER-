@@ -399,6 +399,7 @@ private fun Controls(
                 viewModel.setPlaybackRate(next)
             }
             if (sourceCount > 1) SecondaryButton("Sources") { viewModel.openPlayerPanel(PlayerPanel.SOURCES) }
+            SecondaryButton("Quality") { viewModel.openPlayerPanel(PlayerPanel.QUALITY) }
             SecondaryButton("Audio") { viewModel.openPlayerPanel(PlayerPanel.AUDIO) }
             SecondaryButton("Subtitles") { viewModel.openPlayerPanel(PlayerPanel.SUBTITLES) }
             SecondaryButton("Close", onClick = viewModel::stopPlayback)
@@ -465,6 +466,17 @@ private fun Panel(
                 viewModel.closePlayerPanel()
             }
         }
+        PlayerPanel.QUALITY -> listOf(
+            PanelOption("Auto", null, engine.selectedVideoIndex < 0) {
+                player.engine.selectVideoTrack(-1)
+                viewModel.closePlayerPanel()
+            }
+        ) + engine.videoTracks.map { track ->
+            PanelOption(track.displayLabel(), null, track.index == engine.selectedVideoIndex) {
+                player.engine.selectVideoTrack(track.index)
+                viewModel.closePlayerPanel()
+            }
+        }
         PlayerPanel.AUDIO -> engine.audioTracks.map { track ->
             val detail = listOfNotNull(
                 track.language?.uppercase(),
@@ -483,8 +495,14 @@ private fun Panel(
             }
         ) + listOf(
             // Style stays on screen while it is adjusted, unlike a track pick.
-            PanelOption("Caption style", subtitleStyle.tone.label, false) {
-                viewModel.setSubtitleStyle(subtitleStyle.nextTone())
+            PanelOption("Caption font", subtitleStyle.font.label, false) {
+                viewModel.setSubtitleStyle(subtitleStyle.nextFont())
+            },
+            PanelOption("Text colour", subtitleStyle.textColor.label, false) {
+                viewModel.setSubtitleStyle(subtitleStyle.nextTextColor())
+            },
+            PanelOption("Border", subtitleStyle.border.label, false) {
+                viewModel.setSubtitleStyle(subtitleStyle.nextBorder())
             },
             PanelOption("Caption size", subtitleStyle.sizeLabel, false) {
                 viewModel.setSubtitleStyle(subtitleStyle.nextSize())

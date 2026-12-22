@@ -18,11 +18,17 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
         val autoplayNext: Boolean = true,
         /** Standard play starts at 720p: less buffering than 1080p or 4K. */
         val preferredQuality: String = "720p",
+        /** Playback ceiling: auto (4K only when the link sustains it), 1080p, or 4k. */
+        val qualityCeiling: String = "auto",
         val subtitleSize: Int = 100,
         /** Caption box opacity and lift off the bottom edge, see [SubtitleStyle]. */
         val subtitleBackground: Int = 55,
         val subtitleBottom: Int = 8,
         val subtitleTone: String = CaptionTone.CINEMA.name,
+        /** Caption axes; null until the viewer changes them (tone presets seed them). */
+        val subtitleFont: String? = null,
+        val subtitleText: String? = null,
+        val subtitleBorder: String? = null,
         val reduceMotion: Boolean = false,
         val volume: Float = 1f,
         val playbackRate: Float = 1f,
@@ -34,7 +40,10 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
         val preferEnglishAudio: Boolean = true
     ) {
         val subtitleStyle: SubtitleStyle
-            get() = SubtitleStyle.from(subtitleSize, subtitleBackground, subtitleBottom, subtitleTone)
+            get() = SubtitleStyle.from(
+                subtitleSize, subtitleBackground, subtitleBottom, subtitleTone,
+                subtitleFont, subtitleText, subtitleBorder
+            )
     }
 
     private val _settings = MutableStateFlow(load())
@@ -47,10 +56,14 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
             ?: emptyList(),
         autoplayNext = prefs.getBoolean(KEY_AUTOPLAY, true),
         preferredQuality = prefs.getString(KEY_QUALITY, "720p") ?: "720p",
+        qualityCeiling = prefs.getString(KEY_CEILING, "auto") ?: "auto",
         subtitleSize = prefs.getInt(KEY_SUBTITLE, 100),
         subtitleBackground = prefs.getInt(KEY_SUBTITLE_BG, 55),
         subtitleBottom = prefs.getInt(KEY_SUBTITLE_BOTTOM, 8),
         subtitleTone = prefs.getString(KEY_SUBTITLE_TONE, CaptionTone.CINEMA.name) ?: CaptionTone.CINEMA.name,
+        subtitleFont = prefs.getString(KEY_SUBTITLE_FONT, null),
+        subtitleText = prefs.getString(KEY_SUBTITLE_TEXT, null),
+        subtitleBorder = prefs.getString(KEY_SUBTITLE_BORDER, null),
         reduceMotion = prefs.getBoolean(KEY_MOTION, false),
         volume = prefs.getFloat(KEY_VOLUME, 1f),
         playbackRate = prefs.getFloat(KEY_RATE, 1f),
@@ -109,18 +122,34 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
         _settings.value = _settings.value.copy(preload = mode)
     }
 
+    fun setQualityCeiling(ceiling: String) {
+        val normalised = when (ceiling) {
+            "1080p" -> "1080p"
+            "4k" -> "4k"
+            else -> "auto"
+        }
+        prefs.edit().putString(KEY_CEILING, normalised).apply()
+        _settings.value = _settings.value.copy(qualityCeiling = normalised)
+    }
+
     fun setSubtitleStyle(style: SubtitleStyle) {
         prefs.edit()
             .putInt(KEY_SUBTITLE, style.sizePercent)
             .putInt(KEY_SUBTITLE_BG, style.backgroundPercent)
             .putInt(KEY_SUBTITLE_BOTTOM, style.bottomPercent)
             .putString(KEY_SUBTITLE_TONE, style.tone.name)
+            .putString(KEY_SUBTITLE_FONT, style.font.name)
+            .putString(KEY_SUBTITLE_TEXT, style.textColor.name)
+            .putString(KEY_SUBTITLE_BORDER, style.border.name)
             .apply()
         _settings.value = _settings.value.copy(
             subtitleSize = style.sizePercent,
             subtitleBackground = style.backgroundPercent,
             subtitleBottom = style.bottomPercent,
-            subtitleTone = style.tone.name
+            subtitleTone = style.tone.name,
+            subtitleFont = style.font.name,
+            subtitleText = style.textColor.name,
+            subtitleBorder = style.border.name
         )
     }
 
@@ -143,10 +172,14 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
         private const val KEY_ADDONS = "addon_urls"
         private const val KEY_AUTOPLAY = "autoplay_next"
         private const val KEY_QUALITY = "preferred_quality"
+        private const val KEY_CEILING = "quality_ceiling"
         private const val KEY_SUBTITLE = "subtitle_size"
         private const val KEY_SUBTITLE_BG = "subtitle_background"
         private const val KEY_SUBTITLE_BOTTOM = "subtitle_bottom"
         private const val KEY_SUBTITLE_TONE = "subtitle_tone"
+        private const val KEY_SUBTITLE_FONT = "subtitle_font"
+        private const val KEY_SUBTITLE_TEXT = "subtitle_text_color"
+        private const val KEY_SUBTITLE_BORDER = "subtitle_border"
         private const val KEY_MOTION = "reduce_motion"
         private const val KEY_VOLUME = "volume"
         private const val KEY_RATE = "playback_rate"

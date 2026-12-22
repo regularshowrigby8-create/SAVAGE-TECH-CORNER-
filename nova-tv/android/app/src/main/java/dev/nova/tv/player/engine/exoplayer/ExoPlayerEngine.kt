@@ -118,6 +118,39 @@ class ExoPlayerEngine(
         _state.update { it.copy(resizeMode = mode) }
     }
 
+    override fun selectVideoTrack(index: Int) {
+        val tracks = exoPlayer.currentTracks
+        if (index < 0) {
+            // Auto: every rendition of the first video group stays eligible
+            // and the adaptive selector chooses.
+            val group = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_VIDEO } ?: return
+            exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters.buildUpon()
+                .setOverrideForType(
+                    TrackSelectionOverride(group.mediaTrackGroup, (0 until group.length).toList())
+                )
+                .build()
+            _state.update { it.copy(selectedVideoIndex = -1) }
+            return
+        }
+        var flatVideo = 0
+        for (group in tracks.groups) {
+            if (group.type == C.TRACK_TYPE_VIDEO) {
+                for (trackIdx in 0 until group.length) {
+                    if (flatVideo == index) {
+                        exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters.buildUpon()
+                            .setOverrideForType(
+                                TrackSelectionOverride(group.mediaTrackGroup, trackIdx)
+                            )
+                            .build()
+                        _state.update { it.copy(selectedVideoIndex = index) }
+                        return
+                    }
+                    flatVideo++
+                }
+            }
+        }
+    }
+
     override fun selectAudioTrack(index: Int) {
         val tracks = exoPlayer.currentTracks
         var flatTrackIndex = 0
@@ -209,10 +242,28 @@ class ExoPlayerEngine(
     override fun onTracksChanged(tracks: Tracks) {
         val audioList = mutableListOf<AudioTrackItem>()
         val subList = mutableListOf<SubtitleTrackItem>()
+        val videoList = mutableListOf<VideoTrackItem>()
         var audioIndex = 0
+        var videoIndex = 0
 
         for (group in tracks.groups) {
             when (group.type) {
+                C.TRACK_TYPE_VIDEO -> {
+                    for (i in 0 until group.length) {
+                        val format = group.getTrackFormat(i)
+                        videoList.add(
+                            VideoTrackItem(
+                                id = format.id ?: videoIndex.toString(),
+                                index = videoIndex,
+                                width = format.width,
+                                height = format.height,
+                                bitrate = format.bitrate,
+                                frameRate = format.frameRate
+                            )
+                        )
+                        videoIndex++
+                    }
+                }
                 C.TRACK_TYPE_AUDIO -> {
                     for (i in 0 until group.length) {
                         val format = group.getTrackFormat(i)
@@ -253,11 +304,16 @@ class ExoPlayerEngine(
         // check mark is true on first open and after a source switch.
         var selectedAudio = 0
         var selectedText: SubtitleTrackItem? = null
+        var selectedVideo = -1
         var flatAudio = 0
         var flatText = 0
+        var flatVideo = 0
         for (group in tracks.groups) {
             for (i in 0 until group.length) {
-                if (group.type == C.TRACK_TYPE_AUDIO) {
+                if (group.type == C.TRACK_TYPE_VIDEO) {
+                    if (group.isTrackSelected(i)) selectedVideo = flatVideo
+                    flatVideo++
+                } else if (group.type == C.TRACK_TYPE_AUDIO) {
                     if (group.isTrackSelected(i)) selectedAudio = flatAudio
                     flatAudio++
                 } else if (group.type == C.TRACK_TYPE_TEXT) {
@@ -271,7 +327,9 @@ class ExoPlayerEngine(
                 audioTracks = audioList,
                 subtitleTracks = subList,
                 selectedAudioIndex = selectedAudio,
-                selectedSubtitleTrack = selectedText
+                selectedSubtitleTrack = selectedText,
+                videoTracks = videoList,
+                selectedVideoIndex = selectedVideo
             )
         }
     }

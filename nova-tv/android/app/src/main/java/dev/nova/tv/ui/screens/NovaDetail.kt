@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -159,7 +160,7 @@ fun DetailScreen(state: NovaState, viewModel: NovaViewModel) {
             exit = if (reduced) fadeOut(tween(0)) else slideOutHorizontally(tween(200)) { it } + fadeOut(),
             modifier = Modifier.align(Alignment.CenterEnd)
         ) {
-            SourceSheet(detail.sources.streams, detail.resolving, viewModel)
+            SourceSheet(detail.sources.streams, detail.resolving, detail.fromDualAudio, viewModel)
         }
     }
 }
@@ -272,12 +273,34 @@ private fun Episodes(detail: DetailState, viewModel: NovaViewModel) {
 
 /** Every ranked source, best first. Hidden until asked for. */
 @Composable
-private fun SourceSheet(streams: List<Stream>, resolving: Boolean, viewModel: NovaViewModel) {
+private fun SourceSheet(
+    streams: List<Stream>,
+    resolving: Boolean,
+    fromDualAudio: Boolean,
+    viewModel: NovaViewModel
+) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         withFrameNanos { }
         runCatching { first.requestFocus() }
     }
+    // Presentation lanes (dual/multi first); ranking inside a lane and
+    // failover order are unchanged — entries keep their ranked index.
+    val grouped = remember(streams) { dev.nova.tv.finder.DualAudio.groupByLane(streams) }
+    val listState = rememberLazyListState()
+    LaunchedEffect(fromDualAudio, grouped) {
+        if (fromDualAudio) {
+            var pos = 0
+            for ((lane, entries) in grouped) {
+                if (lane == dev.nova.tv.finder.DualAudio.AudioLane.DUAL) {
+                    listState.scrollToItem(pos)
+                    break
+                }
+                pos += 1 + entries.size
+            }
+        }
+    }
+    val firstIndex = grouped.firstOrNull()?.second?.firstOrNull()?.first ?: -1
     Column(
         Modifier
             .width(560.dp)
@@ -294,11 +317,26 @@ private fun SourceSheet(streams: List<Stream>, resolving: Boolean, viewModel: No
             Text("Finding sources" + dots(), style = NovaType.meta, color = NovaPalette.accent)
             Spacer(Modifier.height(10.dp))
         }
-        LazyColumn(modifier = Modifier.arvioDpadFocusGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            itemsIndexed(streams, key = { i, s -> s.url ?: "$i" }) { i, stream ->
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.arvioDpadFocusGroup(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            grouped.forEach { (lane, entries) ->
+                item(key = "lane:$lane") {
+                    Text(
+                        lane.label,
+                        style = NovaType.meta,
+                        color = NovaPalette.accent,
+                        modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)
+                    )
+                }
+                itemsIndexed(entries, key = { _, e -> e.second.url ?: "s${e.first}" }) { _, entry ->
+                    val i = entry.first
+                    val stream = entry.second
                 FocusableRow(
                     onClick = { viewModel.play(i) },
-                    modifier = if (i == 0) Modifier.focusRequester(first) else Modifier,
+                    modifier = if (i == firstIndex) Modifier.focusRequester(first) else Modifier,
                     trailing = {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (stream.isWebsiteServer) Badge("Server")
@@ -312,6 +350,7 @@ private fun SourceSheet(streams: List<Stream>, resolving: Boolean, viewModel: No
                         val size = stream.sizeBytes.takeIf { it > 0 }?.let { dev.nova.tv.finder.FinderRules.formatSize(it) }
                         if (size != null) Text(size, style = NovaType.meta)
                     }
+                }
                 }
             }
         }

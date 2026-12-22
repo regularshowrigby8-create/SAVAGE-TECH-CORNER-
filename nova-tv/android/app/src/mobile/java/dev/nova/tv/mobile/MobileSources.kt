@@ -277,6 +277,7 @@ fun MobileSettings(state: NovaState, viewModel: NovaViewModel, onBack: () -> Uni
                 NovaSwitch(state.reduceMotion) { viewModel.setReduceMotion(it) }
             }
             SettingRow("Video quality", onClick = viewModel::cycleQuality) { Text(if (state.preferredQuality == "auto") "Best available" else state.preferredQuality, style = MType.meta) }
+            SettingRow("Quality ceiling", onClick = viewModel::cycleQualityCeiling) { Text(state.qualityCeiling, style = MType.meta) }
             SettingRow("Anti-buffering", onClick = viewModel::cyclePreload) { Text(state.preload.label, style = MType.meta) }
             SettingRow("DNS", onClick = viewModel::cycleDns) { Text(state.dns.label, style = MType.meta) }
             SettingRow("Prefer English audio", onClick = viewModel::togglePreferEnglishAudio) {

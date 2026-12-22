@@ -98,7 +98,9 @@ data class DetailState(
     val resolving: Boolean = true,
     val inList: Boolean = false,
     val resume: WatchProgress? = null,
-    val showSources: Boolean = false
+    val showSources: Boolean = false,
+    /** Opened from the Dual Audio row: the source sheet starts at that lane. */
+    val fromDualAudio: Boolean = false
 ) {
     val title: MetaPreview get() = full ?: meta
     val isSeries: Boolean get() = meta.isSeries
@@ -107,7 +109,7 @@ data class DetailState(
 }
 
 /** Which panel is open over the player. */
-enum class PlayerPanel(val label: String) { SOURCES("Sources"), AUDIO("Audio"), SUBTITLES("Subtitles") }
+enum class PlayerPanel(val label: String) { SOURCES("Sources"), AUDIO("Audio"), SUBTITLES("Subtitles"), QUALITY("Quality") }
 
 /** Everything one playback needs: the whole ranked list, not one stream. */
 data class PlaybackRequest(
@@ -167,6 +169,8 @@ data class NovaState(
     val subtitleStyle: SubtitleStyle = SubtitleStyle(),
     /** Standard play target; 720p unless changed in Settings. */
     val preferredQuality: String = "720p",
+    /** Playback ceiling applied by the player engine: auto, 1080p, or 4k. */
+    val qualityCeiling: String = "auto",
     /** Player speed, persisted so the next title starts at the same rate. */
     val playbackRate: Float = 1f,
     /** Offline downloads, newest last. */
@@ -217,6 +221,7 @@ class NovaViewModel : ViewModel() {
             preferEnglishAudio = saved.preferEnglishAudio,
             subtitleStyle = saved.subtitleStyle,
             preferredQuality = saved.preferredQuality,
+            qualityCeiling = saved.qualityCeiling,
             playbackRate = saved.playbackRate,
             pool = engine.pool?.state?.value ?: PoolState(),
             workingServers = engine.pool?.working()?.map { it.name.ifBlank { it.baseUrl } }.orEmpty(),
@@ -522,6 +527,7 @@ class NovaViewModel : ViewModel() {
                 detail = DetailState(
                     meta = title, season = season, episode = episode,
                     inList = library.inList(title.id),
+                    fromDualAudio = it.route == Route.DUAL_AUDIO,
                     resume = resume?.takeIf { r -> !r.finished && r.season == season && r.episode == episode }
                 ),
                 restoreFocusId = title.id
@@ -976,6 +982,14 @@ class NovaViewModel : ViewModel() {
         settings.setPreferredQuality(next)
         _state.update { it.copy(preferredQuality = next) }
         toast(if (next == "auto") "Best available" else next)
+    }
+
+    fun cycleQualityCeiling() {
+        val options = listOf("auto", "1080p", "4k")
+        val next = options[(options.indexOf(_state.value.qualityCeiling).coerceAtLeast(0) + 1) % options.size]
+        settings.setQualityCeiling(next)
+        _state.update { it.copy(qualityCeiling = next) }
+        toast(if (next == "auto") "Auto quality" else "Up to $next")
     }
 
     fun toggleAutoplay() {

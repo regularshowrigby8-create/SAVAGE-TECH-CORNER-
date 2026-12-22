@@ -52,6 +52,27 @@ data class AudioTrackItem(
 }
 
 @Immutable
+data class VideoTrackItem(
+    val id: String,
+    val index: Int,
+    val width: Int = 0,
+    val height: Int = 0,
+    val bitrate: Int = 0,
+    val frameRate: Float = 0f
+) {
+    /** "1080p · 8.0 Mbps" — the label the quality menu shows. */
+    fun displayLabel(): String {
+        val res = when {
+            height >= 2000 -> "4K"
+            height > 0 -> "${height}p"
+            width > 0 -> "${width}w"
+            else -> "Video"
+        }
+        val br = if (bitrate > 0) " · ${bitrate / 1_000_000}.${(bitrate % 1_000_000) / 100_000} Mbps" else ""
+        return res + br
+    }
+}
+
 data class SubtitleTrackItem(
     val id: String,
     val label: String? = null,
@@ -80,6 +101,9 @@ data class PlayerEngineState(
     val selectedAudioIndex: Int = 0,
     val subtitleTracks: List<SubtitleTrackItem> = emptyList(),
     val selectedSubtitleTrack: SubtitleTrackItem? = null,
+    val videoTracks: List<VideoTrackItem> = emptyList(),
+    /** -1 = auto (engine chooses). */
+    val selectedVideoIndex: Int = -1,
     val volume: Float = 1.0f,
     val isMuted: Boolean = false,
     val audioDelayMs: Long = 0L,

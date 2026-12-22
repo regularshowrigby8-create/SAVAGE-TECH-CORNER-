@@ -489,6 +489,7 @@ private fun Controls(player: NovaPlayer, title: String, viewModel: NovaViewModel
                     viewModel.chrome.onUserActive()
                 }
                 if (session.sources.size > 1) TextButtonPill("Sources  ${session.sources.size}") { viewModel.openPlayerPanel(PlayerPanel.SOURCES) }
+                TextButtonPill("Quality") { viewModel.openPlayerPanel(PlayerPanel.QUALITY) }
                 TextButtonPill("Audio") { viewModel.openPlayerPanel(PlayerPanel.AUDIO) }
                 TextButtonPill("Subtitles") { viewModel.openPlayerPanel(PlayerPanel.SUBTITLES) }
                 // Speed reads the live engine rate and persists it, so the TV
@@ -633,6 +634,17 @@ private fun Panel(
                 viewModel.closePlayerPanel()
             }
         }
+        PlayerPanel.QUALITY -> listOf(
+            PanelOption("Auto", null, engine.selectedVideoIndex < 0) {
+                player.engine.selectVideoTrack(-1)
+                viewModel.closePlayerPanel()
+            }
+        ) + engine.videoTracks.map { track ->
+            PanelOption(track.displayLabel(), null, track.index == engine.selectedVideoIndex) {
+                player.engine.selectVideoTrack(track.index)
+                viewModel.closePlayerPanel()
+            }
+        }
         PlayerPanel.AUDIO -> engine.audioTracks.map { track ->
             val detail = listOfNotNull(
                 track.language?.uppercase(),
@@ -650,8 +662,14 @@ private fun Panel(
             }
         ) + listOf(
             // Style rows stay open so the change is visible over the picture.
-            PanelOption("Caption style", subtitleStyle.tone.label, false) {
-                viewModel.setSubtitleStyle(subtitleStyle.nextTone())
+            PanelOption("Caption font", subtitleStyle.font.label, false) {
+                viewModel.setSubtitleStyle(subtitleStyle.nextFont())
+            },
+            PanelOption("Text colour", subtitleStyle.textColor.label, false) {
+                viewModel.setSubtitleStyle(subtitleStyle.nextTextColor())
+            },
+            PanelOption("Border", subtitleStyle.border.label, false) {
+                viewModel.setSubtitleStyle(subtitleStyle.nextBorder())
             },
             PanelOption("Caption size", subtitleStyle.sizeLabel, false) {
                 viewModel.setSubtitleStyle(subtitleStyle.nextSize())

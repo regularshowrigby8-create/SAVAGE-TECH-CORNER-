@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -150,7 +151,7 @@ fun MobileDetail(state: NovaState, viewModel: NovaViewModel) {
         }
 
         if (detail.showSources) {
-            SourcesSheet(detail.sources.streams, detail.resolving, viewModel)
+            SourcesSheet(detail.sources.streams, detail.resolving, detail.fromDualAudio, viewModel)
         }
     }
 }
@@ -347,7 +348,28 @@ private fun EpisodeRow(v: Video, detail: DetailState, viewModel: NovaViewModel) 
 /** Every ranked source, best first. Tap one to play it; the rest stay as failover. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SourcesSheet(streams: List<Stream>, resolving: Boolean, viewModel: NovaViewModel) {
+private fun SourcesSheet(
+    streams: List<Stream>,
+    resolving: Boolean,
+    fromDualAudio: Boolean,
+    viewModel: NovaViewModel
+) {
+    // Presentation lanes (dual/multi first); ranking inside a lane and
+    // failover order are unchanged — entries keep their ranked index.
+    val grouped = remember(streams) { DualAudio.groupByLane(streams) }
+    val listState = rememberLazyListState()
+    LaunchedEffect(fromDualAudio, grouped) {
+        if (fromDualAudio) {
+            var pos = 0
+            for ((lane, entries) in grouped) {
+                if (lane == DualAudio.AudioLane.DUAL) {
+                    listState.scrollToItem(pos)
+                    break
+                }
+                pos += 1 + entries.size
+            }
+        }
+    }
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     ModalBottomSheet(
         onDismissRequest = viewModel::toggleSourcesSheet,
@@ -361,8 +383,22 @@ private fun SourcesSheet(streams: List<Stream>, resolving: Boolean, viewModel: N
         if (streams.isEmpty()) {
             EmptyNote(if (resolving) "Searching" else "None found yet")
         } else {
-            LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                itemsIndexed(streams, key = { i, s -> s.url ?: "$i" }) { i, stream ->
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
+                contentPadding = PaddingValues(bottom = 16.dp)
+            ) {
+                grouped.forEach { (lane, entries) ->
+                    item(key = "lane:$lane") {
+                        Text(
+                            lane.label,
+                            style = MType.meta.copy(color = NovaPalette.accent),
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                        )
+                    }
+                    itemsIndexed(entries, key = { _, e -> e.second.url ?: "s${e.first}" }) { _, entry ->
+                        val i = entry.first
+                        val stream = entry.second
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -387,6 +423,7 @@ private fun SourcesSheet(streams: List<Stream>, resolving: Boolean, viewModel: N
                         }
                     }
                     if (i < streams.lastIndex) HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = Color.White.copy(alpha = 0.06f))
+                    }
                 }
             }
         }
