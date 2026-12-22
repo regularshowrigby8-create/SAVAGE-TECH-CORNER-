@@ -895,9 +895,12 @@ class NovaViewModel : ViewModel() {
         val results = _state.value.pastedResults
         if (results.isEmpty()) return
         val streams = results.map { media ->
+            // Label by media host so each server is distinguishable in the
+            // player's Sources panel (stream.label prefers sourceName).
+            val mediaHost = runCatching { URL(media.url).host }.getOrDefault("server")
             Stream(
                 url = media.url,
-                name = "Pasted link",
+                name = mediaHost,
                 behaviorHints = StreamHints(
                     proxyHeaders = ProxyHeaders(
                         request = mapOf(
@@ -906,7 +909,7 @@ class NovaViewModel : ViewModel() {
                         )
                     )
                 ),
-                sourceName = "Pasted link",
+                sourceName = "Pasted link \u00b7 $mediaHost",
                 sourceBase = media.referer
             )
         }
