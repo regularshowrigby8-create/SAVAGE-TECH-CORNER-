@@ -1,24 +1,44 @@
 # BingeBox24 live extraction report
 
-- Watch page: https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest
-- Embed URLs discovered: 2 {'flixcloud.cc': 2}
-- **Servers extracted: 0**
+- Watch page: https://anisuge.tv/anime/one-piece-odmau/ep-1
+- Embed URLs discovered: 2 {'vidtube.site': 2}
+- **Servers extracted: 7**
 
 ## Servers
 
-No direct media URLs extracted by any method on this run (see per-method detail below).
+| # | Server URL | Found by | Playable by app player |
+|---|---|---|---|
+| 1 | `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-f1-v1-a1.m3u8` | playwright-sniff | no |
+| 2 | `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-new-f2.m3u8` | playwright-sniff | no |
+| 3 | `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/master.m3u8?token=MTc5Nzk1ODMyMXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC82MWI4NzE4NmFiMjYwZDA1MDAzNDI3ZTE2Y2NmNTY1Nw.o7VLCnAVYYPriw3AIf6S0-Ds0JW2TKQTBpJHdEm7tzM` | playwright-sniff | no |
+| 4 | `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8` | playwright-sniff | no |
+| 5 | `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1ODMyOXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.FMGkXLyPVBk41rixYMKBQe70FJ1NsrMshxQbG3SRD8U` | playwright-sniff | no |
+| 6 | `https://ncdn.imgnex.top/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8` | playwright-sniff | no |
+| 7 | `https://ncdn.imgnex.top/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?t=dub&token=MTc5Nzk1ODMxNnxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.ItMQmIP3OWSRb244tkMcXONCPM-faA7w_TLB_nUOiNc` | playwright-sniff | no |
+
+## Playback verification (Nova own-player headers)
+
+Each extracted server fetched the way Nova's player fetches it (browser UA; Referer = origin embed page when needed).
+
+- `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-f1-v1-a1.m3u8` host=0arx3.crystaldrift.world playable=False via=None referer=https://vidtube.site/stream/s-2/2142/sub?autostart=true attempts=[{'via': 'bare', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'nova-referer', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'browser-session', 'status': 403, 'extm3u': False, 'ok': False}]
+- `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-new-f2.m3u8` host=0arx3.crystaldrift.world playable=False via=None referer=https://vidtube.site/stream/s-2/2142/sub?autostart=true attempts=[{'via': 'bare', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'nova-referer', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'browser-session', 'status': 403, 'extm3u': False, 'ok': False}]
+- `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/master.m3u8?token=MTc5Nzk1ODMyMXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTV...` host=0arx3.crystaldrift.world playable=False via=None referer=https://vidtube.site/stream/s-2/2142/sub?autostart=true attempts=[{'via': 'bare', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'nova-referer', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'browser-session', 'status': 403, 'extm3u': False, 'ok': False}]
+- `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8` host=0arx3.crystaldrift.world playable=False via=None referer=https://vidtube.site/stream/s-2/2142/dub?autostart=true attempts=[{'via': 'bare', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'nova-referer', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'browser-session', 'status': 403, 'extm3u': False, 'ok': False}]
+- `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1ODMyOXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTV...` host=0arx3.crystaldrift.world playable=False via=None referer=https://vidtube.site/stream/s-2/2142/dub?autostart=true attempts=[{'via': 'bare', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'nova-referer', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'browser-session', 'status': 403, 'extm3u': False, 'ok': False}]
+- `https://ncdn.imgnex.top/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8` host=ncdn.imgnex.top playable=False via=None referer=https://anisuge.tv/anime/one-piece-odmau/ep-1 attempts=[{'via': 'bare', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'nova-referer', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'browser-session', 'status': None, 'extm3u': False, 'ok': False}]
+- `https://ncdn.imgnex.top/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?t=dub&token=MTc5Nzk1ODMxNnxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNz...` host=ncdn.imgnex.top playable=False via=None referer=https://anisuge.tv/anime/one-piece-odmau/ep-1 attempts=[{'via': 'bare', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'nova-referer', 'status': 403, 'extm3u': False, 'ok': False}, {'via': 'browser-session', 'status': None, 'extm3u': False, 'ok': False}]
 
 ## Would the app list these as individual usable servers?
 
 | Embed | Label in app | Listed | Media | Static hits | Via |
 |---|---|---|---|---|---|
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1` | HD-1 | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207` | flixcloud.cc | False | 0 | 0 | none |
+| `https://vidtube.site/stream/s-2/2142/sub?autostart=true` | vidtube.site | True | 3 | 0 | stage5-sniff |
+| `https://vidtube.site/stream/s-2/2142/dub?autostart=true` | vidtube.site | True | 2 | 0 | stage5-sniff |
 
 ## Embeds discovered
 
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207`
+- `https://vidtube.site/stream/s-2/2142/sub?autostart=true`
+- `https://vidtube.site/stream/s-2/2142/dub?autostart=true`
 
 ## Per-method detail
 
@@ -27,212 +47,247 @@ No direct media URLs extracted by any method on this run (see per-method detail 
 - direct: []
 - stage2: []
 - tier13: []
-- embeds: ['https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207']
+- embeds: ['https://vidtube.site/stream/s-2/2142/dub?autostart=true']
 
 ### playwright
 
-- media requests captured: 0
+- media requests captured: 7
+  - `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-f1-v1-a1.m3u8`
+  - `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-new-f2.m3u8`
+  - `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/master.m3u8?token=MTc5Nzk1ODMyMXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC82MWI4NzE4NmFiMjYwZDA1MDAzNDI3ZTE2Y2NmNTY1Nw.o7VLCnAVYYPriw3AIf6S0-Ds0JW2TKQTBpJHdEm7tzM`
+  - `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8`
+  - `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1ODMyOXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.FMGkXLyPVBk41rixYMKBQe70FJ1NsrMshxQbG3SRD8U`
+  - `https://ncdn.imgnex.top/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8`
+  - `https://ncdn.imgnex.top/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?t=dub&token=MTc5Nzk1ODMxNnxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2NTI5Yw.ItMQmIP3OWSRb244tkMcXONCPM-faA7w_TLB_nUOiNc`
 - server-picker / play labels seen in DOM:
-  - Search anime... / ⌘ / S / EN / JP / SIGN IN / Watch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12 / Home / The Laid-Off Cheat-Granti
-  - Search anime... / ⌘ / S / EN / JP / SIGN IN / Watch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12 / Home / The Laid-Off Cheat-Granti
-  - Home / The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life / Episode 12 /  / Loading player... /  / If episode is not working, please report it, and 
-  - Home / The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life / Episode 12 /  / Loading player... /  / If episode is not working, please report it, and 
-  - Home / The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life / Episode 12 /  / Loading player... /  / If episode is not working, please report it, and 
-  - Loading player...
-  - Loading player...
-  - Loading player...
-  - If episode is not working, please report it, and we will fix it as soon as possible. /  / 1.8K / WATCHING / Enable Theater Mode /  / KEYBOARD SHORTCUTS /  / Spa
-  - 1.8K / WATCHING / Enable Theater Mode /  / KEYBOARD SHORTCUTS /  / Space K / Play / Pause / ← → / Seek 5s / J L / Seek 10s / 0–9 / Jump to 0–90% / Home End / St
-  - 1.8K / WATCHING / Enable Theater Mode /  / KEYBOARD SHORTCUTS /  / Space K / Play / Pause / ← → / Seek 5s / J L / Seek 10s / 0–9 / Jump to 0–90% / Home End / St
-  - KEYBOARD SHORTCUTS /  / Space K / Play / Pause / ← → / Seek 5s / J L / Seek 10s / 0–9 / Jump to 0–90% / Home End / Start / End / ↑ ↓ / Volume / M / Mute / C / S
-  - KEYBOARD SHORTCUTS /  / Space K / Play / Pause / ← → / Seek 5s / J L / Seek 10s / 0–9 / Jump to 0–90% / Home End / Start / End / ↑ ↓ / Volume / M / Mute / C / S
-  - KEYBOARD SHORTCUTS /  / Space K / Play / Pause / ← → / Seek 5s / J L / Seek 10s / 0–9 / Jump to 0–90% / Home End / Start / End / ↑ ↓ / Volume / M / Mute / C / S
-  - KEYBOARD SHORTCUTS /  / Space K / Play / Pause / ← → / Seek 5s / J L / Seek 10s / 0–9 / Jump to 0–90% / Home End / Start / End / ↑ ↓ / Volume / M / Mute / C / S
-  - Space K / Play / Pause / ← → / Seek 5s / J L / Seek 10s / 0–9 / Jump to 0–90% / Home End / Start / End / ↑ ↓ / Volume / M / Mute / C / Subtitles on / off / < > 
-  - Play / Pause
-  - Slower / Faster
-  - Disable Auto Play
-  - Disable Auto Play
-  - Disable Auto Play
+  - GENRES / TYPES / UPDATES / ADDED / POPULAR / UPCOMING / ONGOING / COMPLETED / SCHEDULE / RANDOM / EN / JP / Filter / Sign In / Auto Play / Auto Next / Auto Skip
+  - Auto Play / Auto Next / Auto Skip / Light / Add Bookmark / Join Animesuge Anime Telegram  / @animesugetv / The next episode is predicted to arrive on 2027/01/03
+  - Auto Play / Auto Next / Auto Skip / Light / Add Bookmark / Join Animesuge Anime Telegram  / @animesugetv / The next episode is predicted to arrive on 2027/01/03
+  - Auto Play / Auto Next / Auto Skip / Light / Add Bookmark
+  - Auto Play / Auto Next / Auto Skip / Light / Add Bookmark
   - Auto Play
-  - Disable Auto Play
-  - You are watching Episode 12 If the current server is not working, please try switching to other servers.  SUB: HD-2HD-1   DUB: HD-2HD-1
-  - You are watching Episode 12 If the current server is not working, please try switching to other servers.  SUB: HD-2HD-1   DUB: HD-2HD-1
-  - You are watching Episode 12 If the current server is not working, please try switching to other servers.
-  - If the current server is not working, please try switching to other servers.
-  - SUB: HD-2HD-1
-  - HD-2HD-1
+  - You are watching Episode 1 / (If the current server doesn't work, please try other servers beside.) /  SUB: / Vidstream-2 / HD-2 / VidPlay /  DUB: / Vidstream-2
+  - You are watching Episode 1 / (If the current server doesn't work, please try other servers beside.)
+  - (If the current server doesn't work, please try other servers beside.)
+  - SUB: / Vidstream-2 / HD-2 / VidPlay /  DUB: / Vidstream-2 / HD-2 / VidPlay /  DL: / Kiwi Sub
+  - SUB: / Vidstream-2 / HD-2 / VidPlay
+  - Vidstream-2 / HD-2 / VidPlay
   - HD-2
   - HD-2
-  - HD-1
-  - HD-1
-  - DUB: HD-2HD-1
-  - HD-2HD-1
+  - HD-2
+  - VidPlay
+  - VidPlay
+  - VidPlay
+  - DUB: / Vidstream-2 / HD-2 / VidPlay
+  - Vidstream-2 / HD-2 / VidPlay
   - HD-2
   - HD-2
-  - HD-1
-  - HD-1
-  - You are Watching / Episode 12 / If current server doesn't work please try other servers beside. / SUB: / HD-2 / HD-1 / DUB: / HD-2 / HD-1
-  - You are Watching / Episode 12 / If current server doesn't work please try other servers beside. / SUB: / HD-2 / HD-1 / DUB: / HD-2 / HD-1
-  - You are Watching / Episode 12 / If current server doesn't work please try other servers beside.
-  - If current server doesn't work please try other servers beside.
-  - SUB: / HD-2 / HD-1 / DUB: / HD-2 / HD-1
-  - SUB: / HD-2 / HD-1
-  - HD-2 / HD-1
   - HD-2
-  - HD-2
-  - HD-1
-  - HD-1
-  - DUB: / HD-2 / HD-1
-  - HD-2 / HD-1
-  - HD-2
-  - HD-2
-  - HD-1
-  - HD-1
-  - Your ultimate destination for anime streaming, discussions, and community. Discover, watch, and connect with fellow anime enthusiasts. /  / EN / / / JP /  / © 2
-  - © 2026 Re:ANIME. All rights reserved. /  / Re:ANIME does not store any files on our server, we only link to media hosted on 3rd party services. /  / News / Priv
-  - © 2026 Re:ANIME. All rights reserved. /  / Re:ANIME does not store any files on our server, we only link to media hosted on 3rd party services. /  / News / Priv
-  - Server changed to HD-1 (DUB)
-  - Server changed to HD-1 (DUB)
-  - Server changed to HD-1 (DUB)
-  - Server changed to HD-2 (DUB)
-  - Server changed to HD-2 (DUB)
-  - Server changed to HD-2 (DUB)
-  - Server changed to HD-1 (SUB)
-  - Server changed to HD-1 (SUB)
-  - Server changed to HD-1 (SUB)
-  - Server changed to HD-2 (SUB)
-  - Server changed to HD-2 (SUB)
-  - Server changed to HD-2 (SUB)
-  - Server changed to HD-1 (DUB)
-  - Server changed to HD-1 (DUB)
-  - Server changed to HD-1 (DUB)
-  - Server changed to HD-2 (DUB)
-  - Server changed to HD-2 (DUB)
-  - Server changed to HD-2 (DUB)
-  - Server changed to HD-1 (SUB)
-  - Server changed to HD-1 (SUB)
-  - Server changed to HD-1 (SUB)
-- page title: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life - Episode 12 | Re:ANIME | final url: https://flixcloud.cc/e/m4qqb5ua1vqh?v=1
-- iframe: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957856888`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957862028`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957867099`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957872213`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957877318`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957882419`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957887509`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957892595`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957897715`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957902846`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957907928`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957913013`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957918114`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957923228`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957928323`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957933421`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957938535`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957943638`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957948739`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957953832`
-- embed visit srv=HD-1 title='404: File not found - FlixCloud' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1`
-- harvested ?x=None srv=HD-1 host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1`
-- api response 200 https://reanime.cz/api/v1/community/unread-count body: `{"unread_count":0}`
-- api response 200 https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/rating body: `{"animeId":"7nmwuu","average":9.1,"count":2723,"userScore":0}`
-- api response 200 https://reanime.cz/api/thumbnails/207329?mal=63431 body: `{"success":true,"thumbnails":{"1":"https://fetch8.flixcloud.cc/thumbnail/52bf8da9-54b5-4c65-9f6a-c5d4f5668d81","2":"https://fetch8.flixcloud.cc/thumbnail/4ff636a4-43cc-42bb-9720-8c0f7f6cb8e1","3":"htt`
-- api response 200 https://reanime.cz/api/v1/anime/comments/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/12?page=1&sort=new body: `{"comments":[{"id":"6b2aa49fca8030b996b2","author":"Invictus07","author_display_name":"ManOfCulture","authorId":"6a7f42ed7e817449f86b","authorPfp":"https://static.anicdn.cc/uploads/Invictus07.png?t=17`
-- api response 200 https://reanime.cz/api/flix/207329/12?mal=63431 body: `{"success":true,"servers":[{"$id":"hd1-m4qqb5ua1vqh-sub","serverName":"HD-1","dataLink":"https://flixcloud.cc/e/m4qqb5ua1vqh?v=1","dataType":"sub","continue":false,"softsub":false,"hardsub":false},{"$`
-- api response 200 https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/recommendations body: `{"recommendations":[{"id":"yc3tmq","title":{"english":"Welcome to the Outcast's Restaurant!","romaji":"Tsuihousha Shokudou e Youkoso!"},"cover_image":{"color":"#d6a11a","extra_large":"https://s4.anili`
+  - VidPlay
+  - VidPlay
+  - VidPlay
+  - One Piece / TV / PG-13 / HD / 1180 / 1164 / Gold Roger was known as the "Pirate King," the strongest and most infamous being to have sailed the Grand Line. The 
+  - One Piece / TV / PG-13 / HD / 1180 / 1164 / Gold Roger was known as the "Pirate King," the strongest and most infamous being to have sailed the Grand Line. The 
+  - One Piece / TV / PG-13 / HD / 1180 / 1164 / Gold Roger was known as the "Pirate King," the strongest and most infamous being to have sailed the Grand Line. The 
+  - TV / PG-13 / HD / 1180 / 1164
+  - HD
+  - Type: / TV / Premiered: / ? 1999 / Aired: / Oct 20, 1999 to ? / Status: / Currently Airing / MAL: / 8.73 / Duration: / 24 / Episodes: / ? / Studios: / Toei Anim
+  - Producers: / Shueisha , Funimation , Fuji TV , Toei Animation , 4Kids Entertainment , TAP
+  - Shueisha , Funimation , Fuji TV , Toei Animation , 4Kids Entertainment , TAP
+  - 4Kids Entertainment
+  - 4Kids Entertainment
+  - BACK TO TOP / Home / Contact Us /  Copyright © anisuge.tv. All Rights Reserved / © anisuge.tv. All rights reserved. / Disclaimer: This site does not store any f
+  - Copyright © anisuge.tv. All Rights Reserved / © anisuge.tv. All rights reserved. / Disclaimer: This site does not store any files on its server. All contents ar
+  - © anisuge.tv. All rights reserved. / Disclaimer: This site does not store any files on its server. All contents are provided by non-affiliated third parties.
+  - Disclaimer: This site does not store any files on its server. All contents are provided by non-affiliated third parties.
+- page title: One Piece Episode 1 – Watch Anime Online in HD | AnimeSuge | final url: https://vidtube.site/stream/s-2/2142/dub?autostart=true
+- iframe: `https://vidtube.site/stream/s-2/2142/dub?autostart=true`
+- iframe seen during polling: `https://vidtube.site/stream/s-2/2142/sub?autostart=true`
+- iframe seen during polling: `https://vidtube.site/stream/s-2/2142/dub?autostart=true`
+- embed visit srv= title='File 36396 - MegaPlay' media=3 url=`https://vidtube.site/stream/s-2/2142/sub?autostart=true`
+    media: `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/master.m3u8?token=MTc5Nzk1ODMyMXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC82MWI4NzE4NmFiMjYwZDA1MDAzNDI3ZTE2Y2NmN`
+    media: `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-new-f2.m3u8`
+    media: `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/61b87186ab260d05003427e16ccf5657/index-f1-v1-a1.m3u8`
+- embed visit srv= title='File 36382 - MegaPlay' media=2 url=`https://vidtube.site/stream/s-2/2142/dub?autostart=true`
+    media: `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/master.m3u8?token=MTc5Nzk1ODMyOXxmODk5MTM5ZGY1ZTEwNTkzOTY0MzE0MTVlNzcwYzZkZC9iMjNiMmJiODY0YzRmODg3NjA1MmFjZGUxMWM2N`
+    media: `https://0arx3.crystaldrift.world/anime/f899139df5e1059396431415e770c6dd/b23b2bb864c4f8876052acde11c6529c/index-f1-v1-a1.m3u8`
+- harvested ?x=None srv= host=vidtube.site: `https://vidtube.site/stream/s-2/2142/sub?autostart=true`
+- harvested ?x=None srv= host=vidtube.site: `https://vidtube.site/stream/s-2/2142/dub?autostart=true`
+- api response 200 https://anisuge.tv/api/seasons/1642 body: `{"status":200,"result":false,"message":"","messages":""}`
+- api response 200 https://anisuge.tv/ajax/episode/list/1642?vrf=F01BB19fDHV%3D body: `{"status":200,"result":"<div class=\"head\">\n        <div class=\"d-flex head-left\">\n            <div class=\"dropdown limit-h\"> <button class=\"btn dropdown-toggle range-view\" data-toggle=\"drop`
+- api response 200 https://anisuge.tv/auth/ajax/user/panel body: `{"status":200,"result":{"html":"<a class=\"unix-head-btn guest btn\" data-toggle=\"modal\" data-target=\"#sign\"><i class=\"lar la-user-circle\"><\/i> Sign In<\/a>","user":{"id":0,"settings":[],"folde`
+- api response 200 https://anisuge.tv/ajax/server/list?servers=cTFsbUc1WkRESy9LdjF0QWw0WHcva1drYWRyMzRSTE5IUFRHSVlLRVkxbmVlUWdzS1BIRFcyekVQNjErNm9WZ044Zk96UnIwbTQ3UXExSVVTWFdKWExjNzJoejl4b2Y1K2JjU3ZQK0NQdlBldGdUN2UvR21pUTk2S29MaWRuNGlETXBh body: `{
+    "status": 200,
+    "result": "<div class=\"server-notice\">\n            <div>You are watching <b>Episode 1<\/b><\/div> <span>(If the current server doesn't work, please try other servers beside`
+- api response 200 https://anisuge.tv/ajax/comment/widget/1642?episodeId=30298&type=episode&sort=newest&page=1&tree=1 body: `{"status":true,"nextPage":2,"html":"<div class=\"ku-cm cm-rules-note alert alert-info py-2 px-3 mb-3\" role=\"note\">\n    <strong>Note:<\/strong>\n    Please take a moment to read the    <a href=\"ht`
+- api response 200 https://anisuge.tv/ajax/comment/reactions?ids=558319%2C550690%2C551039%2C549842%2C545952%2C545458%2C544888%2C542258%2C541793%2C538930%2C535820 body: `{"status":true,"reactions":{"544888":[{"emoji_id":37,"name":"PepeLaugh","url":"https:\/\/cdn.discordapp.com\/emojis\/832960852701216830.gif?size=32","count":1,"mine":false}]}}`
+- api response 200 https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9 body: `{
+    "status": 200,
+    "result": {
+        "url": "https:\/\/megaplay.buzz\/stream\/s-2\/2142\/sub",
+        "skip_data": {
+            "intro": [
+                0,
+                0
+            ],`
+- api response 200 https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89 body: `{
+    "status": 200,
+    "result": {
+        "url": "https:\/\/vidtube.site\/stream\/s-2\/2142\/sub",
+        "skip_data": {
+            "intro": [
+                0,
+                0
+            ],
+`
+- api response 200 https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc body: `{
+    "status": 200,
+    "result": {
+        "url": "https:\/\/megaplay.buzz\/stream\/s-2\/2142\/sub?s=bcdn",
+        "skip_data": {
+            "intro": [
+                0,
+                0
+       `
+- api response 200 https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9 body: `{
+    "status": 200,
+    "result": {
+        "url": "https:\/\/megaplay.buzz\/stream\/s-2\/2142\/dub",
+        "skip_data": {
+            "intro": [
+                0,
+                0
+            ],`
+- api response 200 https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c body: `{
+    "status": 200,
+    "result": {
+        "url": "https:\/\/megaplay.buzz\/stream\/s-2\/2142\/dub?s=bcdn",
+        "skip_data": {
+            "intro": [
+                0,
+                0
+       `
+- api response 200 https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9 body: `{
+    "status": 200,
+    "result": {
+        "url": "https:\/\/vidtube.site\/stream\/s-2\/2142\/dub",
+        "skip_data": {
+            "intro": [
+                0,
+                0
+            ],
+`
+- api response 200 https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc body: `{
+    "status": 200,
+    "result": {
+        "url": "https:\/\/megaplay.buzz\/stream\/s-2\/2142\/sub?s=bcdn",
+        "skip_data": {
+            "intro": [
+                0,
+                0
+       `
+- api response 200 https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9 body: `{
+    "status": 200,
+    "result": {
+        "url": "https:\/\/megaplay.buzz\/stream\/s-2\/2142\/dub",
+        "skip_data": {
+            "intro": [
+                0,
+                0
+            ],`
+- api response 200 https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9 body: `{
+    "status": 200,
+    "result": {
+        "url": "https:\/\/megaplay.buzz\/stream\/s-2\/2142\/sub",
+        "skip_data": {
+            "intro": [
+                0,
+                0
+            ],`
 - visible text sample:
   ```
-  Search anime...
-  ⌘
-  S
+  GENRES
+  TYPES
+  UPDATES
+  ADDED
+  POPULAR
+  UPCOMING
+  ONGOING
+  COMPLETED
+  SCHEDULE
+  RANDOM
   EN
   JP
-  SIGN IN
-  Watch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12
-  Home
-  The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life
-  Episode 12
-  
-  Loading player...
-  
-  If episode is not working, please report it, and we will fix it as soon as possible.
-  
-  1.8K
-  WATCHING
-  Enable Theater Mode
-  
-  KEYBOARD SHORTCUTS
-  
-  Space K
-  Play / Pause
-  ← →
-  Seek 5s
+  Filter
+  Sign In
+  Auto Play
+  Auto Next
+  Auto Skip
+  Light
+  Add Bookmark
+  Join Animesuge Anime Telegram 
+  @animesugetv
+  The next episode is predicted to arrive on 2027/01/03 02:16 PM GMT (
+  11 days, 21 hours, 25 minutes, 28 seconds
+  )
+  You are watching Episode 1
   ```
-- api-ish request: `GET https://reanime.cz/api/v1/community/unread-count`
-- api-ish request: `GET https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/rating`
-- api-ish request: `GET https://reanime.cz/api/v1/anime/comments/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/12?page=1&sort=new`
-- api-ish request: `GET https://reanime.cz/api/thumbnails/207329?mal=63431`
-- api-ish request: `GET https://reanime.cz/api/flix/207329/12?mal=63431`
-- api-ish request: `GET https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/recommendations`
-- clickable texts (100): 07. Episode 7
-
-No synopsis yet.
-
-SUB
-DUB
-NOV 17, 2026; 08. Episode 8
-
-No synopsis yet.
-
-SUB
-DUB
-NOV 24, 2026; 09. Episode 9
-
-No synopsis yet.
-
-SUB
-DUB
-DEC 1, 2026; 10. Episode 10
-
-No synopsis yet.
-
-SUB
-DUB
-DEC 8, 2026; 2026; ALL; Add to Watchlist; Adventure; Auto Next; Auto Play; Auto Skip Intro & Outro; Comedy; Community; Create Watch2Gether Room; Crunchyroll; Dubbed episodes; EN
-JP; Exiled; Fantasy; Found Family; Good Smile Company; Guides; HD-1; HD-2; Hide sidebar; Home; JR Toukai Agency; Keyboard Shortcuts; Kodansha; Leaderboard; Male Protagonist; Navigation menu; News; P.A.WORKS; Random; Rate 1 out of 10; Rate 10 out of 10; Rate 2 out of 10; Rate 3 out of 10; Rate 4 out of 10
-- page error: `console.warning: An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.`
-- page error: `console.error: Access to fetch at 'https://stats.reanime.to/api/event' from origin 'https://reanime.cz' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.`
-- page error: `REQFAIL POST https://stats.reanime.to/api/event net::ERR_FAILED`
-- page error: `console.error: Failed to load resource: net::ERR_FAILED`
-- page error: `console.warning: <link rel=preload> uses an unsupported `as` value`
-- page error: `console.error: Failed to load resource: the server responded with a status of 403 ()`
-- page error: `console.warning: ⚠️ Server "HD-2" errored — falling back to "HD-1"`
-- page error: `REQFAIL GET https://flixcloud.cc/api/m3u8/ac22076e70b02db43b810bf5 net::ERR_ABORTED`
-- page error: `REQFAIL GET https://fernbucket.cc/subtitles/b160c68f-9270-4d0c-b130-97c5fb93314f/b160c68f-9270-4d0c-b130-97c5fb93314f_ara_5.ass net::ERR_ABORTED`
-- page error: `REQFAIL POST https://stats.flixcloud.cc/backend/v1/log/ net::ERR_ABORTED`
+- api-ish request: `GET https://anisuge.tv/api/seasons/1642`
+- api-ish request: `GET https://anisuge.tv/ajax/server/list?servers=cTFsbUc1WkRESy9LdjF0QWw0WHcva1drYWRyMzRSTE5IUFRHSVlLRVkxbmVlUWdzS1BIRFcyekVQNjErNm9WZ044Zk96UnIwbTQ3UXExSVVTWFdKWExjNzJoejl4b2Y1K2JjU3ZQK0NQdlBldGdUN2UvR21pUTk2S29MaWRuNGlE`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUkNnWUlPZjBxbkZ0cFpDSGV4bCtTZGFoaVozU1pGYVRXSGJnLzZWNjE1MXc9`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTko0V3BwUjVoRWN4Tk9wa2ZWd0VWQW9jblpqVnNCcVJTSmRQTVhUK1VuSkE9`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTnBEbXZHMGt1UDdBUER4U0NIRGh3MU9NT0ZHeE1oMjJkN0U0cDNjYzV0Y2NNMkVleURCeFNCM1BuMUcvNWVYTWc`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrNHVJWFRVWWRWdU5JYnhuaU95bVRYSnhBanMzRjArR1F4ZFUrMUxhcVNWUitxbkR6eXRoYlorRmVPM3dNUUZXQmg3NnQ3Y29uRU9qME9UQ3NhQnF3VG89`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTitXME9vbXY3RkF0TUorckhNYmtvN1d1ZGVUMjY1U3ZYREhCRDl1V2VkK3M9`
+- api-ish request: `GET https://anisuge.tv/ajax/server?get=MTF1dkFtaW9BRTZPbzJJRElFZUZrOWdjeldjOERLaWNMMXFNbVB3WUJqOHZoTmFvRkZwdFlNWkZKMUJNRzVKTjZiL3ZoRW9RQSttN3VzT1k5V0t3V2dYNXUxaWxqN2xIMUpkczhQeERFSVlGT3hBQU5mMXZ1SmU1a04zNFhpc1c`
+- clickable texts (100): 001-100; 1; 1001-1100; 101-200; 1080p; 1101-1180; 2; 201-300; 301-400; 401-500; 501-600; 601-700; 701-800; 720p; 801-900; 901-1000; @animesugetv; ADDED; Action; Action & Adventure; Adventure; Animation; Avant Garde; Award Winning; Boys Love; CM; COMPLETED; Cars; Comedy; Contribute; Dementia; Demons; Drama; Ecchi; Erotica; Fantasy; Filter; GENRES; Game; Girls Love
+- page error: `REQFAIL GET https://dump.mewcdn.online/ net::ERR_ABORTED`
+- page error: `console.warning: Allow attribute will take precedence over 'allowfullscreen'.`
+- page error: `REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED`
+- page error: `REQFAIL GET https://vidtube.site/stream/s-2/2142/sub?autostart=true net::ERR_ABORTED`
+- page error: `REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED`
+- page error: `REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED`
+- page error: `REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?s=bcdn&autostart=true net::ERR_ABORTED`
+- page error: `REQFAIL GET https://vidtube.site/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED`
+- page error: `REQFAIL GET https://megaplay.buzz/stream/s-2/2142/sub?s=bcdn&autostart=true net::ERR_ABORTED`
+- page error: `REQFAIL GET https://megaplay.buzz/stream/s-2/2142/dub?autostart=true net::ERR_ABORTED`
 
 ### moonggetter
 
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207` identifier=null videos=None error=Unknown url entry: no_evidence
+- `https://vidtube.site/stream/s-2/2142/sub?autostart=true` identifier=null videos=None error=Unknown url entry: no_evidence
+- `https://vidtube.site/stream/s-2/2142/dub?autostart=true` identifier=null videos=None error=Unknown url entry: no_evidence
 
 ### streamvid
 
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207` rc=1 urls=[]
+- `https://vidtube.site/stream/s-2/2142/dub?autostart=true` rc=1 urls=[]
   ```
   [91mError:[0m Ninguna estrategia pudo extraer el video
   ```
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1` rc=1 urls=[]
+- `https://vidtube.site/stream/s-2/2142/sub?autostart=true` rc=1 urls=[]
   ```
   [91mError:[0m Ninguna estrategia pudo extraer el video
   ```
 
 ### yt_dlp
 
-- `https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest` rc=1 urls=[]
+- `https://anisuge.tv/anime/one-piece-odmau/ep-1` rc=1 urls=[]
   ```
-  ERROR: Unsupported URL: https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest
+  ERROR: Unsupported URL: https://anisuge.tv/anime/one-piece-odmau/ep-1
   ```

@@ -23,10 +23,10 @@ moonggetter-harness: 2 urls
 SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
-[0] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1 -> ERROR Unknown url entry: no_evidence
-[1] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207 -> ERROR Unknown url entry: no_evidence
+[0] https://vidtube.site/stream/s-2/2142/sub?autostart=true -> ERROR Unknown url entry: no_evidence
+[1] https://vidtube.site/stream/s-2/2142/dub?autostart=true -> ERROR Unknown url entry: no_evidence
 wrote ../../../artifacts/live/moongetter-results.json
 
-BUILD SUCCESSFUL in 1m 55s
+BUILD SUCCESSFUL in 1m 51s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html
