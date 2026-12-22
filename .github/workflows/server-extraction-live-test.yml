@@ -102,13 +102,14 @@ jobs:
         working-directory: tools/server-extraction-test/moongetter-harness
         run: |
           mkdir -p ../../../artifacts/live
+          rm -f ../../../artifacts/live/moongetter-results.json
           head -14 ../../../artifacts/live/embeds.txt > /tmp/mg-embeds.txt || cp ../../../artifacts/live/embeds.txt /tmp/mg-embeds.txt
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4; do
             if ./gradlew run --console=plain --args="/tmp/mg-embeds.txt ../../../artifacts/live/moongetter-results.json" 2>&1 | tee ../../../artifacts/live/moonggetter-gradle.log; then
               break
             fi
             echo "MoonGetter attempt $attempt failed; retrying after backoff"
-            sleep $((attempt * 30))
+            sleep $((attempt * 45))
           done
 
       - name: Report

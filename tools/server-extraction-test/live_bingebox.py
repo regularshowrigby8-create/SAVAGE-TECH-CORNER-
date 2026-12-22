@@ -368,6 +368,7 @@ def playwright_sniff(watch_url):
         server_names = []
         harvested = []
         harvest_debug = []
+        embed_visits = []
         try:
             picker = page.evaluate(
                 "() => { const f = document.querySelector('#embed-iframe'); "
@@ -455,6 +456,33 @@ def playwright_sniff(watch_url):
             html = page.content()
         except Exception:
             html = ""
+        for h in harvested[:10]:
+            before = len(media)
+            visit = {"url": h.get("url"), "srv": h.get("srv"), "title": "", "media": []}
+            try:
+                page.goto(h["url"], wait_until="domcontentloaded", timeout=45000)
+                page.wait_for_timeout(1500)
+                try:
+                    page.evaluate(
+                        "() => { const v = document.querySelector('video'); "
+                        "if (v) { v.muted = true; v.play().catch(() => {}); } "
+                        "document.querySelectorAll('.vjs-big-play-button,[class*=play-btn],[class*=big-play],button,[role=button],a')"
+                        ".forEach(b => { try { b.click(); } catch(e) {} }); }")
+                except Exception:
+                    pass
+                page.wait_for_timeout(4000)
+                try:
+                    page.evaluate(
+                        "() => { const v = document.querySelector('video'); "
+                        "if (v) { v.muted = true; v.play().catch(() => {}); } }")
+                except Exception:
+                    pass
+                page.wait_for_timeout(2000)
+                visit["title"] = page.title()
+            except Exception as exc:  # noqa: BLE001
+                visit["error"] = str(exc)[:200]
+            visit["media"] = list(dict.fromkeys(media[before:]))
+            embed_visits.append(visit)
         final_url = page.url
         browser.close()
     return {"media_requests": sorted(set(media)),
@@ -466,6 +494,7 @@ def playwright_sniff(watch_url):
             "server_names": server_names,
             "harvested_embeds": harvested,
             "harvest_debug": harvest_debug,
+            "embed_visits": embed_visits,
             "api_bodies": api_bodies,
             "title": title,
             "final_url": final_url,
@@ -657,6 +686,13 @@ def phase_report(args):
                 if isinstance(d, dict):
                     lines.append("- harvest ?x=%s via=%s title=%r found=%s err=%s" % (
                         d.get("x"), d.get("via"), d.get("title"), d.get("found"), d.get("error")))
+            for v in entry.get("embed_visits", [])[:12]:
+                if isinstance(v, dict):
+                    vmedia = v.get("media") or []
+                    lines.append("- embed visit srv=%s title=%r media=%d url=`%s`" % (
+                        v.get("srv"), v.get("title"), len(vmedia), v.get("url")))
+                    for mu in vmedia[:3]:
+                        lines.append("    media: `%s`" % mu[:220])
             for h in entry.get("harvested_embeds", [])[:15]:
                 if isinstance(h, dict):
                     lines.append("- harvested ?x=%s srv=%s host=%s: `%s`" % (
