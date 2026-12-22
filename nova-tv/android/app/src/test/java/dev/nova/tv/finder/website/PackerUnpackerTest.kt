@@ -11,7 +11,7 @@ class PackerUnpackerTest {
     // eval(function(p,a,c,k,e,d){...}('payload',62,21,'dict'.split('|'),0,{}))
     // Unpacks to: var cfg={file:"https://cdn.filemoon.example.test/hls2/xyz789/master.m3u8?t=tok123",...}
     private val packed =
-        """eval(function(p,a,c,k,e,d){while(c--){if(k[c]){p=p.replace(new RegExp('\\b'+c.toString(a)+'\\b','g'),k[c])}}return p}('0 1={2:"3://4.5-6.7/8/9/a.b?c=d",e:"f",g:"h%"};i("j").k(1);',62,21,'var|cfg|file|https|cdn|filemoon|example|test|hls2|xyz789|master|m3u8|t|tok123|type|hls|width|100|jwplayer|vplayer|setup'.split('|'),0,{}))"""
+        """eval(function(p,a,c,k,e,d){while(c--){if(k[c]){p=p.replace(new RegExp('\\b'+c.toString(a)+'\\b','g'),k[c])}}return p}('0 1={2:"3://4.5.6.7/8/9/a.b?c=d",e:"f",g:"h%"};i("j").k(1);',62,21,'var|cfg|file|https|cdn|filemoon|example|test|hls2|xyz789|master|m3u8|t|tok123|type|hls|width|100|jwplayer|vplayer|setup'.split('|'),0,{}))"""
 
     @Test
     fun `unpacks a packed player config back to readable script`() {

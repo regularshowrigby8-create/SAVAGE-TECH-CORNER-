@@ -31,7 +31,7 @@ object WebsiteRules {
         Regex("""/(login|register|signup|filter|search|genre|genres|tag|tags|category|categories|type|types|year|years|status|user|profile|dmca|terms|privacy|contact|about|home)(/|\?|$)""", I)
     private val NOISE = Regex("""facebook|twitter|sharethis|googletagmanager|google\.com/recaptcha|disqus|platform-cdn""", I)
     private val MEDIA = Regex("""\.(?:m3u8|mp4|mpd|webm)(?:\?|#|$)""", I)
-    private val EP_IN_URL = Regex("""(?:/(?:ep|episode)[-_/]\d+|-ep(?:isode)?-\d+|[?&](?:ep|episode|episode_id)=\d+)""", I)
+    private val EP_IN_URL = Regex("""(?:/(?:ep|episode)[-_/]\d+|-ep(?:isode)?-\d+|[?&](?:ep|episode|episode_id)=\d+|[?&]s=\d+&e=\d+|[?&]e=\d+&s=\d+)""", I)
 
     // -- url helpers ---------------------------------------------------------
 
@@ -454,6 +454,9 @@ object WebsiteRules {
     fun adjustEpisodeInUrl(url: String, season: Int, episode: Int): String {
         var out = url
         out = out.replace(Regex("""([?&](?:ep|episode|episode_id)=)\d+""", I), "$1$episode")
+        // BingeBox-style query addressing: ?s=<season>&e=<episode> (and ?season=).
+        out = out.replace(Regex("""([?&](?:s|season)=)\d+""", I), "$1$season")
+        out = out.replace(Regex("""([?&]e=)\d+""", I), "$1$episode")
         out = out.replace(Regex("""(/(?:ep|episode)[-_/])(\d+)(/?(?:[?#].*)?)$""", I), "$1$episode$3")
         out = out.replace(Regex("""(-ep(?:isode)?-)(\d+)(/?(?:[?#].*)?)$""", I), "$1$episode$3")
         out = out.replace(Regex("""(/season[-_/])(\d+)(/episode[-_/])(\d+)""", I), "$1$season$3$episode")

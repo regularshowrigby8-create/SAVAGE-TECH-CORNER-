@@ -276,7 +276,10 @@ object PackedHosts {
         val token = Regex("""document\.getElementById\('robotlink'\)\.innerHTML\s*=\s*.*?token=([\w-]+)""")
             .find(html)?.groupValues?.get(1) ?: return emptyList()
         val url = "https:" + pUnescapeHtml(pre) + token
-        return listOf(url).filter { pIsMediaUrl(it) }
+        // Streamtape download links are extensionless token URLs (/dl/...?token=...),
+        // so the extension-based media check would always reject them; the two
+        // regexes above already constrain the shape, guardUrl still applies.
+        return if (WebsiteRules.guardUrl(url) != null && url.contains("token=")) listOf(url) else emptyList()
     }
 
     /**
