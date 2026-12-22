@@ -83,7 +83,19 @@ class HosterExtractors(
         ),
         MP4UPLOAD("Mp4Upload", listOf("mp4upload")),
         VIDMOLY("Vidmoly", listOf("vidmoly")),
-        OKRU("ok.ru", listOf("ok.ru", "odnoklassniki"));
+        OKRU("ok.ru", listOf("ok.ru", "odnoklassniki")),
+        DOODSTREAM("Doodstream", listOf("doodstream", "dood.")),
+        STREAMTAPE("Streamtape", listOf("streamtape")),
+        ABYSS("Abyss", listOf("abyss")),
+        RPMSTREAM("RPMStream", listOf("rpmstream")),
+        FIRELOAD("Fireload", listOf("fireload")),
+        HEXLOAD("Hexload", listOf("hexload")),
+        MIXDROP("Mixdrop", listOf("mixdrop")),
+        UQLOAD("Uqload", listOf("uqload")),
+        SAVEFILES("Savefiles", listOf("savefiles")),
+        LULUSTREAM("Lulustream", listOf("lulustream")),
+        VIMEOS("Vimeos", listOf("vimeos")),
+        SENVID("Senvid", listOf("senvid"));
 
         fun matches(host: String): Boolean = domains.any { host.contains(it) }
     }
@@ -610,3 +622,10 @@ private object ByseProofOfWork {
         return total
     }
 }
+
+// JSON access helpers used by the hoster parsers above.
+private fun JsonObject.str(key: String): String? =
+    (this[key] as? JsonPrimitive)?.contentOrNull
+private fun JsonObject.int(key: String): Int? =
+    (this[key] as? JsonPrimitive)?.contentOrNull?.toIntOrNull()
+private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject

@@ -16,6 +16,7 @@
 package dev.nova.tv.player.engine
 
 import dev.nova.tv.data.model.Stream
+import kotlin.math.pow
 
 /**
  * Server-related playback handling for one player: health memory keyed

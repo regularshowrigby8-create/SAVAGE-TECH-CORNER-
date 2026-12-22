@@ -37,16 +37,19 @@ class AddonClient(private val http: HttpClient) {
         val element = json.parseToJsonElement(raw)
         val obj = element.jsonObject
         // `resources` is either ["catalog","stream"] or [{"name":"stream"}].
-        val resources: List<String> = (obj["resources"] as? JsonArray ?: JsonArray(emptyList()))
+        // Manifest.resources is List<ResourceDef>, so normalise every entry to
+        // an object: keep object entries as-is, wrap bare strings as {"name": it}.
+        val resources = (obj["resources"] as? JsonArray ?: JsonArray(emptyList()))
             .mapNotNull { entry ->
-                runCatching { entry.jsonObject["name"]?.toString()?.trim('"') }.getOrNull()
-                    ?: runCatching { entry.toString().trim('"') }.getOrNull()
+                when {
+                    entry is JsonObject -> entry
+                    entry is kotlinx.serialization.json.JsonPrimitive && entry.isString ->
+                        JsonObject(mapOf("name" to entry))
+                    else -> null
+                }
             }
         val withResources = obj.toMutableMap().apply {
-            put(
-                "resources",
-                JsonArray(resources.map { kotlinx.serialization.json.JsonPrimitive(it) })
-            )
+            put("resources", JsonArray(resources))
         }
         return json.decodeFromJsonElement(Manifest.serializer(), JsonObject(withResources))
     }

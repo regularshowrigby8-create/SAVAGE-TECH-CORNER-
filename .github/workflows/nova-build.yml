@@ -1,0 +1,85 @@
+name: Nova Android Build (TV + Mobile)
+
+# Compiles both flavours of nova-tv (tv + mobile) and runs the shared unit
+# tests. Release builds sign with the auto-generated development keystore
+# (see app/build.gradle.kts ensureNovaKeystore); set NOVA_KEYSTORE_PASSWORD /
+# NOVA_KEY_ALIAS secrets to sign with a real key.
+
+on:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+    paths:
+      - 'nova-tv/**'
+      - '.github/workflows/nova-build.yml'
+  pull_request:
+    paths:
+      - 'nova-tv/**'
+      - '.github/workflows/nova-build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build & test both flavours
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: nova-tv/android
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: nova-tv/android/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 platform-tools'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Unit tests
+        run: ./gradlew :app:testTvDebugUnitTest --no-daemon
+
+      - name: Assemble debug APKs (TV + Mobile)
+        run: ./gradlew :app:assembleTvDebug :app:assembleMobileDebug --no-daemon
+
+      - name: Assemble release APKs (TV + Mobile)
+        run: ./gradlew :app:assembleTvRelease :app:assembleMobileRelease --no-daemon
+
+      - name: Upload TV debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-tv-debug
+          path: nova-tv/android/app/build/outputs/apk/tv/debug/*.apk
+          if-no-files-found: warn
+
+      - name: Upload mobile debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-mobile-debug
+          path: nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk
+          if-no-files-found: warn
+
+      - name: Upload TV release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-tv-release
+          path: nova-tv/android/app/build/outputs/apk/tv/release/*.apk
+          if-no-files-found: warn
+
+      - name: Upload mobile release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-mobile-release
+          path: nova-tv/android/app/build/outputs/apk/mobile/release/*.apk
+          if-no-files-found: warn

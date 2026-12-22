@@ -18,6 +18,7 @@ import dev.nova.tv.player.engine.PlayerEngineState
 import dev.nova.tv.player.engine.PlayerEngineType
 import dev.nova.tv.player.engine.ResizeMode
 import dev.nova.tv.player.engine.SubtitleTrackItem
+import dev.nova.tv.player.engine.VideoTrackItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

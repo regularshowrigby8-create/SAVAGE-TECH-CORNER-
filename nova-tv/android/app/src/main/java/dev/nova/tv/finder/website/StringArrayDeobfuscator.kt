@@ -119,7 +119,7 @@ object StringArrayDeobfuscator {
         val body = block.groupValues[1]
         val arrayArg = block.groupValues[2]
         val baseTable = arrays[arrayArg] ?: return null
-        val checksum = ROTATION_CHECKSUM.findAll(body).map { m ->
+        val checksum = ROTATION_CHECKSUM.findAll(body).mapNotNull { m ->
             Triple(m.groupValues[1], m.groupValues[2], parseJsNumber(m.groupValues[3]) ?: return@mapNotNull null)
         }.toList()
         if (checksum.isEmpty()) return null

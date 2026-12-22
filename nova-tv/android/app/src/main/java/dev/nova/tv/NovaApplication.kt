@@ -16,6 +16,7 @@ import dev.nova.tv.data.repo.SettingsStore
 import dev.nova.tv.finder.SourceEngine
 import dev.nova.tv.finder.SourceFinder
 import dev.nova.tv.finder.StremioFinder
+import dev.nova.tv.finder.website.WebEmbedSniffer
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.player.StreamProbe
 import dev.nova.tv.finder.website.RemoteExtractorBundle

@@ -211,7 +211,6 @@ dependencies {
 
     // Android TV — the form factor this app targets
     implementation(libs.tv.material)
-    implementation(libs.tv.foundation)
 
     // Activity + lifecycle (collectAsStateWithLifecycle, viewModelScope)
     implementation(libs.activity.compose)
@@ -228,8 +227,9 @@ dependencies {
     implementation(libs.media3.dash)
     // OkHttp data source: the only way addon request headers reach the server.
     implementation(libs.media3.okhttp)
-    // ARVIO's software fallback for audio codecs the TV cannot decode (DTS, TrueHD...).
-    implementation(libs.media3.ffmpeg)
+    // ARVIO's software fallback for audio codecs the TV cannot decode (DTS, TrueHD...)
+    // is NOT pulled in: nothing imports the FFmpeg decoder, so the dependency
+    // only added resolution risk and APK bulk.
 
     // Poster and backdrop artwork.
     implementation(libs.coil.compose)

@@ -942,6 +942,23 @@ class NovaViewModel : ViewModel() {
                     } else null
                 )
             }
+            if (results.isNotEmpty()) {
+                // A pasted link that yielded servers is kept: profile the site
+                // (host + search templates) and save it like a manually added
+                // website, so its servers stay available for every future
+                // title — across relaunches — until the viewer removes it in
+                // Sources. Only on success: a dead link must not clutter the list.
+                viewModelScope.launch {
+                    val site = runCatching { app.websiteFinder.profile(target) }.getOrNull()
+                        ?: SavedWebsite(
+                            url = target,
+                            name = runCatching { URL(target).host }.getOrDefault("").removePrefix("www."),
+                            templates = emptyList()
+                        )
+                    library.addWebsite(site)
+                    _state.update { it.copy(websites = library.websites.value) }
+                }
+            }
         }
     }
 
