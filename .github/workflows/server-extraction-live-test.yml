@@ -26,7 +26,7 @@ on:
       - "tools/server-extraction-test/**"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: live-bingebox24
@@ -72,9 +72,11 @@ jobs:
       - name: MoonGetter (real library, JVM harness)
         continue-on-error: true
         working-directory: tools/server-extraction-test/moongetter-harness
-        run: >-
-          ./gradlew run --console=plain
-          --args="../../../artifacts/live/embeds.txt ../../../artifacts/live/moongetter-results.json"
+        run: |
+          mkdir -p ../../../artifacts/live
+          ./gradlew run --console=plain \
+            --args="../../../artifacts/live/embeds.txt ../../../artifacts/live/moongetter-results.json" \
+            2>&1 | tee ../../../artifacts/live/moonggetter-gradle.log
 
       - name: Run extractors (Nova chain, streamvid, yt-dlp, Playwright sniff)
         continue-on-error: true
@@ -83,6 +85,21 @@ jobs:
       - name: Report
         if: always()
         run: python tools/server-extraction-test/live_bingebox.py --phase report
+
+      - name: Publish report to branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/live/report.md artifacts/live/results.json \
+                  artifacts/live/results_fetch.json artifacts/live/embeds.txt \
+                  artifacts/live/moonggetter-results.json artifacts/live/moonggetter-gradle.log || true
+          if git diff --cached --quiet; then
+            echo "no report files to publish"
+            exit 0
+          fi
+          git commit -q -m "Live BingeBox24 extraction report (run ${{ github.run_id }}) [skip ci]"
+          git push origin "HEAD:${{ github.ref_name }}"
 
       - name: Upload live report artifact
         if: always()
