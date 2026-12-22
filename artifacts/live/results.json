@@ -1,9 +1,18 @@
 {
   "watch_url": "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq",
-  "all_embeds": [],
+  "all_embeds": [
+    "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq"
+  ],
   "servers": {},
   "detail": {
-    "streamvid": [],
+    "streamvid": [
+      {
+        "embed": "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
+      }
+    ],
     "yt_dlp": [
       {
         "target": "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq",
@@ -14,12 +23,34 @@
     ],
     "playwright": {
       "media_requests": [],
-      "labels": [],
-      "html_len": 26384
+      "labels": [
+        "Use the New BingeBox24? Click here →\nLooking for fresh, unblocked sources?\nFlixNetwork keeps all our sites and their latest working links in one place. If the button above did not work for you, go the",
+        "Use the New BingeBox24? Click here →\nLooking for fresh, unblocked sources?\nFlixNetwork keeps all our sites and their latest working links in one place. If the button above did not work for you, go the",
+        "Use the New BingeBox24? Click here →\nLooking for fresh, unblocked sources?\nFlixNetwork keeps all our sites and their latest working links in one place. If the button above did not work for you, go the",
+        "!Please pause your ad blocker for a momentEverything on BingeBox24 is free to watch, and ads are the only thing that pays for the servers. Pause your ad blocker, browse and watch for a little while so",
+        "Please pause your ad blocker for a momentEverything on BingeBox24 is free to watch, and ads are the only thing that pays for the servers. Pause your ad blocker, browse and watch for a little while so ",
+        "Home\nMovie\nThe Odyssey\nThe Odyssey\n\n“Defy the gods.”\n\nIMDb8.0\nHD\n2026\n173 min\nOdysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War. Throughout h",
+        "The Odyssey\n\n“Defy the gods.”\n\nIMDb8.0\nHD\n2026\n173 min\nOdysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War. Throughout his voyage, he is forced",
+        "The Odyssey\n\n“Defy the gods.”\n\nIMDb8.0\nHD\n2026\n173 min",
+        "The Odyssey\n\n“Defy the gods.”\n\nIMDb8.0\nHD\n2026\n173 min",
+        "IMDb8.0\nHD\n2026\n173 min",
+        "HD",
+        "A free hub for high-quality movies and shows.\n\nDisclaimer: This site does not store any files on its server. All contents are provided by non-affiliated third parties.\n\nGENRES\nDrama\nComedy\nDocumentary",
+        "A free hub for high-quality movies and shows.\n\nDisclaimer: This site does not store any files on its server. All contents are provided by non-affiliated third parties.\n\nGENRES\nDrama\nComedy\nDocumentary",
+        "A free hub for high-quality movies and shows.\n\nDisclaimer: This site does not store any files on its server. All contents are provided by non-affiliated third parties."
+      ],
+      "iframes": [],
+      "title": "Watch The Odyssey Movie Online - BingeBox24",
+      "final_url": "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq",
+      "inner_text_sample": "Home\nGenre\nCountry\nMovies\nTV-Series\nNew Episodes\nTrending\nTop 2026\nTop IMDb\nFilter\nUse the New BingeBox24? Click here →\nLooking for fresh, unblocked sources?\nFlixNetwork keeps all our sites and their latest working links in one place. If the button above did not work for you, go there directly.\nGo to FlixNetwork.is →\nor open the new BingeBox24\n Home\nMovie\nThe Odyssey\nThe Odyssey\n\n“Defy the gods.”\n\nIMDb8.0\nHD\n2026\n173 min\nOdysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War. Throughout his voyage, he is forced to confront the whims of gods, mythological monsters, and trials that stretch both his cunning and his humanity to the breaking point.\nGenres\nAction\nAdventure\nFantasy\nCountry\nUnited Kingdom\nUnited States of America\nReleased\n15 Jul 2026\nDirector\nChristopher Nolan\nCast\nMatt Damon, Tom Holland, Anne Hathaway\nProduction\nUniversal Pictures, Syncopy\nUpdated\n6 Jun 2026\n8.0\n/10\n4,267 votes\nShare this movie and let others know!\nWhatsApp\nTelegram\nFacebook\nX\nReddit\nCopy link\n Never lose BingeBox24 — press Ctrl + D to bookmark it\n\nA free hub for high-quality movies and shows.\n\nDisclaimer: This site does not store any files on its server. All contents are provided by non-affiliated third parties.\n\nGENRES\nDrama\nComedy\nDocumentary\nThriller\nHorror\nCrime\nAll genres →\nCOUNTRY\nUnited States of America\nUnited Kingdom\nCanada\nFrance\nJapan\nGermany\nAll countries →\nWATCH FREE\nHome\nMovies\nTV-Series\nNew Episodes\nNew Releases\nTrending\nTop IMDb\nRecently Updated\nSearch & Filter\nHELP\nBrowse\nSitemap\nTrailers shown here are official content embedded from YouTube. Watch the full titles on the rights-holders' official streaming platforms.\n© 2026 BingeBox24. All rights reserved.\nThe site may close tomorrow\n\nIf that happens, the BingeBox24 Telegram channel will be the only place where you'll find the new link. Join now while you're thinking about it.\n\nJoin\nLater",
+      "errors": [],
+      "html_len": 79540
     },
     "nova_postjs": {
       "direct": [],
-      "embeds": [],
+      "embeds": [
+        "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq"
+      ],
       "stage2": [],
       "tier13": []
     },

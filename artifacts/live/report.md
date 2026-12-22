@@ -1,7 +1,7 @@
 # BingeBox24 live extraction report
 
 - Watch page: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq
-- Embed URLs discovered: 0 {}
+- Embed URLs discovered: 1 {'bingebox24.org': 1}
 - **Servers extracted: 0**
 
 ## Servers
@@ -10,6 +10,7 @@ No direct media URLs extracted by any method on this run (see per-method detail 
 
 ## Embeds discovered
 
+- `https://bingebox24.org/watch/movie-the-odyssey-18ts23wq`
 
 ## Per-method detail
 
@@ -18,11 +19,55 @@ No direct media URLs extracted by any method on this run (see per-method detail 
 - direct: []
 - stage2: []
 - tier13: []
-- embeds: []
+- embeds: ['https://bingebox24.org/watch/movie-the-odyssey-18ts23wq']
 
 ### playwright
 
 - media requests captured: 0
+- server-picker / play labels seen in DOM:
+  - Use the New BingeBox24? Click here → / Looking for fresh, unblocked sources? / FlixNetwork keeps all our sites and their latest working links in one place. If t
+  - Use the New BingeBox24? Click here → / Looking for fresh, unblocked sources? / FlixNetwork keeps all our sites and their latest working links in one place. If t
+  - Use the New BingeBox24? Click here → / Looking for fresh, unblocked sources? / FlixNetwork keeps all our sites and their latest working links in one place. If t
+  - !Please pause your ad blocker for a momentEverything on BingeBox24 is free to watch, and ads are the only thing that pays for the servers. Pause your ad blocker
+  - Please pause your ad blocker for a momentEverything on BingeBox24 is free to watch, and ads are the only thing that pays for the servers. Pause your ad blocker,
+  - Home / Movie / The Odyssey / The Odyssey /  / “Defy the gods.” /  / IMDb8.0 / HD / 2026 / 173 min / Odysseus, the legendary King of Ithaca, embarks on a long an
+  - The Odyssey /  / “Defy the gods.” /  / IMDb8.0 / HD / 2026 / 173 min / Odysseus, the legendary King of Ithaca, embarks on a long and perilous journey home follo
+  - The Odyssey /  / “Defy the gods.” /  / IMDb8.0 / HD / 2026 / 173 min
+  - The Odyssey /  / “Defy the gods.” /  / IMDb8.0 / HD / 2026 / 173 min
+  - IMDb8.0 / HD / 2026 / 173 min
+  - HD
+  - A free hub for high-quality movies and shows. /  / Disclaimer: This site does not store any files on its server. All contents are provided by non-affiliated thi
+  - A free hub for high-quality movies and shows. /  / Disclaimer: This site does not store any files on its server. All contents are provided by non-affiliated thi
+  - A free hub for high-quality movies and shows. /  / Disclaimer: This site does not store any files on its server. All contents are provided by non-affiliated thi
+- page title: Watch The Odyssey Movie Online - BingeBox24 | final url: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq
+- visible text sample:
+  ```
+  Home
+  Genre
+  Country
+  Movies
+  TV-Series
+  New Episodes
+  Trending
+  Top 2026
+  Top IMDb
+  Filter
+  Use the New BingeBox24? Click here →
+  Looking for fresh, unblocked sources?
+  FlixNetwork keeps all our sites and their latest working links in one place. If the button above did not work for you, go there directly.
+  Go to FlixNetwork.is →
+  or open the new BingeBox24
+   Home
+  Movie
+  The Odyssey
+  The Odyssey
+  
+  “Defy the gods.”
+  
+  IMDb8.0
+  HD
+  2026
+  ```
 
 ### moonggetter
 
@@ -30,6 +75,10 @@ _Not run / no results file._
 
 ### streamvid
 
+- `https://bingebox24.org/watch/movie-the-odyssey-18ts23wq` rc=1 urls=[]
+  ```
+  [91mError:[0m Ninguna estrategia pudo extraer el video
+  ```
 
 ### yt_dlp
 
