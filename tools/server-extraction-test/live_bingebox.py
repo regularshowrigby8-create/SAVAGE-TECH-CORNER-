@@ -301,12 +301,10 @@ def playwright_sniff(watch_url):
         click_script = (
             "() => {"
             " const click = el => { try { el.click(); } catch(e) {} };"
-            " // dismiss adblock / promo overlays first"
             " document.querySelectorAll('.sn-no,.tg-mlater,.btn-close,[aria-label=Close]').forEach(click);"
             " document.querySelectorAll('button,a,[role=button]').forEach(b => {"
             "   const t = ((b.innerText || b.title || '') + '').toLowerCase();"
-            "   if (/not now|later|close|got it|dismiss/.test(t)) click(b); });"
-            " // the player affordance on BingeBox watch pages"
+            "   if (/not now|later|close|got it|dismiss|play|server|watch|verify|check|continue|start/.test(t)) click(b); });"
             " document.querySelectorAll('.player-main.playable,.movie-player,.player-bg,[class*=playable]').forEach(click);"
             " document.querySelectorAll('.fa-circle-play').forEach(i => { const p = i.closest('button,a,div'); if (p) click(p); });"
             " const v = document.querySelector('video'); if (v) { v.muted = true; v.play().catch(() => {}); }"

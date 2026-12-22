@@ -85,9 +85,13 @@ jobs:
         working-directory: tools/server-extraction-test/moongetter-harness
         run: |
           mkdir -p ../../../artifacts/live
-          ./gradlew run --console=plain \
-            --args="../../../artifacts/live/embeds.txt ../../../artifacts/live/moongetter-results.json" \
-            2>&1 | tee ../../../artifacts/live/moonggetter-gradle.log
+          for attempt in 1 2 3; do
+            if ./gradlew run --console=plain --args="../../../artifacts/live/embeds.txt ../../../artifacts/live/moongetter-results.json" 2>&1 | tee ../../../artifacts/live/moonggetter-gradle.log; then
+              break
+            fi
+            echo "MoonGetter attempt $attempt failed; retrying after backoff"
+            sleep $((attempt * 30))
+          done
 
       - name: Run extractors (Nova chain, streamvid, yt-dlp, Playwright sniff)
         continue-on-error: true
