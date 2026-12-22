@@ -15,6 +15,7 @@ dependencies {
     implementation("io.github.darkryh.moongetter:moongetter-server-bundle:$moonGetterVersion")
     implementation("io.github.darkryh.moongetter:moongetter-client-ktor:$moonGetterVersion")
     implementation("io.github.darkryh.moongetter:moongetter-client-cookie-managment:$moonGetterVersion")
+    implementation("io.github.darkryh.moongetter:moongetter-client-trustmanager:$moonGetterVersion")
     implementation("io.ktor:ktor-client-okhttp:3.6.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
 }

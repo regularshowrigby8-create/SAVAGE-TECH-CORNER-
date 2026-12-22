@@ -263,6 +263,7 @@ def playwright_sniff(watch_url):
     labels = []
     clickables = []
     errors = []
+    api_bodies = []
     iframes = []
     title = ""
     inner_sample = ""
@@ -289,12 +290,30 @@ def playwright_sniff(watch_url):
         def on_failed(req):
             errors.append("REQFAIL %s %s %s" % (req.method, req.url[:160], req.failure))
 
+        def on_response(resp):
+            try:
+                if len(api_bodies) >= 30:
+                    return
+                parsed_r = urlparse(resp.url)
+                if parsed_r.netloc == urlparse(watch_url).netloc and "/api/" in parsed_r.path:
+                    ctype = (resp.headers.get("content-type") or "")
+                    body = ""
+                    if any(k in ctype for k in ("json", "html", "text", "javascript")):
+                        try:
+                            body = (resp.text() or "")[:400]
+                        except Exception:
+                            body = ""
+                    api_bodies.append({"url": resp.url[:220], "status": resp.status, "body": body})
+            except Exception:
+                pass
+
         def on_console(msg):
             if msg.type in ("error", "warning"):
                 errors.append("console.%s: %s" % (msg.type, msg.text[:200]))
 
         page.on("request", on_request)
         page.on("requestfailed", on_failed)
+        page.on("response", on_response)
         page.on("console", on_console)
         page.goto(watch_url, wait_until="domcontentloaded", timeout=60000)
 
@@ -345,6 +364,49 @@ def playwright_sniff(watch_url):
                     iframe_history.append(src)
             if media:
                 break
+        picker = {}
+        server_names = []
+        harvested = []
+        try:
+            picker = page.evaluate(
+                "() => { const f = document.querySelector('#embed-iframe'); "
+                "const btns = Array.from(document.querySelectorAll('button.wo-b'))"
+                ".map(b => ({x: b.value, title: b.title || ''})); "
+                "return {names: f ? f.getAttribute('data-names') : null, "
+                "curx: f ? f.getAttribute('data-x') : null, btns: btns}; }") or {}
+        except Exception:
+            picker = {}
+        try:
+            import json as _json
+            if picker.get("names"):
+                server_names = _json.loads(picker["names"])
+        except Exception:
+            server_names = []
+        xs = []
+        for b in picker.get("btns") or []:
+            xv = str(b.get("x", ""))
+            if xv.isdigit() and xv not in xs:
+                xs.append(xv)
+        if picker.get("curx") and str(picker["curx"]) not in xs:
+            xs.insert(0, str(picker["curx"]))
+        base_url = watch_url.split("?")[0]
+        for xv in xs[:12]:
+            try:
+                resp = ctx.request.get(base_url + "?x=" + xv, timeout=30000)
+                body = resp.text() or ""
+                tag_m = re.search(r'<iframe[^>]*id="embed-iframe"[^>]*>', body)
+                if not tag_m:
+                    continue
+                tag = tag_m.group(0)
+                src_m = re.search(r'src="([^"]+)"', tag)
+                srv_m = re.search(r'data-srv="([^"]*)"', tag)
+                host_m = re.search(r'data-h="([^"]*)"', tag)
+                if src_m:
+                    harvested.append({"x": xv, "url": src_m.group(1),
+                                      "srv": srv_m.group(1) if srv_m else "",
+                                      "host": host_m.group(1) if host_m else ""})
+            except Exception:
+                pass
         try:
             labels = page.evaluate(
                 "() => Array.from(document.querySelectorAll('button,a,li,span,div'))"
@@ -381,6 +443,9 @@ def playwright_sniff(watch_url):
             "clickables": [str(x).strip()[:120] for x in clickables if str(x).strip()],
             "iframes": iframes,
             "iframe_history": iframe_history,
+            "server_names": server_names,
+            "harvested_embeds": harvested,
+            "api_bodies": api_bodies,
             "title": title,
             "final_url": final_url,
             "inner_text_sample": inner_sample,
@@ -450,6 +515,28 @@ def phase_extract(args):
                 if new_embeds:
                     all_embeds += new_embeds
                     save("embeds.txt", "\n".join(all_embeds) + "\n")
+            harvested = pw_result.get("harvested_embeds") or []
+            harv_urls = []
+            for h in harvested:
+                u = h.get("url") if isinstance(h, dict) else None
+                if u and u not in all_embeds and u not in harv_urls:
+                    harv_urls.append(u)
+            log("harvested ?x= embeds:", len(harv_urls))
+            for embed in harv_urls[:10]:
+                try:
+                    htmlx, finalx, _ = fetch(embed)
+                    scanx = static_scan(htmlx, finalx)
+                    add(scanx["direct"] + scanx["stage2"] + scanx["tier13"], "nova-postjs-chain")
+                except Exception as exc:  # noqa: BLE001
+                    log("harvested embed fetch failed", embed, exc)
+                code, out = run_cmd(["streamvid", embed], timeout=90)
+                found = MEDIA_RE.findall(out)
+                add(found, "streamvid")
+                detail["streamvid"].append({"embed": embed, "rc": code, "urls": found,
+                                             "output_tail": out[-600:]})
+            if harv_urls:
+                all_embeds = harv_urls + [u for u in all_embeds if u not in harv_urls]
+                save("embeds.txt", "\n".join(all_embeds) + "\n")
         except Exception as exc:  # noqa: BLE001
             detail["playwright"] = {"error": str(exc)}
             log("playwright failed:", exc)
@@ -481,6 +568,16 @@ def phase_report(args):
         data = load_json("results_fetch.json", {}) or {}
         data["servers"] = {u: ["nova-static-chain"] for u in data.get("direct_servers", [])}
         data["detail"] = {}
+    mg_data = load_json("moongetter-results.json", None)
+    if isinstance(mg_data, list):
+        merged = {k: set(v) for k, v in (data.get("servers", {}) or {}).items()}
+        for entry in mg_data:
+            if isinstance(entry, dict):
+                for u in entry.get("videos", []) or []:
+                    if u and MEDIA_RE.match(u):
+                        merged.setdefault(u, set()).add("moonggetter")
+        data["servers"] = {k: sorted(v) for k, v in merged.items()}
+        data.setdefault("detail", {})["moonggetter"] = mg_data
     servers = data.get("servers", {})
     embeds = data.get("all_embeds", [])
     from collections import Counter
@@ -532,6 +629,17 @@ def phase_report(args):
                 lines.append("- iframe: `%s`" % u)
             for u in entry.get("iframe_history", [])[:20]:
                 lines.append("- iframe seen during polling: `%s`" % u)
+            names = entry.get("server_names") or []
+            if names:
+                lines.append("- server names (%d): %s" % (len(names), ", ".join(str(x) for x in names)))
+            for h in entry.get("harvested_embeds", [])[:15]:
+                if isinstance(h, dict):
+                    lines.append("- harvested ?x=%s srv=%s host=%s: `%s`" % (
+                        h.get("x"), h.get("srv"), h.get("host"), h.get("url")))
+            for ab in entry.get("api_bodies", [])[:15]:
+                if isinstance(ab, dict):
+                    lines.append("- api response %s %s body: `%s`" % (
+                        ab.get("status"), ab.get("url"), (ab.get("body") or "")[:200]))
             sample = entry.get("inner_text_sample") or ""
             if sample:
                 lines.append("- visible text sample:")

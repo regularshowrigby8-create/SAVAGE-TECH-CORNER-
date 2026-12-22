@@ -93,22 +93,23 @@ jobs:
           done
           cat "$OUT"
 
+      - name: Run extractors (Nova chain, streamvid, yt-dlp, Playwright sniff)
+        continue-on-error: true
+        run: python tools/server-extraction-test/live_bingebox.py --phase extract 2>&1 | tee -a artifacts/live/harness-output.txt
+
       - name: MoonGetter (real library, JVM harness)
         continue-on-error: true
         working-directory: tools/server-extraction-test/moongetter-harness
         run: |
           mkdir -p ../../../artifacts/live
+          head -14 ../../../artifacts/live/embeds.txt > /tmp/mg-embeds.txt || cp ../../../artifacts/live/embeds.txt /tmp/mg-embeds.txt
           for attempt in 1 2 3; do
-            if ./gradlew run --console=plain --args="../../../artifacts/live/embeds.txt ../../../artifacts/live/moongetter-results.json" 2>&1 | tee ../../../artifacts/live/moonggetter-gradle.log; then
+            if ./gradlew run --console=plain --args="/tmp/mg-embeds.txt ../../../artifacts/live/moongetter-results.json" 2>&1 | tee ../../../artifacts/live/moonggetter-gradle.log; then
               break
             fi
             echo "MoonGetter attempt $attempt failed; retrying after backoff"
             sleep $((attempt * 30))
           done
-
-      - name: Run extractors (Nova chain, streamvid, yt-dlp, Playwright sniff)
-        continue-on-error: true
-        run: python tools/server-extraction-test/live_bingebox.py --phase extract 2>&1 | tee -a artifacts/live/harness-output.txt
 
       - name: Report
         if: always()

@@ -1,7 +1,7 @@
 import com.ead.lib.moongetter.MoonFactory
 import com.ead.lib.moongetter.MoonGetter
 import com.ead.lib.moongetter.client.MoonClient
-import com.ead.lib.moongetter.client.cookie.java.net.JavaNetCookieManagement
+import com.ead.lib.moongetter.client.cookie.managment.MoonCookie
 import com.ead.lib.moongetter.client.ktor.KtorMoonClient
 import com.ead.lib.moongetter.client.trust.manager.MoonTrust
 import com.ead.lib.moongetter.models.builder.Engine
@@ -25,7 +25,7 @@ fun main(args: Array<String>) {
 
     val client: MoonClient = KtorMoonClient(
         engineFactory = OkHttp,
-        cookieManagement = JavaNetCookieManagement(),
+        cookieManagement = MoonCookie.Management.newEmptyFactory(),
         trustManager = MoonTrust.Manager.newEmptyFactory(),
     )
     MoonGetter.start(
