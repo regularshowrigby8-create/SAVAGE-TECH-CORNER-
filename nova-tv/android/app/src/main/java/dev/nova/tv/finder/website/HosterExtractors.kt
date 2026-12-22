@@ -128,7 +128,7 @@ class HosterExtractors(
                 Host.MIXDROP, Host.UQLOAD, Host.SAVEFILES,
                 Host.LULUSTREAM, Host.VIMEOS, Host.SENVID -> protocols.packedPage(url, host.label)
             }
-        }.getOrDefault(emptyList())
+        }.onFailure { runCatching { android.util.Log.w("NovaFinder", "host extractor failed for $host", it) } }.getOrDefault(emptyList())
     }
 
     /**

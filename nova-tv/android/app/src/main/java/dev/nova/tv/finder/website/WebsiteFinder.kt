@@ -210,7 +210,9 @@ class WebsiteFinder(
         // no static HTML scan can see, and those join the BFS queue below.
         if (collectAll && webSniff != null) {
             val beforeSniff = out.size
-            runCatching { webSniff(pageUrl, true) }.getOrNull()?.let { sniffed ->
+            runCatching { webSniff(pageUrl, true) }
+                .onFailure { runCatching { android.util.Log.w("NovaFinder", "watch-page sniff (collect-all) failed", it) } }
+                .getOrNull()?.let { sniffed ->
                 sniffed.media.forEach { add(it, pageUrl) }
                 sniffed.embeds.forEach { enqueue(it, 1) }
             }
@@ -263,7 +265,9 @@ class WebsiteFinder(
         }
         // Stage 5 — last resort: render the page and sniff its media requests.
         if (!collectAll && out.isEmpty() && webSniff != null) {
-            runCatching { webSniff(pageUrl, false) }.getOrNull()?.media?.forEach { add(it, pageUrl) }
+            runCatching { webSniff(pageUrl, false) }
+                .onFailure { runCatching { android.util.Log.w("NovaFinder", "watch-page sniff failed", it) } }
+                .getOrNull()?.media?.forEach { add(it, pageUrl) }
         }
         // Collect-all: WebView-visit every discovered embed the static stages
         // could not crack (generic per-embed play + sniff; capped so the
@@ -275,7 +279,9 @@ class WebsiteFinder(
                 if (visits >= MAX_SNIFF_VISITS || out.size >= maxDirect) break
                 if (embed in productive) continue
                 visits++
-                runCatching { webSniff(embed, false) }.getOrNull()?.media?.forEach { add(it, embed) }
+                runCatching { webSniff(embed, false) }
+                    .onFailure { runCatching { android.util.Log.w("NovaFinder", "embed sniff failed for $embed", it) } }
+                    .getOrNull()?.media?.forEach { add(it, embed) }
             }
         }
         return out.values.take(maxDirect).toList()

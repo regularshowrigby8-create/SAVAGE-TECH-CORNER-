@@ -592,7 +592,7 @@ class ProviderExtractors(
                 "vidsrc" in host -> vidsrcto(url)
                 else -> emptyList()
             }
-        }.getOrDefault(emptyList())
+        }.onFailure { runCatching { android.util.Log.w("NovaFinder", "provider protocol failed for host=$host", it) } }.getOrDefault(emptyList())
     }
 
     // -- VidCloud ---------------------------------------------------------------

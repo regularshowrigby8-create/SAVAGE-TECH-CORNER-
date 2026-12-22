@@ -251,6 +251,7 @@ return true;})()"""
                 }
                 result()
             } catch (e: Exception) {
+                runCatching { android.util.Log.w("NovaFinder", "sniff crashed for $url", e) }
                 result()
             } finally {
                 runCatching {
