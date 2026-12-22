@@ -170,3 +170,84 @@ _Not run / no results file._
   ERROR: Unsupported URL: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq
   ```
 
+/home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-
+-rw-r--r-- 1 runner runner 23470 Dec 22 02:31 tools/server-extraction-test/live_bingebox.py
+home: https://bingebox24.org/ 200 71086 bytes
+watch candidates: [('https://bingebox24.org/watch/movie-the-odyssey-18ts23wq', 65), ('https://bingebox24.org/watch/movie-project-hail-mary-1w8okccl', 65), ('https://bingebox24.org/watch/movie-dune-part-three-2ysl99rc', 65), ('https://bingebox24.org/watch/movie-avengers-doomsday-3gky6voq', 65), ('https://bingebox24.org/watch/tv-tulsa-king-hiwgqvn4', 45)]
+watch: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq 200 26232 bytes
+fetch done: embeds=0 direct_servers=0
+--- after fetch ---
+total 216
+drwxr-xr-x 2 runner runner  4096 Dec 22 02:31 .
+drwxr-xr-x 8 runner runner  4096 Dec 22 02:31 ..
+-rw-r--r-- 1 runner runner     0 Dec 22 02:32 embeds.txt
+-rw-r--r-- 1 runner runner  7696 Dec 22 02:32 harness-output.txt
+-rw-r--r-- 1 runner runner 71208 Dec 22 02:32 home.html
+-rw-r--r-- 1 runner runner     0 Dec 22 02:31 maven-artifacts.txt
+-rw-r--r-- 1 runner runner  2067 Dec 22 02:31 moonggetter-gradle.log
+-rw-r--r-- 1 runner runner  3488 Dec 22 02:31 report.md
+-rw-r--r-- 1 runner runner  5604 Dec 22 02:31 results.json
+-rw-r--r-- 1 runner runner  1287 Dec 22 02:32 results_fetch.json
+-rw-r--r-- 1 runner runner 26310 Dec 22 02:32 watch.html
+-rw-r--r-- 1 runner runner 79626 Dec 22 02:31 watch_postjs.html
+yt-dlp https://bingebox24.org/watch/movie-the-odyssey-18ts23wq rc= 1 urls= 0
+playwright media requests: 0 labels: 0
+post-JS new embeds: 0
+extract done: 0 servers via []
+# BingeBox24 live extraction report
+
+- Watch page: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq
+- Embed URLs discovered: 0 {}
+- **Servers extracted: 0**
+
+## Servers
+
+No direct media URLs extracted by any method on this run (see per-method detail below).
+
+## Embeds discovered
+
+
+## Per-method detail
+
+### nova_postjs
+
+- direct: []
+- stage2: []
+- tier13: []
+- embeds: []
+
+### playwright
+
+- media requests captured: 0
+- page title: Quick check | final url: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq
+- visible text sample:
+  ```
+  Bingebox24
+  Just a quick check
+  
+  We make sure you’re a real person, not a bot. One click and you’re in — nothing to install, nothing to sign up for.
+  
+  No sign-up
+  Takes a second
+  Remembered for a day
+  All set — click Continue.
+  Continue to Bingebox24
+  Why am I seeing this?
+  Cookies and JavaScript need to be enabled.
+  ```
+- clickable texts (2): Continue to Bingebox24; Reload page
+
+### moonggetter
+
+_Not run / no results file._
+
+### streamvid
+
+
+### yt_dlp
+
+- `https://bingebox24.org/watch/movie-the-odyssey-18ts23wq` rc=1 urls=[]
+  ```
+  ERROR: Unsupported URL: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq
+  ```
+
