@@ -158,12 +158,17 @@ def discover_watch(home_html, home_url):
 
 
 def phase_fetch(args):
-    home_html, home_final, home_code = fetch(BASE + "/")
-    save("home.html", home_html)
-    log("home:", home_final, home_code, len(home_html), "bytes")
-
-    candidates = discover_watch(home_html, home_final)
-    log("watch candidates:", candidates[:5])
+    # Fresh-run hygiene: artifacts/live is committed back by publish-back, so
+    # a stale file from a previous run must never be readable as this run's
+    # output (a crash before write would otherwise resurrect the old report
+    # under a new run id -- a false green).
+    for _stale in ("results_fetch.json", "results.json", "embeds.txt", "report.md",
+                   "moongetter-results.json", "home.html", "watch.html",
+                   "watch_postjs.html", "moonggetter-gradle.log"):
+        try:
+            (OUT / _stale).unlink()
+        except FileNotFoundError:
+            pass
 
     watch_url = args.watch_url
     if not watch_url:
@@ -176,6 +181,18 @@ def phase_fetch(args):
                     log("watch_url from target file:", watch_url)
         except Exception as exc:  # noqa: BLE001
             log("target file read failed:", exc)
+
+    if watch_url:
+        home_html, home_final, home_code = "", BASE, 0
+        candidates = []
+        log("preset watch_url, skipping homepage discovery:", watch_url)
+    else:
+        home_html, home_final, home_code = fetch(BASE + "/")
+        save("home.html", home_html)
+        log("home:", home_final, home_code, len(home_html), "bytes")
+        candidates = discover_watch(home_html, home_final)
+        log("watch candidates:", candidates[:5])
+
     if not watch_url and candidates:
         watch_url = candidates[0][0]
     if not watch_url:
@@ -260,7 +277,8 @@ def phase_fetch(args):
 def run_cmd(argv, timeout=90):
     try:
         proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
-        return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+        out = (proc.stdout or "") + (proc.stderr or "")
+        return proc.returncode, re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", out)
     except subprocess.TimeoutExpired:
         return -1, "TIMEOUT after %ss" % timeout
     except Exception as exc:  # noqa: BLE001
@@ -813,7 +831,8 @@ def phase_extract(args):
         poll_media = []
         if isinstance(pw_entry, dict):
             ifr_hist = pw_entry.get("iframe_history") or []
-            if embed in ifr_hist:
+            ifr_keys = {urlparse(u).netloc + urlparse(u).path for u in ifr_hist}
+            if (urlparse(embed).netloc + urlparse(embed).path) in ifr_keys:
                 poll_media = pw_entry.get("media_requests") or []
         if media or poll_media:
             via, listed = "stage5-sniff", True
