@@ -765,7 +765,9 @@ def phase_extract(args):
                 is_video = (resp.headers.get("content-type") or "").startswith("video/")
                 ok = resp.status_code == 200 and (is_extm3u or is_video)
                 verdict["attempts"].append({"via": label, "status": resp.status_code,
-                                            "extm3u": is_extm3u, "ok": ok})
+                                            "extm3u": is_extm3u, "ok": ok,
+                                            "ctype": (resp.headers.get("content-type") or "")[:60],
+                                            "body": head[:160]})
                 resp.close()
                 if ok:
                     verdict["playable"] = True
@@ -808,8 +810,15 @@ def phase_extract(args):
                 + len(scan.get("tier13", []) or [])
         media = v.get("media") or []
         label = h.get("srv") or v.get("srv") or urlparse(embed).netloc
-        if media:
+        poll_media = []
+        if isinstance(pw_entry, dict):
+            ifr_hist = pw_entry.get("iframe_history") or []
+            if embed in ifr_hist:
+                poll_media = pw_entry.get("media_requests") or []
+        if media or poll_media:
             via, listed = "stage5-sniff", True
+            if poll_media and not media:
+                media = poll_media
         elif static_hits:
             via, listed = "nova-static", True
         else:
