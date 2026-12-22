@@ -275,3 +275,58 @@ not permanent links. Still blocked from CI datacenter IPs: vidfast/vidbuzz
 (Cloudflare/403), vixsrc/vidlink/vidsrc.mov (player needs deeper interaction).
 
 Re-run anytime: Actions → "Live BingeBox24 server extraction" → Run workflow.
+
+## 10. AniSuge + Re:ANIME + own-player playback checks (2026-12-22)
+
+Extra targets run through the same CI pipeline (target via committed
+`tools/server-extraction-test/target_watch_url.txt` — recreate the file to
+re-target; deleted after use). Playback is now verified in-harness: every
+extracted server is fetched (1) bare, (2) with Nova-player headers
+(`Referer` = origin embed + browser UA, mirroring `ProxyHeaders`), and
+(3) replayed inside the browser session that produced it.
+
+### AniSuge — anisuge.tv (One Piece ep-1)
+
+- Mechanism: server rows are `<div class="server" data-link-id=…>`; player
+  iframes load on click. Servers on page: Vidstream-2 / HD-2 / VidPlay (SUB
+  + DUB), Kiwi (DL).
+- Harvested embeds: `vidtube.site` (sub + dub), `megaplay.buzz`.
+- **Extracted: 9 media servers** (Vidstream-2 family: `0arx3.crystaldrift.world`,
+  `ncdn.imgnex.top`, `fetch1.nexabloom.top` HLS, tokenised master playlists).
+- **App listing: YES** — all 3 embeds list as individual servers (stage-5
+  sniff, labels = embed hosts).
+- **Own-player playback: NOT from CI** — 403 on bare, Referer, browser-context
+  and in-page fetch alike (the player page's own fetch throws = CORS/network
+  block). Consistent with CDN IP/ASN filtering of datacenter ranges; the same
+  requests from a residential/mobile IP (the app on-device) are expected to
+  work but must be confirmed on-device.
+- Gaps found: Nova's VidPlay matcher (`"vidplay" in host`) does **not** claim
+  `megaplay.buzz`; megaplay/vidtube are the same "MegaPlay" player family, so
+  adding `megaplay` to that matcher is a candidate fix (verify protocol
+  compatibility on-device before shipping).
+
+### Re:ANIME — reanime.cz (episode watch page)
+
+- Mechanism: `GET /api/flix/{anilistId}/{ep}?mal={malId}` returns
+  `servers[]` with `serverName` + clean `dataLink` (e.g. HD-1 →
+  `flixcloud.cc/e/…`). Harness parses this into labelled embeds.
+- **Extracted: 0.** FlixCloud embeds 404 on top-level visit (even with
+  Referer) and sit behind Cloudflare "Just a moment" in-browser; extraction
+  additionally needs the FlixCloud WASM-KDF method (consumet ReAnimePR —
+  reference only, not implemented in Nova, MoonGetter or streamvid).
+- **App listing: discovered + labelled (HD-1) but NOT usable** — no media,
+  so Nova shows no playable server for this page today.
+- MoonGetter: `no_evidence` for flixcloud.cc; streamvid: no strategy.
+
+### BingeBox playback re-check (harness v16, run 51115989820)
+
+- **22 servers extracted; own-player playback proven for 12**: 5 playable
+  bare, 7 playable with `Referer`+UA (exactly Nova's `ProxyHeaders` model).
+- 8 `fgfdh…workers.dev` URLs fail all three attempts from CI — session/IP-bound
+  proxy tokens (same class as crystaldrift); plausibly fine on-device where
+  sniff and playback share the device IP, but unproven.
+
+Bottom line per site: BingeBox = harvest ✓ listing ✓ playback ✓ (12/22 from
+CI). AniSuge = harvest ✓ listing ✓ playback ✗-from-CI (403 ASN-style block,
+on-device test needed). Re:ANIME = harvest ✓ (API-labelled) listing ✗-usable
+playback — blocked on implementing the FlixCloud WASM-KDF extractor.
