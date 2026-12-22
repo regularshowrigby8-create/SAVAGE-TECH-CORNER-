@@ -1,0 +1,50 @@
+{
+  "embed_url": "https://embed.byse-example.test/e/byse123",
+  "code": "byse123",
+  "challenge": {
+    "pow_nonce": "testnonce123",
+    "pow_difficulty": 8,
+    "pow_token": "powtoken-fixture-1"
+  },
+  "verify": {
+    "status": "ok",
+    "token": "captcha-token-fixture-1",
+    "solution": "29"
+  },
+  "playback_response": {
+    "playback": {
+      "algorithm": "AES-256-GCM",
+      "version": 5,
+      "key_parts": [
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAECAwQFBgcICQoLDA0ODw",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "AAAA",
+        "EBESExQVFhcYGRobHB0eHw"
+      ],
+      "iv": "AQEBAQEBAQEBAQEB",
+      "payload": "DOGWWh33CwOndl04QxxwrbkCreGxoX6oh6t01rImnVXC-AA2lfN3ViBDmq9ewKAE7pY8IiaT8ivSFF1NohO57CUCIcvxQLtDiA41bhefSt2Zz73yHrw4FM9s-5uVQzL4_egFsIyToZDLiNbsbS5Yels11I2tIgpQ2FzCswBlXz3hjehDTH10wZccz_db3hL1q-jy_fau2sOsJmA5H9yuKWa0T2b2QVVfYFJasg"
+    }
+  }
+}

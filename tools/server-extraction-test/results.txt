@@ -1,0 +1,54 @@
+
+=== 01 static inline .m3u8 ===
+  p1 stage1-static: embeds=0 direct=2
+  RESULT [stage1-static]: ['https://cdn.example-cdn.test/hls/movie/fallback.mp4', 'https://cdn.example-cdn.test/hls/movie/master.m3u8?token=abc123']
+
+=== 02 filemoon packed (iframe>packed) ===
+  p1 stage1-static: embeds=1 direct=0
+  p1 stage2-unpacked: 0
+  p2 stage1-static: embeds=0 direct=0
+  p2 stage2-unpacked: 1
+  RESULT [stage2-unpacked]: ['https://cdn.filemoon-example.test/hls2/xyz789/master.m3u8?t=tok123']
+
+=== 03 streamwish packed jwplayer links ===
+  p1 stage1-static: embeds=0 direct=0
+  p1 stage2-unpacked: 3
+  RESULT [stage2-unpacked]: ['https://embed.streamwish-example.test/hls4/qwe456/master.m3u8?token=swtok', 'https://cdn.streamwish-example.test/hls2/qwe456/master.m3u8?token=swtok', 'https://cdn.streamwish-example.test/hls/placeholder.m3u8']
+
+=== 04 voe base64 'hls' ===
+  p1 stage1-static: embeds=0 direct=0
+  p1 stage2-unpacked: 1
+  RESULT [stage2-unpacked]: ['https://cdn.voe-example.test/hls/rty678/master.m3u8?token=voetok']
+
+=== 05 bingebox-style JS player page ===
+  p1 stage1-static: embeds=0 direct=0
+  p1 stage2-unpacked: 0
+  stage5-webview: SKIPPED in sim (needs Android WebView on device)
+  RESULT [none (stage5-webview required)]: []  <-- 0 streams
+
+=== 06 mp4upload packed player.src ===
+  p1 stage1-static: embeds=0 direct=0
+  p1 stage2-unpacked: 1
+  RESULT [stage2-unpacked]: ['https://cdn.mp4upload-example.test/vid/abc123def456/file.mp4?token=mp4tok']
+
+=== 07 ok.ru data-options ===
+  p1 stage1-static: embeds=0 direct=2
+  RESULT [stage1-static]: ['https://cdn.ok-example.test/hls/ok123/playlist.m3u8', 'https://cdn.ok-example.test/v/ok123/hd.mp4']
+
+=== 08 byse shell -> PoW + AES-GCM API ===
+  p1 stage1-static: embeds=0 direct=0
+  p1 stage2-unpacked: 0
+  p1 stage4-byse-api: stage4 byse-api (PoW=29, AES-GCM ok)
+  RESULT [stage4 byse-api]: ['https://cdn.byse-example.test/hls2/byse123/master.m3u8?token=byse1']
+
+=== SUMMARY ===
+  01 static inline .m3u8                     -> stage1-static                streams=2
+  02 filemoon packed (iframe>packed)         -> stage2-unpacked              streams=1
+  03 streamwish packed jwplayer links        -> stage2-unpacked              streams=3
+  04 voe base64 'hls'                        -> stage2-unpacked              streams=1
+  05 bingebox-style JS player page           -> none (stage5-webview required) streams=0
+  06 mp4upload packed player.src             -> stage2-unpacked              streams=1
+  07 ok.ru data-options                      -> stage1-static                streams=2
+  08 byse shell -> PoW + AES-GCM API         -> stage4 byse-api              streams=1
+
+wrote results.json (stage5-webview is device-only and not counted)

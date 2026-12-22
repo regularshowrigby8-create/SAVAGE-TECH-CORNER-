@@ -1,0 +1,93 @@
+name: Live BingeBox24 server extraction
+
+# Runs the integrated extraction projects against the real test website
+# (https://bingebox24.org) watch pages and reports the servers each finds:
+#   - Nova's own chain (tools/server-extraction-test sim v2 + v3 ports)
+#   - streamvid (IamJony/streamvid, Python library CLI)
+#   - MoonGetter (darkryh/MoonGetter, real JVM library via Gradle harness)
+#   - yt-dlp
+#   - headless-Chromium sniff (Playwright; the stage-5 WebView equivalent)
+#
+# Trigger manually (with an optional watch URL) or by pushing changes to
+# this workflow / the harness. The report is uploaded as a build artifact
+# and written to the job summary. Per-method failures are recorded in the
+# report, not fatal.
+
+on:
+  workflow_dispatch:
+    inputs:
+      watch_url:
+        description: "Watch page URL (blank = auto-discover from homepage)"
+        required: false
+        default: ""
+  push:
+    paths:
+      - ".github/workflows/server-extraction-live-test.yml"
+      - "tools/server-extraction-test/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-bingebox24
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Java (for MoonGetter harness)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Python dependencies + integrated tools
+        run: |
+          pip install cryptography requests
+          pip install yt-dlp
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          pip install "git+https://github.com/IamJony/streamvid" \
+            "https://github.com/IamJony/eval-unpacker/releases/download/eval_unpacker-0.1.0/eval_unpacker-0.1.0-py3-none-any.whl" \
+            || pip install streamvid \
+            || echo "streamvid install failed; Nova/yt-dlp/playwright steps still run"
+
+      - name: Fetch BingeBox24 + discover watch page and embeds (Nova chain)
+        env:
+          WATCH_URL_INPUT: ${{ inputs.watch_url }}
+        run: |
+          if [ -n "$WATCH_URL_INPUT" ]; then EXTRA="--watch-url $WATCH_URL_INPUT"; else EXTRA=""; fi
+          python tools/server-extraction-test/live_bingebox.py --phase fetch $EXTRA
+
+      - name: MoonGetter (real library, JVM harness)
+        continue-on-error: true
+        working-directory: tools/server-extraction-test/moongetter-harness
+        run: >-
+          ./gradlew run --console=plain
+          --args="../../../artifacts/live/embeds.txt ../../../artifacts/live/moongetter-results.json"
+
+      - name: Run extractors (Nova chain, streamvid, yt-dlp, Playwright sniff)
+        continue-on-error: true
+        run: python tools/server-extraction-test/live_bingebox.py --phase extract
+
+      - name: Report
+        if: always()
+        run: python tools/server-extraction-test/live_bingebox.py --phase report
+
+      - name: Upload live report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-bingebox24-report
+          path: artifacts/live/**
+          if-no-files-found: warn

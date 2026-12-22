@@ -1,0 +1,492 @@
+#!/usr/bin/env python3
+"""Live BingeBox24 server-extraction harness (GitHub Actions).
+
+Runs the real integrated extractors against https://bingebox24.org watch
+pages and reports the servers each method finds:
+
+  fetch   - raw-fetch homepage + a watch page (auto-discovered), follow
+            embeds, run Nova's static chain (sim v2 parse_watch /
+            extract_from_html + sim v3 Tier-1/Tier-3 parsers) over every
+            fetched page. Writes artifacts/live/{results_fetch.json,embeds.txt}.
+  extract - streamvid CLI and yt-dlp over the discovered embeds, a headless
+            Chromium sniff (Playwright, the stage-5 equivalent), Nova chain
+            re-run over post-JS HTML, and merges MoonGetter JVM results
+            (moongetter-results.json, produced by the moonggetter-harness
+            Gradle job step) when present.
+  report  - writes artifacts/live/report.md (+ $GITHUB_STEP_SUMMARY).
+
+Every method is isolated: a failure is recorded in the report, never fatal.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+OUT = ROOT / "artifacts" / "live"
+BASE = "https://bingebox24.org"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+MEDIA_RE = re.compile(r"https?://[^\s\"'<>]+\.(?:m3u8|mp4|mpd|webm)(?:\?[^\s\"'<>]*)?", re.I)
+MEDIA_REQ_RE = re.compile(r"\.(?:m3u8|mp4|mpd|webm)(?:\?|#|$)", re.I)
+
+sys.path.insert(0, str(HERE))
+
+
+def log(*args):
+    print(*args, flush=True)
+
+
+def save(name, text):
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / name
+    path.write_text(text, encoding="utf-8", errors="ignore")
+    return path
+
+
+def save_json(name, obj):
+    save(name, json.dumps(obj, indent=2, ensure_ascii=False))
+
+
+def load_json(name, default=None):
+    path = OUT / name
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def fetch(url, timeout=25):
+    import requests
+    resp = requests.get(
+        url,
+        headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9",
+                 "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"},
+        timeout=timeout,
+    )
+    return resp.text, str(resp.url), resp.status_code
+
+
+def static_scan(html, url):
+    """Nova stages 1+2 and sim-v3 Tier-1/Tier-3 parsers over one page."""
+    out = {"direct": [], "embeds": [], "stage2": [], "tier13": []}
+    try:
+        import nova_pipeline_sim as sim
+        embeds, direct = sim.parse_watch(html, url)
+        out["embeds"] = list(embeds)
+        out["direct"] = list(direct)
+        out["stage2"] = list(sim.extract_from_html(html, url))
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = str(exc)
+    try:
+        import nova_pipeline_sim3 as sim3
+        texts = [html]
+        try:
+            decoded = sim3.deobfuscate(html)
+            if decoded != html:
+                texts.append(decoded)
+        except Exception:
+            pass
+        found = []
+        for text in texts:
+            for fn in (sim3.streamtape,):
+                try:
+                    found += fn(text)
+                except Exception:
+                    pass
+            try:
+                found += sim3.abyss(text, url)
+            except Exception:
+                pass
+            try:
+                u = sim3.mixdrop(text, url)
+                if u:
+                    found.append(u)
+            except Exception:
+                pass
+            found += MEDIA_RE.findall(text)
+        out["tier13"] = sorted(set(found))
+    except Exception as exc:  # noqa: BLE001
+        out["tier13_error"] = str(exc)
+    return out
+
+
+def discover_watch(home_html, home_url):
+    hrefs = re.findall(r'href=["\']([^"\']+)["\']', home_html, re.I)
+    seen = []
+    host = urlparse(home_url).netloc
+    for h in hrefs:
+        u = urljoin(home_url, h)
+        if urlparse(u).netloc == host and u not in seen:
+            seen.append(u)
+
+    def score(u):
+        parsed = urlparse(u)
+        path, query = parsed.path.lower(), parsed.query.lower()
+        s = 0
+        if "/watch" in path:
+            s += 40
+        if "/movie" in path:
+            s += 20
+        if "/title" in path:
+            s += 15
+        if "/play" in path:
+            s += 10
+        if "s=" in query and "e=" in query:
+            s += 8
+        if re.search(r"/[a-z0-9][a-z0-9-]{4,}", path):
+            s += 5
+        for bad in ("login", "search", "genre", "categor", "dmca", "support",
+                    "about", "contact", "privacy", "terms", "request",
+                    "trending", "latest", "/home"):
+            if bad in path:
+                s -= 30
+        if path.count("/") > 3:
+            s -= 10
+        return s
+
+    scored = sorted(((score(u), u) for u in seen), reverse=True)
+    return [(u, s) for s, u in scored if s > 0][:10]
+
+
+def phase_fetch(args):
+    home_html, home_final, home_code = fetch(BASE + "/")
+    save("home.html", home_html)
+    log("home:", home_final, home_code, len(home_html), "bytes")
+
+    candidates = discover_watch(home_html, home_final)
+    log("watch candidates:", candidates[:5])
+
+    watch_url = args.watch_url
+    if not watch_url and candidates:
+        watch_url = candidates[0][0]
+    if not watch_url:
+        # last resort: sitemap
+        try:
+            sm_text, sm_final, _ = fetch(BASE + "/sitemap.xml")
+            locs = re.findall(r"<loc>([^<]+)</loc>", sm_text)
+            locs = [u for u in locs if "/watch" in u or "/movie" in u]
+            if locs:
+                watch_url = locs[0]
+                log("watch from sitemap:", watch_url)
+        except Exception as exc:  # noqa: BLE001
+            log("sitemap failed:", exc)
+    if not watch_url:
+        save_json("results_fetch.json", {"error": "no watch page discovered",
+                                         "candidates": candidates})
+        log("ERROR: no watch page discovered")
+        return 1
+
+    watch_html, watch_final, watch_code = fetch(watch_url)
+    save("watch.html", watch_html)
+    log("watch:", watch_final, watch_code, len(watch_html), "bytes")
+
+    watch_scan = static_scan(watch_html, watch_final)
+    embed_scans = {}
+    all_embeds = []
+
+    def note_embeds(urls):
+        for u in urls:
+            if u not in all_embeds:
+                all_embeds.append(u)
+
+    note_embeds(watch_scan["embeds"])
+    queue = [(u, 1) for u in list(all_embeds)]
+    visited = set()
+    pages = 0
+    while queue and pages < 10 and len(all_embeds) < 24:
+        url, depth = queue.pop(0)
+        if url in visited:
+            continue
+        visited.add(url)
+        pages += 1
+        try:
+            html, final_url, _ = fetch(url)
+        except Exception as exc:  # noqa: BLE001
+            embed_scans[url] = {"error": str(exc)}
+            continue
+        save("embed_%02d.html" % pages, html)
+        scan = static_scan(html, final_url)
+        embed_scans[url] = scan
+        log("embed", url, "-> direct", len(scan["direct"]),
+            "stage2", len(scan["stage2"]), "tier13", len(scan["tier13"]))
+        if depth < 2:
+            for nxt in scan["embeds"]:
+                note_embeds([nxt])
+                if nxt not in visited:
+                    queue.append((nxt, depth + 1))
+
+    direct_servers = set(watch_scan["direct"] + watch_scan["stage2"] + watch_scan["tier13"])
+    for scan in embed_scans.values():
+        if isinstance(scan, dict):
+            direct_servers |= set(scan.get("direct", []))
+            direct_servers |= set(scan.get("stage2", []))
+            direct_servers |= set(scan.get("tier13", []))
+
+    results = {
+        "watch_url": watch_final,
+        "watch_requested": watch_url,
+        "home_final": home_final,
+        "candidates": candidates,
+        "watch_scan": watch_scan,
+        "embed_scans": embed_scans,
+        "all_embeds": all_embeds,
+        "direct_servers": sorted(direct_servers),
+    }
+    save_json("results_fetch.json", results)
+    save("embeds.txt", "\n".join(all_embeds) + ("\n" if all_embeds else ""))
+    log("fetch done: embeds=%d direct_servers=%d" % (len(all_embeds), len(direct_servers)))
+    return 0
+
+
+def run_cmd(argv, timeout=90):
+    try:
+        proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+        return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+    except subprocess.TimeoutExpired:
+        return -1, "TIMEOUT after %ss" % timeout
+    except Exception as exc:  # noqa: BLE001
+        return -2, str(exc)
+
+
+def playwright_sniff(watch_url):
+    from playwright.sync_api import sync_playwright
+    media = []
+    labels = []
+    html = ""
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True, args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"])
+        page = browser.new_page(user_agent=UA)
+
+        def on_request(req):
+            if MEDIA_REQ_RE.search(req.url):
+                media.append(req.url)
+
+        page.on("request", on_request)
+        page.goto(watch_url, wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_timeout(9000)
+        try:
+            page.evaluate(
+                "() => { const v = document.querySelector('video'); "
+                "if (v) { v.muted = true; v.play().catch(() => {}); } "
+                "document.querySelectorAll('.vjs-big-play-button,.play-btn,#playbutton,[class*=big-play],[class*=play-btn]')"
+                ".forEach(b => { try { b.click(); } catch(e) {} }); }")
+        except Exception:
+            pass
+        page.wait_for_timeout(18000)
+        try:
+            labels = page.evaluate(
+                "() => Array.from(document.querySelectorAll('button,a,li,span,div'))"
+                ".map(e => (e.innerText || '').trim()).filter(t => "
+                "/server|watch now|play|hd|4k|fhd|fast|no ads/i.test(t)).slice(0, 80)")
+        except Exception:
+            labels = []
+        try:
+            html = page.content()
+        except Exception:
+            html = ""
+        browser.close()
+    return {"media_requests": sorted(set(media)),
+            "labels": [str(x).strip()[:200] for x in labels if str(x).strip()],
+            "html_len": len(html)}, html
+
+
+def phase_extract(args):
+    data = load_json("results_fetch.json", {}) or {}
+    watch_url = data.get("watch_url", "")
+    all_embeds = list(data.get("all_embeds", []))
+    servers = {}
+    detail = {"streamvid": [], "yt_dlp": [], "playwright": None, "nova_postjs": None}
+
+    def add(urls, method):
+        for u in urls or []:
+            if u and MEDIA_RE.match(u):
+                servers.setdefault(u, set()).add(method)
+
+    add(data.get("direct_servers", []), "nova-static-chain")
+
+    # --- streamvid (real library CLI) ---
+    for embed in all_embeds[:8]:
+        code, out = run_cmd(["streamvid", embed], timeout=90)
+        urls = MEDIA_RE.findall(out)
+        detail["streamvid"].append({"embed": embed, "rc": code, "urls": urls,
+                                    "output_tail": out[-600:]})
+        add(urls, "streamvid")
+        log("streamvid", embed, "rc=", code, "urls=", len(urls))
+
+    # --- yt-dlp ---
+    for target in ([watch_url] if watch_url else []) + all_embeds[:6]:
+        code, out = run_cmd(["yt-dlp", "-g", "--no-warnings", "--socket-timeout", "15", target], timeout=90)
+        urls = [ln.strip() for ln in out.splitlines() if MEDIA_RE.match(ln.strip())]
+        detail["yt_dlp"].append({"target": target, "rc": code, "urls": urls,
+                                 "output_tail": out[-600:]})
+        add(urls, "yt-dlp")
+        log("yt-dlp", target, "rc=", code, "urls=", len(urls))
+
+    # --- Playwright sniff (stage-5 equivalent) ---
+    if watch_url:
+        try:
+            pw_result, pw_html = playwright_sniff(watch_url)
+            detail["playwright"] = pw_result
+            add(pw_result["media_requests"], "playwright-sniff")
+            save("watch_postjs.html", pw_html)
+            log("playwright media requests:", len(pw_result["media_requests"]),
+                "labels:", len(pw_result["labels"]))
+            if pw_html:
+                scan = static_scan(pw_html, watch_url)
+                detail["nova_postjs"] = scan
+                add(scan["direct"] + scan["stage2"] + scan["tier13"], "nova-postjs-chain")
+                new_embeds = [u for u in scan["embeds"] if u not in all_embeds]
+                log("post-JS new embeds:", len(new_embeds))
+                for embed in new_embeds[:4]:
+                    try:
+                        html, final_url, _ = fetch(embed)
+                        scan2 = static_scan(html, final_url)
+                        add(scan2["direct"] + scan2["stage2"] + scan2["tier13"],
+                            "nova-postjs-chain")
+                    except Exception as exc:  # noqa: BLE001
+                        log("post-JS embed fetch failed", embed, exc)
+                    code, out = run_cmd(["streamvid", embed], timeout=90)
+                    add(MEDIA_RE.findall(out), "streamvid")
+                    detail["streamvid"].append({"embed": embed, "rc": code,
+                                                "urls": MEDIA_RE.findall(out),
+                                                "output_tail": out[-600:]})
+                if new_embeds:
+                    all_embeds += new_embeds
+                    save("embeds.txt", "\n".join(all_embeds) + "\n")
+        except Exception as exc:  # noqa: BLE001
+            detail["playwright"] = {"error": str(exc)}
+            log("playwright failed:", exc)
+
+    # --- MoonGetter JVM harness results (separate workflow step) ---
+    mg = load_json("moongetter-results.json", None)
+    if isinstance(mg, list):
+        detail["moonggetter"] = mg
+        for entry in mg:
+            if isinstance(entry, dict):
+                add(entry.get("videos", []), "moonggetter")
+    else:
+        detail["moonggetter"] = None
+
+    final = {
+        "watch_url": watch_url,
+        "all_embeds": all_embeds,
+        "servers": {u: sorted(ms) for u, ms in sorted(servers.items())},
+        "detail": detail,
+    }
+    save_json("results.json", final)
+    log("extract done: %d servers via %s" % (len(servers), sorted({m for ms in servers.values() for m in ms})))
+    return 0
+
+
+def phase_report(args):
+    data = load_json("results.json", None)
+    if data is None:
+        data = load_json("results_fetch.json", {}) or {}
+        data["servers"] = {u: ["nova-static-chain"] for u in data.get("direct_servers", [])}
+        data["detail"] = {}
+    servers = data.get("servers", {})
+    embeds = data.get("all_embeds", [])
+    from collections import Counter
+    host_counts = Counter(urlparse(u).netloc for u in embeds)
+    lines = []
+    lines.append("# BingeBox24 live extraction report")
+    lines.append("")
+    lines.append("- Watch page: %s" % data.get("watch_url", "?"))
+    lines.append("- Embed URLs discovered: %d %s" % (len(embeds), dict(host_counts)))
+    lines.append("- **Servers extracted: %d**" % len(servers))
+    lines.append("")
+    lines.append("## Servers")
+    lines.append("")
+    if servers:
+        lines.append("| # | Server URL | Found by |")
+        lines.append("|---|---|---|")
+        for i, (url, methods) in enumerate(sorted(servers.items()), 1):
+            lines.append("| %d | `%s` | %s |" % (i, url, ", ".join(methods)))
+    else:
+        lines.append("No direct media URLs extracted by any method on this run "
+                     "(see per-method detail below).")
+    lines.append("")
+    lines.append("## Embeds discovered")
+    lines.append("")
+    for u in embeds:
+        lines.append("- `%s`" % u)
+    detail = data.get("detail", {}) or {}
+    lines.append("")
+    lines.append("## Per-method detail")
+    lines.append("")
+    for tool in ("nova_postjs", "playwright", "moonggetter", "streamvid", "yt_dlp"):
+        entry = detail.get(tool)
+        if entry is None:
+            lines.append("### %s\n\n_Not run / no results file._\n" % tool)
+            continue
+        lines.append("### %s\n" % tool)
+        if tool == "playwright" and isinstance(entry, dict):
+            lines.append("- media requests captured: %d" % len(entry.get("media_requests", [])))
+            for u in entry.get("media_requests", [])[:20]:
+                lines.append("  - `%s`" % u)
+            labels = entry.get("labels", [])
+            if labels:
+                lines.append("- server-picker / play labels seen in DOM:")
+                for lab in labels:
+                    lines.append("  - %s" % lab.replace("\n", " / ")[:160])
+            if entry.get("error"):
+                lines.append("- error: `%s`" % entry["error"][:500])
+        elif tool == "moonggetter":
+            if isinstance(entry, list):
+                for e in entry:
+                    if isinstance(e, dict):
+                        lines.append("- `%s` identifier=%s videos=%s error=%s" % (
+                            e.get("url"), e.get("identifier"), e.get("videos"),
+                            (e.get("error") or "")[:200]))
+                    else:
+                        lines.append("- %s" % str(e)[:300])
+            else:
+                lines.append("- no results (harness step failed or was skipped; see job log)")
+        elif tool == "nova_postjs" and isinstance(entry, dict):
+            lines.append("- direct: %s" % entry.get("direct"))
+            lines.append("- stage2: %s" % entry.get("stage2"))
+            lines.append("- tier13: %s" % entry.get("tier13"))
+            lines.append("- embeds: %s" % entry.get("embeds"))
+        else:
+            for item in entry if isinstance(entry, list) else []:
+                target = item.get("embed") or item.get("target")
+                lines.append("- `%s` rc=%s urls=%s" % (target, item.get("rc"), item.get("urls")))
+                tail = (item.get("output_tail") or "").strip()
+                if tail:
+                    lines.append("  ```\n  %s\n  ```" % tail.replace("\n", "\n  ")[:900])
+        lines.append("")
+    report = "\n".join(lines)
+    save("report.md", report)
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        try:
+            with open(summary_path, "a", encoding="utf-8") as fh:
+                fh.write(report + "\n")
+        except Exception:
+            pass
+    log(report)
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--phase", choices=["fetch", "extract", "report"], required=True)
+    parser.add_argument("--watch-url", default="")
+    args = parser.parse_args()
+    if args.phase == "fetch":
+        return phase_fetch(args)
+    if args.phase == "extract":
+        return phase_extract(args)
+    return phase_report(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

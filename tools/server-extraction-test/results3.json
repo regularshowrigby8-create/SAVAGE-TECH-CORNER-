@@ -1,0 +1,56 @@
+{
+  "generatedBy": "nova_pipeline_sim3.py",
+  "passed": 7,
+  "total": 7,
+  "cases": [
+    {
+      "case": "09",
+      "name": "doodstream-handshake",
+      "stage": "tier1-handshake",
+      "status": "EXTRACT",
+      "detail": "final=https://cdn-dood.example.test/d/zx81qv/oHBvRPOIvG?token=tok_9f8e7d&ref=11797905033"
+    },
+    {
+      "case": "10",
+      "name": "streamtape-robotlink",
+      "stage": "tier1-handshake",
+      "status": "EXTRACT",
+      "detail": "url=https://srvtape01.example.net/dl1/abcd1234?token=tok999-xyz"
+    },
+    {
+      "case": "11",
+      "name": "mixdrop-packed-wurl",
+      "stage": "tier1-packed",
+      "status": "EXTRACT",
+      "detail": "url=https://mixdrop.example.net/f/animelab99.mp4"
+    },
+    {
+      "case": "12",
+      "name": "abyss-datas-blob",
+      "stage": "tier1-handshake",
+      "status": "EXTRACT",
+      "detail": "urls=['https://srv01.sssrr.org/a/b/c/0123456789abcdef0123456789abc.1048576.7']"
+    },
+    {
+      "case": "13",
+      "name": "obfuscator-string-array",
+      "stage": "tier3-deobfuscate",
+      "status": "EXTRACT",
+      "detail": "found=https://cdn.obfs.example.test/hls/mastervid77.m3u8?tok=zzz"
+    },
+    {
+      "case": "14",
+      "name": "vidplay-rc4-futoken",
+      "stage": "tier2-provider-math",
+      "status": "EXTRACT",
+      "detail": "fuToken=FUKEY123,125,128,126,188,141,162,120,103... encodedId=7+3w4qF4qEg="
+    },
+    {
+      "case": "15",
+      "name": "vidsrcto-wrap-unwrap",
+      "stage": "tier2-provider-math",
+      "status": "EXTRACT",
+      "detail": "url=https://cdn.filemoon.example.test/hls2/zz77/master.m3u8?t=abc"
+    }
+  ]
+}

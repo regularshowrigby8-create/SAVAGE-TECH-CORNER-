@@ -1,0 +1,19 @@
+Nova extraction chain - sim v3 (Tier-1 handshakes, Tier-3 deobfuscator, Tier-2 crypto)
+========================================================================================
+09 doodstream-handshake       tier1-handshake          EXTRACT
+     final=https://cdn-dood.example.test/d/zx81qv/oHBvRPOIvG?token=tok_9f8e7d&ref=11797905033
+10 streamtape-robotlink       tier1-handshake          EXTRACT
+     url=https://srvtape01.example.net/dl1/abcd1234?token=tok999-xyz
+11 mixdrop-packed-wurl        tier1-packed             EXTRACT
+     url=https://mixdrop.example.net/f/animelab99.mp4
+12 abyss-datas-blob           tier1-handshake          EXTRACT
+     urls=['https://srv01.sssrr.org/a/b/c/0123456789abcdef0123456789abc.1048576.7']
+13 obfuscator-string-array    tier3-deobfuscate        EXTRACT
+     found=https://cdn.obfs.example.test/hls/mastervid77.m3u8?tok=zzz
+14 vidplay-rc4-futoken        tier2-provider-math      EXTRACT
+     fuToken=FUKEY123,125,128,126,188,141,162,120,103... encodedId=7+3w4qF4qEg=
+15 vidsrcto-wrap-unwrap       tier2-provider-math      EXTRACT
+     url=https://cdn.filemoon.example.test/hls2/zz77/master.m3u8?t=abc
+========================================================================================
+TOTAL: 7/7 extract
+Note: Kotlin mirrors these functions; network stages replayed from fixtures.

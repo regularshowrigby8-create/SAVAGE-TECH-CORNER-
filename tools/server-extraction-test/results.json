@@ -1,0 +1,60 @@
+[
+  {
+    "case": "01 static inline .m3u8",
+    "stage": "stage1-static",
+    "streams": [
+      "https://cdn.example-cdn.test/hls/movie/fallback.mp4",
+      "https://cdn.example-cdn.test/hls/movie/master.m3u8?token=abc123"
+    ]
+  },
+  {
+    "case": "02 filemoon packed (iframe>packed)",
+    "stage": "stage2-unpacked",
+    "streams": [
+      "https://cdn.filemoon-example.test/hls2/xyz789/master.m3u8?t=tok123"
+    ]
+  },
+  {
+    "case": "03 streamwish packed jwplayer links",
+    "stage": "stage2-unpacked",
+    "streams": [
+      "https://embed.streamwish-example.test/hls4/qwe456/master.m3u8?token=swtok",
+      "https://cdn.streamwish-example.test/hls2/qwe456/master.m3u8?token=swtok",
+      "https://cdn.streamwish-example.test/hls/placeholder.m3u8"
+    ]
+  },
+  {
+    "case": "04 voe base64 'hls'",
+    "stage": "stage2-unpacked",
+    "streams": [
+      "https://cdn.voe-example.test/hls/rty678/master.m3u8?token=voetok"
+    ]
+  },
+  {
+    "case": "05 bingebox-style JS player page",
+    "stage": "none (stage5-webview required)",
+    "streams": []
+  },
+  {
+    "case": "06 mp4upload packed player.src",
+    "stage": "stage2-unpacked",
+    "streams": [
+      "https://cdn.mp4upload-example.test/vid/abc123def456/file.mp4?token=mp4tok"
+    ]
+  },
+  {
+    "case": "07 ok.ru data-options",
+    "stage": "stage1-static",
+    "streams": [
+      "https://cdn.ok-example.test/hls/ok123/playlist.m3u8",
+      "https://cdn.ok-example.test/v/ok123/hd.mp4"
+    ]
+  },
+  {
+    "case": "08 byse shell -> PoW + AES-GCM API",
+    "stage": "stage4 byse-api",
+    "streams": [
+      "https://cdn.byse-example.test/hls2/byse123/master.m3u8?token=byse1"
+    ]
+  }
+]

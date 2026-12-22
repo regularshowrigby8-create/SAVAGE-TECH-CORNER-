@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "vidcloudKeyUrl": "https://raw.githubusercontent.com/enimax-anime/key/e4/key.txt",
+  "vidplayKeysUrl": "https://raw.githubusercontent.com/Ciarands/vidsrc-keys/main/keys.json",
+  "hostKinds": {
+    "sfastwish": "STREAMWISH",
+    "flaswish": "STREAMWISH",
+    "bysedikamoum": "FILEMOON",
+    "n1mwq": "FILEMOON"
+  }
+}

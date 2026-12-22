@@ -1,0 +1,238 @@
+# Server extraction tools on GitHub vs Nova + BingeBox24 live test
+
+> Date: 2026-12-22 · Scope: **server adding / m3u8 extraction only** (add-ons parked).
+> Test harness: `tools/server-extraction-test/nova_pipeline_sim.py` ·
+> Fixtures: `tools/server-extraction-test/fixtures/` · Raw results: `results.txt`, `results.json`
+
+## Verdict up front
+
+- **Nova extracts m3u8s only when they sit in plain sight in static HTML.** Its resolver
+  (`WebsiteFinder.resolveDirect`, branch `arena/nova-servers-20261125`) fetches raw HTML with
+  OkHttp, regex-harvests `.m3u8/.mp4/.mpd` URLs and iframe embeds, follows the *first* embed,
+  max 2 frames deep. No JS execution, no `p.a.c.k.e.r` unpacking, no per-host logic,
+  no token/crypto flows, no network sniffing.
+- **Every serious GitHub tool does at least one of those four things Nova doesn't.**
+  The two Kotlin/Android ones (MoonGetter, OpenStream) are directly portable — both MIT.
+- **BingeBox24 as-is: Nova gets 0 servers.** The site is alive and its catalogue/episode
+  structure is crawlable, but the player + server picker (~29 servers/title, not ~20) are
+  JS-loaded — absent from server-rendered HTML. Static pipeline finds nothing to extract.
+  BingeBox needs a WebView-sniff fallback or direct calls to its player API (see §4).
+
+---
+
+## 1. What Nova has today (from source)
+
+`nova-tv/.../finder/website/WebsiteFinder.kt` + `WebsiteRules.kt`:
+
+| Stage | Behavior |
+|---|---|
+| `profile()` | Fetch typed URL, extract search templates (fallback: common templates), save `SavedWebsite` |
+| `findOnSite()` | Fetch home + up to 8 search URLs, score result links (`titleScore ≥ 80` to accept), pick episode page |
+| `resolveEpisode()` | Adjust episode in URL (`/(ep\|episode)-N`, `?ep=`, `?episode=`…), else guess candidate URLs |
+| `resolveDirect()` | Page → `parseWatch` → follow `embeds[0]` → repeat, depth ≤ 2, stop at first direct media, max 6 |
+| `parseWatch()` | Embeds from `<iframe src>`, `data-src/url/embed/video/link/player`, and raw URLs matching `/(embed\|player)/…` or `?embed/player/video=`; direct from `<video>/<source>` + `https?://…\.(m3u8\|mp4\|mpd)` regex (max 5); subtitle `.vtt/.srt/.ass` regex; server *names* via text heuristic |
+| Guards | `guardUrl` public-https only; 1.5 MB body cap; 8 s/doc, 25 s/site budget; `FinderRules` size/probe gate on streams; Referer passed via `ProxyHeaders` |
+
+Discovery-side (`finder/servers/Verifier.kt`, SITE nature): presence heuristics only —
+known embed-host substrings (~35 names: vidstream, filemoon, streamwish, voe, …),
+`<iframe|<video|.m3u8|data-embed|player-class` marks, catalogue slug links, search form.
+
+**Missing entirely:** JS execution · p.a.c.k.e.r unpacking · per-host player-config parsing ·
+encrypted/API payloads (Byse AES-GCM + proof-of-work, VidSrc RC4) · request sniffing ·
+obfuscation decoders (rot13/base64/reverse).
+
+## 2. GitHub tools surveyed
+
+| Tool | Stack | What it does that Nova doesn't |
+|---|---|---|
+| **[darkryh/MoonGetter](https://github.com/darkryh/MoonGetter)** (MIT, Kotlin Multiplatform, Maven Central) | Kotlin/KMP + OkHttp adapter | **33 server modules** (29 ✅ supported: FileMoon/Byse, StreamWish, VOE, Mp4Upload, Mixdrop, Streamtape, Abyss, Doodstream, Fireload, Hexload, Lulustream, RPMStream, Uqload, Vihide, OK.ru, VK, + file-hosts). `JsUnpacker` for p.a.c.k.e.r; FileMoon = Byse API (`/api/videos/{code}/embed`) → **proof-of-work challenge** → **AES-GCM playback decrypt** (`BysePlayback.kt`), packed-script fallback (`unpackAndCombine`). Ships HTML *fixtures* incl. parked-domain cases. Closest possible fit: same language, Android target, dependency-ready. |
+| **[Ivorisnoob/OpenStream](https://github.com/Ivorisnoob/OpenStream)** (MIT, native Android/Kotlin) | Kotlin + OkHttp, hidden WebView fallback | `HosterExtractors.kt` written from scratch: **Filemoon** inner-iframe → packed `file:"…"`; **StreamWish/VidHide** packed jwplayer `links.hls4/hls2/hls3` (+`/f/`→`/e/` rewrite); **Voe** mirror redirect + `'hls'` base64/URL or rot13+junk+base64+shift+reverse JSON config; **Mp4Upload** `player.src`; **Vidmoly** inline jwplayer; **ok.ru** `data-options`. `PackerUnpacker.kt`. Unknown hosts → `WebEmbedResolver` **hidden WebView network sniffing** (6 s native pass first). Streams carry hoster Referer/Origin headers. |
+| **[IamJony/streamvid](https://github.com/IamJony/streamvid)** (MIT, Python lib + CLI) | Python | Per-host extractors (FileMoon, StreamWish, Voe, Mp4Upload, Streamtape, Mixdrop, OK.ru, Universal). FileMoon dual-path: modern **Byse API + AES-256-GCM** (reimplements JS `Qa()`/`Ea()` key-part reordering) → legacy **eval-unpacker** fallback. Uniform contract `soporta()/extraer()/obtener_headers()` — returns the headers the CDN demands. Daily smoke tests against live embeds. |
+| **[Skyluker4/m3u8-extractor](https://pypi.org/project/m3u8-extractor/)** (PyPI) | Selenium + headless Chrome | Renders JS-heavy pages, sniffs network for `.m3u8`, yt-dlp-first routing, batch/watch modes. The "just render it" approach. |
+| **[yeflixlite/GDYeflix](https://github.com/yeflixlite/GDYeflix)** | Node/Express + Puppeteer | Per-host services (filemoon, streamwish, vidhide, voe, goodstream, nupload…) **plus** `puppeteerExtractor.js`: real headless Chrome, stealth plugin, intercepts requests/responses, `master.m3u8` fast-path, auto-clicker for Cloudflare interstitials. Also rewrites/proxies m3u8. |
+| **[pratikkarbhal/m3u8_StreamSniper](https://github.com/pratikkarbhal/m3u8_StreamSniper)** | Selenium + GitHub Actions | Headless capture of `.m3u8` from live-streaming sites, scheduled runs. |
+| **[sussy-code/providers](https://deepwiki.com/sussy-code/providers/3.1-vidsrc.to-provider)** (movie-web, TS) | TypeScript | VidSrc.to: base64 + **RC4 decrypt** (`WXrUARXb1aDLaZjI`) of source URLs; VidPlay `fuToken`→mediainfo→HLS; FileMoon packed-JS unpack (+ subtitles cribbed from VidPlay, `/hls2/`→`/download/` mp4 transform). |
+| **yt-dlp** | Python framework | The reference extractor framework (generic + site extractors). Not bundleable into Nova directly; its *patterns* are the catalog the Kotlin tools port from. |
+
+## 3. Capability comparison
+
+| Extraction situation | Nova today | GitHub tools |
+|---|---|---|
+| `.m3u8` in plain static HTML / `<video>` | ✅ | ✅ |
+| Embed iframe → page with plain `.m3u8` (depth ≤ 2, first embed only) | ✅ | ✅ (often *all* embeds, not just first) |
+| **p.a.c.k.e.r packed** player script (FileMoon/StreamWish/VidHide) | ❌ (URL is dictionary-fragmented; regex sees tokens) | ✅ unpack then parse config |
+| JWPlayer `links: {hls2: …}` / `player.src` / inline config | ❌ (unless literal `.m3u8` survives) | ✅ per-host regexes |
+| Obfuscated config (Voe: base64 / rot13+junk+reverse JSON) | ❌ | ✅ decoders |
+| Encrypted API payloads (Byse AES-GCM + PoW; VidSrc RC4) | ❌ | ✅ protocol reimplementations |
+| **JS-rendered player / server picker** (BingeBox-class) | ❌ (no JS engine) | ✅ headless Chrome / WebView sniffing |
+| CDN wants Referer/Origin | ✅ (`ProxyHeaders`) | ✅ (`obtener_headers`, `HosterStream.headers`) |
+| Unknown-host fallback | ⚠️ regex only | ✅ Universal extractor / WebView sniff |
+
+## 4. BingeBox24 live test (2026-12-22)
+
+Tested: `https://bingebox24.org`, `/watch/movie-dune-part-three-2ysl99rc`,
+`/watch/tv-breaking-bad-3gpmifjb` (via page fetch; sandbox bash egress to the site and to
+embed hosts is blocked by allowlist — TLS connection closed — so live m3u8 capture could not
+run from here; see caveat below).
+
+| Check | Result |
+|---|---|
+| Site reachable, catalogue renders | ✅ 118k+ titles claimed; home + watch pages serve metadata, posters, episode lists |
+| Title URL scheme | `/watch/movie-<slug>-<id>`, `/watch/tv-<slug>-<id>` — Nova's `parseResultLinks`/`titleScore` would match these |
+| Episode addressing | `?s=1&e=2` — ⚠️ **Nova's `EP_IN_URL` doesn't cover `s`/`e` params** (only `ep`/`episode`), so `resolveEpisode` would likely land on E1 or guess wrong |
+| Server count | **29 servers/title** ("Show all 29 servers", "Best servers", "More servers", "Other languages" — per search-index copy of watch pages; e.g. a report dialog names "KeepFast (NO ADS)"). User's "~20" is close; sampled titles show 29. |
+| Servers in static HTML | ❌ **None.** Both fetched watch pages contain zero server buttons, iframes, embed URLs or media URLs — the picker/player mount client-side (ad-blocker wall + "press play" flow confirm a JS player). |
+| Nova pipeline outcome | **0 / 29 servers extracted.** `profile()` would likely save the site (200 + search fallback), `findOnSite` can match the title page, then `resolveDirect` → `parseWatch` finds no embeds/direct media → returns `[]`. Reproduced offline in fixture 05 (§5). |
+| Hoster-aware static tools outcome | Also 0 — unpacking doesn't help when there's no player markup at all. |
+| What *would* work | (a) Hidden-WebView sniffing (OpenStream pattern): load watch page, tap server/play, capture `.m3u8` requests — generic, slow, ad-ridden. (b) Reverse BingeBox's own player API: its JS must fetch a server list from some endpoint; calling that JSON directly is fast and static-friendly. |
+
+⚠️ **Caveat:** the fetch used here returns rendered text (scripts/iframes stripped), and direct
+raw-HTML download is egress-blocked in this sandbox. If BingeBox server-renders a JSON blob
+(e.g. `__NEXT_DATA__`/RSC payload) containing `/embed/…` URLs, Nova's raw-URL scan in
+`parseWatch` *could* catch the first embed. Verify in one minute on an open network:
+
+```bash
+curl -A "Mozilla/5.0" https://bingebox24.org/watch/movie-dune-part-three-2ysl99rc -o page.html
+python3 tools/server-extraction-test/nova_pipeline_sim.py --html page.html
+# embeds>0 + a stream printed  => Nova's static path already works on raw HTML
+# embeds=0                      => JS-API/WebView route required (expected)
+```
+
+## 5. Offline functional test (pipeline sim)
+
+Faithful Python port of Nova's `parseWatch`+`resolveDirect` vs a hoster-aware comparator
+(p.a.c.k.e.r unpack + OpenStream/streamvid-style config regexes), run on synthetic fixtures
+modeled on the documented page structures (`example-*.test` hosts; full output in `results.txt`):
+
+| Fixture | Nova | Hoster-aware |
+|---|---|---|
+| 01 static inline `.m3u8` | ✅ 2 streams | ✅ 1 |
+| 02 FileMoon packed (iframe → packed `file:`) | ❌ 0 (finds iframe, dead-ends) | ✅ 1 |
+| 03 StreamWish packed jwplayer `links.hls2` | ❌ 0 | ✅ 3 |
+| 04 Voe base64 `'hls'` | ❌ 0 | ✅ 1 |
+| 05 BingeBox-style JS-player page | ❌ 0 (embeds=0, direct=0) | ❌ 0 (needs JS/API) |
+
+**Score: Nova 1/5 patterns · hoster-aware static 4/5 · remaining pattern (JS pages) needs rendering.**
+
+## 6. Recommended adoption path for Nova (server-adding only)
+
+1. **Port a `PackerUnpacker`** (Dean Edwards p.a.c.k.e.r; ~100 lines Kotlin — algorithm is
+   public-domain folklore, cf. OpenStream `PackerUnpacker.kt`, MoonGetter `JsUnpacker.kt`).
+   In `resolveDirect`, if a page contains `eval(function(p,a,c,k,e,d)`, unpack and re-run
+   `parseWatch` on the unpacked text. This alone unlocks the FileMoon/StreamWish/VidHide
+   embed class that most static sites iframe.
+2. **Add a per-host extractor layer** behind `supports(url)/extract(url, referer) -> streams+headers`
+   (streamvid's contract), starting Filemoon / StreamWish+VidHide / Voe / Mp4Upload / Vidmoly / ok.ru.
+   Evaluate **MoonGetter as a dependency** before hand-writing: Kotlin/KMP, OkHttp adapter,
+   Maven Central, MIT, fixture-tested — but its FileMoon module now speaks the Byse
+   PoW+AES-GCM protocol, so pinning/importing beats re-deriving. (Also audit its transitive deps.)
+3. **Teach the SITE verifier about packed pages**: today a packed-only embed scores
+   `NO_EMBEDS`-adjacent evidence; unpacked-config hits (known host + `hls2`/`file:` keys)
+   should count as embed evidence so discovery stops parking good sites.
+4. **BingeBox-class JS sites:** try the player-API route first (one `player.js` read will show
+   the endpoint shape); keep a hidden-WebView sniff as the generic fallback (OpenStream's
+   `WebEmbedResolver` is the reference pattern — native pass capped ~6 s, WebView only if needed).
+5. **Small fix regardless:** add `[?&]s=\d+&e=\d+` (and `season`/`episode` params) to
+   `EP_IN_URL`/`adjustEpisodeInUrl` — BingeBox-style episode URLs currently resolve to the
+   season's first episode or a guessed URL.
+
+---
+
+## 7. Wired in + re-test (2026-12-22, same day)
+
+All of the above is now implemented in Nova as one failsafe chain in
+`WebsiteFinder.resolveMedia()` (`nova-tv/.../finder/website/`):
+
+| Stage | Implementation | Fires when |
+|---|---|---|
+| 1 static | existing `parseWatch` direct regexes | plain `.m3u8` in HTML (unchanged behavior) |
+| 2 unpacked | **new `PackerUnpacker.kt`** (p.a.c.k.e.r) + `HosterExtractors.extractFromHtml` (`links.hls*`, `file:`, `player.src`, Voe `'hls'`, ok.ru `data-options`) | packed/obfuscated player configs |
+| 3 hoster | **new `HosterExtractors.kt`**: FileMoon (iframe walk), StreamWish/VidHide (packed jwplayer, `/f/`→`/e/`), Voe (mirror redirect + rot13/junk/base64/shift/reverse JSON), Mp4Upload, Vidmoly, ok.ru — each returns empty on mismatch, never throws | known embed hosts by URL |
+| 4 byse-api | inside FileMoon: `POST /api/videos/{code}/embed/captcha` → **PoW solve** (port of MoonGetter's hash) → `captcha/verify` → `playback` → **AES-GCM decrypt** (`key_parts` reordered by payload version, several key derivations tried) | modern Byse player shells; packed page is its fallback |
+| 5 webview | **new `WebEmbedSniffer.kt`**: hidden WebView, media-request sniffing, play-tap on page finish; injected from `NovaApplication` | JS-player sites (BingeBox-class) — last resort only |
+
+Pages are visited breadth-first (watch page + embed frames, depth ≤ 2, max 4 fetches);
+the first stage on any page that yields direct media ends the search, and every
+failure falls through to the next stage instead of aborting. Streams carry the
+host page as Referer (per-host extractors keep their own page referer).
+Also landed: `?s=&e=` / `?season=&episode=` episode addressing in `WebsiteRules`
+(BingeBox fix), packed-text embed evidence in the `servers.Verifier` SITE check,
+unit tests (`PackerUnpackerTest`, `WebsiteRulesTest` s/e cases).
+
+### Re-test: `tools/server-extraction-test/nova_pipeline_sim.py` (mirrors the chain stage-for-stage)
+
+| Fixture | Before | Now |
+|---|---|---|
+| 01 static inline | ✅ stage1 | ✅ **stage1-static** (2 streams) |
+| 02 FileMoon packed (iframe → packed) | ❌ 0 | ✅ **stage2-unpacked** |
+| 03 StreamWish packed `links.hls2` | ❌ 0 | ✅ **stage2-unpacked** (3 streams) |
+| 04 Voe base64 `'hls'` | ❌ 0 | ✅ **stage2-unpacked** |
+| 05 BingeBox-style JS player | ❌ 0 | ⏳ stages 1–4 = 0 → **stage5 WebView** (device-only; correctly the last resort) |
+| 06 Mp4Upload packed `player.src` | — (new) | ✅ **stage2-unpacked** |
+| 07 ok.ru `data-options` | — (new) | ✅ **stage1-static** (literal URLs in options; stage2's ok.ru parser is the best-source picker when stage1 misses) |
+| 08 Byse shell → PoW + AES-GCM API | — (new) | ✅ **stage4 byse-api** (PoW solved by the ported hash, solution verified; AES-256-GCM payload decrypted, source extracted) |
+
+**Score: 7/8 fixture patterns extract in the sim (was 1/5 patterns for static-only Nova);
+the 8th (JS-rendered player) is exactly what stage-5 WebView exists for and can only
+be exercised on-device.** Raw output: `tools/server-extraction-test/results.txt`.
+
+⚠️ Kotlin could not be compiled in this sandbox (no JVM/Android SDK, egress restricted) —
+the sim is a faithful port of the same regexes/stage order, and `PackerUnpacker` +
+episode rules are pinned by JVM unit tests, but a real `gradle` build on a dev machine
+is still required before this goes on-device. First on-device checks: packed FileMoon
+embed, Byse-fronted FileMoon mirror, and BingeBox24 (expect stage5 to capture the
+first server's `.m3u8`).
+
+## 8. Tier 1/2/3 wired in + paste-a-link (2026-12-22)
+
+Everything in `docs/NOVA-NICHE-EXTRACTION-METHODS.md` that is portable to
+Kotlin is now in the `nova-tv/` tree, and the Sources screen can extract
+servers from a pasted link.
+
+### New stages/components
+
+| Piece | File | What it does |
+|---|---|---|
+| Remote bundle | `extractor-bundle.json` (repo root) + `finder/website/RemoteExtractorBundle.kt` | Rotating keys (VidCloud/VidPlay) + embed-host domain aliases, fetched on launch; built-in defaults on failure. Mirrors drift without an app release. |
+| Tier-1 handshakes | `HostProtocols` in `ProviderProtocols.kt` | Doodstream `/pass_md5` token handshake, Abyss `datas` blob (MD5-hex key → AES-CTR → validated `.sssrr.org` parts), RPMStream hex AES-CBC `cfNative` API, Fireload single-use `window.Fl` ticket jump, Hexload `data:{}` form POST. |
+| Tier-1 packed hosts | `PackedHosts` + 10 new `Host` kinds in `HosterExtractors.kt` | Streamtape robotlink split, Mixdrop `wurl`, Uqload/Savefiles `sources[].file`, Lulustream/Vimeos packed `.m3u8`, Senvid `<source>`. Also run inside stage 2 (`extractFromHtml`). |
+| Tier-2 providers | `ProviderExtractors` in `ProviderProtocols.kt` | Stage 4b in `WebsiteFinder.resolveMedia`: VidCloud encrypted `getSources` (CryptoJS AES, key from bundle), VidPlay RC4 id-encode + `fuToken` handshake, VidSrc.to RC4 source list, Miruro base64+gzip pipe (no AES; Chrome-110 header set). |
+| Tier-3 string arrays | `StringArrayDeobfuscator.kt` | Static obfuscator.io decoder: string-array extraction, index-offset arithmetic, rotation-checksum re-implementation (decimal + hex), adjacent-literal joining. Runs as stage 2.5 texts in `extractFromHtml`; returns the page unchanged on any mismatch. |
+| Tier-3 JS hooks | `WebEmbedSniffer.kt` | Stage 5 upgrade: wraps `fetch`/XHR at page start and polls `window.__novaMedia`, catching media URLs built at runtime that request interception misses (cache/service-worker). |
+| Paste-a-link UI | `NovaSources.kt` (TV sheet), `MobileSources.kt` (mobile dialog), `NovaViewModel` (`showPaste/pasteDraft/pasting/pastedResults`, `submitPaste()`, `playPasted()`) | Sources → **Paste a link**: runs the whole chain on the pasted URL (90 s budget), lists the servers found, tap plays (rest stay as failover). Back closes the sheet like the website sheet. |
+
+### Sim v3 re-test — 7/7 (`tools/server-extraction-test/results3.txt`)
+
+Fixtures 09–13 are real protocol payloads (generated by `gen_fixtures3.py`);
+14–15 validate the Tier-2 crypto math. The Python ports mirror the Kotlin
+regex-for-regex, and network round-trips are replayed from fixtures.
+
+| Case | Method | Result |
+|---|---|---|
+| 09 Doodstream | `/pass_md5` handshake, seconds-mode expiry | EXTRACT (`…?token=tok_9f8e7d&ref=1` + epoch s) |
+| 10 Streamtape | robotlink split | EXTRACT |
+| 11 Mixdrop | p.a.c.k.e.r-packed `wurl` | EXTRACT |
+| 12 Abyss | AES-CTR `datas` blob + `.sssrr.org` validation | EXTRACT |
+| 13 String array | obfuscator.io (comma-operator form, hex rotation) + literal joining | EXTRACT (`…/hls/mastervid77.m3u8?tok=zzz`) |
+| 14 VidPlay | RC4 id-encode + fuToken construction | EXTRACT (math round-trip) |
+| 15 VidSrc.to | base64url + RC4 wrap/unwrap | EXTRACT |
+
+The sim caught two real Kotlin bugs before shipping: the deobfuscator's
+replacement pattern didn't consume the closing `)` of an index call, and the
+rotation-target search started after the `(` it needed. Both fixed in Kotlin
+and sim (see git diff on `StringArrayDeobfuscator.kt`).
+
+### Caveats
+
+- **Kotlin still not compiled in this sandbox** (no JVM/Android SDK). New JVM
+  tests in `Tier1ProtocolsTest.kt` pin the pure parsers; run
+  `./gradlew test` + a device build before on-device use. Committed APKs are
+  stale — rebuild required.
+- Miruro's pipe sits behind Cloudflare: from blocked IPs the stage yields
+  nothing and the chain moves on (expected; noted in the niche doc).
+- Fireload hands the player the resolved file-server URL with the watch page
+  as Referer; the one-use ticket URL is never exposed.
+- Tier 4 (embedded JS engine / WASM KDF / bundled yt-dlp / TLS impersonation)
+  remains reference-only, per the license and maturity findings in
+  `docs/NOVA-NICHE-EXTRACTION-METHODS.md`. The stage-5 JS-hook sniffer covers
+  the same "run the page's JS" ground through the platform WebView.

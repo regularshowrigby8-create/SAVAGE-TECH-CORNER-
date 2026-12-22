@@ -1,0 +1,5 @@
+{
+  "endpointResponse": "https://cdn-dood.example.test/d/zx81qv/",
+  "expectedSuffix": "?token=tok_9f8e7d&ref=1",
+  "expectedSecondsMode": true
+}
