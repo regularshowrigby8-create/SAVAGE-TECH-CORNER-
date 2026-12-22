@@ -8,13 +8,17 @@
           "via": "bare",
           "status": 200,
           "extm3u": false,
-          "ok": false
+          "ok": false,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
         },
         {
           "via": "nova-referer",
           "status": 200,
           "extm3u": false,
-          "ok": false
+          "ok": false,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
         },
         {
           "via": "browser-session",
@@ -33,13 +37,17 @@
           "via": "bare",
           "status": 200,
           "extm3u": false,
-          "ok": false
+          "ok": false,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
         },
         {
           "via": "nova-referer",
           "status": 200,
           "extm3u": false,
-          "ok": false
+          "ok": false,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
         },
         {
           "via": "browser-session",
@@ -58,13 +66,17 @@
           "via": "bare",
           "status": 200,
           "extm3u": false,
-          "ok": false
+          "ok": false,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "6y9m86vqsHIM/mgePV7cJrhlPxU/vqNp/+w4GtDOAKGFL3rup+OxIX/+DQtFQrg/0XA+EyWgtBOx8l8j8Ycx4+pGcuaonrA5aP4NaHp2n1LReS0RNc27FJS7FDThwXTIjSx/8qqN2CFq6BwLRVK+I7h7KR8kzcAf"
         },
         {
           "via": "nova-referer",
           "status": 200,
           "extm3u": false,
-          "ok": false
+          "ok": false,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "6y9m86vqsHIM/mgePV7cJrhlPxU/vqNp/+w4GtDOAKGFL3rup+OxIX/+DQtFQrg/0XA+EyWgtBOx8l8j8Ycx4+pGcuaonrA5aP4NaHp2n1LReS0RNc27FJS7FDThwXTIjSx/8qqN2CFq6BwLRVK+I7h7KR8kzcAf"
         },
         {
           "via": "browser-session",
@@ -86,18 +98,18 @@
       "via": "none"
     },
     {
-      "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951",
+      "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873",
       "label": "flixcloud.cc",
-      "listed": false,
-      "media_count": 0,
+      "listed": true,
+      "media_count": 3,
       "static_hits": 0,
-      "via": "none"
+      "via": "stage5-sniff"
     }
   ],
   "watch_url": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest",
   "all_embeds": [
     "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
-    "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951"
+    "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873"
   ],
   "servers": {
     "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/audio/native.m3u8": [
@@ -113,7 +125,7 @@
   "detail": {
     "streamvid": [
       {
-        "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951",
+        "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873",
         "rc": 1,
         "urls": [],
         "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
@@ -150,15 +162,15 @@
       "labels": [
         "Search anime...\n⌘\nS\nEN\nJP\nSIGN IN\nWatch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12\nHome\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoadin",
         "Search anime...\n⌘\nS\nEN\nJP\nSIGN IN\nWatch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12\nHome\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoadin",
-        "Home\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n2K\nWATCHING\nEna",
-        "Home\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n2K\nWATCHING\nEna",
-        "Home\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n2K\nWATCHING\nEna",
+        "Home\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n1.9K\nWATCHING\nE",
+        "Home\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n1.9K\nWATCHING\nE",
+        "Home\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n1.9K\nWATCHING\nE",
         "Loading player...",
         "Loading player...",
         "Loading player...",
-        "If episode is not working, please report it, and we will fix it as soon as possible.\n\n2K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–9",
-        "2K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .",
-        "2K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .",
+        "If episode is not working, please report it, and we will fix it as soon as possible.\n\n1.9K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0",
+        "1.9K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n,",
+        "1.9K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n,",
         "KEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen",
         "KEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen",
         "KEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen",
@@ -332,10 +344,10 @@
         "10. Episode 10\n\nNo synopsis yet.\n\nSUB\nDUB\nDEC 8, 2026"
       ],
       "iframes": [
-        "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951"
+        "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873"
       ],
       "iframe_history": [
-        "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951"
+        "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873"
       ],
       "server_names": [],
       "harvested_embeds": [
@@ -364,7 +376,7 @@
         {
           "url": "https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/rating",
           "status": 200,
-          "body": "{\"animeId\":\"7nmwuu\",\"average\":9.1,\"count\":2759,\"userScore\":0}"
+          "body": "{\"animeId\":\"7nmwuu\",\"average\":9.1,\"count\":2760,\"userScore\":0}"
         },
         {
           "url": "https://reanime.cz/api/thumbnails/207329?mal=63431",
@@ -379,7 +391,7 @@
         {
           "url": "https://reanime.cz/api/v1/anime/comments/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/12?page=1&sort=new",
           "status": 200,
-          "body": "{\"comments\":[{\"id\":\"6b2abbd16d01fdc58d22\",\"author\":\"Daiyan\",\"author_display_name\":\"Daiyan\",\"authorId\":\"6a8bf1b7fb7b56d1e1fd\",\"authorPfp\":\"https://static.anicdn.cc/uploads/Daiyan.png?t=1795600950059\",\"authorFrame\":\"the_mark\",\"authorPlate\":\"royal\",\"author_level\":80,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T18:05:05Z\",\"content\":\"10/10 anime was really good. Apparently the og story was supposed to be your typical kicked out of the party type anime with harem elements the ln and the anime are 99% different storywise the main cast was more serious rather than being goofy in the ln ||Nina even confessed her feelings to rein||But the ln was discontinued as the manga which the anime is based on was more successful than the ln tho the wn written by the author still continues. Rein became a hero candidate in the ln alongside Martina who in the anime fakes her rank as A rank. So Martina in the ln is much stronger and the part abt margaret holding grudge against lily wasn't in the ln\",\"parentCommentId\":\"\",\"reply_count\":0,\"replies\":[],\"likes\":0,\"dislikes\":0,\"isLiked\":false,\"isUnliked\":false,\"highlight\":false,\"edited\":false},{\"id\":\"6b2abbae47df4f84e4a6\",\"author\":\"ChibiGear5\",\"author_display_name\":\"Chibi Gear 5 Luffy\",\"authorId\":\"6a32f071bf4990ee55fa\",\"authorPfp\":\"https://static.anicdn.cc/uploads/LuffyChibi.png?t=1796671447727\",\"authorFrame\":\"aurora_ice_fox\",\"authorPlate\":\"raijin\",\"author_level\":80,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T18:04:30Z\",\"content\":\"NOOOO IT CANT BE OVER, I NEED THE HEHEHAWHAW STUPIDITY THIS PROVIDES ME WEEKLY\",\"parentCommentId\":\"\",\"reply_count\":0,\"replies\":[],\"likes\":0,\"dislikes\":0,\"isLiked\":false,\"isUnliked\":false,\"highlight\":false,\"edited\":false},{\"id\":\"6b2aba8a4835322bc22e\",\"author\":\"onishinmon\",\"authorId\":\"6aa31c853c43befefd13\",\"authorPfp\":\"\",\"author_level\":62,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T17:59:38Z\",\"content\":\"this is an anime not meant to be taken serious like most anime out lately and enjoy it untill it got to the two episodes and fell off\",\"parentCommentId\":\"\",\"reply_count\":0,\"replies\":[],\"likes\":0,\"dislikes\":0,\"isLiked\":false,\"isUnliked\":false,\"highlight\":false,\"edited\":false},{\"id\":\"6b2ab7a87b394f704ae6\",\"author\":\"yomiKo\",\"authorId\":\"6afa0350267a2ad5184b\",\"authorPfp\":\"https://static.anicdn.cc/uploads/yomiKo.png?t=1794770232371\",\"authorFrame\":\"electric_aura_icy\",\"authorPlate\":\"nebula\",\"author_level\":45,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"20"
+          "body": "{\"comments\":[{\"id\":\"6b2abdc0ebab2eaec7f3\",\"author\":\"conquis\",\"authorId\":\"6a6e41ab8134fe4128c2\",\"authorPfp\":\"https://static.anicdn.cc/uploads/conquis.png?t=1797860313969\",\"authorFrame\":\"rec_room_lightning\",\"authorPlate\":\"crimson\",\"author_level\":80,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T18:13:20Z\",\"content\":\"The storyline is amazing, and I love how every character has their own personality.\",\"parentCommentId\":\"\",\"reply_count\":0,\"replies\":[],\"likes\":0,\"dislikes\":0,\"isLiked\":false,\"isUnliked\":false,\"highlight\":false,\"edited\":false},{\"id\":\"6b2abd7c58b81cd81010\",\"author\":\"Barracuda\",\"authorId\":\"6a075be426d938b89f6c\",\"authorPfp\":\"\",\"author_level\":79,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T18:12:12Z\",\"content\":\"Yep, they are crackheads XD\\n\\nAnd now we wait\",\"parentCommentId\":\"\",\"reply_count\":0,\"replies\":[],\"likes\":0,\"dislikes\":0,\"isLiked\":false,\"isUnliked\":false,\"highlight\":false,\"edited\":false},{\"id\":\"6b2abbd16d01fdc58d22\",\"author\":\"Daiyan\",\"author_display_name\":\"Daiyan\",\"authorId\":\"6a8bf1b7fb7b56d1e1fd\",\"authorPfp\":\"https://static.anicdn.cc/uploads/Daiyan.png?t=1795600950059\",\"authorFrame\":\"the_mark\",\"authorPlate\":\"royal\",\"author_level\":80,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T18:05:05Z\",\"content\":\"10/10 anime was really good. Apparently the og story was supposed to be your typical kicked out of the party type anime with harem elements the ln and the anime are 99% different storywise the main cast was more serious rather than being goofy in the ln ||Nina even confessed her feelings to rein||But the ln was discontinued as the manga which the anime is based on was more successful than the ln tho the wn written by the author still continues. Rein became a hero candidate in the ln alongside Martina who in the anime fakes her rank as A rank. So Martina in the ln is much stronger and the part abt margaret holding grudge against lily wasn't in the ln\",\"parentCommentId\":\"\",\"reply_count\":0,\"replies\":[],\"likes\":0,\"dislikes\":0,\"isLiked\":false,\"isUnliked\":false,\"highlight\":false,\"edited\":false},{\"id\":\"6b2abbae47df4f84e4a6\",\"author\":\"ChibiGear5\",\"author_display_name\":\"Chibi Gear 5 Luffy\",\"authorId\":\"6a32f071bf4990ee55fa\",\"authorPfp\":\"https://static.anicdn.cc/uploads/LuffyChibi.png?t=1796671447727\",\"authorFrame\":\"aurora_ice_fox\",\"authorPlate\":\"raijin\",\"author_level\":80,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T18:04:30Z\",\"content\":\"NOOOO IT CANT BE OVER, I NEED THE HEHEHAWHAW STU"
         },
         {
           "url": "https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/recommendations",
@@ -389,7 +401,7 @@
       ],
       "title": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life - Episode 12 | Re:ANIME",
       "final_url": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
-      "inner_text_sample": "Search anime...\n⌘\nS\nEN\nJP\nSIGN IN\nWatch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12\nHome\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n2K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen\nT\nTheater mode\nN P\nNext / Previous episode\n\nShortcuts pause after clicking inside the player. Click anywhere on the page to get them back.\n\nCreate Watch Party\nDisable Auto Play\nDisable Auto Next\nEnable Auto Skip\nReport an Issue\nYou are Watching\nEpisode 12\nIf current server doesn't work please try other servers beside.\nSUB:\nHD-2\nHD-1\nDUB:\nHD-2\nHD-1\nAbout Anime\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\n\nTsuihou Sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka Suru.: Ore wa Buki dake ja Naku, Arayuru Mono ni \"Kyouka Point\" wo Fuyo Dekiru shi, Ore no Ishi de Itsudemo Kouka wo Kaijo Dekiru kedo, Nokotta Hitotachi Daijoubu?\n\n12\n12\nFINISHED\nRein, an enchanter, is suddenly expelled from his guild one day. But instead of despairing, he declares, “Now I can do anything!” and begins reclaiming the massive number of enhancement points he once poured into his guildmates’ gear, setting off on a brand-new path as an adventurer.\n\nGathering around him are people carrying wounds that don’t fade easily: a genius adventurer who shut her heart after her party was slaughtered, a warrior who lost her family, and an assassin raised from childhood to kill. Yet Rein never rejects their pasts or their scars—he accepts them all with bright, straightforward warmth.\n\nThe stage is a unique fantasy world where Uzis, slingshots, and even yakuza exist side by side. But in this world, the more people rely on convenient technology, the more their magic weakens, and adventurers grow fragile.\n\nIntelligent, vicious monsters roam freely, while in the underworld, outlaws bare their greed and ambition as schemes and betrayals intertwine. In a world where ideals and justice are easily crushed, adventurers fight on with nothing but their magic and their convictions.\n\nThis is the story of those who have lost their place in the world finding a new way to live. Rein and his companions’ wild, free-spirited second life begins now!\n\n(Source: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Site)\nStudio:\nP.A.WORKS,Shouchiku,Kodansha,TV Tokyo,Crunchyroll,Good Smile Company,JR Toukai Agency\nAired:\n2026\nGenres:\nAdventure,Comedy,Fantasy,Slice of Life\nRATE THIS ANIME\n9.1\n· 2759 votes\nVIEW DETAILS\nEpisodes\n12\nALL\n01. Everyone Knows What It's Like When Nothing Goes Right, but What Do I Do When That Happens? Why, It's Obvious! I Run and Scream My Head Off!\n\nRein is unceremoniously kicked out of the Beast's Fangs, so he decides to beco",
+      "inner_text_sample": "Search anime...\n⌘\nS\nEN\nJP\nSIGN IN\nWatch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12\nHome\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n1.9K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen\nT\nTheater mode\nN P\nNext / Previous episode\n\nShortcuts pause after clicking inside the player. Click anywhere on the page to get them back.\n\nCreate Watch Party\nDisable Auto Play\nDisable Auto Next\nEnable Auto Skip\nReport an Issue\nYou are Watching\nEpisode 12\nIf current server doesn't work please try other servers beside.\nSUB:\nHD-2\nHD-1\nDUB:\nHD-2\nHD-1\nAbout Anime\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\n\nTsuihou Sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka Suru.: Ore wa Buki dake ja Naku, Arayuru Mono ni \"Kyouka Point\" wo Fuyo Dekiru shi, Ore no Ishi de Itsudemo Kouka wo Kaijo Dekiru kedo, Nokotta Hitotachi Daijoubu?\n\n12\n12\nFINISHED\nRein, an enchanter, is suddenly expelled from his guild one day. But instead of despairing, he declares, “Now I can do anything!” and begins reclaiming the massive number of enhancement points he once poured into his guildmates’ gear, setting off on a brand-new path as an adventurer.\n\nGathering around him are people carrying wounds that don’t fade easily: a genius adventurer who shut her heart after her party was slaughtered, a warrior who lost her family, and an assassin raised from childhood to kill. Yet Rein never rejects their pasts or their scars—he accepts them all with bright, straightforward warmth.\n\nThe stage is a unique fantasy world where Uzis, slingshots, and even yakuza exist side by side. But in this world, the more people rely on convenient technology, the more their magic weakens, and adventurers grow fragile.\n\nIntelligent, vicious monsters roam freely, while in the underworld, outlaws bare their greed and ambition as schemes and betrayals intertwine. In a world where ideals and justice are easily crushed, adventurers fight on with nothing but their magic and their convictions.\n\nThis is the story of those who have lost their place in the world finding a new way to live. Rein and his companions’ wild, free-spirited second life begins now!\n\n(Source: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Site)\nStudio:\nP.A.WORKS,Shouchiku,Kodansha,TV Tokyo,Crunchyroll,Good Smile Company,JR Toukai Agency\nAired:\n2026\nGenres:\nAdventure,Comedy,Fantasy,Slice of Life\nRATE THIS ANIME\n9.1\n· 2760 votes\nVIEW DETAILS\nEpisodes\n12\nALL\n01. Everyone Knows What It's Like When Nothing Goes Right, but What Do I Do When That Happens? Why, It's Obvious! I Run and Scream My Head Off!\n\nRein is unceremoniously kicked out of the Beast's Fangs, so he decides to be",
       "errors": [
         "console.warning: An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.",
         "console.error: Access to fetch at 'https://stats.reanime.to/api/event' from origin 'https://reanime.cz' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
@@ -400,52 +412,52 @@
         "REQFAIL GET https://fetch8.flixcloud.cc/thumbnail/b160c68f-9270-4d0c-b130-97c5fb93314f net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin",
         "console.error: Failed to load resource: net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin",
         "console.warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/ARIAL.ttf net::ERR_ABORTED",
         "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/ARIALBD.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/Adobe_Arabic_Bold_Italic.otf net::ERR_ABORTED",
         "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/ARIALBI.ttf net::ERR_ABORTED",
         "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/NotoSansThai-Bold.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/Trebuchet-MS-Italic.ttf net::ERR_ABORTED",
-        "console.error: wasm streaming compile failed: TypeError: Failed to execute 'compile' on 'WebAssembly': HTTP status code is not ok",
-        "console.error: falling back to ArrayBuffer instantiation",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/ARIAL.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/tahomaitalic.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/trebucbi.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/Adobe_Arabic_Bold_Italic.otf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/Tahoma_Regular_font.ttf net::ERR_ABORTED",
         "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/arial-unicode-ms-bold.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/verdanab.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/Trebuchet-MS-Italic.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/tahomabd.ttf net::ERR_ABORTED",
         "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/impact.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/tahomaitalic.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/design.graffiti.comicsansmsgras.ttf net::ERR_ABORTED",
         "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/timesbd.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/trebucbi.ttf net::ERR_ABORTED",
         "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/trebucbd.ttf net::ERR_ABORTED",
         "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/verdanaz.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/Tahoma_Regular_font.ttf net::ERR_ABORTED",
+        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/verdanab.ttf net::ERR_ABORTED",
         "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/trebuc.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/design.graffiti.comicsansmsgras.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/tahomabd.ttf net::ERR_ABORTED",
+        "console.error: wasm streaming compile failed: TypeError: Failed to execute 'compile' on 'WebAssembly': HTTP status code is not ok",
+        "console.error: falling back to ArrayBuffer instantiation",
         "console.error: failed to asynchronously prepare wasm: CompileError: WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 3c 21 44 4f @+0",
         "console.error: Aborted(CompileError: WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 3c 21 44 4f @+0)",
-        "REQFAIL GET https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951 net::ERR_BLOCKED_BY_RESPONSE",
+        "REQFAIL GET https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873 net::ERR_BLOCKED_BY_RESPONSE",
         "REQFAIL POST https://flixcloud.cc/cdn-cgi/rum? net::ERR_ABORTED",
         "console.error: Failed to load resource: the server responded with a status of 403 ()",
         "console.error: Refused to display 'https://flixcloud.cc/' in a frame because it set 'X-Frame-Options' to 'sameorigin'.",
         "console.error: Failed to load resource: the server responded with a status of 404 ()"
       ],
-      "html_len": 384704
+      "html_len": 389228
     },
     "nova_postjs": {
       "direct": [],
       "embeds": [
-        "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951"
+        "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873"
       ],
       "stage2": [],
       "tier13": []
     },
     "moonggetter": [
       {
-        "url": "https://vidtube.site/stream/s-2/2142/sub?autostart=true",
+        "url": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
         "identifier": "null",
         "error": "Unknown url entry: no_evidence"
       },
       {
-        "url": "https://vidtube.site/stream/s-2/2142/dub?autostart=true",
+        "url": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951",
         "identifier": "null",
         "error": "Unknown url entry: no_evidence"
       }
@@ -459,13 +471,17 @@
             "via": "bare",
             "status": 200,
             "extm3u": false,
-            "ok": false
+            "ok": false,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
           },
           {
             "via": "nova-referer",
             "status": 200,
             "extm3u": false,
-            "ok": false
+            "ok": false,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
           },
           {
             "via": "browser-session",
@@ -484,13 +500,17 @@
             "via": "bare",
             "status": 200,
             "extm3u": false,
-            "ok": false
+            "ok": false,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
           },
           {
             "via": "nova-referer",
             "status": 200,
             "extm3u": false,
-            "ok": false
+            "ok": false,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
           },
           {
             "via": "browser-session",
@@ -509,13 +529,17 @@
             "via": "bare",
             "status": 200,
             "extm3u": false,
-            "ok": false
+            "ok": false,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "6y9m86vqsHIM/mgePV7cJrhlPxU/vqNp/+w4GtDOAKGFL3rup+OxIX/+DQtFQrg/0XA+EyWgtBOx8l8j8Ycx4+pGcuaonrA5aP4NaHp2n1LReS0RNc27FJS7FDThwXTIjSx/8qqN2CFq6BwLRVK+I7h7KR8kzcAf"
           },
           {
             "via": "nova-referer",
             "status": 200,
             "extm3u": false,
-            "ok": false
+            "ok": false,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "6y9m86vqsHIM/mgePV7cJrhlPxU/vqNp/+w4GtDOAKGFL3rup+OxIX/+DQtFQrg/0XA+EyWgtBOx8l8j8Ycx4+pGcuaonrA5aP4NaHp2n1LReS0RNc27FJS7FDThwXTIjSx/8qqN2CFq6BwLRVK+I7h7KR8kzcAf"
           },
           {
             "via": "browser-session",
@@ -537,12 +561,12 @@
         "via": "none"
       },
       {
-        "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951",
+        "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873",
         "label": "flixcloud.cc",
-        "listed": false,
-        "media_count": 0,
+        "listed": true,
+        "media_count": 3,
         "static_hits": 0,
-        "via": "none"
+        "via": "stage5-sniff"
       }
     ]
   }
