@@ -267,6 +267,40 @@ def run_cmd(argv, timeout=90):
         return -2, str(exc)
 
 
+def harvest_json_embeds(bodies):
+    """Site-agnostic: pull (label, embed_url) pairs out of captured API/JSON
+    response bodies. Covers Re:ANIME-style {"serverName","dataLink"} lists,
+    generic {"embedUrl"|"iframeUrl"|"sourceUrl"} fields, and any URL string
+    whose path looks like a player/embed endpoint. No site constants."""
+    out = []
+    seen = set()
+    embed_path = r"/(e|embed|stream|player|watch)/"
+    for ab in bodies or []:
+        body = ab.get("body") or ""
+        if not body:
+            continue
+        for name, url in re.findall(
+                r'"serverName"\s*:\s*"([^"]*)"[^}]{0,300}?"dataLink"\s*:\s*"([^"]+)"', body):
+            if url and (name, url) not in seen:
+                seen.add((name, url))
+                out.append((name, url))
+        for key_re in (r'"(?:dataLink|embedUrl|embed_url|iframeUrl|embed)"\s*:\s*"(https?://[^"]+)"',
+                       r'"(?:sourceUrl|source_url|url|link|src)"\s*:\s*"(https?://[^"]+)"'):
+            for url in re.findall(key_re, body):
+                if not url or url in seen:
+                    continue
+                if "dataLink" not in key_re and not re.search(embed_path, urlparse(url).path):
+                    continue
+                seen.add(url)
+                out.append(("", url))
+        for m in re.finditer(r'"(https?://[^"\s]+)"', body):
+            url = m.group(1)
+            if url not in seen and re.search(embed_path, urlparse(url).path):
+                seen.add(url)
+                out.append(("", url))
+    return out
+
+
 def playwright_sniff(watch_url):
     from playwright.sync_api import sync_playwright
     media = []
@@ -311,7 +345,8 @@ def playwright_sniff(watch_url):
                     body = ""
                     if any(k in ctype for k in ("json", "html", "text", "javascript")):
                         try:
-                            body = (resp.text() or "")[:2500]
+                            raw_text = resp.text() or ""
+                            body = raw_text[:20000] if "dataLink" in raw_text else raw_text[:2500]
                         except Exception:
                             body = ""
                     api_bodies.append({"url": resp.url[:220], "status": resp.status, "body": body})
@@ -345,6 +380,7 @@ def playwright_sniff(watch_url):
             "   const c = (b.className && b.className.toString) ? b.className.toString() : '';"
             "   const t = ((b.innerText || '') + '').trim();"
             "   if (t && t.length < 40 && /(^|[\\s_-])server($|[\\s_-])/.test(c)) click(b); });"
+            " document.querySelectorAll('[data-link-id],[data-sv-id],[data-ep-id],[data-server],[data-embed],[data-source]').forEach(b => click(b.closest('button,a,[role=button],div,li') || b));"
             " window.scrollTo(0, Math.floor(document.body.scrollHeight / 2));"
             " }")
 
@@ -495,15 +531,10 @@ def playwright_sniff(watch_url):
                     seen_urls.append(u)
             harvested = [{"url": u, "srv": "", "host": urlparse(u).netloc}
                          for u in seen_urls[:14]]
-        for ab in api_bodies:
-            body_ab = ab.get("body") or ""
-            if "dataLink" not in body_ab:
-                continue
-            for nm_m, dl_m in re.findall(
-                    r'"serverName"\s*:\s*"([^"]*)"[^}]*?"dataLink"\s*:\s*"([^"]+)"', body_ab):
-                if dl_m and dl_m not in [hh.get("url") for hh in harvested]:
-                    harvested.append({"url": dl_m, "srv": nm_m,
-                                      "host": urlparse(dl_m).netloc})
+        for nm_m, dl_m in harvest_json_embeds(api_bodies):
+            if dl_m and dl_m not in [hh.get("url") for hh in harvested]:
+                harvested.append({"url": dl_m, "srv": nm_m,
+                                  "host": urlparse(dl_m).netloc})
         deduped_h = {}
         order_h = []
         for hh in harvested:
