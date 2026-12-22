@@ -1,82 +1,221 @@
 {
   "playback": {
-    "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/audio/native.m3u8": {
-      "playable": false,
-      "via": null,
+    "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/audio/en-1/index.m3u8": {
+      "playable": true,
+      "via": "nova-referer",
       "attempts": [
         {
           "via": "bare",
-          "status": 200,
+          "status": 403,
           "extm3u": false,
           "ok": false,
-          "ctype": "application/vnd.apple.mpegurl",
-          "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
+          "ctype": "text/html; charset=UTF-8",
+          "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endi"
         },
         {
           "via": "nova-referer",
           "status": 200,
-          "extm3u": false,
-          "ok": false,
-          "ctype": "application/vnd.apple.mpegurl",
-          "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
-        },
-        {
-          "via": "browser-session",
-          "status": null,
-          "extm3u": false,
-          "ok": false
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+          "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:5\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:5.013333,\nhttps://img.novalink294.top/d/03/movies/37/1368337/v/main/audio/en-1/"
         }
       ],
-      "referer_used": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest"
+      "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
     },
-    "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/video.m3u8": {
-      "playable": false,
-      "via": null,
+    "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/master.m3u8": {
+      "playable": true,
+      "via": "nova-referer",
       "attempts": [
         {
           "via": "bare",
-          "status": 200,
+          "status": 403,
           "extm3u": false,
           "ok": false,
-          "ctype": "application/vnd.apple.mpegurl",
-          "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
+          "ctype": "text/html; charset=UTF-8",
+          "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endi"
         },
         {
           "via": "nova-referer",
           "status": 200,
-          "extm3u": false,
-          "ok": false,
-          "ctype": "application/vnd.apple.mpegurl",
-          "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
-        },
-        {
-          "via": "browser-session",
-          "status": null,
-          "extm3u": false,
-          "ok": false
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+          "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",LANGUAGE=\"en\",NAME=\"English\",DEFAULT=YES,AUTOSELECT=YES,URI=\"audio/e"
         }
       ],
-      "referer_used": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest"
+      "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
     },
-    "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD9fsGFPgNeLovjry7erGi9g1dE9LkIaBGqgh/master.m3u8": {
+    "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/subs/en-cc-1/index.m3u8": {
+      "playable": true,
+      "via": "nova-referer",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 403,
+          "extm3u": false,
+          "ok": false,
+          "ctype": "text/html; charset=UTF-8",
+          "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endi"
+        },
+        {
+          "via": "nova-referer",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+          "body": "#EXTM3U\n#EXT-X-TARGETDURATION:99999\n#EXT-X-VERSION:3\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:99999.0,\nhttps://img.novalink294.top/d/03/movies/3"
+        }
+      ],
+      "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
+    },
+    "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/video/480p/index.m3u8": {
+      "playable": true,
+      "via": "nova-referer",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 403,
+          "extm3u": false,
+          "ok": false,
+          "ctype": "text/html; charset=UTF-8",
+          "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endi"
+        },
+        {
+          "via": "nova-referer",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+          "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:4.004267,\nhttps://img.novalink294.top/d/03/movies/37/1368337/v/main/video/480p/"
+        }
+      ],
+      "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
+    },
+    "https://img1.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_287.m3u8?Expires=1797974411&KeyName=Signature&Signature=Jvzsq4W36yxyuhBdxtkNa9F_EXlchMTf6hUQqqt8bOeG-a3WIsu5Pxy3XkpSdK85LsnJyPwguPBW8xfqNE_xCg==": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:21\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:15.557200,\nhttps://img.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a02"
+        }
+      ],
+      "referer_used": "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq"
+    },
+    "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/audio/e7725776817136149dc1386e/index.m3u8": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+          "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI=\"https://p1.obj1.top/api/stream/ck4GAS919u5_Dvq"
+        }
+      ],
+      "referer_used": "https://embedbandit.com/embed/movie?tmdb=1368337"
+    },
+    "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/master.m3u8": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+          "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"DTS-HD MA 5.1 • 4kHdHub.Com\",LANGUAGE=\"en\",DEFAULT=YES,AUTOS"
+        }
+      ],
+      "referer_used": "https://embedbandit.com/embed/movie?tmdb=1368337"
+    },
+    "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/video/720p/index.m3u8": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+          "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MAP:URI=\"https://p1.obj1.to"
+        }
+      ],
+      "referer_used": "https://embedbandit.com/embed/movie?tmdb=1368337"
+    },
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-ALLOW-CACHE:YES\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-VERSION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-MAP:URI=\"https://ss-cf.ehgfdas.w"
+        }
+      ],
+      "referer_used": "https://keepfast.st/embed/movie/1368337"
+    },
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-ALLOW-CACHE:YES\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-VERSION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-MAP:URI=\"https://ss-cf.ehgfdas.w"
+        }
+      ],
+      "referer_used": "https://keepfast.st/embed/movie/1368337"
+    },
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8": {
+      "playable": true,
+      "via": "bare",
+      "attempts": [
+        {
+          "via": "bare",
+          "status": 200,
+          "extm3u": true,
+          "ok": true,
+          "ctype": "application/vnd.apple.mpegurl",
+          "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-STREAM-INF:BANDWIDTH=1400000,RESOLUTION=854x480\nhttps://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cH"
+        }
+      ],
+      "referer_used": "https://keepfast.st/embed/movie/1368337"
+    },
+    "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=s4\u001b[0m": {
       "playable": false,
       "via": null,
       "attempts": [
         {
           "via": "bare",
-          "status": 200,
+          "status": 404,
           "extm3u": false,
           "ok": false,
-          "ctype": "application/vnd.apple.mpegurl",
-          "body": "6y9m86vqsHIM/mgePV7cJrhlPxU/vqNp/+w4GtDOAKGFL3rup+OxIX/+DQtFQrg/0XA+EyWgtBOx8l8j8Ycx4+pGcuaonrA5aP4NaHp2n1LReS0RNc27FJS7FDThwXTIjSx/8qqN2CFq6BwLRVK+I7h7KR8kzcAf"
+          "ctype": "text/plain; charset=utf-8",
+          "body": "Not Found"
         },
         {
           "via": "nova-referer",
-          "status": 200,
+          "status": 404,
           "extm3u": false,
           "ok": false,
-          "ctype": "application/vnd.apple.mpegurl",
-          "body": "6y9m86vqsHIM/mgePV7cJrhlPxU/vqNp/+w4GtDOAKGFL3rup+OxIX/+DQtFQrg/0XA+EyWgtBOx8l8j8Ycx4+pGcuaonrA5aP4NaHp2n1LReS0RNc27FJS7FDThwXTIjSx/8qqN2CFq6BwLRVK+I7h7KR8kzcAf"
+          "ctype": "text/plain; charset=utf-8",
+          "body": "Not Found"
         },
         {
           "via": "browser-session",
@@ -85,53 +224,328 @@
           "ok": false
         }
       ],
-      "referer_used": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest"
+      "referer_used": "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq"
     }
   },
   "app_listing": [
     {
-      "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
-      "label": "HD-1",
+      "embed": "https://keepfast.st/embed/movie/1368337",
+      "label": "KeepFast (NO ADS)",
+      "listed": true,
+      "media_count": 3,
+      "static_hits": 0,
+      "via": "stage5-sniff"
+    },
+    {
+      "embed": "https://111movies.net/movie/1368337",
+      "label": "111movies",
       "listed": false,
       "media_count": 0,
       "static_hits": 0,
       "via": "none"
     },
     {
-      "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873",
-      "label": "flixcloud.cc",
+      "embed": "https://embed.vidrift.net/embed/movie/1368337",
+      "label": "vidrift",
+      "listed": true,
+      "media_count": 4,
+      "static_hits": 0,
+      "via": "stage5-sniff"
+    },
+    {
+      "embed": "https://embedmaster.link/movie/1368337",
+      "label": "embedmaster",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://embedbandit.com/embed/movie?tmdb=1368337",
+      "label": "embedbandit",
       "listed": true,
       "media_count": 3,
       "static_hits": 0,
       "via": "stage5-sniff"
+    },
+    {
+      "embed": "https://vidlink.pro/movie/1368337?autoplay=true&title=true",
+      "label": "vidlink",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://vidnest.fun/movie/1368337",
+      "label": "vidnest",
+      "listed": true,
+      "media_count": 3,
+      "static_hits": 0,
+      "via": "stage5-sniff"
+    },
+    {
+      "embed": "https://vixsrc.to/movie/1368337",
+      "label": "vixsrc",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://vidfast.vc/movie/1368337?autoPlay=true",
+      "label": "vidfast",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://vidsrc.buzz/embed/movie/1368337",
+      "label": "VidBuzz",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://vidsrc.mov/embed/movie/1368337",
+      "label": "vidsrc.mov",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://vaplayer.ru/embed/movie/1368337",
+      "label": "vidapi-V2",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://vidsrc.sh/embed/movie/1368337",
+      "label": "vidsrc-V1",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://vidcore.io/movie/1368337",
+      "label": "vidcore-V2",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://cinextream.cc/api/embed/movie/1368337",
+      "label": "cinextream",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://vidsrc.fyi/embed/movie/1368337",
+      "label": "vidsrc.fyi",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://autoembed.me/movie/tmdb/1368337",
+      "label": "autoembed",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://watch.embed-api.stream/embed/movie/1368337",
+      "label": "embed-api",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://mapple.fun/watch/movie/1368337",
+      "label": "mappletv",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://pxdrop.lijit.com/a/t_.htm?ver=1.2168.1224&cid=c026&cls=sync#cls=sync&dmn=push2play.st&GDPR_v2=&us_privacy=&pubid=dt_scout&gpp=&gpp_sid=&tt=t.dhj&cid=c026&lbl=lijit&flbl=pxcel&ll=d&ver=1.2168.1224&ell=d&cck=ljt_reader&pn=%2Fwatch%2Fmovie-the-odyssey-18ts23wq&qs=x%3D20&rdn=bingebox24.org&rpn=%2F&rqs=na&ipaddr=MjAuNDYuMjM4LjUy&cc=US&cont=NA&rc=IA",
+      "label": "pxdrop.lijit.com",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://push2play.st/watch/movie-the-odyssey-18ts23wq",
+      "label": "push2play.st",
+      "listed": false,
+      "media_count": 0,
+      "static_hits": 0,
+      "via": "none"
+    },
+    {
+      "embed": "https://nontongo.win/embed/movie/1368337",
+      "label": "nontongo",
+      "listed": true,
+      "media_count": 11,
+      "static_hits": 0,
+      "via": "stage5-sniff"
     }
   ],
-  "watch_url": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest",
+  "watch_url": "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq",
   "all_embeds": [
-    "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
-    "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873"
+    "https://keepfast.st/embed/movie/1368337",
+    "https://111movies.net/movie/1368337",
+    "https://embed.vidrift.net/embed/movie/1368337",
+    "https://embedmaster.link/movie/1368337",
+    "https://embedbandit.com/embed/movie?tmdb=1368337",
+    "https://vidlink.pro/movie/1368337?autoplay=true&title=true",
+    "https://vidnest.fun/movie/1368337",
+    "https://vixsrc.to/movie/1368337",
+    "https://vidfast.vc/movie/1368337?autoPlay=true",
+    "https://vidsrc.buzz/embed/movie/1368337",
+    "https://vidsrc.mov/embed/movie/1368337",
+    "https://vaplayer.ru/embed/movie/1368337",
+    "https://vidsrc.sh/embed/movie/1368337",
+    "https://vidcore.io/movie/1368337",
+    "https://cinextream.cc/api/embed/movie/1368337",
+    "https://vidsrc.fyi/embed/movie/1368337",
+    "https://autoembed.me/movie/tmdb/1368337",
+    "https://watch.embed-api.stream/embed/movie/1368337",
+    "https://mapple.fun/watch/movie/1368337",
+    "https://pxdrop.lijit.com/a/t_.htm?ver=1.2168.1224&cid=c026&cls=sync#cls=sync&dmn=push2play.st&GDPR_v2=&us_privacy=&pubid=dt_scout&gpp=&gpp_sid=&tt=t.dhj&cid=c026&lbl=lijit&flbl=pxcel&ll=d&ver=1.2168.1224&ell=d&cck=ljt_reader&pn=%2Fwatch%2Fmovie-the-odyssey-18ts23wq&qs=x%3D20&rdn=bingebox24.org&rpn=%2F&rqs=na&ipaddr=MjAuNDYuMjM4LjUy&cc=US&cont=NA&rc=IA",
+    "https://push2play.st/watch/movie-the-odyssey-18ts23wq",
+    "https://nontongo.win/embed/movie/1368337"
   ],
   "servers": {
-    "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/audio/native.m3u8": [
+    "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/audio/en-1/index.m3u8": [
       "playwright-sniff"
     ],
-    "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/video.m3u8": [
+    "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/master.m3u8": [
       "playwright-sniff"
     ],
-    "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD9fsGFPgNeLovjry7erGi9g1dE9LkIaBGqgh/master.m3u8": [
+    "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/subs/en-cc-1/index.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/video/480p/index.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://img1.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_287.m3u8?Expires=1797974411&KeyName=Signature&Signature=Jvzsq4W36yxyuhBdxtkNa9F_EXlchMTf6hUQqqt8bOeG-a3WIsu5Pxy3XkpSdK85LsnJyPwguPBW8xfqNE_xCg==": [
+      "playwright-sniff"
+    ],
+    "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=s4\u001b[0m": [
+      "streamvid"
+    ],
+    "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/audio/e7725776817136149dc1386e/index.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/master.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/video/720p/index.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8": [
+      "playwright-sniff"
+    ],
+    "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8": [
       "playwright-sniff"
     ]
   },
   "detail": {
     "streamvid": [
       {
-        "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873",
+        "embed": "https://pxdrop.lijit.com/a/t_.htm?ver=1.2168.1224&cid=c026&cls=sync#cls=sync&dmn=push2play.st&GDPR_v2=&us_privacy=&pubid=dt_scout&gpp=&gpp_sid=&tt=t.dhj&cid=c026&lbl=lijit&flbl=pxcel&ll=d&ver=1.2168.1224&ell=d&cck=ljt_reader&pn=%2Fwatch%2Fmovie-the-odyssey-18ts23wq&qs=x%3D20&rdn=bingebox24.org&rpn=%2F&rqs=na&ipaddr=MjAuNDYuMjM4LjUy&cc=US&cont=NA&rc=IA",
         "rc": 1,
         "urls": [],
         "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
       },
       {
-        "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
+        "embed": "https://push2play.st/watch/movie-the-odyssey-18ts23wq",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
+      },
+      {
+        "embed": "https://nontongo.win/embed/movie/1368337",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
+      },
+      {
+        "embed": "https://keepfast.st/embed/movie/1368337",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
+      },
+      {
+        "embed": "https://111movies.net/movie/1368337",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
+      },
+      {
+        "embed": "https://embed.vidrift.net/embed/movie/1368337",
+        "rc": 0,
+        "urls": [
+          "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=s4\u001b[0m"
+        ],
+        "output_tail": "\u001b[92mhttps://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=s4\u001b[0m\n"
+      },
+      {
+        "embed": "https://embedmaster.link/movie/1368337",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m No se pudo obtener la página: Error al descargar la página: 403 Client Error: Forbidden for url: https://embedmaster.link/movie/1368337\n"
+      },
+      {
+        "embed": "https://embedbandit.com/embed/movie?tmdb=1368337",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
+      },
+      {
+        "embed": "https://vidlink.pro/movie/1368337?autoplay=true&title=true",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
+      },
+      {
+        "embed": "https://vidnest.fun/movie/1368337",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
+      },
+      {
+        "embed": "https://vixsrc.to/movie/1368337",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
+      },
+      {
+        "embed": "https://vidfast.vc/movie/1368337?autoPlay=true",
+        "rc": 1,
+        "urls": [],
+        "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
+      },
+      {
+        "embed": "https://vidsrc.buzz/embed/movie/1368337",
         "rc": 1,
         "urls": [],
         "output_tail": "\u001b[91mError:\u001b[0m Ninguna estrategia pudo extraer el video\n"
@@ -139,313 +553,703 @@
     ],
     "yt_dlp": [
       {
-        "target": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest",
+        "target": "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq",
         "rc": 1,
         "urls": [],
-        "output_tail": "ERROR: Unsupported URL: https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest\n"
+        "output_tail": "ERROR: Unsupported URL: https://bingebox24.org/watch/movie-the-odyssey-18ts23wq\n"
       }
     ],
     "playwright": {
       "media_requests": [
-        "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/audio/native.m3u8",
-        "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/video.m3u8",
-        "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD9fsGFPgNeLovjry7erGi9g1dE9LkIaBGqgh/master.m3u8"
+        "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/audio/en-1/index.m3u8",
+        "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/master.m3u8",
+        "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/subs/en-cc-1/index.m3u8",
+        "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/video/480p/index.m3u8",
+        "https://img1.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_287.m3u8?Expires=1797974411&KeyName=Signature&Signature=Jvzsq4W36yxyuhBdxtkNa9F_EXlchMTf6hUQqqt8bOeG-a3WIsu5Pxy3XkpSdK85LsnJyPwguPBW8xfqNE_xCg==",
+        "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/audio/e7725776817136149dc1386e/index.m3u8",
+        "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/master.m3u8",
+        "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/video/720p/index.m3u8",
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8",
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8",
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8"
       ],
-      "interesting_requests": [
-        "GET https://reanime.cz/api/v1/community/unread-count",
-        "GET https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/rating",
-        "GET https://reanime.cz/api/v1/anime/comments/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/12?page=1&sort=new",
-        "GET https://reanime.cz/api/thumbnails/207329?mal=63431",
-        "GET https://reanime.cz/api/flix/207329/12?mal=63431",
-        "GET https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/recommendations"
-      ],
+      "interesting_requests": [],
       "labels": [
-        "Search anime...\n⌘\nS\nEN\nJP\nSIGN IN\nWatch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12\nHome\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoadin",
-        "Search anime...\n⌘\nS\nEN\nJP\nSIGN IN\nWatch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12\nHome\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoadin",
-        "Home\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n1.9K\nWATCHING\nE",
-        "Home\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n1.9K\nWATCHING\nE",
-        "Home\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n1.9K\nWATCHING\nE",
-        "Loading player...",
-        "Loading player...",
-        "Loading player...",
-        "If episode is not working, please report it, and we will fix it as soon as possible.\n\n1.9K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0",
-        "1.9K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n,",
-        "1.9K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n,",
-        "KEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen",
-        "KEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen",
-        "KEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen",
-        "KEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen",
-        "Space K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen\nT\nTheater mode\nN P\n",
-        "Play / Pause",
-        "Slower / Faster",
-        "Disable Auto Play",
-        "Disable Auto Play",
-        "Disable Auto Play",
+        "Push2Play\nHome\nGenre\nCountry\nMovies\nTV-Series\nNew Episodes\nTV Calendar\nTrending\nTop 2026\nTop IMDb\nFilter\nLanguages: All",
+        "Push2Play\nHome\nGenre\nCountry\nMovies\nTV-Series\nNew Episodes\nTV Calendar\nTrending\nTop 2026\nTop IMDb\nFilter\nLanguages: All",
+        "Push2Play",
+        "Play",
+        "Focus\nAuto Play\nAuto Next\nReport a problem\nServers\nfor this movie — choose where to watch it from\nVIP server\nRecommended\nNot working?\nTry the next server ›\nBEST SERVERS\n1\nServer 1\nKeepFast (NO ADS)\n3\n",
+        "Focus\nAuto Play\nAuto Next\nReport a problem\nServers\nfor this movie — choose where to watch it from\nVIP server\nRecommended\nNot working?\nTry the next server ›\nBEST SERVERS\n1\nServer 1\nKeepFast (NO ADS)\n3\n",
+        "Focus\nAuto Play\nAuto Next\nReport a problem\nServers\nfor this movie — choose where to watch it from\nVIP server\nRecommended\nNot working?\nTry the next server ›\nBEST SERVERS\n1\nServer 1\nKeepFast (NO ADS)\n3\n",
+        "Focus\nAuto Play\nAuto Next\nReport a problem\nServers\nfor this movie — choose where to watch it from\nVIP server\nRecommended\nNot working?\nTry the next server ›\nBEST SERVERS\n1\nServer 1\nKeepFast (NO ADS)\n3\n",
+        "Focus\nAuto Play\nAuto Next\nReport a problem",
         "Auto Play",
-        "Disable Auto Play",
-        "You are watching Episode 12 If the current server is not working, please try switching to other servers.  SUB: HD-2HD-1   DUB: HD-2HD-1",
-        "You are watching Episode 12 If the current server is not working, please try switching to other servers.  SUB: HD-2HD-1   DUB: HD-2HD-1",
-        "You are watching Episode 12 If the current server is not working, please try switching to other servers.",
-        "If the current server is not working, please try switching to other servers.",
-        "SUB: HD-2HD-1",
-        "HD-2HD-1",
-        "HD-2",
-        "HD-2",
-        "HD-1",
-        "HD-1",
-        "DUB: HD-2HD-1",
-        "HD-2HD-1",
-        "HD-2",
-        "HD-2",
-        "HD-1",
-        "HD-1",
-        "You are Watching\nEpisode 12\nIf current server doesn't work please try other servers beside.\nSUB:\nHD-2\nHD-1\nDUB:\nHD-2\nHD-1",
-        "You are Watching\nEpisode 12\nIf current server doesn't work please try other servers beside.\nSUB:\nHD-2\nHD-1\nDUB:\nHD-2\nHD-1",
-        "You are Watching\nEpisode 12\nIf current server doesn't work please try other servers beside.",
-        "If current server doesn't work please try other servers beside.",
-        "SUB:\nHD-2\nHD-1\nDUB:\nHD-2\nHD-1",
-        "SUB:\nHD-2\nHD-1",
-        "HD-2\nHD-1",
-        "HD-2",
-        "HD-2",
-        "HD-1",
-        "HD-1",
-        "DUB:\nHD-2\nHD-1",
-        "HD-2\nHD-1",
-        "HD-2",
-        "HD-2",
-        "HD-1",
-        "HD-1",
-        "Your ultimate destination for anime streaming, discussions, and community. Discover, watch, and connect with fellow anime enthusiasts.\n\nEN\n/\nJP\n\n© 2026 Re:ANIME. All rights reserved.\n\nRe:ANIME does no",
-        "© 2026 Re:ANIME. All rights reserved.\n\nRe:ANIME does not store any files on our server, we only link to media hosted on 3rd party services.\n\nNews\nPrivacy\nTerms\nContact\nStatus",
-        "© 2026 Re:ANIME. All rights reserved.\n\nRe:ANIME does not store any files on our server, we only link to media hosted on 3rd party services.\n\nNews\nPrivacy\nTerms\nContact\nStatus",
-        "Server changed to HD-1 (DUB)",
-        "Server changed to HD-1 (DUB)",
-        "Server changed to HD-1 (DUB)",
-        "Server changed to HD-2 (DUB)",
-        "Server changed to HD-2 (DUB)",
-        "Server changed to HD-2 (DUB)",
-        "Server changed to HD-1 (SUB)",
-        "Server changed to HD-1 (SUB)",
-        "Server changed to HD-1 (SUB)",
-        "Server changed to HD-2 (SUB)",
-        "Server changed to HD-2 (SUB)",
-        "Server changed to HD-2 (SUB)",
-        "Server changed to HD-1 (DUB)",
-        "Server changed to HD-1 (DUB)",
-        "Server changed to HD-1 (DUB)",
-        "Server changed to HD-2 (DUB)",
-        "Server changed to HD-2 (DUB)",
-        "Server changed to HD-2 (DUB)",
-        "Server changed to HD-1 (SUB)",
-        "Server changed to HD-1 (SUB)",
-        "Server changed to HD-1 (SUB)"
+        "Auto Play",
+        "Auto Play",
+        "!Ad blocker on? Some servers won't play with it.How to pause itLater",
+        "Ad blocker on? Some servers won't play with it.",
+        "Servers\nfor this movie — choose where to watch it from\nVIP server\nRecommended\nNot working?\nTry the next server ›\nBEST SERVERS\n1\nServer 1\nKeepFast (NO ADS)\n3\nServer 3\n111movies\n4\nServer 4\nvidrift\n5\nSer",
+        "Servers\nfor this movie — choose where to watch it from",
+        "VIP server\nRecommended\nNot working?\nTry the next server ›",
+        "VIP server\nRecommended",
+        "VIP server\nRecommended",
+        "Not working?\nTry the next server ›",
+        "BEST SERVERS",
+        "1\nServer 1\nKeepFast (NO ADS)\n3\nServer 3\n111movies\n4\nServer 4\nvidrift\n5\nServer 5\nembedmaster\n6\nServer 6\nembedbandit\n7\nServer 7\nvidlink\n8\nServer 8\nvidnest\n9\nServer 9\nvixsrc\n10\nServer 10\nvidfast\n11\nServe",
+        "1\nServer 1\nKeepFast (NO ADS)",
+        "Server 1\nKeepFast (NO ADS)",
+        "3\nServer 3\n111movies",
+        "Server 3\n111movies",
+        "4\nServer 4\nvidrift",
+        "Server 4\nvidrift",
+        "5\nServer 5\nembedmaster",
+        "Server 5\nembedmaster",
+        "6\nServer 6\nembedbandit",
+        "Server 6\nembedbandit",
+        "7\nServer 7\nvidlink",
+        "Server 7\nvidlink",
+        "8\nServer 8\nvidnest",
+        "Server 8\nvidnest",
+        "9\nServer 9\nvixsrc",
+        "Server 9\nvixsrc",
+        "10\nServer 10\nvidfast",
+        "Server 10\nvidfast",
+        "11\nServer 11\nVidBuzz",
+        "Server 11\nVidBuzz",
+        "12\nServer 12\nvidsrc.mov",
+        "Server 12\nvidsrc.mov",
+        "13\nServer 13\nvidapi-V2",
+        "Server 13\nvidapi-V2",
+        "14\nServer 14\nvidsrc-V1",
+        "Server 14\nvidsrc-V1",
+        "15\nServer 15\nvidcore-V2",
+        "Server 15\nvidcore-V2",
+        "16\nServer 16\ncinextream",
+        "Server 16\ncinextream",
+        "17\nServer 17\nvidsrc.fyi",
+        "Server 17\nvidsrc.fyi",
+        "18\nServer 18\nautoembed",
+        "Server 18\nautoembed",
+        "19\nServer 19\nembed-api",
+        "Server 19\nembed-api",
+        "20\nServer 20\nmappletv",
+        "Server 20\nmappletv",
+        "21\nServer 21\nnontongo\nPlaying",
+        "Server 21\nnontongo",
+        "Playing",
+        "Show all 29 servers ▾",
+        "Show fewer servers ▴",
+        "!Please pause your ad blocker for a momentEverything on Push2Play is free to watch, and ads are the only thing that pays for the servers. Pause your ad blocker, browse and watch for a little while so ",
+        "Please pause your ad blocker for a momentEverything on Push2Play is free to watch, and ads are the only thing that pays for the servers. Pause your ad blocker, browse and watch for a little while so t",
+        "Server not working or site blocked? The Push2Play Telegram channel always has the newest link.\n Join",
+        "Server not working or site blocked? The Push2Play Telegram channel always has the newest link.",
+        "Home\nMovie\nThe Odyssey\nThe Odyssey\nAdd to My List\n\n“Defy the gods.”\n\nIMDb8.0\nHD\n2026\n173 min\nOdysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan Wa",
+        "The Odyssey\nAdd to My List\n\n“Defy the gods.”\n\nIMDb8.0\nHD\n2026\n173 min\nOdysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War. Throughout his voyag",
+        "The Odyssey\nAdd to My List\n\n“Defy the gods.”\n\nIMDb8.0\nHD\n2026\n173 min",
+        "The Odyssey\nAdd to My List\n\n“Defy the gods.”\n\nIMDb8.0\nHD\n2026\n173 min",
+        "IMDb8.0\nHD\n2026\n173 min",
+        "HD",
+        "WhatsApp\nTelegram\nFacebook\nX\nReddit\nCopy link\n Never lose Push2Play — press Ctrl + D to bookmark it",
+        "Never lose Push2Play — press Ctrl + D to bookmark it",
+        "Never lose Push2Play — press Ctrl + D to bookmark it",
+        "HD\nAvatar Aang: The Last Airbender (2026)\nHD\nThe Mummy (1999)\nHD\nMortal Kombat II (2026)\nHD\nMortal Kombat (2021)\nHD\nThe Mummy Returns (2001)\nHD\nThe Odyssey (2026)\nHD\nPirates of the Caribbean.. (2003)\n",
+        "HD\nAvatar Aang: The Last Airbender (2026)"
       ],
       "clickables": [
-        "Navigation menu",
-        "Search anime...\n⌘\nS",
-        "Search",
-        "EN\nJP",
-        "Switch the Christmas look on",
-        "SIGN IN",
+        "Push2Play",
         "Home",
-        "Search",
-        "Random",
-        "Schedule",
-        "Community",
-        "News",
-        "Show more",
-        "Watch2gether",
-        "Leaderboard",
-        "Requests",
-        "Guides",
-        "Support",
-        "Hide sidebar",
-        "Settings",
-        "Status",
-        "2026",
+        "Genre",
+        "Action",
+        "Action & Adventure",
         "Adventure",
+        "Animation",
         "Comedy",
+        "Crime",
+        "Documentary",
+        "Drama",
+        "Family",
         "Fantasy",
-        "Slice of Life",
-        "P.A.WORKS",
-        "Shouchiku",
-        "Kodansha",
-        "TV Tokyo",
-        "Crunchyroll",
-        "Good Smile Company",
-        "JR Toukai Agency",
-        "Surreal Comedy",
-        "Slapstick",
-        "Found Family",
-        "Urban Fantasy",
-        "Male Protagonist",
-        "Exiled",
-        "Rate 1 out of 10",
-        "Rate 2 out of 10",
-        "Rate 3 out of 10",
-        "Rate 4 out of 10",
-        "Rate 5 out of 10",
-        "Rate 6 out of 10",
-        "Rate 7 out of 10",
-        "Rate 8 out of 10",
-        "Rate 9 out of 10",
-        "Rate 10 out of 10",
-        "View Details",
+        "History",
+        "Horror",
+        "Kids",
+        "Music",
+        "Mystery",
+        "News",
+        "Reality",
+        "Romance",
+        "Sci-Fi & Fantasy",
+        "Science Fiction",
+        "Soap",
+        "Talk",
+        "Thriller",
+        "TV Movie",
+        "War",
+        "War & Politics",
+        "Western",
+        "All genres →",
+        "Country",
+        "Argentina",
+        "Australia",
+        "Belgium",
+        "Brazil",
+        "Canada",
+        "China",
+        "Denmark",
+        "France",
+        "Germany",
+        "Hong Kong",
+        "India",
+        "Ireland",
+        "Italy",
+        "Japan",
+        "Mexico",
+        "Netherlands",
+        "Norway",
+        "Philippines",
+        "Poland",
+        "Romania",
+        "Russia",
+        "South Africa",
+        "South Korea",
+        "Spain",
+        "Sweden",
+        "Switzerland",
+        "Taiwan",
+        "Thailand",
+        "Turkey",
+        "United Kingdom",
+        "United States",
+        "United States of America",
+        "All countries →",
+        "Movies",
+        "TV-Series",
+        "New Episodes",
+        "TV Calendar",
+        "Trending",
+        "Top 2026",
+        "Top 2026 Movies",
+        "Top 2026 TV Shows",
+        "Top IMDb",
+        "Filter",
+        "Languages",
+        "Languages: All",
+        "My List",
         "Home",
-        "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life",
-        "Theater Mode",
-        "Keyboard Shortcuts",
-        "Create Watch2Gether Room",
+        "Movie",
+        "Focus",
         "Auto Play",
         "Auto Next",
-        "Auto Skip Intro & Outro",
-        "Add to Watchlist",
-        "Report an Issue",
-        "HD-2",
-        "HD-1",
-        "HD-2",
-        "HD-1",
-        "HD-2",
-        "HD-1",
-        "HD-2",
-        "HD-1",
-        "P.A.WORKS",
-        "Shouchiku",
-        "Kodansha",
-        "TV Tokyo",
-        "Crunchyroll",
-        "Good Smile Company",
-        "JR Toukai Agency",
-        "2026",
-        "Adventure",
-        "Comedy",
-        "Fantasy",
-        "Slice of Life",
-        "Rate 1 out of 10",
-        "Rate 2 out of 10",
-        "Rate 3 out of 10",
-        "Rate 4 out of 10",
-        "Rate 5 out of 10",
-        "Rate 6 out of 10",
-        "Rate 7 out of 10",
-        "Rate 8 out of 10",
-        "Rate 9 out of 10",
-        "Rate 10 out of 10",
-        "VIEW DETAILS",
-        "ALL",
-        "Subbed episodes",
-        "Dubbed episodes",
-        "Toggle episode view",
-        "Toggle spoiler shield",
-        "07. Episode 7\n\nNo synopsis yet.\n\nSUB\nDUB\nNOV 17, 2026",
-        "08. Episode 8\n\nNo synopsis yet.\n\nSUB\nDUB\nNOV 24, 2026",
-        "09. Episode 9\n\nNo synopsis yet.\n\nSUB\nDUB\nDEC 1, 2026",
-        "10. Episode 10\n\nNo synopsis yet.\n\nSUB\nDUB\nDEC 8, 2026"
+        "Report a problem",
+        "How to pause it",
+        "Later",
+        "VIP server\nRecommended",
+        "Not working?\nTry the next server ›",
+        "1\nServer 1\nKeepFast (NO ADS)",
+        "3\nServer 3\n111movies",
+        "4\nServer 4\nvidrift",
+        "5\nServer 5\nembedmaster",
+        "6\nServer 6\nembedbandit",
+        "7\nServer 7\nvidlink",
+        "8\nServer 8\nvidnest",
+        "9\nServer 9\nvixsrc",
+        "10\nServer 10\nvidfast",
+        "11\nServer 11\nVidBuzz",
+        "12\nServer 12\nvidsrc.mov",
+        "13\nServer 13\nvidapi-V2"
       ],
       "iframes": [
-        "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873"
+        "https://nontongo.win/embed/movie/1368337",
+        "https://pxdrop.lijit.com/a/t_.htm?ver=1.2168.1224&cid=c026&cls=sync#cls=sync&dmn=push2play.st&GDPR_v2=&us_privacy=&pubid=dt_scout&gpp=&gpp_sid=&tt=t.dhj&cid=c026&lbl=lijit&flbl=pxcel&ll=d&ver=1.2168.1224&ell=d&cck=ljt_reader&pn=%2Fwatch%2Fmovie-the-odyssey-18ts23wq&qs=x%3D20&rdn=bingebox24.org&rpn=%2F&rqs=na&ipaddr=MjAuNDYuMjM4LjUy&cc=US&cont=NA&rc=IA",
+        "https://t.sharethis.com/a/t_.htm?ver=1.2168.23443&cid=c010&cls=C#cid=c010&cls=C&rnd=0.2378308264367076&stid=CgsjoWsqv90AAAAIHGFMAw%253D%253D&tt=t.dhj&dhjLcy=1797963908226&lbl=pxcel&flbl=pxcel&ll=d&ver=1.2168.23443&ell=d&cck=__stid&dmn=push2play.st&pn=%2Fwatch%2Fmovie-the-odyssey-18ts23wq&qs=x%3D20&rdn=bingebox24.org&rpn=%2F&rqs=na&ipaddr=MjAuNDYuMjM4LjUy&cc=US&cont=NA&rc=IA"
       ],
       "iframe_history": [
-        "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873"
+        "https://nontongo.win/embed/movie/1368337"
       ],
-      "server_names": [],
+      "server_names": [
+        "KeepFast (NO ADS)",
+        "VIP",
+        "111movies",
+        "vidrift",
+        "embedmaster",
+        "embedbandit",
+        "vidlink",
+        "vidnest",
+        "vixsrc",
+        "vidfast",
+        "VidBuzz",
+        "vidsrc.mov",
+        "vidapi-V2",
+        "vidsrc-V1",
+        "vidcore-V2",
+        "cinextream",
+        "vidsrc.fyi",
+        "autoembed",
+        "embed-api",
+        "mappletv",
+        "nontongo",
+        "vidapi",
+        "vidzen",
+        "vidsrc-V2",
+        "vidlux",
+        "multiembed",
+        "vidbolt",
+        "vidup",
+        "frembed (French)"
+      ],
       "harvested_embeds": [
         {
-          "url": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
-          "srv": "HD-1",
-          "host": "flixcloud.cc"
+          "x": "0",
+          "url": "https://keepfast.st/embed/movie/1368337",
+          "srv": "KeepFast (NO ADS)",
+          "host": "keepfast.st"
+        },
+        {
+          "x": "2",
+          "url": "https://111movies.net/movie/1368337",
+          "srv": "111movies",
+          "host": "111movies.net"
+        },
+        {
+          "x": "3",
+          "url": "https://embed.vidrift.net/embed/movie/1368337",
+          "srv": "vidrift",
+          "host": "embed.vidrift.net"
+        },
+        {
+          "x": "4",
+          "url": "https://embedmaster.link/movie/1368337",
+          "srv": "embedmaster",
+          "host": "embedmaster.link"
+        },
+        {
+          "x": "5",
+          "url": "https://embedbandit.com/embed/movie?tmdb=1368337",
+          "srv": "embedbandit",
+          "host": "embedbandit.com"
+        },
+        {
+          "x": "6",
+          "url": "https://vidlink.pro/movie/1368337?autoplay=true&title=true",
+          "srv": "vidlink",
+          "host": "vidlink.pro"
+        },
+        {
+          "x": "7",
+          "url": "https://vidnest.fun/movie/1368337",
+          "srv": "vidnest",
+          "host": "vidnest.fun"
+        },
+        {
+          "x": "8",
+          "url": "https://vixsrc.to/movie/1368337",
+          "srv": "vixsrc",
+          "host": "vixsrc.to"
+        },
+        {
+          "x": "9",
+          "url": "https://vidfast.vc/movie/1368337?autoPlay=true",
+          "srv": "vidfast",
+          "host": "vidfast.vc"
+        },
+        {
+          "x": "10",
+          "url": "https://vidsrc.buzz/embed/movie/1368337",
+          "srv": "VidBuzz",
+          "host": "vidsrc.buzz"
+        },
+        {
+          "x": "11",
+          "url": "https://vidsrc.mov/embed/movie/1368337",
+          "srv": "vidsrc.mov",
+          "host": "vidsrc.mov"
+        },
+        {
+          "x": "12",
+          "url": "https://vaplayer.ru/embed/movie/1368337",
+          "srv": "vidapi-V2",
+          "host": "vaplayer.ru"
+        },
+        {
+          "x": "13",
+          "url": "https://vidsrc.sh/embed/movie/1368337",
+          "srv": "vidsrc-V1",
+          "host": "vidsrc.sh"
+        },
+        {
+          "x": "14",
+          "url": "https://vidcore.io/movie/1368337",
+          "srv": "vidcore-V2",
+          "host": "vidcore.io"
+        },
+        {
+          "x": "15",
+          "url": "https://cinextream.cc/api/embed/movie/1368337",
+          "srv": "cinextream",
+          "host": "cinextream.cc"
+        },
+        {
+          "x": "16",
+          "url": "https://vidsrc.fyi/embed/movie/1368337",
+          "srv": "vidsrc.fyi",
+          "host": "vidsrc.fyi"
+        },
+        {
+          "x": "17",
+          "url": "https://autoembed.me/movie/tmdb/1368337",
+          "srv": "autoembed",
+          "host": "autoembed.me"
+        },
+        {
+          "x": "18",
+          "url": "https://watch.embed-api.stream/embed/movie/1368337",
+          "srv": "embed-api",
+          "host": "watch.embed-api.stream"
+        },
+        {
+          "x": "19",
+          "url": "https://mapple.fun/watch/movie/1368337",
+          "srv": "mappletv",
+          "host": "mapple.fun"
+        },
+        {
+          "x": "20",
+          "url": "https://nontongo.win/embed/movie/1368337",
+          "srv": "nontongo",
+          "host": "nontongo.win"
         }
       ],
-      "harvest_debug": [],
+      "harvest_debug": [
+        {
+          "x": "0",
+          "via": "goto",
+          "found": "https://keepfast.st/embed/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - 1TapTV"
+        },
+        {
+          "x": "2",
+          "via": "goto",
+          "found": "https://111movies.net/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - Push2Play"
+        },
+        {
+          "x": "3",
+          "via": "goto",
+          "found": "https://embed.vidrift.net/embed/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - Press4TV"
+        },
+        {
+          "x": "4",
+          "via": "goto",
+          "found": "https://embedmaster.link/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - Push2Play"
+        },
+        {
+          "x": "5",
+          "via": "goto",
+          "found": "https://embedbandit.com/embed/movie?tmdb=1368337",
+          "title": "Watch The Odyssey Movie Online - Push2Play"
+        },
+        {
+          "x": "6",
+          "via": "goto",
+          "found": "https://vidlink.pro/movie/1368337?autoplay=true&title=true",
+          "title": "Watch The Odyssey Movie Online - Press4TV"
+        },
+        {
+          "x": "7",
+          "via": "goto",
+          "found": "https://vidnest.fun/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - 1TapTV"
+        },
+        {
+          "x": "8",
+          "via": "goto",
+          "found": "https://vixsrc.to/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - Push2Play"
+        },
+        {
+          "x": "9",
+          "via": "goto",
+          "found": "https://vidfast.vc/movie/1368337?autoPlay=true",
+          "title": "Watch The Odyssey Movie Online - Press4TV"
+        },
+        {
+          "x": "10",
+          "via": "goto",
+          "found": "https://vidsrc.buzz/embed/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - Press4TV"
+        },
+        {
+          "x": "11",
+          "via": "goto",
+          "found": "https://vidsrc.mov/embed/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - 1TapTV"
+        },
+        {
+          "x": "12",
+          "via": "goto",
+          "found": "https://vaplayer.ru/embed/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - 1TapTV"
+        },
+        {
+          "x": "13",
+          "via": "goto",
+          "found": "https://vidsrc.sh/embed/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - Push2Play"
+        },
+        {
+          "x": "14",
+          "via": "goto",
+          "found": "https://vidcore.io/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - Press4TV"
+        },
+        {
+          "x": "15",
+          "via": "goto",
+          "found": "https://cinextream.cc/api/embed/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - 1TapTV"
+        },
+        {
+          "x": "16",
+          "via": "goto",
+          "found": "https://vidsrc.fyi/embed/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - Push2Play"
+        },
+        {
+          "x": "17",
+          "via": "goto",
+          "found": "https://autoembed.me/movie/tmdb/1368337",
+          "title": "Watch The Odyssey Movie Online - 1TapTV"
+        },
+        {
+          "x": "18",
+          "via": "goto",
+          "found": "https://watch.embed-api.stream/embed/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - Press4TV"
+        },
+        {
+          "x": "19",
+          "via": "goto",
+          "found": "https://mapple.fun/watch/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - 1TapTV"
+        },
+        {
+          "x": "20",
+          "via": "goto",
+          "found": "https://nontongo.win/embed/movie/1368337",
+          "title": "Watch The Odyssey Movie Online - Push2Play"
+        }
+      ],
       "embed_visits": [
         {
-          "url": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
-          "srv": "HD-1",
-          "title": "404: File not found - FlixCloud",
+          "url": "https://keepfast.st/embed/movie/1368337",
+          "srv": "KeepFast (NO ADS)",
+          "title": "Player",
+          "media": [
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8"
+          ]
+        },
+        {
+          "url": "https://111movies.net/movie/1368337",
+          "srv": "111movies",
+          "title": "Movie & TV embed player — embed any title by TMDB id | VidMario",
+          "media": []
+        },
+        {
+          "url": "https://embed.vidrift.net/embed/movie/1368337",
+          "srv": "vidrift",
+          "title": "Just a moment...",
+          "media": [
+            "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/master.m3u8",
+            "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/video/480p/index.m3u8",
+            "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/audio/en-1/index.m3u8",
+            "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/subs/en-cc-1/index.m3u8"
+          ]
+        },
+        {
+          "url": "https://embedmaster.link/movie/1368337",
+          "srv": "embedmaster",
+          "title": "Just a moment...",
+          "media": []
+        },
+        {
+          "url": "https://embedbandit.com/embed/movie?tmdb=1368337",
+          "srv": "embedbandit",
+          "title": "Player",
+          "media": [
+            "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/master.m3u8",
+            "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/video/720p/index.m3u8",
+            "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/audio/e7725776817136149dc1386e/index.m3u8"
+          ]
+        },
+        {
+          "url": "https://vidlink.pro/movie/1368337?autoplay=true&title=true",
+          "srv": "vidlink",
+          "title": "",
+          "media": []
+        },
+        {
+          "url": "https://vidnest.fun/movie/1368337",
+          "srv": "vidnest",
+          "title": "",
+          "media": [
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8"
+          ]
+        },
+        {
+          "url": "https://vixsrc.to/movie/1368337",
+          "srv": "vixsrc",
+          "title": "VixSrc",
+          "media": []
+        },
+        {
+          "url": "https://vidfast.vc/movie/1368337?autoPlay=true",
+          "srv": "vidfast",
+          "title": "Attention Required! | Cloudflare",
+          "media": []
+        },
+        {
+          "url": "https://vidsrc.buzz/embed/movie/1368337",
+          "srv": "VidBuzz",
+          "title": "403 Forbidden",
+          "media": []
+        },
+        {
+          "url": "https://vidsrc.mov/embed/movie/1368337",
+          "srv": "vidsrc.mov",
+          "title": "",
+          "media": []
+        },
+        {
+          "url": "https://vaplayer.ru/embed/movie/1368337",
+          "srv": "vidapi-V2",
+          "title": "Player",
+          "media": []
+        },
+        {
+          "url": "https://vidsrc.sh/embed/movie/1368337",
+          "srv": "vidsrc-V1",
+          "title": "",
+          "media": []
+        },
+        {
+          "url": "https://vidcore.io/movie/1368337",
+          "srv": "vidcore-V2",
+          "title": "Attention Required! | Cloudflare",
           "media": []
         }
       ],
-      "browser_playback": {},
-      "api_bodies": [
-        {
-          "url": "https://reanime.cz/api/v1/community/unread-count",
-          "status": 200,
-          "body": "{\"unread_count\":0}"
+      "browser_playback": {
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
         },
-        {
-          "url": "https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/rating",
-          "status": 200,
-          "body": "{\"animeId\":\"7nmwuu\",\"average\":9.1,\"count\":2760,\"userScore\":0}"
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
         },
-        {
-          "url": "https://reanime.cz/api/thumbnails/207329?mal=63431",
-          "status": 200,
-          "body": "{\"success\":true,\"thumbnails\":{\"1\":\"https://fetch8.flixcloud.cc/thumbnail/52bf8da9-54b5-4c65-9f6a-c5d4f5668d81\",\"2\":\"https://fetch8.flixcloud.cc/thumbnail/4ff636a4-43cc-42bb-9720-8c0f7f6cb8e1\",\"3\":\"https://fetch8.flixcloud.cc/thumbnail/d8a07603-8e10-4ccd-b213-f6a17e5dc1d5\",\"4\":\"https://fetch8.flixcloud.cc/thumbnail/97e8b2f6-d521-4da5-adb2-8560baa621c8\",\"5\":\"https://fetch8.flixcloud.cc/thumbnail/601bc763-8cdb-41ea-b3ff-11f3b87eeb3c\",\"6\":\"https://fetch8.flixcloud.cc/thumbnail/4828af58-633b-4981-919b-468d02ca4cbf\",\"7\":\"https://fetch8.flixcloud.cc/thumbnail/85441ae0-bd58-488e-ba4e-10e5b4a7ae68\",\"8\":\"https://fetch8.flixcloud.cc/thumbnail/515747c8-0e9f-4465-b3bb-1adb51f95121\",\"9\":\"https://fetch8.flixcloud.cc/thumbnail/efebeaca-1d89-4eef-85ae-27bb8b91a213\",\"10\":\"https://fetch8.flixcloud.cc/thumbnail/0e9006a5-f646-4361-880f-ea80096eea35\",\"11\":\"https://fetch8.flixcloud.cc/thumbnail/ce52a683-67c7-4a58-a4e7-e4bd51a91359\",\"12\":\"https://fetch8.flixcloud.cc/thumbnail/b160c68f-9270-4d0c-b130-97c5fb93314f\"},\"episode_count\":12}"
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
         },
-        {
-          "url": "https://reanime.cz/api/flix/207329/12?mal=63431",
-          "status": 200,
-          "body": "{\"success\":true,\"servers\":[{\"$id\":\"hd1-m4qqb5ua1vqh-sub\",\"serverName\":\"HD-1\",\"dataLink\":\"https://flixcloud.cc/e/m4qqb5ua1vqh?v=1\",\"dataType\":\"sub\",\"continue\":false,\"softsub\":false,\"hardsub\":false},{\"$id\":\"hd1-m4qqb5ua1vqh-dub\",\"serverName\":\"HD-1\",\"dataLink\":\"https://flixcloud.cc/e/m4qqb5ua1vqh?v=1\",\"dataType\":\"dub\",\"continue\":false,\"softsub\":false,\"hardsub\":false},{\"$id\":\"hd2-m4qqb5ua1vqh-sub\",\"serverName\":\"HD-2\",\"dataLink\":\"https://flixcloud.cc/e/m4qqb5ua1vqh?v=2\",\"dataType\":\"sub\",\"continue\":false,\"softsub\":false,\"hardsub\":false},{\"$id\":\"hd2-m4qqb5ua1vqh-dub\",\"serverName\":\"HD-2\",\"dataLink\":\"https://flixcloud.cc/e/m4qqb5ua1vqh?v=2\",\"dataType\":\"dub\",\"continue\":false,\"softsub\":false,\"hardsub\":false}]}"
+        "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/master.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
         },
-        {
-          "url": "https://reanime.cz/api/v1/anime/comments/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/12?page=1&sort=new",
-          "status": 200,
-          "body": "{\"comments\":[{\"id\":\"6b2abdc0ebab2eaec7f3\",\"author\":\"conquis\",\"authorId\":\"6a6e41ab8134fe4128c2\",\"authorPfp\":\"https://static.anicdn.cc/uploads/conquis.png?t=1797860313969\",\"authorFrame\":\"rec_room_lightning\",\"authorPlate\":\"crimson\",\"author_level\":80,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T18:13:20Z\",\"content\":\"The storyline is amazing, and I love how every character has their own personality.\",\"parentCommentId\":\"\",\"reply_count\":0,\"replies\":[],\"likes\":0,\"dislikes\":0,\"isLiked\":false,\"isUnliked\":false,\"highlight\":false,\"edited\":false},{\"id\":\"6b2abd7c58b81cd81010\",\"author\":\"Barracuda\",\"authorId\":\"6a075be426d938b89f6c\",\"authorPfp\":\"\",\"author_level\":79,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T18:12:12Z\",\"content\":\"Yep, they are crackheads XD\\n\\nAnd now we wait\",\"parentCommentId\":\"\",\"reply_count\":0,\"replies\":[],\"likes\":0,\"dislikes\":0,\"isLiked\":false,\"isUnliked\":false,\"highlight\":false,\"edited\":false},{\"id\":\"6b2abbd16d01fdc58d22\",\"author\":\"Daiyan\",\"author_display_name\":\"Daiyan\",\"authorId\":\"6a8bf1b7fb7b56d1e1fd\",\"authorPfp\":\"https://static.anicdn.cc/uploads/Daiyan.png?t=1795600950059\",\"authorFrame\":\"the_mark\",\"authorPlate\":\"royal\",\"author_level\":80,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T18:05:05Z\",\"content\":\"10/10 anime was really good. Apparently the og story was supposed to be your typical kicked out of the party type anime with harem elements the ln and the anime are 99% different storywise the main cast was more serious rather than being goofy in the ln ||Nina even confessed her feelings to rein||But the ln was discontinued as the manga which the anime is based on was more successful than the ln tho the wn written by the author still continues. Rein became a hero candidate in the ln alongside Martina who in the anime fakes her rank as A rank. So Martina in the ln is much stronger and the part abt margaret holding grudge against lily wasn't in the ln\",\"parentCommentId\":\"\",\"reply_count\":0,\"replies\":[],\"likes\":0,\"dislikes\":0,\"isLiked\":false,\"isUnliked\":false,\"highlight\":false,\"edited\":false},{\"id\":\"6b2abbae47df4f84e4a6\",\"author\":\"ChibiGear5\",\"author_display_name\":\"Chibi Gear 5 Luffy\",\"authorId\":\"6a32f071bf4990ee55fa\",\"authorPfp\":\"https://static.anicdn.cc/uploads/LuffyChibi.png?t=1796671447727\",\"authorFrame\":\"aurora_ice_fox\",\"authorPlate\":\"raijin\",\"author_level\":80,\"author_role\":\"User\",\"time\":\"Recently\",\"created_at\":\"2026-12-22T18:04:30Z\",\"content\":\"NOOOO IT CANT BE OVER, I NEED THE HEHEHAWHAW STU"
+        "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/video/480p/index.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
         },
-        {
-          "url": "https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/recommendations",
-          "status": 200,
-          "body": "{\"recommendations\":[{\"id\":\"yc3tmq\",\"title\":{\"english\":\"Welcome to the Outcast's Restaurant!\",\"romaji\":\"Tsuihousha Shokudou e Youkoso!\"},\"cover_image\":{\"color\":\"#d6a11a\",\"extra_large\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx185544-V9XoC8yJ906f.jpg\",\"large\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx185544-V9XoC8yJ906f.jpg\",\"medium\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx185544-V9XoC8yJ906f.jpg\"},\"format\":\"TV\",\"year\":2025,\"status\":\"Finished\",\"episodeCount\":12,\"genres\":[\"Adventure\",\"Comedy\",\"Fantasy\",\"Slice of Life\"],\"average_score\":69,\"duration\":\"24m\",\"subbed\":12,\"dubbed\":0},{\"id\":\"4qk9mx\",\"title\":{\"english\":\"Handyman Saitou in Another World\",\"romaji\":\"Benriya Saitou-san, Isekai ni Iku\"},\"cover_image\":{\"color\":\"#d6bb78\",\"extra_large\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx144092-8EKzzZQofFlW.jpg\",\"large\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx144092-8EKzzZQofFlW.jpg\",\"medium\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx144092-8EKzzZQofFlW.jpg\"},\"format\":\"TV\",\"year\":2023,\"status\":\"Finished\",\"episodeCount\":12,\"genres\":[\"Adventure\",\"Comedy\",\"Fantasy\",\"Slice of Life\"],\"average_score\":72,\"duration\":\"24m\",\"subbed\":12,\"dubbed\":12},{\"id\":\"xw3paq\",\"title\":{\"english\":\"Jack-of-All-Trades, Party of None\",\"romaji\":\"Yuusha Party wo Oidasareta Kiyou Binbou\"},\"cover_image\":{\"color\":\"#d61a50\",\"extra_large\":\"https://image.tmdb.org/t/p/w780/qRvICaz6LJXz96DaYcpTjQf6QN8.jpg\",\"large\":\"https://image.tmdb.org/t/p/w780/qRvICaz6LJXz96DaYcpTjQf6QN8.jpg\",\"medium\":\"https://image.tmdb.org/t/p/w780/qRvICaz6LJXz96DaYcpTjQf6QN8.jpg\"},\"format\":\"ONA\",\"year\":2026,\"status\":\"Finished\",\"episodeCount\":12,\"genres\":[\"Action\",\"Adventure\",\"Fantasy\"],\"average_score\":67,\"duration\":\"24m\",\"subbed\":12,\"dubbed\":12},{\"id\":\"ry9ayd\",\"title\":{\"english\":\"Don’t Hurt Me, My Healer!\",\"romaji\":\"Kono Healer, Mendokusai\"},\"cover_image\":{\"color\":\"#d6bb6b\",\"extra_large\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx132351-1zyxbcJ86aoB.png\",\"large\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx132351-1zyxbcJ86aoB.png\",\"medium\":\"https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx132351-1zyxbcJ86aoB.png\"},\"format\":\"TV\",\"year\":2022,\"status\":\"Finished\",\"episodeCount\":12,\"genres\":[\"Adventure\",\"Comedy\",\"Fantasy\",\"Slice of Life\"],\"average_score\":58,\"rating\":\"PG-13 - Teens 13 or older\",\"duration\":\"24m\",\"subbed\":12,\"dubbed\":12},{\"id\""
+        "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/audio/en-1/index.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
+        },
+        "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/subs/en-cc-1/index.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
+        },
+        "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/master.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
+        },
+        "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/video/720p/index.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
+        },
+        "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/audio/e7725776817136149dc1386e/index.m3u8": {
+          "status": null,
+          "extm3u": false,
+          "error": "TypeError: Failed to fetch"
         }
-      ],
-      "title": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life - Episode 12 | Re:ANIME",
-      "final_url": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
-      "inner_text_sample": "Search anime...\n⌘\nS\nEN\nJP\nSIGN IN\nWatch The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Episode 12\nHome\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\nEpisode 12\n\nLoading player...\n\nIf episode is not working, please report it, and we will fix it as soon as possible.\n\n1.9K\nWATCHING\nEnable Theater Mode\n\nKEYBOARD SHORTCUTS\n\nSpace K\nPlay / Pause\n← →\nSeek 5s\nJ L\nSeek 10s\n0–9\nJump to 0–90%\nHome End\nStart / End\n↑ ↓\nVolume\nM\nMute\nC\nSubtitles on / off\n< >\nSlower / Faster\n, .\nFrame step (paused)\nF\nFullscreen\nT\nTheater mode\nN P\nNext / Previous episode\n\nShortcuts pause after clicking inside the player. Click anywhere on the page to get them back.\n\nCreate Watch Party\nDisable Auto Play\nDisable Auto Next\nEnable Auto Skip\nReport an Issue\nYou are Watching\nEpisode 12\nIf current server doesn't work please try other servers beside.\nSUB:\nHD-2\nHD-1\nDUB:\nHD-2\nHD-1\nAbout Anime\nThe Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life\n\nTsuihou Sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka Suru.: Ore wa Buki dake ja Naku, Arayuru Mono ni \"Kyouka Point\" wo Fuyo Dekiru shi, Ore no Ishi de Itsudemo Kouka wo Kaijo Dekiru kedo, Nokotta Hitotachi Daijoubu?\n\n12\n12\nFINISHED\nRein, an enchanter, is suddenly expelled from his guild one day. But instead of despairing, he declares, “Now I can do anything!” and begins reclaiming the massive number of enhancement points he once poured into his guildmates’ gear, setting off on a brand-new path as an adventurer.\n\nGathering around him are people carrying wounds that don’t fade easily: a genius adventurer who shut her heart after her party was slaughtered, a warrior who lost her family, and an assassin raised from childhood to kill. Yet Rein never rejects their pasts or their scars—he accepts them all with bright, straightforward warmth.\n\nThe stage is a unique fantasy world where Uzis, slingshots, and even yakuza exist side by side. But in this world, the more people rely on convenient technology, the more their magic weakens, and adventurers grow fragile.\n\nIntelligent, vicious monsters roam freely, while in the underworld, outlaws bare their greed and ambition as schemes and betrayals intertwine. In a world where ideals and justice are easily crushed, adventurers fight on with nothing but their magic and their convictions.\n\nThis is the story of those who have lost their place in the world finding a new way to live. Rein and his companions’ wild, free-spirited second life begins now!\n\n(Source: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Site)\nStudio:\nP.A.WORKS,Shouchiku,Kodansha,TV Tokyo,Crunchyroll,Good Smile Company,JR Toukai Agency\nAired:\n2026\nGenres:\nAdventure,Comedy,Fantasy,Slice of Life\nRATE THIS ANIME\n9.1\n· 2760 votes\nVIEW DETAILS\nEpisodes\n12\nALL\n01. Everyone Knows What It's Like When Nothing Goes Right, but What Do I Do When That Happens? Why, It's Obvious! I Run and Scream My Head Off!\n\nRein is unceremoniously kicked out of the Beast's Fangs, so he decides to be",
+      },
+      "api_bodies": [],
+      "title": "Watch The Odyssey Movie Online - 1TapTV",
+      "final_url": "https://vidcore.io/movie/1368337",
+      "inner_text_sample": "Push2Play\nHome\nGenre\nCountry\nMovies\nTV-Series\nNew Episodes\nTV Calendar\nTrending\nTop 2026\nTop IMDb\nFilter\nLanguages: All\nFocus\nAuto Play\nAuto Next\nReport a problem\nServers\nfor this movie — choose where to watch it from\nVIP server\nRecommended\nNot working?\nTry the next server ›\nBEST SERVERS\n1\nServer 1\nKeepFast (NO ADS)\n3\nServer 3\n111movies\n4\nServer 4\nvidrift\n5\nServer 5\nembedmaster\n6\nServer 6\nembedbandit\n7\nServer 7\nvidlink\n8\nServer 8\nvidnest\n9\nServer 9\nvixsrc\n10\nServer 10\nvidfast\n11\nServer 11\nVidBuzz\n12\nServer 12\nvidsrc.mov\n13\nServer 13\nvidapi-V2\n14\nServer 14\nvidsrc-V1\n15\nServer 15\nvidcore-V2\n16\nServer 16\ncinextream\n17\nServer 17\nvidsrc.fyi\n18\nServer 18\nautoembed\n19\nServer 19\nembed-api\n20\nServer 20\nmappletv\n21\nServer 21\nnontongo\nPlaying\nShow all 29 servers ▾\nOTHER LANGUAGES\n29\nFrançais\nfrembed\nServer not working or site blocked? The Push2Play Telegram channel always has the newest link.\n Join\n Home\nMovie\nThe Odyssey\nThe Odyssey\nAdd to My List\n\n“Defy the gods.”\n\nIMDb8.0\nHD\n2026\n173 min\nOdysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War. Throughout his voyage, he is forced to confront the whims of gods, mythological monsters, and trials that stretch both his cunning and his humanity to the breaking point.\nGenres\nAction\nAdventure\nFantasy\nCountry\nUnited Kingdom\nUnited States\nReleased\n15 Jul 2026\nDirector\nChristopher Nolan\nCast\nMatt Damon, Tom Holland, Anne Hathaway\nProduction\nUniversal Pictures, Syncopy\nUpdated\n6 Jun 2026\n8.0\n/10\n6,194 votes\nShare this movie and let others know!\nWhatsApp\nTelegram\nFacebook\nX\nReddit\nCopy link\n Never lose Push2Play — press Ctrl + D to bookmark it\nComments\nNewest\nTop\nG\nSpoiler\n0 / 1000\nPost\nYou may also like\nHD\nAvatar Aang: The Last Airbender (2026)\nHD\nThe Mummy (1999)\nHD\nMortal Kombat II (2026)\nHD\nMortal Kombat (2021)\nHD\nThe Mummy Returns (2001)\nHD\nThe Odyssey (2026)\nHD\nPirates of the Caribbean.. (2003)\nHD\nThe Lord of the Rings.. (2003)\nHD\nThe Lord of the Rings.. (2001)\nHD\nThe Mummy: Tomb of the Dragon.. (2008)\nHD\nNe Zha 2 (2025)\nHD\nKung Fu Panda 4 (2024)\nHD\nThe Lord of the Rings.. (2002)\nHD\nHow to Train Your Dragon (2025)\nHD\nPirates of the Caribbean.. (2006)\nHD\nPirates of the Caribbean.. (2011)\nHD\nDoctor Strange in the.. (2022)\nHD\nThe Legend of Hei 2 (2025)\nHD\nBatman v Superman.. (2016)\nHD\nThe Hobbit.. (2014)\nMore from this cast & crew\nHD\nThe Odyssey.. (2026)\nHD\nInterstellar (2014)\nHD\nOppenheimer (2023)\nHD\nThe Dark Knight Rises (2012)\nHD\nTenet (2020)\nHD\nThe Lost City of Z (2017)\nHD\nThe Devil All the Time (2020)\nHD\nInside Christopher Nolan's.. (2023)\nHD\nLooking at the World in a New.. (2020)\nHD\nSpider-Man: Brand New Day (2026)\nHD\nThe Devil Wears Prada (2006)\nHD\nThe Devil Wears Prada 2 (2026)\nHD\nThe End of Oak Street (2026)\nHD\nAvengers: Infinity War (2018)\nHD\nInception (2010)\nHD\nThe Drama (2026)\nHD\nThe Dark Knight (2008)\nHD\nSpider-Man: No Way Home (2021)\nHD\nThe Rip (2026)\nHD\nSpider-Man: Homecoming (2017)\n\nA free hub for high-quality movies and shows.\n\nDisclaimer: This ",
       "errors": [
-        "console.warning: An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.",
-        "console.error: Access to fetch at 'https://stats.reanime.to/api/event' from origin 'https://reanime.cz' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-        "REQFAIL POST https://stats.reanime.to/api/event net::ERR_FAILED",
-        "console.error: Failed to load resource: net::ERR_FAILED",
-        "console.warning: <link rel=preload> uses an unsupported `as` value",
-        "REQFAIL GET https://fernbucket.cc/subtitles/b160c68f-9270-4d0c-b130-97c5fb93314f/b160c68f-9270-4d0c-b130-97c5fb93314f_ara_5.ass net::ERR_ABORTED",
-        "REQFAIL GET https://fetch8.flixcloud.cc/thumbnail/b160c68f-9270-4d0c-b130-97c5fb93314f net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin",
-        "console.error: Failed to load resource: net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin",
-        "console.warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/ARIAL.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/ARIALBD.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/ARIALBI.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/NotoSansThai-Bold.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/Adobe_Arabic_Bold_Italic.otf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/Tahoma_Regular_font.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/arial-unicode-ms-bold.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/Trebuchet-MS-Italic.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/tahomabd.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/impact.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/tahomaitalic.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/design.graffiti.comicsansmsgras.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/timesbd.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/trebucbi.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/trebucbd.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/verdanaz.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/verdanab.ttf net::ERR_ABORTED",
-        "REQFAIL GET https://fernbucket.cc/fonts/b160c68f-9270-4d0c-b130-97c5fb93314f/trebuc.ttf net::ERR_ABORTED",
-        "console.error: wasm streaming compile failed: TypeError: Failed to execute 'compile' on 'WebAssembly': HTTP status code is not ok",
-        "console.error: falling back to ArrayBuffer instantiation",
-        "console.error: failed to asynchronously prepare wasm: CompileError: WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 3c 21 44 4f @+0",
-        "console.error: Aborted(CompileError: WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 3c 21 44 4f @+0)",
-        "REQFAIL GET https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873 net::ERR_BLOCKED_BY_RESPONSE",
-        "REQFAIL POST https://flixcloud.cc/cdn-cgi/rum? net::ERR_ABORTED",
-        "console.error: Failed to load resource: the server responded with a status of 403 ()",
-        "console.error: Refused to display 'https://flixcloud.cc/' in a frame because it set 'X-Frame-Options' to 'sameorigin'.",
-        "console.error: Failed to load resource: the server responded with a status of 404 ()"
+        "REQFAIL GET https://usermatch.krxd.net/um/v2?partner=tapad net::ERR_NAME_NOT_RESOLVED",
+        "console.error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+        "REQFAIL GET https://c.cintnetworks.com/identity?a=5461&gdpr=0&id=Lotame:1385dc939121d3982b8c834c2c978544 net::ERR_NAME_NOT_RESOLVED",
+        "console.error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+        "REQFAIL GET https://sync.search.spotxchange.com/partner?source=lotame net::ERR_NAME_NOT_RESOLVED",
+        "console.error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+        "REQFAIL GET https://sync.search.spotxchange.com/audience_sync/7?gdpr=0&redir=https%3A%2F%2Fsync.crwdcntrl.net%2Fqmap%3Fc%3D16299%26tp%3DSPXC%26tpid%3D%24SPOTX_AUDIENCE_ID%2 net::ERR_NAME_NOT_RESOLVED",
+        "console.error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
+        "console.error: Failed to load resource: the server responded with a status of 400 ()",
+        "REQFAIL GET https://us-u.openx.net/w/1.0/cm?id=d859599e-dd69-4222-843d-08a30230a4d0&gdpr=0&gdpr_consent=&r=https%3A%2F%2Fsu.semasio.net%2Fsync%2F1%2F32184274%3FsExtCookieId net::ERR_TOO_MANY_REDIRECTS",
+        "console.error: Failed to load resource: net::ERR_TOO_MANY_REDIRECTS",
+        "REQFAIL GET https://1taptv.st/ net::ERR_ABORTED",
+        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
+        "console.error: Permissions policy violation: accelerometer is not allowed in this document.",
+        "console.warning: The deviceorientation events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features",
+        "console.error: Permissions policy violation: accelerometer is not allowed in this document.",
+        "console.warning: The devicemotion events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features",
+        "console.warning: [.WebGL-0x67c06848c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "console.warning: [.WebGL-0x67c06848c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "REQFAIL GET https://1taptv.st/ net::ERR_ABORTED",
+        "REQFAIL POST https://t.dtscout.com/pv/ net::ERR_ABORTED",
+        "REQFAIL POST https://qbzgnrfyxkkk.s4.adsco.re/ net::ERR_ABORTED",
+        "REQFAIL POST https://t.dtscout.com/pv/ net::ERR_ABORTED",
+        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
+        "REQFAIL GET https://1taptv.st/ net::ERR_ABORTED",
+        "REQFAIL POST https://t.dtscout.com/pv/ net::ERR_ABORTED",
+        "REQFAIL POST https://t.dtscout.com/pv/ net::ERR_ABORTED",
+        "REQFAIL POST https://t.dtscout.com/pv/ net::ERR_ABORTED",
+        "REQFAIL POST https://t.dtscout.com/pv/ net::ERR_ABORTED",
+        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
+        "REQFAIL GET https://1taptv.st/ net::ERR_ABORTED",
+        "REQFAIL POST https://t.dtscout.com/pv/ net::ERR_ABORTED",
+        "REQFAIL POST https://t.dtscout.com/pv/ net::ERR_ABORTED",
+        "REQFAIL POST https://t.dtscout.com/pv/ net::ERR_ABORTED",
+        "REQFAIL POST https://t.dtscout.com/pv/ net::ERR_ABORTED",
+        "console.warning: Allow attribute will take precedence over 'allowfullscreen'.",
+        "REQFAIL GET https://1taptv.st/ net::ERR_ABORTED",
+        "REQFAIL POST https://1taptv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=qunwprzr&d=d&v=4.8%2F0%2F1&r=m2dndf net::ERR_ABORTED",
+        "REQFAIL POST https://1taptv.st/api/psw?a=sw&x=20&s=nontongo&h=nontongo.win&i=qunwprzr&d=d&v=4.8%2F0%2F21&r=qcrc4v net::ERR_ABORTED"
       ],
-      "html_len": 389228
+      "html_len": 157342
     },
     "nova_postjs": {
       "direct": [],
       "embeds": [
-        "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873"
+        "https://pxdrop.lijit.com/a/t_.htm?ver=1.2168.1224&cid=c026&cls=sync#cls=sync&dmn=push2play.st&GDPR_v2=&us_privacy=&pubid=dt_scout&gpp=&gpp_sid=&tt=t.dhj&cid=c026&lbl=lijit&flbl=pxcel&ll=d&ver=1.2168.1224&ell=d&cck=ljt_reader&pn=%2Fwatch%2Fmovie-the-odyssey-18ts23wq&qs=x%3D20&rdn=bingebox24.org&rpn=%2F&rqs=na&ipaddr=MjAuNDYuMjM4LjUy&cc=US&cont=NA&rc=IA",
+        "https://push2play.st/watch/movie-the-odyssey-18ts23wq",
+        "https://nontongo.win/embed/movie/1368337"
       ],
       "stage2": [],
       "tier13": []
@@ -457,89 +1261,228 @@
         "error": "Unknown url entry: no_evidence"
       },
       {
-        "url": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&start_at=3&a=1&project_r_ts=1797963130951",
+        "url": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873",
         "identifier": "null",
         "error": "Unknown url entry: no_evidence"
       }
     ],
     "playback": {
-      "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/audio/native.m3u8": {
-        "playable": false,
-        "via": null,
+      "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/audio/en-1/index.m3u8": {
+        "playable": true,
+        "via": "nova-referer",
         "attempts": [
           {
             "via": "bare",
-            "status": 200,
+            "status": 403,
             "extm3u": false,
             "ok": false,
-            "ctype": "application/vnd.apple.mpegurl",
-            "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
+            "ctype": "text/html; charset=UTF-8",
+            "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endi"
           },
           {
             "via": "nova-referer",
             "status": 200,
-            "extm3u": false,
-            "ok": false,
-            "ctype": "application/vnd.apple.mpegurl",
-            "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
-          },
-          {
-            "via": "browser-session",
-            "status": null,
-            "extm3u": false,
-            "ok": false
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+            "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:5\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:5.013333,\nhttps://img.novalink294.top/d/03/movies/37/1368337/v/main/audio/en-1/"
           }
         ],
-        "referer_used": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest"
+        "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
       },
-      "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD8s5ctue9B5ZvrOdTlBsfVLavDvdsBjkiMdp/video.m3u8": {
-        "playable": false,
-        "via": null,
+      "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/master.m3u8": {
+        "playable": true,
+        "via": "nova-referer",
         "attempts": [
           {
             "via": "bare",
-            "status": 200,
+            "status": 403,
             "extm3u": false,
             "ok": false,
-            "ctype": "application/vnd.apple.mpegurl",
-            "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
+            "ctype": "text/html; charset=UTF-8",
+            "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endi"
           },
           {
             "via": "nova-referer",
             "status": 200,
-            "extm3u": false,
-            "ok": false,
-            "ctype": "application/vnd.apple.mpegurl",
-            "body": "6y9m86vqsHIM/mgePV7cO7huVhE1pNEVsfI8B9fOab7wRmv1r+THE0rCHih5aNNctGFRbAjFoWnHqRh74odovKxaDcXS7dxNHI5VciVixhScAwhuFPq6H62bUBqptR3emyNx6dzv71tq42RnSCulMa9wKQg0pcsb"
-          },
-          {
-            "via": "browser-session",
-            "status": null,
-            "extm3u": false,
-            "ok": false
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+            "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",LANGUAGE=\"en\",NAME=\"English\",DEFAULT=YES,AUTOSELECT=YES,URI=\"audio/e"
           }
         ],
-        "referer_used": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest"
+        "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
       },
-      "https://fetch8.flixcloud.cc/_v8/8qNPfhcPRZJ3hTRzA0OxD9fsGFPgNeLovjry7erGi9g1dE9LkIaBGqgh/master.m3u8": {
+      "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/subs/en-cc-1/index.m3u8": {
+        "playable": true,
+        "via": "nova-referer",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 403,
+            "extm3u": false,
+            "ok": false,
+            "ctype": "text/html; charset=UTF-8",
+            "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endi"
+          },
+          {
+            "via": "nova-referer",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+            "body": "#EXTM3U\n#EXT-X-TARGETDURATION:99999\n#EXT-X-VERSION:3\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:99999.0,\nhttps://img.novalink294.top/d/03/movies/3"
+          }
+        ],
+        "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
+      },
+      "https://api.nexora728.top/p/rx0qoHMU-8MhSJYnE7hAg_/d/03/movies/37/1368337/v/main/video/480p/index.m3u8": {
+        "playable": true,
+        "via": "nova-referer",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 403,
+            "extm3u": false,
+            "ok": false,
+            "ctype": "text/html; charset=UTF-8",
+            "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endi"
+          },
+          {
+            "via": "nova-referer",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+            "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:4.004267,\nhttps://img.novalink294.top/d/03/movies/37/1368337/v/main/video/480p/"
+          }
+        ],
+        "referer_used": "https://embed.vidrift.net/embed/movie/1368337"
+      },
+      "https://img1.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a022d4/720/index_287.m3u8?Expires=1797974411&KeyName=Signature&Signature=Jvzsq4W36yxyuhBdxtkNa9F_EXlchMTf6hUQqqt8bOeG-a3WIsu5Pxy3XkpSdK85LsnJyPwguPBW8xfqNE_xCg==": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:21\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:15.557200,\nhttps://img.hscow.com/hls_mps/71833afd78ade2434da06215bc65a31de5a02"
+          }
+        ],
+        "referer_used": "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq"
+      },
+      "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/audio/e7725776817136149dc1386e/index.m3u8": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+            "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI=\"https://p1.obj1.top/api/stream/ck4GAS919u5_Dvq"
+          }
+        ],
+        "referer_used": "https://embedbandit.com/embed/movie?tmdb=1368337"
+      },
+      "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/master.m3u8": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+            "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"DTS-HD MA 5.1 • 4kHdHub.Com\",LANGUAGE=\"en\",DEFAULT=YES,AUTOS"
+          }
+        ],
+        "referer_used": "https://embedbandit.com/embed/movie?tmdb=1368337"
+      },
+      "https://p1.obj1.top/api/stream/ck4GAS919u5_DvqUv4vxLQ/video/720p/index.m3u8": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl; charset=utf-8",
+            "body": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MAP:URI=\"https://p1.obj1.to"
+          }
+        ],
+        "referer_used": "https://embedbandit.com/embed/movie?tmdb=1368337"
+      },
+      "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsImgiOnsiUmVmZXJlciI6Imh0dHBzOi8vd3d3Lm1vdnkuc3gvIn19/index.m3u8": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-ALLOW-CACHE:YES\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-VERSION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-MAP:URI=\"https://ss-cf.ehgfdas.w"
+          }
+        ],
+        "referer_used": "https://keepfast.st/embed/movie/1368337"
+      },
+      "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1RjNU9EVTBPREl1TkM1eWNsTndaa1J3ZEU5MlUxVlBXREZRUkRSTFlXdEpJaXdpWlNJNk16SXlMQ0o0SWpveE56azNPVGM0TWpnMWZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-ALLOW-CACHE:YES\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-VERSION:6\n#EXT-X-MEDIA-SEQUENCE:1\n#EXT-X-MAP:URI=\"https://ss-cf.ehgfdas.w"
+          }
+        ],
+        "referer_used": "https://keepfast.st/embed/movie/1368337"
+      },
+      "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWRyV2xaT1ZGb3lVMmt4VTFscVpIcFRSMUphVVd0a1FscHRhSE5hZW04d1QwZFNRbUZFUm01U1NHZ3pURlk1UWsxSFNtRlhibVJTVWxkM01tTllaSEpXUjJjMFdrZGFlbEV4Um5ST1ZteEdURlp3ZDA0eWR6QXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprM09UZzFORGd5TGpRdWNuSlRjR1pFY0hSUGRsTlZUMWd4VUVRMFMyRnJTU0lzSW1VaU9qTXlNaXdpZUNJNk1UYzVOemszT0RJNE5YMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azNPVGcxTkRneUxqUXVjbkpUY0daRWNIUlBkbE5WVDFneFVFUTBTMkZyU1NJc0ltVWlPak15TWl3aWVDSTZNVGM1TnprM09ESTROWDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxZHJXbFpPVkZveVUya3hVMWxxWkhwVFIxSmFVV3RrUWxwdGFITmFlbTh3VDBkU1FtRkVSbTVTU0dnelRGWTVRazFIU21GWGJtUlNVbGQzTW1OWVpISldSMmMwV2tkYWVsRXhSblJPVm14R1RGWndkMDR5ZHpBdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGM1T0RVME9ESXVOQzV5Y2xOd1prUndkRTkyVTFWUFdERlFSRFJMWVd0Sklpd2laU0k2TXpJeUxDSjRJam94TnprM09UYzRNamcxZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFkcldsWk9WRm95VTJreFUxbHFaSHBUUjFKYVVXdGtRbHB0YUhOYWVtOHdUMGRTUW1GRVJtNVNTR2d6VEZZNVFrMUhTbUZYYm1SU1VsZDNNbU5ZWkhKV1IyYzBXa2RhZWxFeFJuUk9WbXhHVEZad2QwNHlkekF2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UYzVPRFUwT0RJdU5DNXljbE53WmtSd2RFOTJVMVZQV0RGUVJEUkxZV3RKSWl3aVpTSTZNekl5TENKNElqb3hOemszT1RjNE1qZzFmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8": {
+        "playable": true,
+        "via": "bare",
+        "attempts": [
+          {
+            "via": "bare",
+            "status": 200,
+            "extm3u": true,
+            "ok": true,
+            "ctype": "application/vnd.apple.mpegurl",
+            "body": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-STREAM-INF:BANDWIDTH=1400000,RESOLUTION=854x480\nhttps://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cH"
+          }
+        ],
+        "referer_used": "https://keepfast.st/embed/movie/1368337"
+      },
+      "https://maple6.darkbright6.top/p/5ff93857af6e03f9/index.m3u8?cdn=s4\u001b[0m": {
         "playable": false,
         "via": null,
         "attempts": [
           {
             "via": "bare",
-            "status": 200,
+            "status": 404,
             "extm3u": false,
             "ok": false,
-            "ctype": "application/vnd.apple.mpegurl",
-            "body": "6y9m86vqsHIM/mgePV7cJrhlPxU/vqNp/+w4GtDOAKGFL3rup+OxIX/+DQtFQrg/0XA+EyWgtBOx8l8j8Ycx4+pGcuaonrA5aP4NaHp2n1LReS0RNc27FJS7FDThwXTIjSx/8qqN2CFq6BwLRVK+I7h7KR8kzcAf"
+            "ctype": "text/plain; charset=utf-8",
+            "body": "Not Found"
           },
           {
             "via": "nova-referer",
-            "status": 200,
+            "status": 404,
             "extm3u": false,
             "ok": false,
-            "ctype": "application/vnd.apple.mpegurl",
-            "body": "6y9m86vqsHIM/mgePV7cJrhlPxU/vqNp/+w4GtDOAKGFL3rup+OxIX/+DQtFQrg/0XA+EyWgtBOx8l8j8Ycx4+pGcuaonrA5aP4NaHp2n1LReS0RNc27FJS7FDThwXTIjSx/8qqN2CFq6BwLRVK+I7h7KR8kzcAf"
+            "ctype": "text/plain; charset=utf-8",
+            "body": "Not Found"
           },
           {
             "via": "browser-session",
@@ -548,23 +1491,183 @@
             "ok": false
           }
         ],
-        "referer_used": "https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest"
+        "referer_used": "https://bingebox24.org/watch/movie-the-odyssey-18ts23wq"
       }
     },
     "app_listing": [
       {
-        "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1",
-        "label": "HD-1",
+        "embed": "https://keepfast.st/embed/movie/1368337",
+        "label": "KeepFast (NO ADS)",
+        "listed": true,
+        "media_count": 3,
+        "static_hits": 0,
+        "via": "stage5-sniff"
+      },
+      {
+        "embed": "https://111movies.net/movie/1368337",
+        "label": "111movies",
         "listed": false,
         "media_count": 0,
         "static_hits": 0,
         "via": "none"
       },
       {
-        "embed": "https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797963521873",
-        "label": "flixcloud.cc",
+        "embed": "https://embed.vidrift.net/embed/movie/1368337",
+        "label": "vidrift",
+        "listed": true,
+        "media_count": 4,
+        "static_hits": 0,
+        "via": "stage5-sniff"
+      },
+      {
+        "embed": "https://embedmaster.link/movie/1368337",
+        "label": "embedmaster",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://embedbandit.com/embed/movie?tmdb=1368337",
+        "label": "embedbandit",
         "listed": true,
         "media_count": 3,
+        "static_hits": 0,
+        "via": "stage5-sniff"
+      },
+      {
+        "embed": "https://vidlink.pro/movie/1368337?autoplay=true&title=true",
+        "label": "vidlink",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://vidnest.fun/movie/1368337",
+        "label": "vidnest",
+        "listed": true,
+        "media_count": 3,
+        "static_hits": 0,
+        "via": "stage5-sniff"
+      },
+      {
+        "embed": "https://vixsrc.to/movie/1368337",
+        "label": "vixsrc",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://vidfast.vc/movie/1368337?autoPlay=true",
+        "label": "vidfast",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://vidsrc.buzz/embed/movie/1368337",
+        "label": "VidBuzz",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://vidsrc.mov/embed/movie/1368337",
+        "label": "vidsrc.mov",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://vaplayer.ru/embed/movie/1368337",
+        "label": "vidapi-V2",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://vidsrc.sh/embed/movie/1368337",
+        "label": "vidsrc-V1",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://vidcore.io/movie/1368337",
+        "label": "vidcore-V2",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://cinextream.cc/api/embed/movie/1368337",
+        "label": "cinextream",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://vidsrc.fyi/embed/movie/1368337",
+        "label": "vidsrc.fyi",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://autoembed.me/movie/tmdb/1368337",
+        "label": "autoembed",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://watch.embed-api.stream/embed/movie/1368337",
+        "label": "embed-api",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://mapple.fun/watch/movie/1368337",
+        "label": "mappletv",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://pxdrop.lijit.com/a/t_.htm?ver=1.2168.1224&cid=c026&cls=sync#cls=sync&dmn=push2play.st&GDPR_v2=&us_privacy=&pubid=dt_scout&gpp=&gpp_sid=&tt=t.dhj&cid=c026&lbl=lijit&flbl=pxcel&ll=d&ver=1.2168.1224&ell=d&cck=ljt_reader&pn=%2Fwatch%2Fmovie-the-odyssey-18ts23wq&qs=x%3D20&rdn=bingebox24.org&rpn=%2F&rqs=na&ipaddr=MjAuNDYuMjM4LjUy&cc=US&cont=NA&rc=IA",
+        "label": "pxdrop.lijit.com",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://push2play.st/watch/movie-the-odyssey-18ts23wq",
+        "label": "push2play.st",
+        "listed": false,
+        "media_count": 0,
+        "static_hits": 0,
+        "via": "none"
+      },
+      {
+        "embed": "https://nontongo.win/embed/movie/1368337",
+        "label": "nontongo",
+        "listed": true,
+        "media_count": 11,
         "static_hits": 0,
         "via": "stage5-sniff"
       }
