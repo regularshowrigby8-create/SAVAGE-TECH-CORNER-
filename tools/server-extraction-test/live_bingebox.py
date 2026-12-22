@@ -308,10 +308,13 @@ def playwright_sniff(watch_url):
             " document.querySelectorAll('.player-main.playable,.movie-player,.player-bg,[class*=playable]').forEach(click);"
             " document.querySelectorAll('.fa-circle-play').forEach(i => { const p = i.closest('button,a,div'); if (p) click(p); });"
             " const v = document.querySelector('video'); if (v) { v.muted = true; v.play().catch(() => {}); }"
+            " document.querySelectorAll('button,a,[role=button],li,div,span').forEach(b => {"
+            "   const t = ((b.innerText || '') + '').trim().toLowerCase();"
+            "   if (t.length < 60 && /^(server \\d+|keepfast|vidfast|vidbuzz|vidsrc|vidapi|vidcore|cinextream|1taptv|111movies|vidrift|embedmaster|embedbandit|vidlink|vidnest|vixsrc|vip)/.test(t)) click(b); });"
             " window.scrollTo(0, Math.floor(document.body.scrollHeight / 2));"
             " }")
 
-        iframe_seen_at = None
+        iframe_history = []
         for i in range(24):
             page.wait_for_timeout(5000)
             try:
@@ -319,17 +322,27 @@ def playwright_sniff(watch_url):
             except Exception:
                 pass
             try:
+                for fr in page.frames[1:]:
+                    try:
+                        fr.evaluate(
+                            "() => { const v = document.querySelector('video'); "
+                            "if (v) { v.muted = true; v.play().catch(() => {}); } "
+                            "document.querySelectorAll('.vjs-big-play-button,[class*=play-btn],[class*=big-play],button,[role=button]')"
+                            ".forEach(b => { try { b.click(); } catch(e) {} }); }")
+                    except Exception:
+                        pass
+            except Exception:
+                pass
+            try:
                 state = page.evaluate(
-                    "() => ({ iframes: document.querySelectorAll('iframe').length, "
+                    "() => ({ iframes: Array.from(document.querySelectorAll('iframe')).map(f => f.src).filter(Boolean), "
                     "videos: document.querySelectorAll('video').length, title: document.title || '' })")
             except Exception:
                 state = {}
             title = state.get("title", title)
-            if state.get("iframes") or state.get("videos"):
-                if iframe_seen_at is None:
-                    iframe_seen_at = i
-                elif i - iframe_seen_at >= 2:
-                    break
+            for src in state.get("iframes", []):
+                if src not in iframe_history:
+                    iframe_history.append(src)
             if media:
                 break
         try:
@@ -367,6 +380,7 @@ def playwright_sniff(watch_url):
             "labels": [str(x).strip()[:200] for x in labels if str(x).strip()],
             "clickables": [str(x).strip()[:120] for x in clickables if str(x).strip()],
             "iframes": iframes,
+            "iframe_history": iframe_history,
             "title": title,
             "final_url": final_url,
             "inner_text_sample": inner_sample,
@@ -420,7 +434,7 @@ def phase_extract(args):
                 add(scan["direct"] + scan["stage2"] + scan["tier13"], "nova-postjs-chain")
                 new_embeds = [u for u in scan["embeds"] if u not in all_embeds]
                 log("post-JS new embeds:", len(new_embeds))
-                for embed in new_embeds[:4]:
+                for embed in new_embeds[:8]:
                     try:
                         html, final_url, _ = fetch(embed)
                         scan2 = static_scan(html, final_url)
@@ -516,7 +530,8 @@ def phase_report(args):
                 lines.append("- page title: %s | final url: %s" % (entry.get("title"), entry.get("final_url")))
             for u in entry.get("iframes", [])[:12]:
                 lines.append("- iframe: `%s`" % u)
-                add_isolated = u
+            for u in entry.get("iframe_history", [])[:20]:
+                lines.append("- iframe seen during polling: `%s`" % u)
             sample = entry.get("inner_text_sample") or ""
             if sample:
                 lines.append("- visible text sample:")

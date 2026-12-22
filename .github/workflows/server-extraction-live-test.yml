@@ -80,6 +80,19 @@ jobs:
           curl -s https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/ | grep -o 'href="[^"]*"' | sort -u > artifacts/live/maven-artifacts.txt || true
           cat artifacts/live/maven-artifacts.txt
 
+      - name: Probe MoonGetter jars for cookie classes
+        continue-on-error: true
+        run: |
+          mkdir -p artifacts/live
+          OUT=$GITHUB_WORKSPACE/artifacts/live/maven-jar-probe.txt
+          : > "$OUT"
+          for a in moongetter-client-cookie-managment-jvm moongetter-client-jvm moongetter-client-ktor-jvm moongetter-client-trustmanager-jvm; do
+            echo "== $a" >> "$OUT"
+            curl -sL -o /tmp/$a.jar https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/$a/2.0.0-beta02/$a-2.0.0-beta02.jar || true
+            unzip -l /tmp/$a.jar 2>/dev/null | grep -i "cookie\|trust" | head -25 >> "$OUT" || true
+          done
+          cat "$OUT"
+
       - name: MoonGetter (real library, JVM harness)
         continue-on-error: true
         working-directory: tools/server-extraction-test/moongetter-harness
