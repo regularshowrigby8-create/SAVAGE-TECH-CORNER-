@@ -236,3 +236,42 @@ and sim (see git diff on `StringArrayDeobfuscator.kt`).
   remains reference-only, per the license and maturity findings in
   `docs/NOVA-NICHE-EXTRACTION-METHODS.md`. The stage-5 JS-hook sniffer covers
   the same "run the page's JS" ground through the platform WebView.
+
+## 9. Live verification against bingebox24.org (2026-12-22, GitHub Actions)
+
+Workflow `.github/workflows/server-extraction-live-test.yml` (manual dispatch
+supported, optional `watch_url` input; also auto-runs on harness changes).
+Harness: `tools/server-extraction-test/live_bingebox.py` + MoonGetter JVM
+harness. Every run publishes `artifacts/live/report.md` back to this branch.
+
+What the live runs proved, step by step:
+
+- **BingeBox watch pages sit behind a custom JS proof-of-work gate**
+  ("Quick check", `/?__hvchk=1`). Headless Chromium passes it intermittently;
+  once past, the page sometimes redirects to a mirror brand
+  (press4tv.st / push2play.st / 1taptv.st — same catalogue).
+- **The server picker is plain GET forms**: `?x=<index>` on the watch URL
+  re-renders the page with that server's embed iframe server-side
+  (`#embed-iframe` carries `data-x` / `data-srv` / `data-h` / `data-names` =
+  all 29 server names). Enumerating `?x=` values in the browser harvests every
+  provider embed URL — no API reverse-engineering needed. (Raw HTTP requests
+  fail: the gate state lives in the browser.)
+- **Per-embed top-level browser visits** (click play, capture media requests)
+  beat iframe sniffing (many hosts send `X-Frame-Options`) and static parsing.
+- **MoonGetter 2.0.0-beta02 does not cover these mirror domains**: the real
+  library compiles/runs (Java 21 + Kotlin 2.2.21 `-Xskip-metadata-version-check`,
+  cookie factory `MoonCookie.Management.newEmptyFactory()` — beta02 has no
+  java-net cookie artifact) and correctly returns `no_evidence` per URL.
+- **streamvid** has no strategies for these embed hosts; **yt-dlp** has no
+  extractor for the watch page. Both fail soft as designed.
+- Nova's own static chain (sim-verified in §7/§8) finds nothing on the gated
+  static HTML — expected; the browser stage is what works live.
+
+Final run (50960373972): **21 embed URLs discovered across 21 providers,
+15 media server URLs extracted** — KeepFast (img1.fcxmb.com + workers.dev
+proxy segments), embedbandit (p1.obj1.top), vidnest (ss-cf workers.dev,
+referer-signed HLS). Signed URLs expire; treat them as proof-of-extraction,
+not permanent links. Still blocked from CI datacenter IPs: vidfast/vidbuzz
+(Cloudflare/403), vixsrc/vidlink/vidsrc.mov (player needs deeper interaction).
+
+Re-run anytime: Actions → "Live BingeBox24 server extraction" → Run workflow.
