@@ -1,7 +1,7 @@
 # BingeBox24 live extraction report
 
 - Watch page: https://reanime.cz/watch/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu?ep=latest
-- Embed URLs discovered: 15 {'flixcloud.cc': 15}
+- Embed URLs discovered: 2 {'flixcloud.cc': 2}
 - **Servers extracted: 0**
 
 ## Servers
@@ -12,39 +12,13 @@ No direct media URLs extracted by any method on this run (see per-method detail 
 
 | Embed | Label in app | Listed | Media | Static hits | Via |
 |---|---|---|---|---|---|
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957267338` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957272430` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957277482` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957282557` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957287630` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957292686` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957297772` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957302850` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957307927` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957312984` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957318046` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957323123` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957328197` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957333274` | flixcloud.cc | False | 0 | 0 | none |
-| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957384058` | flixcloud.cc | False | 0 | 0 | none |
+| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1` | HD-1 | False | 0 | 0 | none |
+| `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207` | flixcloud.cc | False | 0 | 0 | none |
 
 ## Embeds discovered
 
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957267338`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957272430`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957277482`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957282557`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957287630`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957292686`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957297772`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957302850`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957307927`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957312984`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957318046`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957323123`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957328197`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957333274`
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957384058`
+- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1`
+- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207`
 
 ## Per-method detail
 
@@ -53,7 +27,7 @@ No direct media URLs extracted by any method on this run (see per-method detail 
 - direct: []
 - stage2: []
 - tier13: []
-- embeds: ['https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957384058']
+- embeds: ['https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207']
 
 ### playwright
 
@@ -139,58 +113,34 @@ No direct media URLs extracted by any method on this run (see per-method detail 
   - Server changed to HD-1 (SUB)
   - Server changed to HD-1 (SUB)
   - Server changed to HD-1 (SUB)
-- page title: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life - Episode 12 | Re:ANIME | final url: https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957333274
-- iframe: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957384058`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957267338`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957272430`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957277482`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957282557`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957287630`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957292686`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957297772`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957302850`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957307927`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957312984`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957318046`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957323123`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957328197`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957333274`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957338354`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957343430`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957348503`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957353576`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957358638`
-- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957363727`
-- embed visit srv= title='404: File not found - FlixCloud' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957267338`
-- embed visit srv= title='Just a moment...' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957272430`
-- embed visit srv= title='Just a moment...' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957277482`
-- embed visit srv= title='Just a moment...' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957282557`
-- embed visit srv= title='Just a moment...' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957287630`
-- embed visit srv= title='Just a moment...' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957292686`
-- embed visit srv= title='Just a moment...' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957297772`
-- embed visit srv= title='Just a moment...' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957302850`
-- embed visit srv= title='Just a moment...' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957307927`
-- embed visit srv= title='Just a moment...' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957312984`
-- embed visit srv= title='Just a moment...' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957318046`
-- embed visit srv= title='Just a moment...' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957323123`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957267338`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957272430`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957277482`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957282557`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957287630`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957292686`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957297772`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957302850`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957307927`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957312984`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957318046`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957323123`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957328197`
-- harvested ?x=None srv= host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957333274`
-- api response 200 https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/rating body: `{"animeId":"7nmwuu","average":9.1,"count":2721,"userScore":0}`
+- page title: The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life - Episode 12 | Re:ANIME | final url: https://flixcloud.cc/e/m4qqb5ua1vqh?v=1
+- iframe: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957856888`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957862028`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957867099`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957872213`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957877318`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957882419`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957887509`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957892595`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957897715`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957902846`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957907928`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957913013`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957918114`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957923228`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957928323`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957933421`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957938535`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957943638`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957948739`
+- iframe seen during polling: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957953832`
+- embed visit srv=HD-1 title='404: File not found - FlixCloud' media=0 url=`https://flixcloud.cc/e/m4qqb5ua1vqh?v=1`
+- harvested ?x=None srv=HD-1 host=flixcloud.cc: `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1`
+- api response 200 https://reanime.cz/api/v1/community/unread-count body: `{"unread_count":0}`
+- api response 200 https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/rating body: `{"animeId":"7nmwuu","average":9.1,"count":2723,"userScore":0}`
 - api response 200 https://reanime.cz/api/thumbnails/207329?mal=63431 body: `{"success":true,"thumbnails":{"1":"https://fetch8.flixcloud.cc/thumbnail/52bf8da9-54b5-4c65-9f6a-c5d4f5668d81","2":"https://fetch8.flixcloud.cc/thumbnail/4ff636a4-43cc-42bb-9720-8c0f7f6cb8e1","3":"htt`
 - api response 200 https://reanime.cz/api/v1/anime/comments/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/12?page=1&sort=new body: `{"comments":[{"id":"6b2aa49fca8030b996b2","author":"Invictus07","author_display_name":"ManOfCulture","authorId":"6a7f42ed7e817449f86b","authorPfp":"https://static.anicdn.cc/uploads/Invictus07.png?t=17`
-- api response 200 https://reanime.cz/api/v1/community/unread-count body: `{"unread_count":0}`
 - api response 200 https://reanime.cz/api/flix/207329/12?mal=63431 body: `{"success":true,"servers":[{"$id":"hd1-m4qqb5ua1vqh-sub","serverName":"HD-1","dataLink":"https://flixcloud.cc/e/m4qqb5ua1vqh?v=1","dataType":"sub","continue":false,"softsub":false,"hardsub":false},{"$`
 - api response 200 https://reanime.cz/api/v1/anime/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-7nmwuu/recommendations body: `{"recommendations":[{"id":"yc3tmq","title":{"english":"Welcome to the Outcast's Restaurant!","romaji":"Tsuihousha Shokudou e Youkoso!"},"cover_image":{"color":"#d6a11a","extra_large":"https://s4.anili`
 - visible text sample:
@@ -260,70 +210,22 @@ JP; Exiled; Fantasy; Found Family; Good Smile Company; Guides; HD-1; HD-2; Hide 
 - page error: `console.warning: <link rel=preload> uses an unsupported `as` value`
 - page error: `console.error: Failed to load resource: the server responded with a status of 403 ()`
 - page error: `console.warning: ⚠️ Server "HD-2" errored — falling back to "HD-1"`
+- page error: `REQFAIL GET https://flixcloud.cc/api/m3u8/ac22076e70b02db43b810bf5 net::ERR_ABORTED`
 - page error: `REQFAIL GET https://fernbucket.cc/subtitles/b160c68f-9270-4d0c-b130-97c5fb93314f/b160c68f-9270-4d0c-b130-97c5fb93314f_ara_5.ass net::ERR_ABORTED`
-- page error: `REQFAIL GET https://flixcloud.cc/api/m3u8/f787190921a09f68813484c0 net::ERR_ABORTED`
-- page error: `console.warning: Subtitle host unreachable; loading subtitles and fonts from the video CDN`
+- page error: `REQFAIL POST https://stats.flixcloud.cc/backend/v1/log/ net::ERR_ABORTED`
 
 ### moonggetter
 
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957267338` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957272430` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957277482` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957282557` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957287630` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957292686` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957297772` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957302850` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957307927` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957312984` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957318046` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957323123` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957328197` identifier=null videos=None error=Unknown url entry: no_evidence
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957333274` identifier=null videos=None error=Unknown url entry: no_evidence
+- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1` identifier=null videos=None error=Unknown url entry: no_evidence
+- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207` identifier=null videos=None error=Unknown url entry: no_evidence
 
 ### streamvid
 
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957384058` rc=1 urls=[]
+- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207` rc=1 urls=[]
   ```
   [91mError:[0m Ninguna estrategia pudo extraer el video
   ```
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957267338` rc=1 urls=[]
-  ```
-  [91mError:[0m Ninguna estrategia pudo extraer el video
-  ```
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957272430` rc=1 urls=[]
-  ```
-  [91mError:[0m Ninguna estrategia pudo extraer el video
-  ```
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957277482` rc=1 urls=[]
-  ```
-  [91mError:[0m Ninguna estrategia pudo extraer el video
-  ```
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957282557` rc=1 urls=[]
-  ```
-  [91mError:[0m Ninguna estrategia pudo extraer el video
-  ```
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957287630` rc=1 urls=[]
-  ```
-  [91mError:[0m Ninguna estrategia pudo extraer el video
-  ```
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957292686` rc=1 urls=[]
-  ```
-  [91mError:[0m Ninguna estrategia pudo extraer el video
-  ```
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957297772` rc=1 urls=[]
-  ```
-  [91mError:[0m Ninguna estrategia pudo extraer el video
-  ```
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957302850` rc=1 urls=[]
-  ```
-  [91mError:[0m Ninguna estrategia pudo extraer el video
-  ```
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957307927` rc=1 urls=[]
-  ```
-  [91mError:[0m Ninguna estrategia pudo extraer el video
-  ```
-- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957312984` rc=1 urls=[]
+- `https://flixcloud.cc/e/m4qqb5ua1vqh?v=1` rc=1 urls=[]
   ```
   [91mError:[0m Ninguna estrategia pudo extraer el video
   ```

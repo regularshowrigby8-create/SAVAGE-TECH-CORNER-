@@ -19,26 +19,14 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :classes UP-TO-DATE
 
 > Task :run
-moonggetter-harness: 14 urls
+moonggetter-harness: 2 urls
 SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
-[0] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957267338 -> ERROR Unknown url entry: no_evidence
-[1] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957272430 -> ERROR Unknown url entry: no_evidence
-[2] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957277482 -> ERROR Unknown url entry: no_evidence
-[3] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957282557 -> ERROR Unknown url entry: no_evidence
-[4] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957287630 -> ERROR Unknown url entry: no_evidence
-[5] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957292686 -> ERROR Unknown url entry: no_evidence
-[6] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957297772 -> ERROR Unknown url entry: no_evidence
-[7] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957302850 -> ERROR Unknown url entry: no_evidence
-[8] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957307927 -> ERROR Unknown url entry: no_evidence
-[9] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957312984 -> ERROR Unknown url entry: no_evidence
-[10] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957318046 -> ERROR Unknown url entry: no_evidence
-[11] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957323123 -> ERROR Unknown url entry: no_evidence
-[12] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957328197 -> ERROR Unknown url entry: no_evidence
-[13] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957333274 -> ERROR Unknown url entry: no_evidence
+[0] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1 -> ERROR Unknown url entry: no_evidence
+[1] https://flixcloud.cc/e/m4qqb5ua1vqh?v=1&autoPlay=true&skI=false&skO=false&a=1&project_r_ts=1797957974207 -> ERROR Unknown url entry: no_evidence
 wrote ../../../artifacts/live/moongetter-results.json
 
-BUILD SUCCESSFUL in 1m 44s
+BUILD SUCCESSFUL in 1m 55s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html
