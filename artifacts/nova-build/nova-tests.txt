@@ -14,8 +14,8 @@ Daemon will be stopped at the end of the build
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preTvDebugBuild UP-TO-DATE
 > Task :app:generateTvDebugBuildConfig FROM-CACHE
-> Task :app:checkTvDebugAarMetadata
 > Task :app:processTvDebugNavigationResources FROM-CACHE
+> Task :app:checkTvDebugAarMetadata
 > Task :app:compileTvDebugNavigationResources FROM-CACHE
 > Task :app:generateTvDebugResValues FROM-CACHE
 > Task :app:mapTvDebugSourceSetPaths
@@ -34,17 +34,30 @@ Daemon will be stopped at the end of the build
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
 
 > Task :app:compileTvDebugKotlin
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
+e: The daemon has terminated unexpectedly on startup attempt #2 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
+Problems may have occurred during auto-selection of GC. The preferred GC is Parallel GC.
+If the problems persist, try adding the JVM option to the Kotlin daemon JVM arguments: -XX:-UseParallelGC.
+GC auto-selection logic is disabled temporary for the next daemon startup.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/ProviderProtocols.kt:749:9 Class 'SimpleCookieJar' is not abstract and does not implement abstract member 'saveFromResponse'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/ProviderProtocols.kt:752:5 'saveFromResponse' overrides nothing.
 
-> Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToRuntimeJar
-> Task :app:bundleTvDebugClassesToCompileJar
-> Task :app:processTvDebugJavaRes
-> Task :app:compileTvDebugUnitTestKotlin
-> Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
-> Task :app:processTvDebugUnitTestJavaRes
-> Task :app:testTvDebugUnitTest
+> Task :app:compileTvDebugKotlin FAILED
 
-BUILD SUCCESSFUL in 43s
-26 actionable tasks: 11 executed, 15 from cache
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileTvDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 26s
+19 actionable tasks: 4 executed, 15 from cache
