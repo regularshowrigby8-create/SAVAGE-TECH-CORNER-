@@ -53,13 +53,13 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:compileMobileDebugNavigationResources FROM-CACHE
 > Task :app:generateMobileDebugResValues FROM-CACHE
 > Task :app:mapMobileDebugSourceSetPaths
-> Task :app:mergeTvDebugJavaResource
 > Task :app:generateMobileDebugResources FROM-CACHE
 > Task :app:mergeMobileDebugResources FROM-CACHE
 > Task :app:packageMobileDebugResources FROM-CACHE
 > Task :app:parseMobileDebugLocalResources FROM-CACHE
 > Task :app:createMobileDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksMobileDebug FROM-CACHE
+> Task :app:mergeTvDebugJavaResource
 > Task :app:processMobileDebugMainManifest FROM-CACHE
 > Task :app:processMobileDebugManifest FROM-CACHE
 > Task :app:processMobileDebugManifestForPackage FROM-CACHE
@@ -89,6 +89,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:compileMobileDebugKotlin
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:92:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/mobile/java/dev/nova/tv/mobile/MobileSources.kt:100:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileMobileDebugJavaWithJavac
 > Task :app:dexBuilderMobileDebug
@@ -100,5 +102,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileDebugApkListingFileRedirect
 > Task :app:assembleMobileDebug
 
-BUILD SUCCESSFUL in 1m 7s
+BUILD SUCCESSFUL in 1m 33s
 78 actionable tasks: 34 executed, 24 from cache, 20 up-to-date
