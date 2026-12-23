@@ -167,4 +167,31 @@ class ServerEngineTest {
         assertFalse(engine.isNetworkFailure(""))
     }
 
+
+    // -- automatic failover options (§49) -----------------------------------
+
+    @Test
+    fun `auto failover budget is twelve options`() {
+        assertEquals(12, MAX_AUTO_FAILOVER_OPTIONS)
+        assertTrue(autoFailoverAllowed(0))
+        assertTrue(autoFailoverAllowed(11))
+        assertFalse(autoFailoverAllowed(12))
+        assertFalse(autoFailoverAllowed(99))
+    }
+
+    @Test
+    fun `failover wraps to the top-ranked untried source`() {
+        val streams = listOf(
+            stream("https://a.example/1.m3u8"),
+            stream("https://b.example/2.m3u8"),
+            stream("https://c.example/3.m3u8")
+        )
+        // Last source failed: wrap to the top-ranked one.
+        assertEquals(0, nextFailoverIndex(streams, failedIndex = 2, tried = setOf(2)))
+        // Tried ones are skipped.
+        assertEquals(2, nextFailoverIndex(streams, failedIndex = 0, tried = setOf(0, 1)))
+        // Everything tried: nothing left to offer automatically.
+        assertEquals(-1, nextFailoverIndex(streams, failedIndex = 0, tried = setOf(0, 1, 2)))
+    }
+
 }

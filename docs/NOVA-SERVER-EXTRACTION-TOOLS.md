@@ -1632,3 +1632,41 @@ JS loader would plug into), a settings screen for the 700 toggles
 traversal noted above. Unit coverage: `PluginEngineTest`
 (arrival order, failure isolation, per-plugin timeout, Dynamic
 exit, registry/manifest).
+
+## 49. Automatic source options (12-server failover) + live engine proof
+
+**The ask (2026-12-23):** "make the 12 servers automatic options a user can use,
+switching from source to source if the title doesn't exist on it" + "run a test on
+your own engine using GitHub actions to see if it does what you wired it to do."
+
+**§49 failover (NovaPlayer.kt + SourceFailoverPolicy.kt):** hard failures (player
+error / startup timeout — the title is not on this server, its link is dead, it
+never answers) now move to the next untried source AUTOMATICALLY, up to
+`MAX_AUTO_FAILOVER_OPTIONS = 12`, each switch announced ("Source N doesn't have
+this title — trying source M of K (auto n/12)"), resuming at the same position.
+Past 12 the failure surfaces with "12 automatic servers tried — pick another
+source" and every remaining source stays one tap away in the panel, instead of
+burning an 8s startup timeout on every dead mirror in a 100-server list.
+Boundaries kept exactly as specified earlier: STALLS never auto-change (the
+keep/change prompt stays manual — this budget only applies to hard failures in
+`fail()`, never to `switchForStall()`), a LOCKED source is never abandoned
+automatically, manual `selectSource()` resets the budget, and the walk reuses
+`nextFailoverIndex` (skips tried + same-request mirrors). Budgeted in
+`Session.autoFailovers`; unit-proved in ServerEngineTest (budget = 12,
+wrap-to-top failover order).
+
+**Live engine proof (`tools/plugin-engine-live/` + `.github/workflows/
+plugin-engine-live-test.yml`, manual dispatch):** a plain JVM harness whose
+`prepare.sh` copies the REAL app sources verbatim (PluginEngine, WebsiteFinder
+chain, extractors, LibraryStore, failover policy) — no reimplementation, no
+drift — with only Android stubs (Log, SharedPreferences) and a SniffResult
+mirror (WebView sniffer excluded; the finder is constructed exactly as on a
+sniffer-less device). Main.kt wires the site leg and native leg exactly as
+SourceEngine does (4s web discovery → DirectLinkPlugins scoring ≥80 +
+SitePlugins at SITE_CONCURRENCY under a leg cap; NativeStreamPlugins with the
+§46 extractNativeUrl ladder + directStream shaping), proves the §48 contracts
+(arrival order, throwing-plugin isolation, per-plugin timeout, Dynamic exit,
+700-plugin registry/manifest, plugin ids) and the §49 budget, then reports live
+hit counts honestly. Defaults to the device-reported zero-source case (FROM
+S1E1, TMDB 93405). Contract checks drive the exit code; live counts are
+reported, not asserted (sites rot).

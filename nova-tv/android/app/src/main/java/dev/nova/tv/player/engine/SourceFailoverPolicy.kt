@@ -71,3 +71,19 @@ internal fun nextFailoverIndex(
     }
     return -1
 }
+
+/**
+ * Nova addition (§49): the automatic failover budget. When a server
+ * hard-fails — the title is not on it, its link is dead, it never
+ * answers — the player moves to the next untried source on its own,
+ * but only for this many automatic options. Past the budget the
+ * failure surfaces and remaining sources stay one tap away in the
+ * panel, instead of burning a startup timeout on every dead mirror
+ * in a hundred-server list. Stalls never use this budget (the stall
+ * keep/change prompt stays manual), and a locked source is never
+ * abandoned automatically.
+ */
+internal const val MAX_AUTO_FAILOVER_OPTIONS = 12
+
+internal fun autoFailoverAllowed(autoFailoversDone: Int): Boolean =
+    autoFailoversDone < MAX_AUTO_FAILOVER_OPTIONS

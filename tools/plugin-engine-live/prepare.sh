@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Copies the REAL app sources (verbatim) into this JVM harness so the
+# live test exercises the exact PluginEngine/WebsiteFinder code that
+# ships in the APK — no reimplementation, no drift. Copied files land
+# in src/main/kotlin/dev/... which is gitignored (see .gitignore);
+# the committed harness files are Main.kt + the Android stubs.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+SRC="$ROOT/nova-tv/android/app/src/main/java/dev/nova/tv"
+DST="$ROOT/tools/plugin-engine-live/src/main/kotlin/dev/nova/tv"
+
+copy() {
+    mkdir -p "$DST/$(dirname "$1")"
+    cp "$SRC/$1" "$DST/$1"
+    echo "copied $1"
+}
+
+copy "finder/plugin/PluginEngine.kt"
+for f in WebsiteFinder WebsiteRules BuiltInWebsites NativeServers \
+         HosterExtractors ProviderProtocols PackerUnpacker \
+         StringArrayDeobfuscator ServerRegistry RemoteExtractorBundle; do
+    copy "finder/website/$f.kt"
+done
+copy "finder/website/ServerRegistry.kt"
+copy "finder/FinderRules.kt"
+copy "player/engine/SourceFailoverPolicy.kt"
+copy "finder/DualAudio.kt"
+copy "data/model/Models.kt"
+copy "data/remote/HttpClient.kt"
+copy "data/remote/NovaDns.kt"
+copy "data/repo/LibraryStore.kt"
+echo "prepare: real app sources copied into harness"

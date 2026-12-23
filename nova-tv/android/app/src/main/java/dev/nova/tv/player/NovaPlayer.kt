@@ -24,6 +24,8 @@ import dev.nova.tv.player.engine.PlayerEngineType
 import dev.nova.tv.player.engine.exoplayer.NovaExoPlayerBundle
 import dev.nova.tv.player.engine.exoplayer.NovaExoPlayerFactory
 import dev.nova.tv.player.engine.exoplayer.compatibleSurroundTrack
+import dev.nova.tv.player.engine.MAX_AUTO_FAILOVER_OPTIONS
+import dev.nova.tv.player.engine.autoFailoverAllowed
 import dev.nova.tv.player.engine.nextFailoverIndex
 import dev.nova.tv.player.engine.safePlaybackHeaders
 import dev.nova.tv.player.preload.FragmentPreloader
@@ -112,7 +114,9 @@ class NovaPlayer(
         /** "Source 2 failed (timeout) — trying source 3", shown for a few seconds. */
         val notice: String? = null,
         val started: Boolean = false,
-        val ended: Boolean = false
+        val ended: Boolean = false,
+        /** Automatic hard-failure failovers already used for this title (§49). */
+        val autoFailovers: Int = 0
     ) {
         val current: Stream? get() = sources.getOrNull(index)
     }
@@ -264,7 +268,7 @@ class NovaPlayer(
         val current = _session.value
         if (index !in current.sources.indices) return
         val resumeAt = if (current.started) exo.currentPosition.coerceAtLeast(0L) else 0L
-        _session.value = current.copy(index = index, tried = current.tried + index, failure = null, stallPrompt = false, notice = null, ended = false)
+        _session.value = current.copy(index = index, tried = current.tried + index, failure = null, stallPrompt = false, notice = null, ended = false, autoFailovers = 0)
         stalls.reset()
         resetQualityForSourceChange()
         prepareCurrent(resumeAt)
@@ -430,7 +434,7 @@ class NovaPlayer(
         performSwitch(next, exo.currentPosition.coerceAtLeast(0L), "Switching to a faster source")
     }
 
-    private fun performSwitch(next: Int, resumeAt: Long, notice: String) {
+    private fun performSwitch(next: Int, resumeAt: Long, notice: String, autoFailover: Boolean = false) {
         val current = _session.value
         AssistantMemory.record("SWITCH", "Player switched to source ${next + 1} of ${current.sources.size} ($notice).")
         stalls.reset()
@@ -439,7 +443,8 @@ class NovaPlayer(
             tried = current.tried + next,
             failure = null,
             stallPrompt = false,
-            notice = notice
+            notice = notice,
+            autoFailovers = if (autoFailover) current.autoFailovers + 1 else current.autoFailovers
         )
         showNoticeBriefly()
         resetQualityForSourceChange()
@@ -585,25 +590,33 @@ class NovaPlayer(
             serverEngine.noteNetworkFailure(current.current)
         }
         val resumeAt = if (current.started) exo.currentPosition.coerceAtLeast(0L) else 0L
-        // A locked source is never abandoned automatically: surface the
-        // failure and let the viewer choose (manual switching still works).
-        val next = if (serverEngine.isLocked(current.current)) -1
+        // Automatic options (§49): a hard failure usually means this
+        // server does not carry the title (or its link is dead), so the
+        // player moves on by itself — up to MAX_AUTO_FAILOVER_OPTIONS
+        // automatic servers, each announced, resuming at the same spot.
+        // A locked source is never abandoned automatically, and stalls
+        // never come through here (they keep the manual prompt). Past
+        // the automatic budget the failure surfaces and every remaining
+        // source stays one tap away in the panel.
+        val locked = serverEngine.isLocked(current.current)
+        val next = if (locked) -1
             else nextFailoverIndex(current.sources, current.index, current.tried)
-        if (next >= 0) {
-            _session.value = current.copy(
-                index = next,
-                tried = current.tried + next,
-                failure = null,
-                stallPrompt = false,
-                notice = "Trying another source"
+        if (!locked && next >= 0 && autoFailoverAllowed(current.autoFailovers)) {
+            performSwitch(
+                next, resumeAt,
+                "Source ${current.index + 1} doesn't have this title — trying source ${next + 1} of ${current.sources.size} (auto ${current.autoFailovers + 1}/$MAX_AUTO_FAILOVER_OPTIONS)",
+                autoFailover = true
             )
-            showNoticeBriefly()
-            resetQualityForSourceChange()
-            // Keep the viewer's place: a source that dies mid-film resumes there.
-            prepareCurrent(resumeAt)
         } else {
             _failure.value = problem
-            _session.value = current.copy(failure = problem, stallPrompt = false, notice = null)
+            val exhausted = !locked && next >= 0
+            _session.value = current.copy(
+                failure = problem,
+                stallPrompt = false,
+                notice = if (exhausted) {
+                    "$MAX_AUTO_FAILOVER_OPTIONS automatic servers tried — pick another source"
+                } else null
+            )
         }
     }
 

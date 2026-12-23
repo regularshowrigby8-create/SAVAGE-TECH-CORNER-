@@ -1,0 +1,4 @@
+# Copied app sources (prepare.sh) — generated, never committed.
+src/main/kotlin/dev/
+build/
+.gradle/

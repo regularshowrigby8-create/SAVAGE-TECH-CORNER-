@@ -1,0 +1,89 @@
+# §48/§49 live proof: compiles the REAL Nova PluginEngine + finder
+# sources (prepare.sh copies them verbatim from the app tree) into a
+# plain JVM harness and runs them against live sites/native servers —
+# wired exactly as SourceEngine wires them. Proves the engine
+# contracts (arrival order, failure isolation, per-plugin timeout,
+# Dynamic exit, fleet/registry, 12-option failover budget) and
+# honestly reports how many playable sources the live legs found.
+# Manual dispatch only — sites rot, so this is a probe, not a gate
+# on the app build (see nova-build.yml for that).
+name: Plugin Engine Live Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Title to hunt for (device-reported zero-source case by default)"
+        required: true
+        default: "FROM"
+      media_type:
+        description: "tv or movie"
+        required: true
+        default: "tv"
+      year:
+        description: "Release year (use - for none)"
+        required: false
+        default: "2022"
+      season:
+        description: "Season (tv only)"
+        required: false
+        default: "1"
+      episode:
+        description: "Episode (tv only)"
+        required: false
+        default: "1"
+      tmdb_id:
+        description: "TMDB id for the native-server leg (FROM = 93405)"
+        required: false
+        default: "93405"
+      site_slice:
+        description: "How many built-in sites the site leg searches"
+        required: false
+        default: "12"
+
+concurrency:
+  group: plugin-engine-live
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: Run Nova PluginEngine against live sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out the app sources
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+          cache-dependency-path: tools/plugin-engine-live/*.kts
+
+      - name: Copy the real app sources into the harness
+        run: bash tools/plugin-engine-live/prepare.sh
+
+      - name: Run the engine live
+        env:
+          TITLE: ${{ inputs.title }}
+          MEDIA_TYPE: ${{ inputs.media_type }}
+          YEAR: ${{ inputs.year }}
+          SEASON: ${{ inputs.season }}
+          EPISODE: ${{ inputs.episode }}
+          TMDB_ID: ${{ inputs.tmdb_id }}
+          SITE_SLICE: ${{ inputs.site_slice }}
+        working-directory: tools/plugin-engine-live
+        run: ./gradlew --no-daemon run --args="$TITLE $MEDIA_TYPE $YEAR $SEASON $EPISODE $TMDB_ID $SITE_SLICE"
+
+      - name: Upload the live report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-engine-live-report
+          path: tools/plugin-engine-live/plugin-engine-live-report.txt
+          if-no-files-found: ignore
