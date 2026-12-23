@@ -58,6 +58,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import coil.compose.AsyncImage
+import dev.nova.tv.finder.SourceEntry
+import dev.nova.tv.finder.stateCaption
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.ui.components.EpisodeCard
 import dev.nova.tv.ui.components.FilterChip
@@ -293,7 +295,7 @@ private fun SourceSheet(
     fromDualAudio: Boolean,
     streamId: String,
     viewModel: NovaViewModel,
-    entries: List<dev.nova.tv.finder.SourceEntry> = emptyList()
+    entries: List<SourceEntry> = emptyList()
 ) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -386,11 +388,13 @@ private fun SourceSheet(
                         val size = stream.sizeBytes.takeIf { it > 0 }?.let { dev.nova.tv.finder.FinderRules.formatSize(it) }
                         if (size != null) Text(size, style = NovaType.meta)
                         stream.url?.let { entryByUrl[it] }
-                            ?.let { dev.nova.tv.finder.stateCaption(it) }
+                            ?.let { stateCaption(it) }
                             ?.let { Text(it, style = NovaType.meta, color = NovaPalette.textMuted) }
                     }
                 }
                 }
+
+            }
                 // §52 outcome rows: servers that answered without media
                 // (the contract caveat) — visible, explained, retry via sweep.
                 val infoEntries = entries.filter { it.stream == null }
@@ -407,12 +411,11 @@ private fun SourceSheet(
                         FocusableRow(onClick = { viewModel.sweepServers() }) {
                             Column {
                                 Text(e.label, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(dev.nova.tv.finder.stateCaption(e) ?: e.state.name, style = NovaType.meta)
+                                Text(stateCaption(e) ?: e.state.name, style = NovaType.meta)
                             }
                         }
                     }
                 }
-            }
         }
     }
 }
