@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.nova.tv.BuildConfig
 import dev.nova.tv.finder.FinderKind
+import dev.nova.tv.finder.website.ServerRegistry
 import dev.nova.tv.ui.screens.NovaState
 import dev.nova.tv.ui.screens.NovaViewModel
 import dev.nova.tv.ui.screens.Route
@@ -160,7 +161,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 }
             }
             items(state.websites, key = { "w:" + it.url }) { site ->
-                ItemRow(site.name, site.url + if (viewModel.isBuiltInSite(site.url)) " \u00b7 Built-in" else "") { viewModel.removeWebsite(site.url) }
+                ItemRow(site.name, site.url) { viewModel.removeWebsite(site.url) }
             }
 
             item { Section("Native servers") }
@@ -172,6 +173,11 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 items(state.directSources, key = { "d:" + it.titleKey + "|" + it.url }) { src ->
                     ItemRow(src.label, src.url) { viewModel.removeDirectSource(src.titleKey, src.url) }
                 }
+            }
+
+            item { Section("Embed servers") }
+            items(state.embedServers, key = { "s:" + it.domain }) { entry ->
+                ItemRow(entry.domain, ServerRegistry.label(entry.family)) { viewModel.removeEmbedServer(entry.domain) }
             }
 
             item { Section("Paste a link") }

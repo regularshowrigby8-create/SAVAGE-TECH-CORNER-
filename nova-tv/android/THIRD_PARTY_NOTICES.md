@@ -141,3 +141,10 @@ docs/video.md). Only provider names and embed URL formats \u2014 factual
 link targets \u2014 are reproduced; no FMHY prose or code is included.
 The providers themselves are independent third-party services that the
 app contacts at runtime on the viewer's network.
+
+
+## Embed-server registry (ServerRegistry.kt)
+The 265 hardcoded embed-server domains were extracted from MoonGetter's
+generated host registries and MediaFlow Proxy's extractor domain lists
+(both MIT, see above), deduped by domain. Domain names are facts, not
+copyrightable expression; the lists are used as data.

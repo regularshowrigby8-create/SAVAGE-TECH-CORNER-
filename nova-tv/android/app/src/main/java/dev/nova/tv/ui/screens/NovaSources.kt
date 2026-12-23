@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import dev.nova.tv.BuildConfig
 import dev.nova.tv.finder.FinderKind
+import dev.nova.tv.finder.website.ServerRegistry
 import dev.nova.tv.ui.components.FocusableRow
 import dev.nova.tv.ui.components.PrimaryButton
 import dev.nova.tv.ui.components.RegisterContentEntry
@@ -152,7 +153,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 FocusableRow(onClick = { viewModel.removeWebsite(site.url) }, trailing = { Text("Remove", style = NovaType.meta) }) {
                     Column {
                         Text(site.name, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(site.url + if (viewModel.isBuiltInSite(site.url)) " \u00b7 Built-in" else "", style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(site.url, style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -174,6 +175,16 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                             Text(src.label, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(src.url, style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
+                    }
+                }
+            }
+
+            item { SectionLabel("Embed servers") }
+            items(state.embedServers, key = { "s:" + it.domain }) { entry ->
+                FocusableRow(onClick = { viewModel.removeEmbedServer(entry.domain) }, trailing = { Text("Remove", style = NovaType.meta) }) {
+                    Column {
+                        Text(entry.domain, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(ServerRegistry.label(entry.family), style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

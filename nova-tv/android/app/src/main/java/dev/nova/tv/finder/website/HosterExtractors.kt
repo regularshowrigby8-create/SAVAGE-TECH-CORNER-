@@ -118,6 +118,9 @@ class HosterExtractors(
     private fun hostOf(url: String): Host? {
         val host = runCatching { URL(url).host.lowercase() }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null
         Host.entries.firstOrNull { it.matches(host) }?.let { return it }
+        ServerRegistry.familyOf(host)?.let { fam ->
+            runCatching { Host.valueOf(fam) }.getOrNull()?.let { return it }
+        }
         // Remote-bundle domain aliases: embed mirrors drift constantly, and
         // the bundle (extractor-bundle.json) can name a new mirror without
         // an app release.

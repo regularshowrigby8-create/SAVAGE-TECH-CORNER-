@@ -806,3 +806,32 @@ so the app ships with agreed-working server front-ends out of the box:
 - The 10 TMDB-id providers from §18 remain as the provider layer
   (Details Title-finder import by locked TMDB id, own health sweep).
 
+
+
+## 20. Extracted embed servers replace the raw site list (correction, Dec 2026)
+
+The 693 FMHY front-end sites are GONE from the app \u2014 they were redundant:
+many sites embed the same handful of hoster servers, and a site list gives
+the user nothing to choose between. Instead the underlying servers were
+extracted individually from the upstream extractor registries (MoonGetter's
+generated \`*Hosts.kt\` domain lists, MIT; MediaFlow Proxy domain lists, MIT)
+and deduped by domain: **265 server domains across 14 families** \u2014 notably
+VOE 69 mirrors, Mixdrop 34, Streamtape 34, Doodstream 30, StreamWish 26,
+Filemoon 24, VidHide 21, Abyss 5, LuluStream 8, RPMStream 4, TurboVidPlay 6,
+plus Mp4Upload/GUpload/Vidoza.
+
+- \`finder/website/ServerRegistry.kt\`: \`ServerEntry(domain, family)\` + \`ALL\`
+  (family order = popularity), \`familyOf(host)\` with parent-suffix matching
+  for random-label mirror subdomains, and \`ServerHealth\` (the 3-day
+  disposal sweep: guarded GET, any HTTP response = alive).
+- \`HosterExtractors.hostOf\` consults the registry after its substring
+  table, so every listed mirror routes to its family extractor even when no
+  substring matches \u2014 this is what makes an embed URL on any of the 265
+  domains resolvable the moment a user pastes or a site links it.
+- \`LibraryStore\` embed-server state mirrors the provider lifecycle exactly:
+  tombstones (\`KEY_SERVER_REMOVED\`), auto-dead set (\`KEY_SERVER_DEAD\`),
+  strikes (\`KEY_SERVER_HEALTH\`, 2 dead sweeps = removed), \`effectiveServers()\`,
+  \`embedServerSweepTargets()\`, \`recordServerSweep()\`.
+- Sources UI (TV + mobile) lists the effective servers under "Embed
+  servers" with a Remove action, same as addons/websites. Dead servers
+  disappear from the list automatically after two failed sweeps.

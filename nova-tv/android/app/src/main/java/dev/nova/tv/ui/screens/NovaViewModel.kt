@@ -24,7 +24,7 @@ import dev.nova.tv.finder.FinderRules
 import dev.nova.tv.finder.SourceSnapshot
 import dev.nova.tv.finder.TitleRequest
 import dev.nova.tv.finder.website.ResolvedMedia
-import dev.nova.tv.finder.website.BuiltInWebsites
+import dev.nova.tv.finder.website.ServerEntry
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.SavedWebsite
 import dev.nova.tv.finder.website.WebsiteFinder
@@ -158,6 +158,8 @@ data class NovaState(
     val nativeProviders: List<NativeProvider> = emptyList(),
     /** m3u8s imported per title by the Title finder (removable in Sources). */
     val directSources: List<DirectSource> = emptyList(),
+    /** Hardcoded embed servers currently offered (minus removed/dead). */
+    val embedServers: List<ServerEntry> = emptyList(),
     val finders: Set<FinderKind> = FinderKind.entries.toSet(),
     val finderReports: Map<FinderKind, FinderReport> = emptyMap(),
     val finderRunning: Set<FinderKind> = emptySet(),
@@ -235,7 +237,7 @@ class NovaViewModel : ViewModel() {
             playbackRate = saved.playbackRate,
             pool = engine.pool?.state?.value ?: PoolState(),
             workingServers = engine.pool?.working()?.map { it.name.ifBlank { it.baseUrl } }.orEmpty(),
-            websites = library.effectiveWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value,
+            websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers(),
             myList = library.myList.value.map { it.toMeta() }
         )
         refresh()
@@ -264,7 +266,7 @@ class NovaViewModel : ViewModel() {
             Route.MOVIES, Route.SERIES -> if (_state.value.browse[route]?.items.isNullOrEmpty()) loadBrowse(route, reset = true)
             Route.DUAL_AUDIO -> if (_state.value.dualShelves.isEmpty()) loadDualAudio()
             Route.MY_LIST -> _state.update { it.copy(myList = library.myList.value.map { t -> t.toMeta() }) }
-            Route.SOURCES -> _state.update { it.copy(addons = repository.addons.value, websites = library.effectiveWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value) }
+            Route.SOURCES -> _state.update { it.copy(addons = repository.addons.value, websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
             else -> Unit
         }
     }
@@ -773,7 +775,7 @@ class NovaViewModel : ViewModel() {
             )
             launch {
                 runCatching { engine.discoverSites() }.onSuccess { n ->
-                    if (n > 0) _state.update { it.copy(websites = library.effectiveWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value) }
+                    if (n > 0) _state.update { it.copy(websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
                 }
             }
             val imported = runCatching { engine.importNativeProviders(request) }.getOrDefault(0)
@@ -953,15 +955,15 @@ class NovaViewModel : ViewModel() {
                 toast("Couldn't open that website")
             } else {
                 library.addWebsite(site)
-                _state.update { it.copy(websites = library.effectiveWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value) }
+                _state.update { it.copy(websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
                 toast("Added ${site.name}")
             }
         }
     }
 
     fun removeWebsite(url: String) {
-        library.removeServer(url)
-        _state.update { it.copy(websites = library.effectiveWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value) }
+        library.removeWebsite(url)
+        _state.update { it.copy(websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
     }
 
     fun removeNativeProvider(id: String) {
@@ -971,11 +973,14 @@ class NovaViewModel : ViewModel() {
 
     fun removeDirectSource(key: String, url: String) {
         library.removeDirectSource(key, url)
-        _state.update { it.copy(directSources = library.directSources.value) }
+        _state.update { it.copy(directSources = library.directSources.value, embedServers = library.effectiveServers()) }
     }
 
-    /** True for hardcoded native sites (removal tombstones them; see LibraryStore). */
-    fun isBuiltInSite(url: String): Boolean = BuiltInWebsites.isBuiltIn(url)
+    fun removeEmbedServer(domain: String) {
+        library.removeEmbedServer(domain)
+        _state.update { it.copy(embedServers = library.effectiveServers()) }
+    }
+
 
     // -- paste a link -------------------------------------------------------------
     // Runs the full extraction chain (static -> unpack/deobfuscate -> host
@@ -1049,7 +1054,7 @@ class NovaViewModel : ViewModel() {
                 return null
             }
         library.addWebsite(site)
-        _state.update { it.copy(websites = library.effectiveWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value) }
+        _state.update { it.copy(websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
         return site
     }
 
