@@ -13,38 +13,38 @@ Daemon will be stopped at the end of the build
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preTvDebugBuild UP-TO-DATE
-> Task :app:generateTvDebugBuildConfig FROM-CACHE
+> Task :app:generateTvDebugBuildConfig
 > Task :app:checkTvDebugAarMetadata
-> Task :app:processTvDebugNavigationResources FROM-CACHE
+> Task :app:processTvDebugNavigationResources
 > Task :app:compileTvDebugNavigationResources FROM-CACHE
 > Task :app:generateTvDebugResValues FROM-CACHE
 > Task :app:mapTvDebugSourceSetPaths
-> Task :app:generateTvDebugResources FROM-CACHE
-> Task :app:mergeTvDebugResources FROM-CACHE
-> Task :app:packageTvDebugResources FROM-CACHE
-> Task :app:parseTvDebugLocalResources FROM-CACHE
+> Task :app:generateTvDebugResources
+> Task :app:packageTvDebugResources
+> Task :app:parseTvDebugLocalResources
 > Task :app:createTvDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTvDebug FROM-CACHE
-> Task :app:processTvDebugMainManifest FROM-CACHE
-> Task :app:processTvDebugManifest FROM-CACHE
-> Task :app:processTvDebugManifestForPackage FROM-CACHE
-> Task :app:processTvDebugResources FROM-CACHE
+> Task :app:mergeTvDebugResources
+> Task :app:processTvDebugMainManifest
+> Task :app:processTvDebugManifest
 > Task :app:javaPreCompileTvDebug FROM-CACHE
+> Task :app:processTvDebugManifestForPackage
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
+> Task :app:processTvDebugResources
 > Task :app:compileTvDebugKotlin
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:98:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:95:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:bundleTvDebugClassesToCompileJar
+> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:processTvDebugJavaRes
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
 > Task :app:testTvDebugUnitTest
 
-BUILD SUCCESSFUL in 50s
-26 actionable tasks: 11 executed, 15 from cache
+BUILD SUCCESSFUL in 1m 1s
+26 actionable tasks: 21 executed, 5 from cache

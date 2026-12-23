@@ -47,27 +47,26 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:writeTvDebugSigningConfigVersions
 > Task :app:preMobileDebugBuild UP-TO-DATE
 > Task :app:mergeMobileDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateMobileDebugBuildConfig FROM-CACHE
 > Task :app:mergeTvDebugJavaResource
+> Task :app:generateMobileDebugBuildConfig
 > Task :app:checkMobileDebugAarMetadata
-> Task :app:processMobileDebugNavigationResources FROM-CACHE
+> Task :app:processMobileDebugNavigationResources
 > Task :app:compileMobileDebugNavigationResources FROM-CACHE
 > Task :app:generateMobileDebugResValues FROM-CACHE
 > Task :app:mapMobileDebugSourceSetPaths
-> Task :app:generateMobileDebugResources FROM-CACHE
-> Task :app:mergeMobileDebugResources FROM-CACHE
-> Task :app:packageMobileDebugResources FROM-CACHE
-> Task :app:parseMobileDebugLocalResources FROM-CACHE
-> Task :app:createMobileDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksMobileDebug FROM-CACHE
-> Task :app:processMobileDebugMainManifest FROM-CACHE
-> Task :app:processMobileDebugManifest FROM-CACHE
-> Task :app:processMobileDebugManifestForPackage FROM-CACHE
-> Task :app:processMobileDebugResources FROM-CACHE
+> Task :app:generateMobileDebugResources
 > Task :app:packageTvDebug
 > Task :app:createTvDebugApkListingFileRedirect
 > Task :app:assembleTvDebug
+> Task :app:packageMobileDebugResources
+> Task :app:parseMobileDebugLocalResources
+> Task :app:createMobileDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksMobileDebug FROM-CACHE
+> Task :app:mergeMobileDebugResources
+> Task :app:processMobileDebugMainManifest
+> Task :app:processMobileDebugManifest
 > Task :app:javaPreCompileMobileDebug FROM-CACHE
+> Task :app:processMobileDebugManifestForPackage
 > Task :app:mergeMobileDebugShaders
 > Task :app:compileMobileDebugShaders NO-SOURCE
 > Task :app:generateMobileDebugAssets UP-TO-DATE
@@ -76,6 +75,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:checkMobileDebugDuplicateClasses
 > Task :app:desugarMobileDebugFileDependencies FROM-CACHE
 > Task :app:mergeExtDexMobileDebug FROM-CACHE
+> Task :app:processMobileDebugResources
 > Task :app:mergeLibDexMobileDebug FROM-CACHE
 > Task :app:mergeMobileDebugJniLibFolders
 > Task :app:mergeMobileDebugNativeLibs
@@ -89,7 +89,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:compileMobileDebugKotlin
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:98:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:95:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/mobile/java/dev/nova/tv/mobile/MobileSources.kt:100:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileMobileDebugJavaWithJavac
@@ -102,5 +102,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileDebugApkListingFileRedirect
 > Task :app:assembleMobileDebug
 
-BUILD SUCCESSFUL in 1m 9s
-78 actionable tasks: 34 executed, 24 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 1m 14s
+78 actionable tasks: 44 executed, 14 from cache, 20 up-to-date

@@ -12,24 +12,23 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:extractTvReleaseNativeSymbolTables FROM-CACHE
 > Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:generateTvReleaseBuildConfig FROM-CACHE
 > Task :app:checkTvReleaseDuplicateClasses
+> Task :app:generateTvReleaseBuildConfig
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
 > Task :app:compileTvReleaseNavigationResources FROM-CACHE
 > Task :app:generateTvReleaseResValues FROM-CACHE
 > Task :app:mapTvReleaseSourceSetPaths
 > Task :app:generateTvReleaseResources FROM-CACHE
-> Task :app:mergeTvReleaseResources FROM-CACHE
-> Task :app:packageTvReleaseResources FROM-CACHE
+> Task :app:packageTvReleaseResources
 > Task :app:parseTvReleaseLocalResources FROM-CACHE
 > Task :app:createTvReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksTvRelease FROM-CACHE
-> Task :app:processTvReleaseMainManifest FROM-CACHE
-> Task :app:processTvReleaseManifest FROM-CACHE
-> Task :app:processTvReleaseManifestForPackage FROM-CACHE
-> Task :app:processTvReleaseResources FROM-CACHE
+> Task :app:processTvReleaseMainManifest
+> Task :app:processTvReleaseManifest
+> Task :app:processTvReleaseManifestForPackage
 > Task :app:javaPreCompileTvRelease FROM-CACHE
+> Task :app:mergeTvReleaseResources
 > Task :app:mergeTvReleaseArtProfile
 > Task :app:extractProguardFiles
 > Task :app:mergeTvReleaseStartupProfile
@@ -38,6 +37,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:generateTvReleaseAssets UP-TO-DATE
 > Task :app:mergeTvReleaseAssets
 > Task :app:compressTvReleaseAssets FROM-CACHE
+> Task :app:processTvReleaseResources
 
 > Task :app:ensureNovaKeystore
 nova: generated development keystore at /home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/keystore/nova-release.jks
@@ -58,39 +58,41 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:extractMobileReleaseNativeSymbolTables FROM-CACHE
 > Task :app:mergeMobileReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkMobileReleaseDuplicateClasses
-> Task :app:generateMobileReleaseBuildConfig FROM-CACHE
+> Task :app:generateMobileReleaseBuildConfig
 > Task :app:checkMobileReleaseAarMetadata
 > Task :app:processMobileReleaseNavigationResources FROM-CACHE
 > Task :app:compileMobileReleaseNavigationResources FROM-CACHE
 > Task :app:generateMobileReleaseResValues FROM-CACHE
 > Task :app:mapMobileReleaseSourceSetPaths
 > Task :app:generateMobileReleaseResources FROM-CACHE
-> Task :app:mergeMobileReleaseResources FROM-CACHE
-> Task :app:packageMobileReleaseResources FROM-CACHE
+> Task :app:mergeMobileReleaseResources
+> Task :app:packageMobileReleaseResources
 > Task :app:parseMobileReleaseLocalResources FROM-CACHE
 > Task :app:createMobileReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksMobileRelease FROM-CACHE
-> Task :app:processMobileReleaseMainManifest FROM-CACHE
-> Task :app:processMobileReleaseManifest FROM-CACHE
-> Task :app:processMobileReleaseManifestForPackage FROM-CACHE
-> Task :app:processMobileReleaseResources FROM-CACHE
+> Task :app:processMobileReleaseMainManifest
+> Task :app:processMobileReleaseManifest
+> Task :app:processMobileReleaseManifestForPackage
+> Task :app:processMobileReleaseResources
 > Task :app:compileTvReleaseKotlin
 > Task :app:compileMobileReleaseKotlin
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:98:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/mobile/java/dev/nova/tv/mobile/MobileSources.kt:100:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvReleaseKotlin
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:98:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:95:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+
+> Task :app:compileMobileReleaseKotlin
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:95:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/mobile/java/dev/nova/tv/mobile/MobileSources.kt:100:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvReleaseJavaWithJavac
 > Task :app:mergeTvReleaseGeneratedProguardFiles
 > Task :app:processTvReleaseJavaRes
-> Task :app:expandTvReleaseArtProfileWildcards
 > Task :app:mergeTvReleaseJavaResource
+> Task :app:expandTvReleaseArtProfileWildcards
 > Task :app:generateTvReleaseLintVitalReportModel
 > Task :app:minifyTvReleaseWithR8
 > Task :app:lintVitalAnalyzeTvRelease
@@ -120,8 +122,8 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:writeMobileReleaseAppMetadata
 > Task :app:writeMobileReleaseSigningConfigVersions
 > Task :app:convertShrunkResourcesToBinaryTvRelease
-> Task :app:compileTvReleaseArtProfile
 > Task :app:optimizeTvReleaseResources
+> Task :app:compileTvReleaseArtProfile
 > Task :app:packageTvRelease
 > Task :app:createTvReleaseApkListingFileRedirect
 > Task :app:assembleTvRelease
@@ -133,5 +135,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 3m 57s
-101 actionable tasks: 69 executed, 32 from cache
+BUILD SUCCESSFUL in 4m 8s
+101 actionable tasks: 83 executed, 18 from cache
