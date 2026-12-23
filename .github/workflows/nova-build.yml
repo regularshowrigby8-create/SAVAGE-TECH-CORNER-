@@ -65,6 +65,18 @@ jobs:
           set -o pipefail
           ./gradlew :app:assembleTvRelease :app:assembleMobileRelease --no-daemon 2>&1 | tee "$GITHUB_WORKSPACE/nova-assemble-release.txt"
 
+      - name: Inspect APK contents
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          mkdir -p artifacts/nova-build
+          {
+            for a in nova-tv/android/app/build/outputs/apk/tv/release/*.apk nova-tv/android/app/build/outputs/apk/mobile/release/*.apk nova-tv/android/app/build/outputs/apk/tv/debug/*.apk nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk; do
+              echo "== $a =="
+              unzip -l "$a" 2>&1 | tail -25
+            done
+          } > artifacts/nova-build/apk-contents.txt 2>&1 || true
+
       # Sandbox log download is blocked, so the raw Gradle log is committed
       # back to the branch (same pattern as artifacts/live). Path-filtered
       # triggers above keep this from re-triggering the workflow.
