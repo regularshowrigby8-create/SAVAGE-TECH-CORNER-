@@ -5,6 +5,8 @@ import dev.nova.tv.finder.website.BuiltInWebsites
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.NativeServers
 import dev.nova.tv.finder.website.SavedWebsite
+import dev.nova.tv.finder.website.ServerEntry
+import dev.nova.tv.finder.website.SiteFindResult
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.finder.website.WebsiteRules
 import kotlinx.coroutines.CancellationException
@@ -80,13 +82,51 @@ data class PluginRequest(
  * return an empty list on any failure (the engine isolates failures
  * again regardless, so one bad project can never sink the run).
  */
+/** What one plugin answer means (§51): an empty answer still has a reason. */
+enum class PluginOutcome {
+    STREAMS,
+    NO_MATCH,
+    MATCH_NO_MEDIA,
+    EMPTY,
+    TIMEOUT,
+    FAILED,
+    NOT_ELIGIBLE
+}
+
+/** A plugin's full answer: streams (when any) plus why not, when none. */
+data class PluginResult(
+    val streams: List<Stream> = emptyList(),
+    val outcome: PluginOutcome = if (streams.isEmpty()) {
+        PluginOutcome.EMPTY
+    } else {
+        PluginOutcome.STREAMS
+    },
+    val pageUrl: String? = null,
+    val score: Int = 0,
+    val detail: String = ""
+)
+
 interface NovaPlugin {
     val manifest: PluginManifest
     suspend fun getStreams(request: PluginRequest): List<Stream>
+
+    /**
+     * Full-result answer (§51). Default: wrap [getStreams] — empty means
+     * [PluginOutcome.EMPTY]. Site/native plugins override to report
+     * NO_MATCH / MATCH_NO_MEDIA / NOT_ELIGIBLE with page and score.
+     */
+    suspend fun resolve(request: PluginRequest): PluginResult {
+        val streams = getStreams(request)
+        return PluginResult(streams = streams)
+    }
 }
 
 /** One plugin's playable answer, handed out the moment it lands. */
-data class PluginHit(val plugin: PluginManifest, val streams: List<Stream>)
+data class PluginHit(
+    val plugin: PluginManifest,
+    val streams: List<Stream>,
+    val result: PluginResult = PluginResult(streams = streams)
+)
 
 /** What one engine run did, for Activity narration and tests. */
 data class PluginRunSummary(
@@ -113,7 +153,9 @@ class PluginEngine {
         request: PluginRequest,
         concurrency: Int,
         onHit: suspend (PluginHit) -> Unit,
-        dynamicExit: ((streamsSoFar: Int, elapsedMs: Long) -> Boolean)? = null
+        dynamicExit: ((streamsSoFar: Int, elapsedMs: Long) -> Boolean)? = null,
+        /** Every plugin's result, including empties (§51); onHit stays streams-only. */
+        onResult: (suspend (PluginHit) -> Unit)? = null
     ): PluginRunSummary {
         if (plugins.isEmpty()) return PluginRunSummary(0, 0, 0, 0, false)
         val startedAt = System.nanoTime()
@@ -128,16 +170,28 @@ class PluginEngine {
                 async {
                     gate.withPermit {
                         tried.incrementAndGet()
-                        val streams = try {
+                        var timedOut = false
+                        val rawResult = try {
                             withTimeoutOrNull(plugin.manifest.timeoutMs) {
-                                plugin.getStreams(request)
-                            }?.filter { it.url != null }.orEmpty()
+                                plugin.resolve(request)
+                            }.also { if (it == null) timedOut = true }
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            emptyList()
+                            null
                         }
-                        landed.send(PluginHit(plugin.manifest, streams))
+                        val result = rawResult?.let { r ->
+                            val kept = r.streams.filter { it.url != null }
+                            r.copy(
+                                streams = kept,
+                                outcome = if (kept.isEmpty() && r.outcome == PluginOutcome.STREAMS) {
+                                    PluginOutcome.EMPTY
+                                } else r.outcome
+                            )
+                        } ?: PluginResult(
+                            outcome = if (timedOut) PluginOutcome.TIMEOUT else PluginOutcome.FAILED
+                        )
+                        landed.send(PluginHit(plugin.manifest, result.streams, result))
                     }
                 }
             }
@@ -145,6 +199,20 @@ class PluginEngine {
             while (received < plugins.size) {
                 val hit = landed.receive()
                 received++
+                // §51: every result is reported, including misses — the
+                // engine learns from empties (bindings, diagnostics).
+                // Do not `continue` before this: that one line is why the
+                // engine previously learned nothing from misses.
+                val resultCb = onResult
+                if (resultCb != null) {
+                    try {
+                        resultCb(hit)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // A broken consumer must not strand the producers.
+                    }
+                }
                 if (hit.streams.isEmpty()) continue
                 hits.incrementAndGet()
                 streamsFound.addAndGet(hit.streams.size)
@@ -180,14 +248,14 @@ class PluginEngine {
 
     companion object {
         /** Built-in/user sites searched at a time (the tuned §43 gate). */
-        const val SITE_CONCURRENCY = 50
+        const val SITE_CONCURRENCY = 16
         /** Native TMDB-id servers asked at a time (all 22 fit at once). */
         const val NATIVE_CONCURRENCY = 22
         /** Free-text catalogue search fan-out. */
         const val SEARCH_CONCURRENCY = 12
 
         /** A site plugin's own deadline (WebsiteFinder budgets 50s inside). */
-        const val SITE_TIMEOUT_MS = 55_000L
+        const val SITE_TIMEOUT_MS = 40_000L
         /** Exact title-page extraction deadline. */
         const val DIRECT_TIMEOUT_MS = 35_000L
         /** Native provider deadline, as before the engine (§46: 15s). */
@@ -213,12 +281,12 @@ class SitePlugin(
         timeoutMs = PluginEngine.SITE_TIMEOUT_MS
     )
 
-    override suspend fun getStreams(request: PluginRequest): List<Stream> = try {
-        finder.findStreams(site, request.siteQuery).filter { it.url != null }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        emptyList()
+    override suspend fun getStreams(request: PluginRequest): List<Stream> =
+        resolve(request).streams
+
+    override suspend fun resolve(request: PluginRequest): PluginResult {
+        val r = finder.findSiteResult(site, request.siteQuery)
+        return PluginResult(streams = r.streams, outcome = r.outcome, pageUrl = r.pageUrl, score = r.score)
     }
 }
 
@@ -239,12 +307,12 @@ class DirectLinkPlugin(
         detail = pageUrl
     )
 
-    override suspend fun getStreams(request: PluginRequest): List<Stream> = try {
-        finder.findOnDirectLink(site, pageUrl, request.siteQuery).filter { it.url != null }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        emptyList()
+    override suspend fun getStreams(request: PluginRequest): List<Stream> =
+        resolve(request).streams
+
+    override suspend fun resolve(request: PluginRequest): PluginResult {
+        val r = finder.findDirectResult(site, pageUrl, request.siteQuery)
+        return PluginResult(streams = r.streams, outcome = r.outcome, pageUrl = r.pageUrl, score = r.score)
     }
 }
 
@@ -288,6 +356,15 @@ class NativeStreamPlugin(
         return pairs.mapNotNull { (streamUrl, referer) ->
             toStream(provider, streamUrl, referer).takeIf { it.url != null }
         }
+    }
+
+    override suspend fun resolve(request: PluginRequest): PluginResult {
+        if (request.tmdbId == null) return PluginResult(outcome = PluginOutcome.NOT_ELIGIBLE)
+        val streams = getStreams(request)
+        return PluginResult(
+            streams = streams,
+            outcome = if (streams.isEmpty()) PluginOutcome.EMPTY else PluginOutcome.STREAMS
+        )
     }
 }
 
@@ -381,3 +458,45 @@ object PluginRegistry {
         append('"')
     }
 }
+
+/**
+ * What a "server" can actually do for a catalogue title (§51). The three
+ * classes were historically conflated: embed-host registry domains were
+ * listed and counted as if they were title sources, but they cannot be
+ * queried by title at all — they only route/classify embed URLs other
+ * pages yield. Only [ID_ADDRESSED] and [SITE_SEARCH] are source providers;
+ * [EMBED_HOST_ONLY] never becomes a plugin and never inflates a count.
+ */
+enum class ServerCapability {
+    ID_ADDRESSED,
+    SITE_SEARCH,
+    EMBED_HOST_ONLY
+}
+
+data class ServerDescriptor(
+    val id: String,
+    val name: String,
+    val capability: ServerCapability,
+    val homeUrl: String = ""
+)
+
+fun NativeProvider.descriptor() = ServerDescriptor(
+    id = PluginRegistry.nativePluginId(id),
+    name = name,
+    capability = ServerCapability.ID_ADDRESSED,
+    homeUrl = homeUrl
+)
+
+fun SavedWebsite.descriptor() = ServerDescriptor(
+    id = PluginRegistry.sitePluginId(url),
+    name = name,
+    capability = ServerCapability.SITE_SEARCH,
+    homeUrl = url
+)
+
+fun ServerEntry.descriptor() = ServerDescriptor(
+    id = "embed:$domain",
+    name = domain,
+    capability = ServerCapability.EMBED_HOST_ONLY,
+    homeUrl = "https://$domain"
+)

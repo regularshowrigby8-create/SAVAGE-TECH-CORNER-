@@ -6,6 +6,7 @@ import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.model.SubtitleRef
 import dev.nova.tv.data.remote.AddonClient
 import dev.nova.tv.finder.FinderRules
+import dev.nova.tv.finder.mergeIdentityAware
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -64,8 +65,11 @@ class CatalogRepository(
 
     suspend fun add(baseUrl: String): Result<NovaAddon> = runCatching {
         val addon = client.loadAddon(baseUrl)
-        require(addon.supportsStreams() || addon.catalogDefs.isNotEmpty() || addon.supportsSubtitles()) {
-            "${addon.name} offers no catalogue, streams or subtitles."
+        // §51 capability split: addons are metadata/stream providers, not
+        // server sources. A catalogue/meta of the same work still serves
+        // as the title identity when merging.
+        require(addon.supportsStreams()) {
+            "${addon.name} offers no streams and cannot act as a source."
         }
         _addons.value = (_addons.value.filterNot { same(it.baseUrl, addon.baseUrl) } + addon)
         persist()
@@ -96,7 +100,7 @@ class CatalogRepository(
             }
         }.awaitAll()
         _lastErrors.value = errors
-        merge(results.flatten())
+        mergeIdentityAware(results.flatten())
     }
 
     /**
@@ -156,7 +160,7 @@ class CatalogRepository(
         val direct = withTimeoutOrNull(SEARCH_TIMEOUT_MS) {
             runCatching { searchDirect(query) }.getOrDefault(emptyList())
         }.orEmpty()
-        (addonResults + direct).distinctBy { it.id }
+        mergeIdentityAware(addonResults + direct)
     }
 
     /**

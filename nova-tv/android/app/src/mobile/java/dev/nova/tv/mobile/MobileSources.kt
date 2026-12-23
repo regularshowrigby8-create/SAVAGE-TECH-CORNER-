@@ -197,7 +197,8 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 }
             }
 
-            item { SectionHeader("Built-in sites", state.builtinWebsites.size, builtinOpen) { builtinOpen = !builtinOpen } }
+            item { SectionHeader("Searchable sites", state.builtinWebsites.size, builtinOpen) { builtinOpen = !builtinOpen } }
+            item { Text("Saved and built-in sites search by title + year + episode. Embed hosts only route/classify media URLs found on pages - they are not searched and not counted as servers.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (builtinOpen) {
                 item { Text("Streaming sites from the FMHY directory, searched automatically for every title. Dead sites drop off on their own after health sweeps. Remove any you don't want.", style = MType.meta) }
                 if (state.builtinWebsites.isEmpty()) {

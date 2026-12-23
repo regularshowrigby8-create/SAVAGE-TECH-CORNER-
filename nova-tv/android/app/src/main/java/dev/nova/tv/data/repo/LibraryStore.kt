@@ -2,6 +2,8 @@ package dev.nova.tv.data.repo
 
 import android.content.SharedPreferences
 import dev.nova.tv.data.model.MetaPreview
+import dev.nova.tv.finder.CatalogueIdentity
+import dev.nova.tv.finder.plugin.PluginRegistry
 import dev.nova.tv.finder.website.BuiltInWebsites
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.NativeServers
@@ -59,7 +61,37 @@ data class DirectSource(
     val label: String,
     val referer: String? = null,
     /** Epoch ms of last verified import; 0 on pre-existing entries (treated stale). */
-    val createdAt: Long = 0
+    val createdAt: Long = 0,
+    /** Consecutive playback/probe failures since verification (§51). */
+    val failures: Int = 0,
+    val lastFailureAt: Long = 0
+)
+
+/**
+ * A remembered verdict for one (title, server) pair (§51): the matched
+ * title page is the durable asset — direct media links expire, pages are
+ * re-checked on open. Status: bound, page_no_media, miss, timeout, failed.
+ */
+@Serializable
+data class ServerBinding(
+    val identityKey: String,
+    val serverKey: String,
+    val pageUrl: String? = null,
+    val score: Int = 0,
+    val status: String = "miss",
+    val checkedAt: Long = 0,
+    val expiresAt: Long = 0,
+    val failures: Int = 0
+)
+
+/** Per-host track record feeding wave ordering (§51). */
+@Serializable
+data class SiteYield(
+    val hostKey: String,
+    val attempts: Int = 0,
+    val matches: Int = 0,
+    val playable: Int = 0,
+    val lastSuccessAt: Long = 0
 )
 
 @Serializable
@@ -148,8 +180,132 @@ class LibraryStore(private val prefs: SharedPreferences) {
         return _userWebsites.value + picked
     }
 
+    // -- title-to-server bindings + site yield (§51) -------------------------
+    // The matched title page is the durable asset: direct media expires,
+    // the page binding lets the next open re-check one known page instead
+    // of re-searching 120 sites, and fresh misses keep fast opens fast.
+
+    fun bindingsFor(identity: CatalogueIdentity): List<ServerBinding> =
+        _serverBindings.value.filter { it.identityKey in identity.legacyKeys }
+
+    fun positiveBindings(identity: CatalogueIdentity): List<ServerBinding> {
+        val now = System.currentTimeMillis()
+        return bindingsFor(identity).filter {
+            it.status == "bound" ||
+                (it.status == "page_no_media" && (it.expiresAt <= 0L || it.expiresAt > now))
+        }
+    }
+
+    fun freshMissServerKeys(
+        identity: CatalogueIdentity,
+        nowMs: Long = System.currentTimeMillis()
+    ): Set<String> = bindingsFor(identity)
+        .filter {
+            it.status in setOf("miss", "timeout", "failed") &&
+                it.expiresAt > nowMs
+        }
+        .mapTo(HashSet()) { it.serverKey }
+
+    fun recordServerBindings(incoming: List<ServerBinding>) {
+        if (incoming.isEmpty()) return
+        val byKey = _serverBindings.value.associateBy {
+            it.identityKey + "|" + it.serverKey
+        }.toMutableMap()
+
+        incoming.forEach { binding ->
+            byKey[binding.identityKey + "|" + binding.serverKey] = binding
+        }
+
+        _serverBindings.value = byKey.values
+            .sortedBy { it.checkedAt }
+            .takeLast(MAX_SERVER_BINDINGS)
+        write(KEY_SERVER_BINDINGS, ServerBinding.serializer(), _serverBindings.value)
+    }
+
+    fun recordSiteOutcomes(outcomes: List<SiteYield>) {
+        if (outcomes.isEmpty()) return
+        val byHost = _siteYields.value.associateBy { it.hostKey }.toMutableMap()
+
+        outcomes.forEach { outcome ->
+            val old = byHost[outcome.hostKey] ?: SiteYield(outcome.hostKey)
+            byHost[outcome.hostKey] = old.copy(
+                attempts = old.attempts + outcome.attempts,
+                matches = old.matches + outcome.matches,
+                playable = old.playable + outcome.playable,
+                lastSuccessAt = maxOf(old.lastSuccessAt, outcome.lastSuccessAt)
+            )
+        }
+
+        _siteYields.value = byHost.values.toList()
+        write(KEY_SITE_YIELDS, SiteYield.serializer(), _siteYields.value)
+    }
+
+    fun siteYieldScore(hostKey: String): Double {
+        val yield = _siteYields.value.firstOrNull { it.hostKey == hostKey }
+            ?: return 0.0
+        return (yield.playable * 3.0 + yield.matches + 1.0) /
+            (yield.attempts + 4.0)
+    }
+
+    /**
+     * Ordered searchable-site waves (§51): user sites first, then proven
+     * sites (yield-ranked), catalogue order as tie-breaker. Bound hosts and
+     * fresh misses are excluded (a deep sweep with forceRetry ignores fresh
+     * misses but still skips bound hosts — their exact pages already ran).
+     * Disabled plugins never enter a wave. Fast = two waves of 24; deep =
+     * the whole ordered list in waves of 24.
+     */
+    fun serverSiteWaves(
+        identity: CatalogueIdentity,
+        deep: Boolean,
+        forceRetry: Boolean
+    ): List<List<SavedWebsite>> {
+        val freshMisses = if (forceRetry) {
+            emptySet()
+        } else {
+            freshMissServerKeys(identity)
+        }
+        val boundHosts = positiveBindings(identity)
+            .map { it.serverKey.removePrefix("site:") }
+            .toSet()
+
+        val builtins = builtinWebsites()
+            .withIndex()
+            .sortedWith(
+                compareByDescending<IndexedValue<SavedWebsite>> {
+                    siteYieldScore(BuiltInWebsites.hostKey(it.value.url))
+                }.thenBy { it.index }
+            )
+            .map { it.value }
+
+        val ordered = (_userWebsites.value + builtins)
+            .distinctBy { BuiltInWebsites.hostKey(it.url) }
+            .filter { site ->
+                val host = BuiltInWebsites.hostKey(site.url)
+                host !in boundHosts &&
+                    PluginRegistry.sitePluginId(site.url) !in freshMisses &&
+                    !isPluginDisabled(PluginRegistry.sitePluginId(site.url))
+            }
+
+        return if (deep) {
+            ordered.chunked(24)
+        } else {
+            listOf(ordered.take(24), ordered.drop(24).take(24))
+                .filter { it.isNotEmpty() }
+        }
+    }
+
     private val _directSources = MutableStateFlow(read(KEY_DIRECT, DirectSource.serializer()))
     val directSources: StateFlow<List<DirectSource>> = _directSources.asStateFlow()
+
+    private val _serverBindings = MutableStateFlow(
+        read(KEY_SERVER_BINDINGS, ServerBinding.serializer())
+    )
+    val serverBindings: StateFlow<List<ServerBinding>> = _serverBindings.asStateFlow()
+
+    private val _siteYields = MutableStateFlow(
+        read(KEY_SITE_YIELDS, SiteYield.serializer())
+    )
 
     // Native servers (hardcoded providers): removals tombstone by id and
     // the health sweep auto-removes ids that stay dead (see NativeServerHealth).
@@ -318,6 +474,57 @@ class LibraryStore(private val prefs: SharedPreferences) {
         return freshCount
     }
 
+    /** Alias-aware linked directs (§51): migrates legacy keys on read. */
+    fun linkedDirectSources(identity: CatalogueIdentity): List<DirectSource> {
+        migrateDirectSources(identity)
+        return _directSources.value
+            .filter { it.titleKey == identity.canonicalKey }
+            .distinctBy { it.url }
+    }
+
+    fun addDirectSources(
+        identity: CatalogueIdentity,
+        incoming: List<DirectSource>
+    ): Int = addDirectSources(
+        identity.canonicalKey,
+        incoming.map { it.copy(titleKey = identity.canonicalKey) }
+    )
+
+    private fun migrateDirectSources(identity: CatalogueIdentity) {
+        if (_directSources.value.none {
+                it.titleKey in identity.legacyKeys &&
+                    it.titleKey != identity.canonicalKey
+            }
+        ) return
+
+        _directSources.value = _directSources.value
+            .map { source ->
+                if (source.titleKey in identity.legacyKeys) {
+                    source.copy(titleKey = identity.canonicalKey)
+                } else {
+                    source
+                }
+            }
+            .distinctBy { it.titleKey + "|" + it.url }
+            .takeLast(MAX_DIRECT)
+
+        write(KEY_DIRECT, DirectSource.serializer(), _directSources.value)
+    }
+
+    /** Record a playback failure against a linked direct (best-effort). */
+    fun markDirectFailed(key: String, url: String): Boolean {
+        val now = System.currentTimeMillis()
+        var hit = false
+        _directSources.value = _directSources.value.map { d ->
+            if (d.titleKey == key && d.url == url) {
+                hit = true
+                d.copy(failures = d.failures + 1, lastFailureAt = now)
+            } else d
+        }
+        if (hit) write(KEY_DIRECT, DirectSource.serializer(), _directSources.value)
+        return hit
+    }
+
     fun removeDirectSource(key: String, url: String) {
         _directSources.value = _directSources.value.filterNot { it.titleKey == key && it.url == url }
         write(KEY_DIRECT, DirectSource.serializer(), _directSources.value)
@@ -434,10 +641,10 @@ class LibraryStore(private val prefs: SharedPreferences) {
         prefs.edit().remove(KEY_PROGRESS).remove(KEY_LIST).remove(KEY_LAST).remove(KEY_SITES).remove(KEY_DIRECT)
             .remove(KEY_NATIVE_REMOVED).remove(KEY_NATIVE_DEAD).remove(KEY_NATIVE_HEALTH).remove(KEY_NATIVE_SWEEP)
             .remove(KEY_SERVER_REMOVED).remove(KEY_SERVER_DEAD).remove(KEY_SERVER_HEALTH).remove(KEY_SERVER_SWEEP)
-            .remove(KEY_BUILTIN_REMOVED).remove(KEY_SITES_DEAD).remove(KEY_SITES_HEALTH).remove(KEY_SITES_SWEEP).remove(KEY_PLUGINS_DISABLED).apply()
+            .remove(KEY_BUILTIN_REMOVED).remove(KEY_SITES_DEAD).remove(KEY_SITES_HEALTH).remove(KEY_SITES_SWEEP).remove(KEY_PLUGINS_DISABLED).remove(KEY_SERVER_BINDINGS).remove(KEY_SITE_YIELDS).apply()
         _progress.value = emptyList(); _myList.value = emptyList(); _userWebsites.value = emptyList(); _removedBuiltins.value = emptySet(); _deadSites.value = emptySet(); siteHealth.clear(); syncWebsites(); _directSources.value = emptyList(); lastSources.clear()
         _removedNative.value = emptySet(); _deadNative.value = emptySet(); nativeHealth.clear()
-        _removedServers.value = emptySet(); _deadServers.value = emptySet(); serverHealth.clear(); _disabledPlugins.value = emptySet()
+        _removedServers.value = emptySet(); _deadServers.value = emptySet(); serverHealth.clear(); _disabledPlugins.value = emptySet(); _serverBindings.value = emptyList(); _siteYields.value = emptyList()
     }
 
     private fun <T> read(key: String, serializer: kotlinx.serialization.KSerializer<T>): List<T> =
@@ -457,6 +664,8 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val KEY_SITES_HEALTH = "library_sites_health"
         private const val KEY_SITES_SWEEP = "library_sites_sweep"
         private const val KEY_DIRECT = "library_direct_sources"
+        private const val KEY_SERVER_BINDINGS = "library_server_bindings"
+        private const val KEY_SITE_YIELDS = "library_site_yields"
         private const val KEY_NATIVE_REMOVED = "library_native_removed"
         private const val KEY_NATIVE_DEAD = "library_native_dead"
         private const val KEY_NATIVE_HEALTH = "library_native_health"
@@ -471,6 +680,7 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val MAX_BUILTIN_SEARCH = 120
         private const val BUILTIN_HEAD = 32
         private const val MAX_DIRECT = 200
+        private const val MAX_SERVER_BINDINGS = 1_500
         private const val MIN_POSITION_MS = 30_000L
     }
 }

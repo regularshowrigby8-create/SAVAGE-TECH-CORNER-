@@ -137,4 +137,76 @@ class PluginEngineTest {
         assertTrue(json.contains("\"kind\":\"SITE_SEARCH\""))
         assertTrue(json.contains("BingeBox \\\"HD\\\""))
     }
+
+    // §51: every result is reported with an outcome — empties included.
+
+    @Test
+    fun `onResult receives empty outcome for zero-stream plugins`() = runBlocking {
+        val results = mutableListOf<PluginHit>()
+        val hits = mutableListOf<PluginHit>()
+        PluginEngine().run(
+            plugins = listOf(FakePlugin("empty", streamCount = 0)),
+            request = request,
+            concurrency = 10,
+            onHit = { hits += it },
+            onResult = { results += it }
+        )
+        assertEquals(0, hits.size)
+        assertEquals(1, results.size)
+        assertEquals(PluginOutcome.EMPTY, results.single().result.outcome)
+    }
+
+    @Test
+    fun `onResult receives timeout outcome`() = runBlocking {
+        val results = mutableListOf<PluginHit>()
+        PluginEngine().run(
+            plugins = listOf(FakePlugin("slowpoke", delayMs = 400, timeoutMs = 60)),
+            request = request,
+            concurrency = 10,
+            onHit = { },
+            onResult = { results += it }
+        )
+        assertEquals(PluginOutcome.TIMEOUT, results.single().result.outcome)
+    }
+
+    @Test
+    fun `onResult receives failed outcome`() = runBlocking {
+        val results = mutableListOf<PluginHit>()
+        PluginEngine().run(
+            plugins = listOf(FakePlugin("broken", fail = true)),
+            request = request,
+            concurrency = 10,
+            onHit = { },
+            onResult = { results += it }
+        )
+        assertEquals(PluginOutcome.FAILED, results.single().result.outcome)
+    }
+
+    @Test
+    fun `native plugin without tmdb id is not eligible`() = runBlocking {
+        val provider = NativeServers.ALL.first()
+        val plugin = NativeStreamPlugin(
+            provider = provider,
+            extract = { emptyList() },
+            toStream = { p, url, _ -> Stream(url = url, name = p.name) }
+        )
+        val noTmdb = request.copy(tmdbId = null)
+        assertEquals(PluginOutcome.NOT_ELIGIBLE, plugin.resolve(noTmdb).outcome)
+    }
+
+    @Test
+    fun `server capabilities split the three classes`() {
+        val native = NativeServers.ALL.first().descriptor()
+        assertEquals(ServerCapability.ID_ADDRESSED, native.capability)
+        assertEquals("native:" + NativeServers.ALL.first().id, native.id)
+
+        val site = SavedWebsite("https://Example.com/x", "Example").descriptor()
+        assertEquals(ServerCapability.SITE_SEARCH, site.capability)
+        assertEquals("site:example.com", site.id)
+
+        val embed = dev.nova.tv.finder.website.ServerEntry(
+            domain = "streamwish.com", family = "streamwish"
+        ).descriptor()
+        assertEquals(ServerCapability.EMBED_HOST_ONLY, embed.capability)
+    }
 }

@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import dev.nova.tv.BuildConfig
 import dev.nova.tv.finder.FinderKind
@@ -174,7 +175,8 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 }
             }
 
-            item { SectionHeader("Built-in sites", state.builtinWebsites.size, builtinOpen) { builtinOpen = !builtinOpen } }
+            item { SectionHeader("Searchable sites", state.builtinWebsites.size, builtinOpen) { builtinOpen = !builtinOpen } }
+            item { Text("Saved and built-in sites search by title + year + episode. Embed hosts only route/classify media URLs found on pages - they are not searched and not counted as servers.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (builtinOpen) {
                 item { Text("Streaming sites from the FMHY directory, searched automatically for every title. Dead sites drop off on their own after health sweeps. Remove any you don't want.", style = NovaType.meta) }
                 if (state.builtinWebsites.isEmpty()) {

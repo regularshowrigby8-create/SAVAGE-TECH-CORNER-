@@ -15,6 +15,9 @@ import dev.nova.tv.data.repo.WatchProgress
 import dev.nova.tv.download.DownloadJob
 import dev.nova.tv.data.remote.DnsProvider
 import dev.nova.tv.data.remote.NovaDns
+import dev.nova.tv.finder.CatalogueIdentity
+import dev.nova.tv.finder.ServerDepth
+import dev.nova.tv.finder.mergedWith
 import dev.nova.tv.finder.DualAudio
 import dev.nova.tv.finder.AssistantBrain
 import dev.nova.tv.finder.AssistantContext
@@ -114,10 +117,13 @@ data class DetailState(
     val titleFinding: Boolean = false,
     /** Latest live line of the Title-finder run, shown on the Details button. */
     val findStatus: String = "",
+    /** Identity fingerprint last resolved against (§51 diagnostics). */
+    val resolvedIdentityFingerprint: String = "",
     /** Opened from the Dual Audio row: the source sheet starts at that lane. */
     val fromDualAudio: Boolean = false
 ) {
-    val title: MetaPreview get() = full ?: meta
+    /** Preview + full merged field-by-field (§51) — never replaced. */
+    val title: MetaPreview get() = meta.mergedWith(full ?: meta)
     val isSeries: Boolean get() = meta.isSeries
     val streamId: String get() = FinderRules.catalogueId(meta.id, isSeries, season, episode)
     val currentVideo: Video? get() = title.videos.firstOrNull { it.season == season && it.episode == episode }
@@ -647,6 +653,7 @@ class NovaViewModel : ViewModel() {
         var movedToRealEpisode = false
         viewModelScope.launch {
             val full = repository.loadMeta(title.type, title.id) ?: return@launch
+            val merged = title.mergedWith(full)
             _state.update { s ->
                 val d = s.detail ?: return@update s
                 if (d.meta.id != title.id) return@update s
@@ -655,10 +662,18 @@ class NovaViewModel : ViewModel() {
                 val keep = full.videos.any { it.season == d.season && it.episode == d.episode }
                 val season = if (keep) d.season else firstSeason
                 val episode = if (keep) d.episode else (full.episodes(firstSeason).firstOrNull()?.episode ?: 1)
-                // Only this case needs a second resolve; re-running it for the
-                // common path fetched every finder's sources twice per title.
-                movedToRealEpisode = season != d.season || episode != d.episode
-                s.copy(detail = d.copy(full = full, season = season, episode = episode))
+                // §51: re-resolve when the move changed episode OR when
+                // fuller metadata improved the identity (TMDB id/year
+                // appeared) — without it, a no-TMDB preview permanently
+                // skipped the ID-addressed servers for the whole visit.
+                val provisional = d.copy(full = full, season = season, episode = episode)
+                val fpBefore = CatalogueIdentity.from(d.title, d.season, d.episode).fingerprint
+                val fpAfter = CatalogueIdentity.from(
+                    provisional.title, season, episode
+                ).fingerprint
+                movedToRealEpisode = season != d.season || episode != d.episode ||
+                    fpBefore != fpAfter
+                s.copy(detail = provisional.copy(resolvedIdentityFingerprint = fpAfter))
             }
             if (movedToRealEpisode) resolve()
         }
@@ -706,7 +721,7 @@ class NovaViewModel : ViewModel() {
     }
 
     /** Start (or restart) the source engine for whatever the detail shows. */
-    private fun resolve(forceTitle: Boolean = false, refreshNative: Boolean = false) {
+    private fun resolve(forceTitle: Boolean = false, refreshNative: Boolean = false, serverDepth: ServerDepth = ServerDepth.FAST) {
         val d = _state.value.detail ?: return
         resolveJob?.cancel()
         val st = _state.value
@@ -714,11 +729,23 @@ class NovaViewModel : ViewModel() {
         val request = TitleRequest(
             d.title, d.season, d.episode, if (forceTitle) st.finders + FinderKind.TITLE else st.finders,
             preferDualAudio = dual, preferredQuality = st.preferredQuality,
-            autoImportNative = true, refreshNative = refreshNative
+            autoImportNative = true, refreshNative = refreshNative,
+            serverDepth = serverDepth,
+            forceServerRetry = refreshNative || serverDepth == ServerDepth.DEEP
         )
         val id = d.streamId
         AssistantMemory.record("RESOLVE", "Source sweep started for ${d.title.name}.")
-        _state.update { s -> s.copy(detail = s.detail?.copy(sources = SourceSnapshot(), resolving = true)) }
+        _state.update { s ->
+            s.copy(
+                detail = s.detail?.copy(
+                    sources = SourceSnapshot(),
+                    resolving = true,
+                    resolvedIdentityFingerprint = CatalogueIdentity.from(
+                        d.title, d.season, d.episode
+                    ).fingerprint
+                )
+            )
+        }
         resolveJob = viewModelScope.launch {
             engine.resolve(request).collect { snap ->
                 _state.update { s ->
@@ -734,7 +761,7 @@ class NovaViewModel : ViewModel() {
     /** Re-check every callable server for this title right now. */
     fun sweepServers() {
         AssistantMemory.record("RESOLVE", "Manual server sweep requested.")
-        resolve(refreshNative = true)
+        resolve(refreshNative = true, serverDepth = ServerDepth.DEEP)
     }
 
     fun toggleSourcesSheet() {
@@ -958,7 +985,7 @@ class NovaViewModel : ViewModel() {
             val imported = runCatching { engine.importNativeProviders(request) }.getOrDefault(0)
             _state.update { it.copy(detail = it.detail?.copy(findStatus = "Native servers checked — now assembling every source…")) }
             val before = _state.value.detail?.sources?.streams?.size ?: 0
-            resolve(forceTitle = true)
+            resolve(forceTitle = true, serverDepth = ServerDepth.DEEP, refreshNative = true)
             resolveJob?.join()
             val after = _state.value.detail?.sources?.streams?.size ?: 0
             val summary = FinderNarrator.titleFinderSummary(d0.title.name, imported, after)

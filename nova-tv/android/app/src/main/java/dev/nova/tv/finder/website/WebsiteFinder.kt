@@ -1,10 +1,12 @@
 package dev.nova.tv.finder.website
 
 import dev.nova.tv.data.model.Stream
+import dev.nova.tv.finder.plugin.PluginOutcome
 import dev.nova.tv.data.model.StreamHints
 import dev.nova.tv.data.model.ProxyHeaders
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.finder.FinderRules
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -20,6 +22,14 @@ data class SavedWebsite(val url: String, val name: String, val templates: List<S
 
 /** One resolved direct-media URL and the page Referer its CDN expects. */
 data class ResolvedMedia(val url: String, val referer: String)
+
+/** Full-result site search (§51): streams plus the outcome a miss carries. */
+data class SiteFindResult(
+    val streams: List<Stream> = emptyList(),
+    val outcome: PluginOutcome = PluginOutcome.EMPTY,
+    val pageUrl: String? = null,
+    val score: Int = 0
+)
 
 /**
  * The network half of the ZeroPlay website features (extract.js
@@ -115,11 +125,24 @@ class WebsiteFinder(
      * empty; never throws for an unhelpful site.
      */
     suspend fun findStreams(site: SavedWebsite, query: WebsiteRules.Query): List<Stream> =
-        withTimeoutOrNull(SITE_BUDGET_MS) {
-            runCatching { findOnSite(site, query) }.getOrDefault(emptyList())
-        }.orEmpty()
+        findSiteResult(site, query).streams
 
-    private suspend fun findOnSite(site: SavedWebsite, query: WebsiteRules.Query): List<Stream> {
+    /**
+     * Full-result site search (§51): NO_MATCH carries the best score seen,
+     * MATCH_NO_MEDIA carries the matched page URL, budget expiry is
+     * TIMEOUT, unexpected failure FAILED — so the engine can record
+     * bindings and diagnostics instead of learning nothing from empties.
+     * Cancellation is rethrown (never swallowed into FAILED).
+     */
+    suspend fun findSiteResult(site: SavedWebsite, query: WebsiteRules.Query): SiteFindResult =
+        withTimeoutOrNull(SITE_BUDGET_MS) {
+            runCatching { findOnSite(site, query) }.getOrElse { e ->
+                if (e is CancellationException) throw e
+                SiteFindResult(outcome = PluginOutcome.FAILED)
+            }
+        } ?: SiteFindResult(outcome = PluginOutcome.TIMEOUT)
+
+    private suspend fun findOnSite(site: SavedWebsite, query: WebsiteRules.Query): SiteFindResult {
         var best: Pair<Int, String>? = null
         fun consider(candidates: List<WebsiteRules.Candidate>) {
             for (c in candidates) {
@@ -208,14 +231,24 @@ class WebsiteFinder(
         val match = best?.takeIf { it.first >= 80 }?.second
         if (match == null) {
             runCatching { android.util.Log.w("NovaFinder", "no title match on ${site.url} (best=${best?.first ?: 0})") }
-            return emptyList()
+            return SiteFindResult(outcome = PluginOutcome.NO_MATCH, score = best?.first ?: 0)
         }
         val (watchUrl, media) = extractForMatch(site, match, query)
         if (media.isEmpty()) {
             runCatching { android.util.Log.w("NovaFinder", "no direct media from ${site.url} - offering intact page") }
-            return listOf(toWebPageStream(site, watchUrl, query))
+            return SiteFindResult(
+                streams = listOf(toWebPageStream(site, watchUrl, query)),
+                outcome = PluginOutcome.MATCH_NO_MEDIA,
+                pageUrl = watchUrl,
+                score = best?.first ?: 0
+            )
         }
-        return media.map { m -> toStream(site, m.url, m.referer, query) }
+        return SiteFindResult(
+            streams = media.map { m -> toStream(site, m.url, m.referer, query) },
+            outcome = PluginOutcome.STREAMS,
+            pageUrl = watchUrl,
+            score = best?.first ?: 0
+        )
     }
 
     /**
@@ -267,12 +300,28 @@ class WebsiteFinder(
 
     /** Browser shortcut: a web search already surfaced this exact title
      *  page on a known site - extract from it without a site search. */
-    suspend fun findOnDirectLink(site: SavedWebsite, url: String, query: WebsiteRules.Query): List<Stream> {
+    suspend fun findOnDirectLink(site: SavedWebsite, url: String, query: WebsiteRules.Query): List<Stream> =
+        findDirectResult(site, url, query).streams
+
+    /** Full-result direct-link extraction (§51) — see [findSiteResult]. */
+    suspend fun findDirectResult(site: SavedWebsite, url: String, query: WebsiteRules.Query): SiteFindResult {
         val (watchUrl, media) = extractForMatch(site, url, query)
         val streams = media.map { m -> toStream(site, m.url, m.referer, query) }.filter { it.url != null }
+        val slug = WebsiteRules.candidateSlugTitle(url)
+        val score = WebsiteRules.titleScore(WebsiteRules.Candidate(slug, slug, url), query)
         // Nothing extractable: still hand back the intact title page as a
-        // WebView source so a matched site always yields something.
-        return streams.ifEmpty { listOf(toWebPageStream(site, watchUrl, query)) }
+        // WebView source so a matched site always yields something — but
+        // the outcome says extraction produced no direct media (§51).
+        return if (streams.isEmpty()) {
+            SiteFindResult(
+                streams = listOf(toWebPageStream(site, watchUrl, query)),
+                outcome = PluginOutcome.MATCH_NO_MEDIA,
+                pageUrl = watchUrl,
+                score = score
+            )
+        } else {
+            SiteFindResult(streams = streams, outcome = PluginOutcome.STREAMS, pageUrl = watchUrl, score = score)
+        }
     }
 
     /** The site's own watch page, played intact in the in-app WebView when
@@ -593,7 +642,7 @@ class WebsiteFinder(
         private const val DOC_TIMEOUT_MS = 6_000L
         // Per-site total budget (search waves + episode hunt + extraction +
         // sniff). 25s starved the later stages on slow-but-working sites.
-        private const val SITE_BUDGET_MS = 50_000L
+        private const val SITE_BUDGET_MS = 35_000L
         private const val MAX_FRAME_DEPTH = 2
         private const val MAX_PAGES = 8
         private const val MAX_DIRECT = 6
