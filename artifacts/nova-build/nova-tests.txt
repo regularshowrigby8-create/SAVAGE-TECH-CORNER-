@@ -14,55 +14,37 @@ Daemon will be stopped at the end of the build
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preTvDebugBuild UP-TO-DATE
 > Task :app:generateTvDebugBuildConfig
-> Task :app:checkTvDebugAarMetadata FAILED
+> Task :app:checkTvDebugAarMetadata
+> Task :app:processTvDebugNavigationResources
+> Task :app:compileTvDebugNavigationResources
+> Task :app:generateTvDebugResValues
+> Task :app:mapTvDebugSourceSetPaths
+> Task :app:generateTvDebugResources
+> Task :app:packageTvDebugResources
+> Task :app:parseTvDebugLocalResources
+> Task :app:createTvDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksTvDebug
+> Task :app:mergeTvDebugResources
+> Task :app:processTvDebugMainManifest
+> Task :app:processTvDebugManifest
+> Task :app:processTvDebugManifestForPackage
+> Task :app:javaPreCompileTvDebug
+> Task :app:preTvDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
+> Task :app:processTvDebugResources
+> Task :app:compileTvDebugKotlin
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:95:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
-FAILURE: Build failed with an exception.
+> Task :app:compileTvDebugJavaWithJavac
+> Task :app:bundleTvDebugClassesToRuntimeJar
+> Task :app:bundleTvDebugClassesToCompileJar
+> Task :app:processTvDebugJavaRes
+> Task :app:compileTvDebugUnitTestKotlin
+> Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processTvDebugUnitTestJavaRes
+> Task :app:testTvDebugUnitTest
 
-* What went wrong:
-Execution failed for task ':app:checkTvDebugAarMetadata'.
-> Could not resolve all files for configuration ':app:tvDebugRuntimeClasspath'.
-   > Could not resolve io.github.darkryh.moongetter:moongetter-core:2.0.0-beta02.
-     Required by:
-         project :app
-      > Could not resolve io.github.darkryh.moongetter:moongetter-core:2.0.0-beta02.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/moongetter-core/2.0.0-beta02/moongetter-core-2.0.0-beta02.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/moongetter-core/2.0.0-beta02/moongetter-core-2.0.0-beta02.pom'. Received status code 429 from server: Too Many Requests
-   > Could not resolve io.github.darkryh.moongetter:moongetter-server-bundle:2.0.0-beta02.
-     Required by:
-         project :app
-      > Could not resolve io.github.darkryh.moongetter:moongetter-server-bundle:2.0.0-beta02.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/moongetter-server-bundle/2.0.0-beta02/moongetter-server-bundle-2.0.0-beta02.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/moongetter-server-bundle/2.0.0-beta02/moongetter-server-bundle-2.0.0-beta02.pom'. Received status code 429 from server: Too Many Requests
-   > Could not resolve io.github.darkryh.moongetter:moongetter-client-ktor:2.0.0-beta02.
-     Required by:
-         project :app
-      > Could not resolve io.github.darkryh.moongetter:moongetter-client-ktor:2.0.0-beta02.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/moongetter-client-ktor/2.0.0-beta02/moongetter-client-ktor-2.0.0-beta02.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/moongetter-client-ktor/2.0.0-beta02/moongetter-client-ktor-2.0.0-beta02.pom'. Received status code 429 from server: Too Many Requests
-   > Could not resolve io.github.darkryh.moongetter:moongetter-client-cookie-managment:2.0.0-beta02.
-     Required by:
-         project :app
-      > Could not resolve io.github.darkryh.moongetter:moongetter-client-cookie-managment:2.0.0-beta02.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/moongetter-client-cookie-managment/2.0.0-beta02/moongetter-client-cookie-managment-2.0.0-beta02.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/moongetter-client-cookie-managment/2.0.0-beta02/moongetter-client-cookie-managment-2.0.0-beta02.pom'. Received status code 429 from server: Too Many Requests
-   > Could not resolve io.github.darkryh.moongetter:moongetter-client-trustmanager:2.0.0-beta02.
-     Required by:
-         project :app
-      > Could not resolve io.github.darkryh.moongetter:moongetter-client-trustmanager:2.0.0-beta02.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/moongetter-client-trustmanager/2.0.0-beta02/moongetter-client-trustmanager-2.0.0-beta02.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/io/github/darkryh/moongetter/moongetter-client-trustmanager/2.0.0-beta02/moongetter-client-trustmanager-2.0.0-beta02.pom'. Received status code 429 from server: Too Many Requests
-   > Could not resolve io.ktor:ktor-client-okhttp:3.6.0.
-     Required by:
-         project :app
-      > Could not resolve io.ktor:ktor-client-okhttp:3.6.0.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/io/ktor/ktor-client-okhttp/3.6.0/ktor-client-okhttp-3.6.0.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/io/ktor/ktor-client-okhttp/3.6.0/ktor-client-okhttp-3.6.0.pom'. Received status code 429 from server: Too Many Requests
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 34s
-2 actionable tasks: 2 executed
+BUILD SUCCESSFUL in 1m 13s
+26 actionable tasks: 25 executed, 1 from cache
