@@ -119,6 +119,12 @@ object WebsiteRules {
             val candidate = abs(decodeEntities(m.groupValues[1]), base)
             if (candidate.isNotEmpty() && (embedScore(candidate) >= 30 || MEDIA.containsMatchIn(candidate))) addEmbed(candidate, true)
         }
+        // Server dropdowns: <option value="...embed..."> entries are the
+        // site's own server list, presented before any iframe exists.
+        for (m in Regex("""<option\b[^>]*\bvalue\s*=\s*"([^"]+)"""", I).findAll(html)) {
+            val candidate = abs(decodeEntities(m.groupValues[1]), base)
+            if (candidate.isNotEmpty() && (embedScore(candidate) >= 40 || MEDIA.containsMatchIn(candidate))) addEmbed(candidate, true)
+        }
         val normalized = html.replace("\\/", "/").replace(Regex("""\\u0026""", I), "&").replace("&amp;", "&")
         for (m in Regex("""https?://[^\s"'<>]+""", I).findAll(normalized)) {
             val c = m.value
@@ -414,7 +420,9 @@ object WebsiteRules {
         for (fm in Regex("""<form\b[^>]*>[\s\S]{0,4000}?</form>""", I).findAll(html)) {
             val form = fm.value
             val open = form.substring(0, form.indexOf('>') + 1)
-            if (Regex("""method\s*=\s*["']?post""", I).containsMatchIn(open)) continue
+            // POST search forms included: many such endpoints also answer
+            // GET with the same parameters, and the search fetches run in
+            // parallel under a cap, so a dead end here costs little.
             val inputs = Regex("""<input\b[^>]*>""", I).findAll(form).map { it.value }.toList()
             val search = inputs.firstOrNull { tag ->
                 attr(tag, "name").lowercase() in names || attr(tag, "type").equals("search", true) ||
@@ -508,6 +516,66 @@ object WebsiteRules {
             if (score > bestScore) { bestScore = score; best = url }
         }
         return if (bestScore >= 40) best else ""
+    }
+
+    data class EpisodeLink(val season: Int?, val episode: Int?, val url: String)
+
+    /**
+     * Same-site anchors that declare an episode number, with the
+     * season/episode their own label or href carries. This is the site's
+     * catalogue structure: the episode list as the site presents it, in
+     * the site's own numbering - traversed, not guessed from URL shape.
+     * Bare-number labels (pagination lookalikes) only count when there
+     * are several of them, i.e. a real episode list.
+     */
+    fun parseEpisodeLinks(html: String, base: String): List<EpisodeLink> {
+        val out = mutableListOf<EpisodeLink>()
+        val bareOnly = mutableListOf<EpisodeLink>()
+        val seen = HashSet<String>()
+        val episodeish = Regex("""/(episodes?|eps?|watch|play)/|episode[-_]|ep[-_]\d+|[?&](ep|episode|episode_id|e)=\d+""", I)
+        for (m in Regex("""<a\s[^>]*href\s*=\s*"([^"]+)"[^>]*>([\s\S]{0,300}?)</a>""", I).findAll(html)) {
+            val url = abs(decodeEntities(m.groupValues[1]), base)
+            if (url.isEmpty() || guardUrl(url) == null || !sameSite(url, base)) continue
+            val clean = url.substringBefore('#')
+            if (!seen.add(clean)) continue
+            val open = m.value.substring(0, m.value.indexOf('>') + 1)
+            val label = decodeEntities(attr(open, "title").ifEmpty { stripTags(m.groupValues[2]) })
+            val info = explicitEpisodeInfo("$label $clean")
+            val bare = normalizeTitle(label).toIntOrNull()
+            val trailing = if (episodeish.containsMatchIn(clean)) {
+                Regex("""(\d+)(?:[/?#]|$)""").find(clean.substringBefore('?'))?.groupValues?.get(1)?.toIntOrNull()
+            } else null
+            val episode = info.episode ?: trailing
+            val season = info.season ?: explicitSeason("$label $clean")
+            when {
+                episode != null -> out += EpisodeLink(season, episode, clean)
+                bare != null -> bareOnly += EpisodeLink(season, bare, clean)
+                else -> continue
+            }
+            if (out.size + bareOnly.size >= 200) break
+        }
+        if (bareOnly.size >= 3) out += bareOnly
+        return out
+    }
+
+    /** Season entries (tabs/links) of a series page: season number to URL,
+     *  in page order. Episode URLs are excluded - these are indexes. */
+    fun parseSeasonLinks(html: String, base: String): List<Pair<Int, String>> {
+        val out = mutableListOf<Pair<Int, String>>()
+        val seen = HashSet<String>()
+        for (m in Regex("""<a\s[^>]*href\s*=\s*"([^"]+)"[^>]*>([\s\S]{0,300}?)</a>""", I).findAll(html)) {
+            val url = abs(decodeEntities(m.groupValues[1]), base)
+            if (url.isEmpty() || guardUrl(url) == null || !sameSite(url, base)) continue
+            val clean = url.substringBefore('#')
+            if (!seen.add(clean)) continue
+            val open = m.value.substring(0, m.value.indexOf('>') + 1)
+            val label = decodeEntities(attr(open, "title").ifEmpty { stripTags(m.groupValues[2]) })
+            if (explicitEpisodeInfo("$label $clean").episode != null) continue
+            val season = explicitSeason("$label $clean") ?: continue
+            out += season to clean
+            if (out.size >= 24) break
+        }
+        return out
     }
 
     fun isEpisodeUrl(url: String) = EP_IN_URL.containsMatchIn(url)

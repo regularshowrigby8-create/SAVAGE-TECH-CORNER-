@@ -323,6 +323,23 @@ class LibraryStore(private val prefs: SharedPreferences) {
         write(KEY_DIRECT, DirectSource.serializer(), _directSources.value)
     }
 
+    // Plugin-engine toggles (finder/plugin, §48): plugin ids the viewer
+    // turned off ("site:<host>" / "native:<id>"). Site/server *removal*
+    // keeps its existing tombstones above; this is only the engine's
+    // enable/disable layer, respected by every SourceEngine leg.
+    private val _disabledPlugins = MutableStateFlow(
+        read(KEY_PLUGINS_DISABLED, IdRecord.serializer()).map { it.id }.toSet()
+    )
+    val disabledPlugins: StateFlow<Set<String>> = _disabledPlugins.asStateFlow()
+
+    fun isPluginDisabled(pluginId: String): Boolean = pluginId in _disabledPlugins.value
+
+    fun setPluginEnabled(pluginId: String, enabled: Boolean) {
+        _disabledPlugins.value =
+            if (enabled) _disabledPlugins.value - pluginId else _disabledPlugins.value + pluginId
+        write(KEY_PLUGINS_DISABLED, IdRecord.serializer(), _disabledPlugins.value.map { IdRecord(it) })
+    }
+
     // -- native servers (hardcoded providers) -----------------------------
 
     /** Providers currently offered: not user-removed, not auto-dead. */
@@ -417,10 +434,10 @@ class LibraryStore(private val prefs: SharedPreferences) {
         prefs.edit().remove(KEY_PROGRESS).remove(KEY_LIST).remove(KEY_LAST).remove(KEY_SITES).remove(KEY_DIRECT)
             .remove(KEY_NATIVE_REMOVED).remove(KEY_NATIVE_DEAD).remove(KEY_NATIVE_HEALTH).remove(KEY_NATIVE_SWEEP)
             .remove(KEY_SERVER_REMOVED).remove(KEY_SERVER_DEAD).remove(KEY_SERVER_HEALTH).remove(KEY_SERVER_SWEEP)
-            .remove(KEY_BUILTIN_REMOVED).remove(KEY_SITES_DEAD).remove(KEY_SITES_HEALTH).remove(KEY_SITES_SWEEP).apply()
+            .remove(KEY_BUILTIN_REMOVED).remove(KEY_SITES_DEAD).remove(KEY_SITES_HEALTH).remove(KEY_SITES_SWEEP).remove(KEY_PLUGINS_DISABLED).apply()
         _progress.value = emptyList(); _myList.value = emptyList(); _userWebsites.value = emptyList(); _removedBuiltins.value = emptySet(); _deadSites.value = emptySet(); siteHealth.clear(); syncWebsites(); _directSources.value = emptyList(); lastSources.clear()
         _removedNative.value = emptySet(); _deadNative.value = emptySet(); nativeHealth.clear()
-        _removedServers.value = emptySet(); _deadServers.value = emptySet(); serverHealth.clear()
+        _removedServers.value = emptySet(); _deadServers.value = emptySet(); serverHealth.clear(); _disabledPlugins.value = emptySet()
     }
 
     private fun <T> read(key: String, serializer: kotlinx.serialization.KSerializer<T>): List<T> =
@@ -448,6 +465,7 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val KEY_SERVER_DEAD = "library_server_dead"
         private const val KEY_SERVER_HEALTH = "library_server_health"
         private const val KEY_SERVER_SWEEP = "library_server_sweep"
+        private const val KEY_PLUGINS_DISABLED = "library_plugins_disabled"
 
         private const val MAX_PROGRESS = 60
         private const val MAX_BUILTIN_SEARCH = 120

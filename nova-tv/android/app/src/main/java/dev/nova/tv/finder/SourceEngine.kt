@@ -12,7 +12,13 @@ import dev.nova.tv.finder.website.HosterExtractors
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.ProviderExtractors
 import dev.nova.tv.finder.website.SavedWebsite
-import dev.nova.tv.finder.website.BuiltinSiteEngine
+import dev.nova.tv.finder.plugin.DirectLinkPlugin
+import dev.nova.tv.finder.plugin.NativeStreamPlugin
+import dev.nova.tv.finder.plugin.PluginEngine
+import dev.nova.tv.finder.plugin.PluginRegistry
+import dev.nova.tv.finder.plugin.PluginRequest
+import dev.nova.tv.finder.plugin.SitePlugin
+import dev.nova.tv.finder.website.BuiltInWebsites
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.finder.website.WebsiteRules
 import dev.nova.tv.finder.pool.ServerHarvester
@@ -121,8 +127,10 @@ class SourceEngine(
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
     private val background = CoroutineScope(SupervisorJob() + io)
 
-    /** Dedicated built-in-site search engine (10 sites at a time). */
-    private val builtinEngine = BuiltinSiteEngine(websites)
+    /** Plugin engine (§48): runs the whole installed plugin fleet —
+     *  site projects, direct links and native servers — in parallel,
+     *  emitting hits in completion order into the Details sources. */
+    private val pluginEngine = PluginEngine()
 
     /**
      * Optional live activity lines (see FinderNarrator), set by the UI layer
@@ -169,102 +177,99 @@ class SourceEngine(
         // "dead" provider that serves a real stream is revived below.
         val deadIds = library.deadNativeIds()
         val providers = library.nativeSweepTargets()
+            .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
             .sortedBy { it.id in deadIds }
         if (providers.isEmpty()) return 0
         val imported = java.util.concurrent.atomic.AtomicInteger(0)
         val successes = java.util.concurrent.atomic.AtomicInteger(0)
-        val tried = java.util.concurrent.atomic.AtomicInteger(0)
-        val gate = Semaphore(NATIVE_PARALLEL)
-        val landed = Channel<Pair<NativeProvider, List<Pair<String, String>>>>(Channel.UNLIMITED)
+        // Plugin engine (§48): each native server is a plugin whose
+        // getStreams synthesizes its embed URL for this exact TMDB id
+        // and extracts the media behind it (extractNativeUrl above).
+        // The engine fans them all out in parallel and hands hits back
+        // in completion order, so the first server to answer reaches
+        // the sheet immediately — slow providers trail behind instead
+        // of blocking fast ones.
+        val providersById = providers.associateBy { PluginRegistry.nativePluginId(it.id) }
+        val plugins = providers.map { provider ->
+            NativeStreamPlugin(
+                provider = provider,
+                extract = { url -> extractNativeUrl(url) },
+                toStream = { prov, streamUrl, referer ->
+                    directStream(DirectSource(key, streamUrl, prov.name, referer), request)
+                }
+            )
+        }
+        val pluginRequest = PluginRequest(
+            tmdbId = tmdb,
+            title = request.meta.name,
+            year = request.meta.year.orEmpty().take(4),
+            isSeries = request.meta.isSeries,
+            season = request.season.coerceAtLeast(1),
+            episode = request.episode.coerceAtLeast(1),
+            siteQuery = WebsiteRules.Query(titles = listOf(request.meta.name))
+        )
+        var tried = 0
         coroutineScope {
-            val jobs = providers.map { provider ->
-                async {
-                    gate.withPermit {
-                        tried.incrementAndGet()
-                        val url = if (request.meta.isSeries) {
-                            provider.tvUrl(
-                                tmdb,
-                                request.season.coerceAtLeast(1),
-                                request.episode.coerceAtLeast(1)
-                            )
-                        } else {
-                            provider.movieUrl(tmdb)
-                        }
-                        // Per-provider deadline on EVERY path: before, only
-                        // the website-chain fallback was timed, so one hung
-                        // extractor held its gate slot until the whole
-                        // import budget died - and with 22 providers behind
-                        // an 8-wide gate, most never even started.
-                        val found = withTimeoutOrNull(NATIVE_PROVIDER_TIMEOUT_MS) {
-                            try {
-                                extractNativeUrl(url)
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                emptyList()
-                            }
-                        }.orEmpty()
-                        landed.send(provider to found)
-                    }
-                }
-            }
-            // Consume in completion order: the first provider to answer
-            // reaches the sheet immediately; slow ones trail behind
-            // instead of blocking the fast ones (the old sequential
-            // loop + 4-success cap is why titles showed few servers).
-            // Verification runs per provider OUTSIDE this loop, so one
-            // provider's check never delays the next provider's arrival.
+            val scope = this
             val emitters = mutableListOf<Job>()
-            var received = 0
-            while (received < providers.size) {
-                val (provider, found) = landed.receive()
-                received++
-                if (found.isEmpty()) continue
-                val directs = found.map { (streamUrl, referer) ->
-                    DirectSource(key, streamUrl, provider.name, referer)
-                }
-                emitters += launch {
-                    try {
-                        // The provider minted this URL for this exact title:
-                        // that IS the title check, so the source joins the
-                        // sheet the moment extraction lands - no verdict
-                        // stands between extraction and the viewer. The
-                        // light media check now runs alongside: only its
-                        // clearly-not-media verdict retracts the source (and
-                        // keeps it out of the persisted cache). Slow-but-real
-                        // links are playback's to judge, not the checker's.
-                        // Emitting first makes servers appear at extraction
-                        // speed instead of check speed.
-                        successes.incrementAndGet()
-                        narrate(FinderNarrator.nativeHit(provider.name, directs.size))
-                        onImported?.invoke(directs)
-                        val verdicts = coroutineScope {
-                            directs.map { d ->
-                                async { d to probe.lightCheck(directStream(d, request)) }
-                            }.awaitAll()
+            val summary = pluginEngine.run(
+                plugins = plugins,
+                request = pluginRequest,
+                concurrency = PluginEngine.NATIVE_CONCURRENCY,
+                onHit = { hit ->
+                    val provider = providersById[hit.plugin.id]
+                    if (provider != null) {
+                        val directs = hit.streams.mapNotNull { s ->
+                            s.url?.let { url ->
+                                DirectSource(
+                                    key, url, provider.name,
+                                    s.requestHeaders["Referer"]?.takeIf { it.isNotBlank() }
+                                )
+                            }
                         }
-                        val dead = verdicts
-                            .filter { it.second == StreamProbe.LightVerdict.DEAD }
-                            .map { it.first }
-                        val live = directs - dead.toSet()
-                        if (dead.isNotEmpty()) {
-                            narrate(FinderNarrator.nativeDrop(provider.name))
-                            onRetracted?.invoke(dead)
+                        if (directs.isNotEmpty()) {
+                            // Emit first, verify alongside (the §46
+                            // contract): extraction landing IS the title
+                            // check for a TMDB-minted URL; only a
+                            // clearly-not-media light-check verdict
+                            // retracts, and verification runs outside
+                            // the engine loop so it cannot delay the
+                            // next provider's arrival.
+                            emitters += scope.launch {
+                                try {
+                                    successes.incrementAndGet()
+                                    narrate(FinderNarrator.nativeHit(provider.name, directs.size))
+                                    onImported?.invoke(directs)
+                                    val verdicts = coroutineScope {
+                                        directs.map { d ->
+                                            async { d to probe.lightCheck(directStream(d, request)) }
+                                        }.awaitAll()
+                                    }
+                                    val dead = verdicts
+                                        .filter { it.second == StreamProbe.LightVerdict.DEAD }
+                                        .map { it.first }
+                                    val live = directs - dead.toSet()
+                                    if (dead.isNotEmpty()) {
+                                        narrate(FinderNarrator.nativeDrop(provider.name))
+                                        onRetracted?.invoke(dead)
+                                    }
+                                    if (live.isNotEmpty()) {
+                                        imported.addAndGet(library.addDirectSources(key, live))
+                                        if (provider.id in deadIds) library.reviveNativeProvider(provider.id)
+                                    }
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                }
+                            }
                         }
-                        if (live.isNotEmpty()) {
-                            imported.addAndGet(library.addDirectSources(key, live))
-                            if (provider.id in deadIds) library.reviveNativeProvider(provider.id)
-                        }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
                     }
                 }
-            }
-            jobs.forEach { it.await() }
+            )
+            tried = summary.tried
             emitters.forEach { it.join() }
         }
-        if (tried.get() > 0) narrate(FinderNarrator.nativeSummary(imported.get(), successes.get(), tried.get()))
+        if (tried > 0) narrate(FinderNarrator.nativeSummary(imported.get(), successes.get(), tried))
         return imported.get()
     }
 
@@ -290,6 +295,10 @@ class SourceEngine(
         }.orEmpty()
     }
 
+    /** The installed plugin fleet (every active site + native server)
+     *  as a CloudStream-style repo manifest, for export/debug (§48). */
+    fun pluginManifestJson(): String = PluginRegistry.manifestJson(library.websites.value)
+
     /**
      * Catalogue-search leg: playable matches from the user's OWN saved
      * websites for a free-text query. The catalogue itself is addon-fed
@@ -300,17 +309,25 @@ class SourceEngine(
     suspend fun searchWebsites(text: String, capSites: Int = WEBSITE_SEARCH_CAP): List<Stream> {
         val q = text.trim()
         if (q.isBlank()) return emptyList()
-        val sites = library.searchableWebsites().take(capSites)
+        val sites = library.searchableWebsites()
+            .filter { !library.isPluginDisabled(PluginRegistry.sitePluginId(it.url)) }
+            .take(capSites)
         if (sites.isEmpty()) return emptyList()
         val query = WebsiteRules.Query(titles = listOf(q))
         narrate(FinderNarrator.searchStart(q, sites.size))
-        val hits = withTimeoutOrNull(WEBSITE_SEARCH_BUDGET_MS) {
-            coroutineScope {
-                sites.map { site ->
-                    async { runCatching { websites.findStreams(site, query) }.getOrDefault(emptyList()) }
-                }.awaitAll().flatten()
-            }
-        }.orEmpty().filter { it.isPlayable }
+        val collected = mutableListOf<Stream>()
+        withTimeoutOrNull(WEBSITE_SEARCH_BUDGET_MS) {
+            pluginEngine.run(
+                plugins = PluginRegistry.sitePlugins(websites, sites),
+                request = PluginRequest(
+                    tmdbId = null, title = q, year = "", isSeries = false,
+                    season = 1, episode = 1, siteQuery = query
+                ),
+                concurrency = PluginEngine.SEARCH_CONCURRENCY,
+                onHit = { hit -> collected.addAll(hit.streams) }
+            )
+        }
+        val hits = collected.filter { it.isPlayable }
         narrate(FinderNarrator.searchSummary(sites.size, hits.size))
         return hits
     }
@@ -418,6 +435,7 @@ class SourceEngine(
                 state.track("Websites") {
                     withTimeoutOrNull(WEBSITE_LEG_BUDGET_MS) {
                         val sites = library.searchableWebsites(library.directKey(request.meta, request.season, request.episode))
+                            .filter { !library.isPluginDisabled(PluginRegistry.sitePluginId(it.url)) }
                         narrate("Websites: searching ${sites.size} sites for ${request.meta.name}")
                         // Browser-style discovery: one web search says which
                         // sites actually index this title - those jump the
@@ -436,38 +454,49 @@ class SourceEngine(
                             hits.map { dev.nova.tv.finder.website.BuiltInWebsites.hostKey(it) }.toSet()
                         }.getOrDefault(emptySet())
                         val ordered = (sites.filter { dev.nova.tv.finder.website.BuiltInWebsites.hostKey(it.url) in hitHosts } + sites).distinctBy { it.url }
-                        coroutineScope {
-                            // Exact title pages the search engine surfaced:
-                            // extract directly, in parallel with the slice.
-                            for (hit in hits) {
-                                val host = dev.nova.tv.finder.website.BuiltInWebsites.hostKey(hit)
-                                val site = byHost[host] ?: continue
-                                val slug = dev.nova.tv.finder.website.WebsiteRules.candidateSlugTitle(hit)
-                                val cand = dev.nova.tv.finder.website.WebsiteRules.Candidate(slug, slug, hit)
-                                if (dev.nova.tv.finder.website.WebsiteRules.titleScore(cand, siteQuery) < 80) continue
-                                launch {
-                                    // One bad direct link must never cancel
-                                    // the slice search sharing this scope.
-                                    runCatching { websites.findOnDirectLink(site, hit, siteQuery) }
-                                        .fold(
-                                            onSuccess = { streams ->
-                                                if (streams.isNotEmpty()) {
-                                                    library.reviveBuiltinSite(site.url)
-                                                    state.add(streams)
-                                                    publish(state)
-                                                }
-                                            },
-                                            onFailure = { android.util.Log.w("NovaFinder", "direct-link extraction failed for $hit", it) }
-                                        )
+                        // Plugin engine (§48): every searched site is a
+                        // project (plugin), plus one ad-hoc direct-link
+                        // plugin per exact title page the web search
+                        // surfaced. All run in parallel through the
+                        // engine; each hit publishes into the Details
+                        // sources the moment its plugin answers, so the
+                        // first server lands in seconds while the long
+                        // tail keeps streaming in behind it.
+                        val directPlugins = hits.mapNotNull { hit ->
+                            val host = BuiltInWebsites.hostKey(hit)
+                            val site = byHost[host] ?: return@mapNotNull null
+                            val slug = WebsiteRules.candidateSlugTitle(hit)
+                            val cand = WebsiteRules.Candidate(slug, slug, hit)
+                            if (WebsiteRules.titleScore(cand, siteQuery) < 80) null else DirectLinkPlugin(websites, site, hit)
+                        }
+                        val sitePlugins = ordered.map { SitePlugin(websites, it) }
+                        narrate("Plugin engine: ${PluginRegistry.installedCount(library.websites.value)} plugins installed; running ${directPlugins.size + sitePlugins.size} in parallel for ${request.meta.name}")
+                        val pluginRequest = PluginRequest(
+                            tmdbId = request.meta.moviedbId ?: request.meta.id.removePrefix("tmdb:").toLongOrNull(),
+                            title = request.meta.name,
+                            year = request.meta.year.orEmpty().take(4),
+                            isSeries = request.meta.isSeries,
+                            season = request.season.coerceAtLeast(1),
+                            episode = request.episode.coerceAtLeast(1),
+                            siteQuery = siteQuery
+                        )
+                        try {
+                            pluginEngine.run(
+                                plugins = directPlugins + sitePlugins,
+                                request = pluginRequest,
+                                concurrency = PluginEngine.SITE_CONCURRENCY,
+                                onHit = { hit ->
+                                    if (hit.streams.isNotEmpty()) {
+                                        library.reviveBuiltinSite(hit.plugin.homeUrl)
+                                        state.add(hit.streams)
+                                        publish(state)
+                                    }
                                 }
-                            }
-                            runCatching {
-                                builtinEngine.search(ordered, siteQuery) { site, found ->
-                                    if (found.isNotEmpty()) library.reviveBuiltinSite(site.url)
-                                    state.add(found)
-                                    publish(state)
-                                }
-                            }.onFailure { e -> android.util.Log.w("NovaFinder", "websites slice search failed", e) }
+                            )
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            android.util.Log.w("NovaFinder", "websites plugin run failed", e)
                         }
                         narrate("Websites: ${state.streamCount()} servers linked for ${request.meta.name}")
                     }

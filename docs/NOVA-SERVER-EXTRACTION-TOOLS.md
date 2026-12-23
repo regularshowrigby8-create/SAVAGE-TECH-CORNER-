@@ -1547,3 +1547,88 @@ host WebView networking, generic HTML -> WebView-sniff chains):
   player in WebPlayerActivity (WebView), instead of vanishing.
 - Native provider timeout restored to 15s (10s cut slow-but-working
   providers such as VidLink-class chains).
+
+## 47. Site-catalogue rules landed (engine prerequisite)
+
+- Server `<option>` dropdown values are now recognised as embeds in
+  `WebsiteRules.parseWatch` (embedScore >= 40), so select-only server
+  lists (the wlext.is shape) yield their hosts without a browser.
+- POST search forms are included in the learnt search templates
+  (previously GET forms only), so CSRF/form-post search pages are in
+  reach of the template wave.
+- New structured parsers: `EpisodeLink` + `parseEpisodeLinks`
+  (explicit season/episode labels; bare-number lists need >= 3 items)
+  and `parseSeasonLinks`, ready for the structured episode traversal
+  in WebsiteFinder. The Finder-side traversal itself (site episode
+  list first, guessed URLs only as a last resort) is the next step;
+  today `resolveEpisode` + extraction guesses remain the behaviour.
+
+## 48. Plugin Engine: the whole fleet as parallel projects
+
+Research direction (Dec 2026): instead of five hand-fixed legs, every
+source project Nova knows is one plugin, and one engine runs them all
+in parallel — the pattern proven by the ecosystems that already work
+this way: Nuvio (QuickJS `getStreams(tmdbId, type, s, e)` plugins,
+one manifest repo installing 66 providers at once), AIOStreams
+(meta-addon fan-out with a Dynamic exit condition), Kodi (scraper
+packs updated apart from their hosts, ResolveURL as the separate
+extractor layer), CloudStream (repo manifests of `.cs3` extensions,
+global search across every installed provider) and SkyStream
+(one host loading several plugin formats side by side). Sora/Luna
+was rejected as an engine model: 148 modules install in one tap but
+search still picks a single module at a time — install-many without
+parallel results. AniYomi passes the test (global search across all
+installed extension sources) but is anime-only.
+
+Built in `finder/plugin/PluginEngine.kt`:
+
+- Contract: `NovaPlugin.getStreams(PluginRequest) -> List<Stream>`
+  (TMDB id + title/year/season/episode + the site `Query`), never
+  throws, `[]` on failure. The engine isolates failures again, so
+  one bad project can never sink a run.
+- Runner: bounded semaphore gate (50 sites / 22 natives / 12 search
+  sites), per-plugin timeout that starts when the plugin's turn on
+  the gate begins (queued plugins are never pre-timed-out), hits
+  emitted in completion order the moment each plugin answers.
+- Dynamic exit (AIOStreams-style): `dynamicExit(streams, elapsed)`
+  stops the wait early once enough has landed. The Details legs pass
+  no exit condition — maximum servers still wins there; first-server
+  latency is handled by emission order, not by stopping early.
+- Registry: `site:<host>` plugins for every active built-in/user
+  site (678 FMHY entries pre-installed at once), `native:<id>`
+  plugins for all 22 TMDB-addressable servers, and ad-hoc
+  `direct:<host>:<hash>` plugins for exact title pages surfaced by
+  web search. Fleet exports as a CloudStream-style `repo.json`
+  manifest (`PluginRegistry.manifestJson`, `SourceEngine.pluginManifestJson()`).
+- Toggles: `LibraryStore.isPluginDisabled/setPluginEnabled` persisted
+  by plugin id; every leg filters disabled plugins. Site/native
+  *removal* keeps its existing tombstones underneath.
+
+Wiring (sources for the Details tab, TV + mobile):
+
+- `SourceEngine.resolve` websites leg now builds SitePlugins for the
+  searched slice (web-search hits boosted to the front as before)
+  plus DirectLinkPlugins for exact hits, runs them through the
+  engine, and publishes each hit into the same `SourceSnapshot`
+  flow the Details sheet already renders — live, in arrival order,
+  under the existing 45s leg budget. Activity narrates the installed
+  fleet size and how many plugins are running.
+- `importNativeProviders` is rebuilt on the engine: each native
+  server is a `NativeStreamPlugin` (TMDB embed synthesis inside,
+  `extractNativeUrl` extractor chain behind it). The §46/§38
+  contract is preserved verbatim: emit on extraction, light-check
+  alongside, retract only clearly-not-media, persist survivors.
+  One improvement: streams the direct-stream classifier rejects are
+  filtered before emit instead of after.
+- `searchWebsites` (free-text catalogue search) runs its site
+  plugins through the same engine under its 12s budget.
+- `BuiltinSiteEngine` is superseded by the engine for these legs
+  (kept in tree; no longer called from SourceEngine).
+
+Not yet: loading external `.js`/`.cs3` plugin files at runtime (the
+registry is Kotlin-native today; the manifest format is the seam a
+JS loader would plug into), a settings screen for the 700 toggles
+(per-plugin state already persists), and the §47 structured Finder
+traversal noted above. Unit coverage: `PluginEngineTest`
+(arrival order, failure isolation, per-plugin timeout, Dynamic
+exit, registry/manifest).
