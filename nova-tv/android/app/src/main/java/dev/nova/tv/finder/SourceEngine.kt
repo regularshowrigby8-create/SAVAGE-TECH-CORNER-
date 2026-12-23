@@ -1276,9 +1276,10 @@ class SourceEngine(
             val shown = ordered.take(MAX_SHOWN).toMutableList()
             if (shown.size >= MAX_SHOWN) {
                 val known = shown.mapNotNull { it.url }.toSet()
-                // Keep the best remaining failover candidates reachable
-                // behind a full server tier: working addons first.
-                shown += (workingAddons + unprobedAddons + failedAddons + servers)
+                // Keep the best remaining secondaries reachable behind
+                // a full server tier: working addons first. (The tail
+                // is for fallback diversity, never more servers.)
+                shown += (workingAddons + unprobedAddons + failedAddons)
                     .filter {
                         val u = it.url
                         !u.isNullOrBlank() && u !in known
