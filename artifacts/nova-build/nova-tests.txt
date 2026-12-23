@@ -14,37 +14,40 @@ Daemon will be stopped at the end of the build
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preTvDebugBuild UP-TO-DATE
 > Task :app:generateTvDebugBuildConfig
-> Task :app:checkTvDebugAarMetadata
+> Task :app:checkTvDebugAarMetadata FAILED
 > Task :app:processTvDebugNavigationResources
-> Task :app:compileTvDebugNavigationResources FROM-CACHE
-> Task :app:generateTvDebugResValues FROM-CACHE
-> Task :app:mapTvDebugSourceSetPaths
-> Task :app:generateTvDebugResources
-> Task :app:packageTvDebugResources
-> Task :app:mergeTvDebugResources
-> Task :app:createTvDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTvDebug FROM-CACHE
-> Task :app:parseTvDebugLocalResources
-> Task :app:processTvDebugMainManifest
-> Task :app:processTvDebugManifest
-> Task :app:javaPreCompileTvDebug FROM-CACHE
-> Task :app:preTvDebugUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
-> Task :app:processTvDebugManifestForPackage
-> Task :app:processTvDebugResources
-> Task :app:compileTvDebugKotlin
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:95:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
-> Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToCompileJar
-> Task :app:bundleTvDebugClassesToRuntimeJar
-> Task :app:processTvDebugJavaRes
-> Task :app:compileTvDebugUnitTestKotlin
-> Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
-> Task :app:processTvDebugUnitTestJavaRes
-> Task :app:testTvDebugUnitTest
+FAILURE: Build failed with an exception.
 
-BUILD SUCCESSFUL in 1m 19s
-26 actionable tasks: 21 executed, 5 from cache
+* What went wrong:
+Execution failed for task ':app:checkTvDebugAarMetadata'.
+> A failure occurred while executing com.android.build.gradle.internal.tasks.CheckAarMetadataWorkAction
+   > An issue was found when checking AAR metadata:
+     
+       1.  Dependency 'com.squareup.okhttp3:okhttp-android:5.5.0' requires libraries and applications that
+           depend on it to compile against version 37 or later of the
+           Android APIs.
+     
+           :app is currently compiled against android-35.
+     
+           Also, the maximum recommended compile SDK version for Android Gradle
+           plugin 8.13.0 is 36.
+     
+           Recommended action: Update this project's version of the Android Gradle
+           plugin to one that supports 37, then update this project to use
+           compileSdk of at least 37.
+     
+           Note that updating a library or application's compileSdk (which
+           allows newer APIs to be used) can be done separately from updating
+           targetSdk (which opts the app in to new runtime behavior) and
+           minSdk (which determines which devices the app can be installed
+           on).
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 34s
+3 actionable tasks: 3 executed
