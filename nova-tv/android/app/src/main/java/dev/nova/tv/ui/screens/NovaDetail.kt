@@ -363,7 +363,7 @@ private fun SourceSheet(
         }
         if (!resolving && serverCount == 0 && addonCount > 0) {
             Text(
-                "No server sources for this title " + EM + " addons only. Paste a watch link under Sources to extract servers.",
+                "No server sources for this title \u2014 addons only. Paste a watch link under Sources to extract servers.",
                 style = NovaType.meta, color = NovaPalette.textMuted,
                 modifier = Modifier.padding(bottom = 10.dp)
             )
