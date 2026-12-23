@@ -364,11 +364,22 @@ private fun SourcesSheet(
     // Presentation lanes (dual/multi first); ranking inside a lane and
     // failover order are unchanged — entries keep their ranked index.
     val grouped = remember(streams) { DualAudio.groupByLane(streams) }
+    // Servers first (PRIMARY tier), then presentation lanes for addons.
+    val sections = remember(grouped) {
+        val servers = grouped.flatMap { (_, entries) -> entries }.filter { it.second.isWebsiteServer }
+        val lanes = grouped
+            .map { (lane, entries) -> lane to entries.filter { !it.second.isWebsiteServer } }
+            .filter { it.second.isNotEmpty() }
+        buildList {
+            if (servers.isNotEmpty()) add(null to servers)
+            addAll(lanes)
+        }
+    }
     val listState = rememberLazyListState()
-    LaunchedEffect(fromDualAudio, grouped) {
+    LaunchedEffect(fromDualAudio, sections) {
         if (fromDualAudio) {
             var pos = 0
-            for ((lane, entries) in grouped) {
+            for ((lane, entries) in sections) {
                 if (lane == DualAudio.AudioLane.DUAL) {
                     listState.scrollToItem(pos)
                     break
@@ -395,10 +406,10 @@ private fun SourcesSheet(
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
                 contentPadding = PaddingValues(bottom = 16.dp)
             ) {
-                grouped.forEach { (lane, entries) ->
+                sections.forEach { (lane, entries) ->
                     item(key = "lane:$lane") {
                         Text(
-                            lane.label,
+                            lane?.label ?: "Servers",
                             style = MType.meta.copy(color = NovaPalette.accent),
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                         )

@@ -293,11 +293,24 @@ private fun SourceSheet(
     // Presentation lanes (dual/multi first); ranking inside a lane and
     // failover order are unchanged — entries keep their ranked index.
     val grouped = remember(streams) { dev.nova.tv.finder.DualAudio.groupByLane(streams) }
+    // Servers first: website/direct m3u8 streams (PRIMARY tier) lead the
+    // sheet; presentation lanes order only the addon streams after them.
+    // Entries keep their ranked index into the full list for play().
+    val sections = remember(grouped) {
+        val servers = grouped.flatMap { (_, entries) -> entries }.filter { it.second.isWebsiteServer }
+        val lanes = grouped
+            .map { (lane, entries) -> lane to entries.filter { !it.second.isWebsiteServer } }
+            .filter { it.second.isNotEmpty() }
+        buildList {
+            if (servers.isNotEmpty()) add(null to servers)
+            addAll(lanes)
+        }
+    }
     val listState = rememberLazyListState()
-    LaunchedEffect(fromDualAudio, grouped) {
+    LaunchedEffect(fromDualAudio, sections) {
         if (fromDualAudio) {
             var pos = 0
-            for ((lane, entries) in grouped) {
+            for ((lane, entries) in sections) {
                 if (lane == dev.nova.tv.finder.DualAudio.AudioLane.DUAL) {
                     listState.scrollToItem(pos)
                     break
@@ -306,7 +319,7 @@ private fun SourceSheet(
             }
         }
     }
-    val firstIndex = grouped.firstOrNull()?.second?.firstOrNull()?.first ?: -1
+    val firstIndex = sections.firstOrNull()?.second?.firstOrNull()?.first ?: -1
     Column(
         Modifier
             .width(560.dp)
@@ -328,10 +341,10 @@ private fun SourceSheet(
             modifier = Modifier.arvioDpadFocusGroup(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            grouped.forEach { (lane, entries) ->
+            sections.forEach { (lane, entries) ->
                 item(key = "lane:$lane") {
                     Text(
-                        lane.label,
+                        lane?.label ?: "Servers",
                         style = NovaType.meta,
                         color = NovaPalette.accent,
                         modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)

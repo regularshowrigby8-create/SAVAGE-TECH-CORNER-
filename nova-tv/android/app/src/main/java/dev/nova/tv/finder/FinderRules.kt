@@ -24,7 +24,7 @@ import java.net.URI
  */
 object FinderRules {
 
-    const val MAX_PER_SOURCE = 8
+    const val MAX_PER_SOURCE = 48
     const val MAX_CANDIDATES = 1000
     const val MAX_MANIFEST_BYTES = 160_000L
     const val MAX_JSON_BYTES = 1_200_000L
@@ -161,14 +161,17 @@ object FinderRules {
 
     /**
      * Providers Nova deliberately does not use: torrent indexes (no torrents
-     * here) and VOD addons that only repeat the same catalogue under another
-     * name (penguplay). Matched against the addon name and its host, never its
-     * description, so a legitimate provider cannot be dropped by prose.
+     * here), debrid-backed addons (no debrid account on the device, so their
+     * links die on probe and only waste installs), and VOD addons that only
+     * repeat the same catalogue under another name (penguplay). Matched
+     * against the addon name and its host, never its description, so a
+     * legitimate provider cannot be dropped by prose.
      */
     private val REDUNDANT_NAMES = listOf(
         "penguplay", "pengu play", "pengu-play", "torrentio", "torrent",
         "thepiratebay", "pirate bay", "1337x", "rarbg", "yts", "nyaa",
-        "eztv", "kickass", "limetorrents", "magnetdl", "bitsearch"
+        "eztv", "kickass", "limetorrents", "magnetdl", "bitsearch",
+        "debrid", "torbox", "premiumize", "seedr", "offcloud", "magnet"
     )
 
     fun isRedundantSource(name: String?, baseUrl: String? = null): Boolean {

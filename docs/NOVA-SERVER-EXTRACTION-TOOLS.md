@@ -699,3 +699,42 @@ Nova implements the aggregation pattern on-device over its own indexes
   crawler kick that used to ride the Sources Title run now rides this
   Details action instead.
 
+## 17. Finder fixes: ZeroPlay actually finds, ranked imports, no torrents/debrid, m3U8 servers first (2026-12-23)
+
+Why the ZeroPlay finder "did nothing":
+
+- `MAX_PER_SOURCE` was **8**: each directory leg checked at most eight
+  manifests. The top of stremio-addons.net (stars order) is dominated by
+  torrent/debrid giants, which then got filtered or died on probe \u2014 so a
+  Run visibly installed ~nothing.
+- Debrid-backed addons passed the torrent filter (no debrid keywords),
+  but their links need a debrid account the device does not have \u2014 dead
+  streams and wasted installs.
+- `discover()` only pooled candidates; installs happened per title via
+  verifyInto, and the toast counted only those \u2014 pool growth was invisible.
+
+Fixes:
+
+- `MAX_PER_SOURCE` 8 -> 48.
+- `isRedundantSource` now also excludes the debrid family (debrid,
+  torbox, premiumize, seedr, offcloud, magnet) by name+host \u2014 same
+  never-description discipline. Applies in `candidateFor`, shared by
+  both finders AND the pool harvester, so torrent/debrid addons no
+  longer enter the 3000-slot pool and Title-finder rotation spends its
+  batches on playable HTTP addons.
+- Finder Run (both finders): after discovery the VM calls
+  `SourceEngine.importRankedAddons` \u2014 installs the top stream-capable
+  candidates by stars (stremio-addons.net ranking), skipping installed
+  and torrent/debrid. Toast reports the true installed delta.
+- The Stremio finder's sources are unchanged (stremio-addons.net pages
+  in stars order + Cinemeta graph); it now feeds ranked installs and
+  the clean pool that the Details Title finder rotates through.
+- m3U8 priority hardened: (a) website-server search moved OUT of the
+  Title-finder toggle gate in `resolve()` \u2014 saved websites (and
+  imported direct sources) are searched on every title, always;
+  (b) source sheets (TV + mobile) render a "Servers" section
+  (website/direct m3U8 streams, PRIMARY tier) ahead of the audio
+  lanes \u2014 previously lane grouping could bury servers under
+  dual-audio addon lanes. Playback order was already tiered via
+  `serverFirstTier`; presentation now matches.
+

@@ -302,6 +302,36 @@ class SourceEngine(
         return report
     }
 
+    /**
+     * Ranked direct import (finder Run buttons): install the best
+     * stream-capable, non-torrent candidates right away, best stars first
+     * (stremio-addons.net order). Candidates were already torrent/debrid
+     * filtered at identification; the redundant check repeats here for
+     * cached reports. Sequential adds keep CatalogRepository's list
+     * read-modify-write race-free. Returns how many were installed.
+     */
+    suspend fun importRankedAddons(
+        candidates: List<FinderCandidate>,
+        limit: Int = RANKED_IMPORT_LIMIT
+    ): Int {
+        val todo = candidates
+            .filter { it.acceptsImdbIds }
+            .filter { c ->
+                FinderRules.manifestSupports(listOf("stream"), c.types, "movie") ||
+                    FinderRules.manifestSupports(listOf("stream"), c.types, "series")
+            }
+            .filter { !FinderRules.isRedundantSource(it.name, it.baseUrl) }
+            .filterNot { repo.isInstalled(it.baseUrl) }
+            .distinctBy { it.baseUrl.lowercase() }
+            .sortedByDescending { it.stars }
+            .take(limit)
+        var installed = 0
+        for (candidate in todo) {
+            if (repo.add(candidate.baseUrl).isSuccess) installed++
+        }
+        return installed
+    }
+
     fun cachedCandidates(kinds: Set<FinderKind> = FinderKind.entries.toSet()): List<FinderCandidate> =
         discovered.filterKeys { it in kinds }.values
             .flatMap { it.second.candidates }
@@ -354,7 +384,10 @@ class SourceEngine(
                     }
                     publish(state)
                 }
-                for (site in library.websites.value) {
+            }
+            // Website servers are PRIMARY: always searched on every title,
+            // whatever finder toggles say. An m3u8 server outranks addons.
+            for (site in library.websites.value) {
                     launch {
                         state.track(site.name) {
                             val query = WebsiteRules.Query(
@@ -370,7 +403,6 @@ class SourceEngine(
                         publish(state)
                     }
                 }
-            }
         }
         // Imported direct sources (Details Title finder): m3u8s imported
         // for exactly this title/episode. Primary tier, like websites.
@@ -557,6 +589,7 @@ class SourceEngine(
         const val POOL_BATCH = 150
         const val SCRAMBLE_LABEL = "New servers"
         private const val MAX_VERIFY = 60
+        private const val RANKED_IMPORT_LIMIT = 10
         /** The source sheet lists at most this many entries; the rest add noise. */
         private const val MAX_SHOWN = 24
         /** Secondaries kept reachable behind a full server tier; see shownStreams. */

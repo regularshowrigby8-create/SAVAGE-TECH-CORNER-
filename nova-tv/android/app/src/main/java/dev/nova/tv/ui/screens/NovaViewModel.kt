@@ -886,10 +886,10 @@ class NovaViewModel : ViewModel() {
     fun runFinder(kind: FinderKind) {
         if (kind in _state.value.finderRunning) return
         _state.update { it.copy(finderRunning = it.finderRunning + kind) }
+        val addonsBefore = repository.addons.value.size
         viewModelScope.launch {
             val report = runCatching { engine.discover(kind, force = true) }.getOrNull()
             val probe = _state.value.shelves.firstOrNull { it.type == "movie" && it.style == ShelfStyle.POSTER }?.items?.firstOrNull()
-            var installed = 0
             var found = 0
             if (probe != null) {
                 val candidates = report?.candidates ?: engine.cachedCandidates()
@@ -898,9 +898,13 @@ class NovaViewModel : ViewModel() {
                     flow.collect { last = it }
                     last
                 }
-                installed = snap.installed.size
                 found = snap.streams.size
             }
+            // Ranked direct import: install the best stream-capable,
+            // non-torrent candidates now (stremio-addons.net star order),
+            // instead of only pooling them for a future title.
+            val ranked = runCatching { engine.importRankedAddons(report?.candidates.orEmpty()) }.getOrDefault(0)
+            if (ranked > 0) _state.update { it.copy(addons = repository.addons.value) }
             _state.update {
                 it.copy(
                     finderRunning = it.finderRunning - kind,
@@ -908,9 +912,10 @@ class NovaViewModel : ViewModel() {
                     addons = repository.addons.value
                 )
             }
+            val added = repository.addons.value.size - addonsBefore
             toast(
                 when {
-                    installed > 0 -> "Added $installed new source${if (installed == 1) "" else "s"}"
+                    added > 0 -> "Added $added new addon${if (added == 1) "" else "s"}"
                     probe == null -> "Catalogue not loaded yet"
                     found > 0 -> "${kind.label}: sources ready"
                     else -> "${kind.label}: nothing new found"
