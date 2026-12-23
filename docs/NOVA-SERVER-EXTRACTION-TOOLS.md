@@ -603,3 +603,48 @@ exists (`NovaPlayer` seek ladder); the missing piece is a metadata field
 subtitle settings screen with live preview, on-device Kotlin compile (no
 Java toolchain in the sandbox), AniSuge on-device playback, and a FlixCloud
 WASM-KDF extractor if Re:ANIME playback is pursued (§11).
+
+## 15. Embed-extractor suites + M3U8 harvesters — community research (2026-12-23)
+
+### Embed extractor projects (complete suites)
+
+| Project | Stars | License | Verdict for Nova |
+|---|---|---|---|
+| darkryh/MoonGetter | 16 | MIT | Already Nova's tier-1 pattern source (33 host modules: streamtape, doodstream, filemoon, streamwish, vidhide, voe, mixdrop, abyss, rpmstream, fireload, hexload, uqload, lulustream, savefiles, senvid, vimeos, mp4upload, okru, + file-hosts/Drive). |
+| mhdzumair/mediaflow-proxy | 851 | MIT | 25 extractors. Six hosts Nova lacked were ported this round (below). F16Px skipped (AES-GCM device-fingerprint handshake, niche host); Maxstream skipped (curl_cffi TLS impersonation + OCR captcha pipeline for uprot.net — not portable); City skipped (source embeds a hardcoded per-site login cookie). |
+| MunifTanjim/stremthru | 581 | MIT | Checked: no host-embed extractors any more (debrid/torrent/store focus; its stream_extractor_* modules read other addons' output). Not an embed suite. |
+| consumet/consumet.ts | — | — | DMCA-blocked on GitHub (2026-03-19). Dead end; mirrors unverified. |
+| Kanso-Project/service.kanso.megacloud | 0 | GPL-3.0 | Megacloud/Rabbitstream decryptor service; patterns only. (FlixCloud still needs its WASM-KDF — unchanged blocker.) |
+| 93bx/bytewatch-stremio-addon | — | — | Headful-Chrome scraper (vidcore/vidfast) needing a server + display; not embeddable on-device. |
+
+### M3U8 harvester projects (complete pipelines/data)
+
+| Project | Stars | License | Notes |
+|---|---|---|---|
+| iptv-org/iptv (+ iptv-org/database) | 147k / 1.8k | Unlicense | Canonical public playlist collection: per-country/category/index .m3u at iptv-org.github.io, validated upstream daily. Cleanest data source — but it is LIVE TV and Nova's shells are VOD-only (TMDB titles), so it cannot feed the addon pool honestly. Scoped next step: a Channels surface fed from iptv-org index/category playlists with on-device validation (mikhoul/ons96 pipeline shape). |
+| mikhoul/Automated-IPTV-M3U-Playlist-Generator | 16 | MIT | Full pipeline: M3U + HTML ingestion (follows pages to find .m3u8 links), HEAD->GET validation with geo-block detection, dedupe + resolution ranking, multi-format export. Method reference. |
+| ons96/iptv-aggregator | 0 | MIT | Merge+validate pipeline over iptv-org sources, refreshed via GitHub Actions. |
+| Guovin/iptv-api | 26.7k | NOASSERTION | Largest auto-harvester (collect/validate/speed-test -> M3U/TXT/API, Docker/GHA). No license grant — method reference only, nothing ported. |
+| hmlendea/iptv-playlist-aggregator | 62 | GPL-3.0 | Patterns only. |
+| Free-TV/IPTV | 22.8k | (none) | Playlist data repo, unofficial. |
+
+### What Nova already does (harvester method, VOD-side)
+
+- `WebsiteRules.parseWatch` stage-1 regex harvests .m3u8/.mp4/.mpd URLs from
+  raw page HTML (cap 5, SSRF-guard filtered) — mikhoul-style page ingestion.
+- `WebEmbedSniffer` captures live media requests in WebView (fetch/XHR hooks
+  + DOM poll).
+- Verifier + StreamProbe validate and rank candidates (probe + decayed
+  health) — the pipelines' validate step, per title.
+
+### Wired this round
+
+- 7 embed hosts from MediaFlow Proxy (MIT): TurboVidPlay (urlPlay hop),
+  GUpload (base64 payload), Vidoza (file/res shape, static parser + unit
+  test), VidFast (3-hop cookie chain via a minimal cookie jar), VixCloud
+  (Inertia version + token/expires page) handshakes in `HostProtocols`;
+  Fastream + Supervideo via the packed-page stage.
+- MIT license texts added under `nova-tv/android/licenses/`; MoonGetter +
+  MediaFlow Proxy pattern references in `THIRD_PARTY_NOTICES.md`. Patterns
+  reimplemented in Kotlin; no third-party code copied.
+

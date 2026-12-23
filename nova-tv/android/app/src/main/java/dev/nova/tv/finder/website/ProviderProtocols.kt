@@ -11,7 +11,10 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
+import okhttp3.Cookie
+import okhttp3.CookieJar
 import okhttp3.FormBody
+import okhttp3.HttpUrl
 import okhttp3.Request
 import java.io.ByteArrayInputStream
 import java.net.URL
@@ -33,6 +36,9 @@ import javax.crypto.spec.SecretKeySpec
  *    RPMStream's hex AES-CBC API, Fireload's single-use ticket jump, and the
  *    packed-player hosts (Mixdrop/Uqload/Lulustream/Vimeos/Savefiles/Senvid/
  *    Hexload).
+ *  - Tier 1b host handshakes (MediaFlow Proxy, MIT): TurboVidPlay's
+ *    urlPlay hop, GUpload's base64 payload, Vidoza's file/res shape,
+ *    VidFast's three-hop cookie chain, and VixCloud's Inertia token page.
  *  - Tier 2 provider protocols (sussy-code/providers, MIT; Consumet's public
  *    VidCloud flow): VidCloud's encrypted getSources, VidPlay's RC4 id
  *    encoding + fuToken handshake, VidSrc.to's RC4 source list, and Miruro's
@@ -225,7 +231,7 @@ private fun pReadBodyLimited(call: okhttp3.Call, limit: Long = 1_500_000L): Stri
 
 // =============================================================================
 // Tier 1 — packed-host page parsers (pure HTML in, URLs out)
-// Patterns follow MoonGetter (MIT).
+// Patterns follow MoonGetter (MIT) and MediaFlow Proxy (MIT).
 // =============================================================================
 
 object PackedHosts {
@@ -341,10 +347,24 @@ object PackedHosts {
         return out.values.distinct().toList()
     }
 
+    /**
+     * Vidoza (MediaFlow Proxy, MIT): player config pairs a file/src URL with
+     * a `res` quality label — `file:"...mp4", res:"720p"`.
+     */
+    fun vidoza(html: String, pageUrl: String): List<String> {
+        val found = Regex(
+            """["']?\s*(?:file|src)["']?\s*[:=,]?\s*["']([^"']+)["']?\s*res\s*["']?\s*[:=]\s*["']?([^"',\s]+)""",
+            RegexOption.IGNORE_CASE
+        ).find(html)?.groupValues?.get(1) ?: return emptyList()
+        val url = if (found.startsWith("//")) "https:$found" else found
+        return listOf(pResolve(pUnescapeHtml(url), pageUrl)).filter { pIsMediaUrl(it) }
+    }
+
     /** Every pure-HTML packed-host parser, for the extract-from-HTML stage. */
     fun all(html: String, pageUrl: String): List<String> =
         (streamtape(html) + abyss(html, pageUrl) + mixdrop(html, pageUrl) +
-            sourcesFile(html, pageUrl) + senvid(html, pageUrl) + packedM3u8(html)).distinct()
+            sourcesFile(html, pageUrl) + senvid(html, pageUrl) + packedM3u8(html) +
+            vidoza(html, pageUrl)).distinct()
 }
 
 // =============================================================================
@@ -561,11 +581,182 @@ class HostProtocols(private val http: HttpClient) {
             listOf(".mp4", ".webm", ".mkv").any { u.path.endsWith(it, ignoreCase = true) }
     }
 
+
+    // -- MediaFlow Proxy (MIT) host handshakes ------------------------------
+    // Patterns ported from mhdzumair/mediaflow-proxy extractors (MIT);
+    // see THIRD_PARTY_NOTICES.md. Each returns empty on mismatch.
+
+    /** TurboVidPlay: the embed page names an intermediate (urlPlay/data-hash) whose response carries the real .m3u8. */
+    suspend fun turbovidplay(embedUrl: String): List<HosterStream> = runCatching {
+        val html = pGetText(http, embedUrl)
+        val media = Regex("""(?:urlPlay|data-hash)\s*=\s*['"]([^'"]+)""")
+            .find(html)?.groupValues?.get(1) ?: return@runCatching emptyList()
+        val intermediate = when {
+            media.startsWith("//") -> "https:$media"
+            media.startsWith("/") -> pOriginOf(embedUrl) + media
+            else -> media
+        }
+        val playlist = pGetText(http, intermediate, referer = embedUrl)
+        val m3u8 = Regex("""https?://[^\s'"]+\.m3u8""").find(playlist)?.value
+            ?: return@runCatching emptyList()
+        listOf(HosterStream(m3u8, embedUrl, "TurboVidPlay"))
+    }.getOrDefault(emptyList())
+
+    /** GUpload: a base64 payload behind decodePayload(...) hides {videoUrl} after a junk prefix. */
+    suspend fun gupload(embedUrl: String): List<HosterStream> = runCatching {
+        val headers = mapOf(
+            "Referer" to "https://gupload.xyz/",
+            "Origin" to "https://gupload.xyz"
+        )
+        val html = pGetText(http, embedUrl, extraHeaders = headers)
+        val encoded = Regex("""decodePayload\('([^']+)'\)""")
+            .find(html)?.groupValues?.get(1) ?: return@runCatching emptyList()
+        val decoded = String(Base64.getDecoder().decode(encoded.trim()), Charsets.UTF_8)
+        val jsonPart = decoded.split("|", limit = 2).getOrNull(1)
+            ?: return@runCatching emptyList()
+        val root = protocolJson.parseToJsonElement(jsonPart) as? JsonObject
+            ?: return@runCatching emptyList()
+        val hls = root.prStr("videoUrl")?.takeIf { pIsMediaUrl(it) }
+            ?: return@runCatching emptyList()
+        // MediaFlow validates the stream answers before handing it out.
+        val alive = runCatching {
+            pGetText(http, hls, referer = "https://gupload.xyz/", limitBytes = 2048).isNotEmpty()
+        }.getOrDefault(false)
+        if (!alive) return@runCatching emptyList()
+        listOf(HosterStream(hls, embedUrl, "GUpload"))
+    }.getOrDefault(emptyList())
+
+    /** Vidoza: fetched-page variant of [PackedHosts.vidoza]. */
+    suspend fun vidoza(embedUrl: String): List<HosterStream> = runCatching {
+        val html = pGetText(http, embedUrl)
+        PackedHosts.vidoza(html, embedUrl).map { HosterStream(it, embedUrl, "Vidoza") }
+    }.getOrDefault(emptyList())
+
+    /**
+     * VidFast: vidfast.pro/movie/{tmdbId} (or /tv/{id}/{s}/{e}) hops through
+     * ythd.org and cloudnestra.com with cookie continuity, ending at a
+     * Playerjs page whose file: names the HLS master ({v1} = CDN host).
+     */
+    suspend fun vidfast(embedUrl: String): List<HosterStream> = runCatching {
+        val tmdbId = pUrlOrNull(embedUrl)?.path?.trim('/')?.split('/')?.getOrNull(1)
+            ?.takeIf { it.isNotEmpty() } ?: return@runCatching emptyList()
+        val client = http.okHttp.newBuilder()
+            .callTimeout(25, TimeUnit.SECONDS)
+            .cookieJar(SimpleCookieJar())
+            .build()
+        suspend fun get(url: String, referer: String?): String = withContext(Dispatchers.IO) {
+            WebsiteRules.guardUrl(url) ?: throw IllegalArgumentException("Blocked URL")
+            val builder = Request.Builder().url(url)
+                .header("User-Agent", WebsiteRules.BROWSER_UA)
+            referer?.let { builder.header("Referer", it) }
+            client.newCall(builder.build()).execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw HttpClient.HttpFailure("HTTP ${response.code}", response.code)
+                }
+                val source = response.body?.source()
+                if (source == null) "" else {
+                    source.request(1_500_001L)
+                    source.buffer.readUtf8(minOf(source.buffer.size, 1_500_000L))
+                }
+            }
+        }
+        val ythdUrl = "https://ythd.org/embed/$tmdbId"
+        val hash = Regex("""data-hash="([^"]+)""").find(get(ythdUrl, null))?.groupValues?.get(1)
+            ?: return@runCatching emptyList()
+        val rcpUrl = "https://cloudnestra.com/rcp/$hash"
+        val prorcpHash = Regex("""src:\s*'/prorcp/([^']+)'""")
+            .find(get(rcpUrl, ythdUrl))?.groupValues?.get(1) ?: return@runCatching emptyList()
+        val prorcpUrl = "https://cloudnestra.com/prorcp/$prorcpHash"
+        val file = Regex("""file:\s*"(https://[^"]+)""")
+            .find(get(prorcpUrl, rcpUrl))?.groupValues?.get(1) ?: return@runCatching emptyList()
+        val stream = file.split(" or ")[0].trim().replace("{v1}", "cloudnestra.com")
+        if (!stream.startsWith("https://") || !pIsMediaUrl(stream)) return@runCatching emptyList()
+        listOf(HosterStream(stream, embedUrl, "VidFast"))
+    }.getOrDefault(emptyList())
+
+    /**
+     * VixCloud: Inertia sites. /iframe URLs resolve through a versioned
+     * Inertia landing page; /movie|/tv URLs trade their id for an /api src.
+     * Either way the player page script carries token+expires for its url.
+     */
+    suspend fun vixcloud(embedUrl: String): List<HosterStream> = runCatching {
+        if ("/iframe" in embedUrl) {
+            val siteUrl = embedUrl.substringBefore("/iframe")
+            val version = vixcloudVersion(siteUrl) ?: return@runCatching emptyList()
+            val headers = mapOf("x-inertia" to "true", "x-inertia-version" to version)
+            val landing = pGetText(http, embedUrl, extraHeaders = headers)
+            val iframeSrc = Regex("""<iframe[^>]+src=["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+                .find(landing)?.groupValues?.get(1) ?: return@runCatching emptyList()
+            val playerUrl = pResolve(iframeSrc, siteUrl)
+            vixcloudFinal(pGetText(http, playerUrl, extraHeaders = headers), embedUrl)
+        } else {
+            val marker = when {
+                "/movie" in embedUrl -> "/movie"
+                "/tv" in embedUrl -> "/tv"
+                else -> return@runCatching emptyList()
+            }
+            val siteUrl = embedUrl.substringBefore(marker)
+            val apiText = pGetText(http, siteUrl + "/api" + embedUrl.removePrefix(siteUrl))
+            val src = (protocolJson.parseToJsonElement(apiText) as? JsonObject)?.prStr("src")
+                ?: return@runCatching emptyList()
+            val html = pGetText(
+                http, pResolve(src, siteUrl),
+                referer = "$siteUrl/", extraHeaders = mapOf("Origin" to siteUrl)
+            )
+            vixcloudFinal(html, embedUrl)
+        }
+    }.getOrDefault(emptyList())
+
+    /** VixCloud player script: 'token': '...', 'expires': '...', url: '...' (+ optional FHD flag). */
+    private fun vixcloudFinal(html: String, embedUrl: String): List<HosterStream> {
+        val script = Regex("""<script[^>]*>([\s\S]*?)</script>""", RegexOption.IGNORE_CASE)
+            .findAll(html).map { it.groupValues[1] }
+            .firstOrNull { Regex("""['"]token['"]\s*:""").containsMatchIn(it) } ?: html
+        val token = Regex("""['"]token['"]\s*:\s*'(\w+)'""").find(script)?.groupValues?.get(1)
+            ?: return emptyList()
+        val expires = Regex("""['"]expires['"]\s*:\s*'(\d+)'""").find(script)?.groupValues?.get(1)
+            ?: return emptyList()
+        val server = Regex("""url:\s*'([^']+)'""").find(script)?.groupValues?.get(1)
+            ?: return emptyList()
+        val separator = if ("?b=1" in server) "&" else "?"
+        var final = "$server${separator}token=$token&expires=$expires"
+        if ("window.canPlayFHD = true" in script) final += "&h=1"
+        if (!final.startsWith("https://") || final.any { it.isWhitespace() }) return emptyList()
+        return listOf(HosterStream(final, embedUrl, "VixCloud"))
+    }
+
+    /** VixCloud/Inertia asset version from the app div's data-page JSON. */
+    private suspend fun vixcloudVersion(siteUrl: String): String? {
+        val html = pGetText(
+            http, "$siteUrl/request-a-title",
+            referer = "$siteUrl/", extraHeaders = mapOf("Origin" to siteUrl)
+        )
+        val dataPage = Regex("""id="app"[^>]*data-page="([^"]+)""")
+            .find(html)?.groupValues?.get(1) ?: return null
+        val root = runCatching {
+            protocolJson.parseToJsonElement(pUnescapeHtml(dataPage)) as? JsonObject
+        }.getOrNull() ?: return null
+        return root.prStr("version")
+    }
+
     private companion object {
         val ALNUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".toCharArray()
         val FIRELOAD_FILE_RE = Regex("""^https://(?:www\.)?fireload\.com/([a-fA-F0-9]{16})(?:/[^\s?#]+)?(?:\?[^\s#]*)?$""")
         val FIRELOAD_COOKIE_RE = Regex("""(?:^|[,;]\s*)filehosting=([^;,\s]+)""")
     }
+}
+/** Minimal host-keyed cookie store for multi-hop handshakes (VidFast). */
+private class SimpleCookieJar : CookieJar {
+    private val store = mutableMapOf<String, MutableList<Cookie>>()
+
+    override fun saveFromResponse(url: HttpUrl, cookies: MutableList<Cookie>) {
+        val list = store.getOrPut(url.host) { mutableListOf() }
+        list.removeAll { saved -> cookies.any { it.name == saved.name } }
+        list.addAll(cookies)
+    }
+
+    override fun loadForRequest(url: HttpUrl): MutableList<Cookie> =
+        store[url.host]?.toMutableList() ?: mutableListOf()
 }
 
 // =============================================================================

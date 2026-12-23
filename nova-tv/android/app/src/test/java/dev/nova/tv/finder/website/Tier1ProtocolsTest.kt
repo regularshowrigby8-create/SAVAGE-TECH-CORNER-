@@ -70,4 +70,17 @@ document.getElementById('robotlink').innerHTML = '<a href="https://streamtape.ex
             PackedHosts.abyss(abyssPage, "https://abyss.example.net/embed/abyssVid42")
         )
     }
+
+    // MediaFlow Proxy (MIT) Vidoza: file/src URL paired with a res label.
+    private val vidozaPage = """<!DOCTYPE html><html><body>
+<script>var player={sources:[{file:"https://srv9.vidoza.example.net/vid/abcd1234.mp4", res:"720p"}]};</script>
+</body></html>"""
+
+    @Test
+    fun `vidoza file and res label yields the mp4`() {
+        assertEquals(
+            listOf("https://srv9.vidoza.example.net/vid/abcd1234.mp4"),
+            PackedHosts.vidoza(vidozaPage, "https://vidoza.net/embed-abc123")
+        )
+    }
 }

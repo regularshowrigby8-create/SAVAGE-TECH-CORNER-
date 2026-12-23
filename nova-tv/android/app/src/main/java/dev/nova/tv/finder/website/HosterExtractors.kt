@@ -95,7 +95,19 @@ class HosterExtractors(
         SAVEFILES("Savefiles", listOf("savefiles")),
         LULUSTREAM("Lulustream", listOf("lulustream")),
         VIMEOS("Vimeos", listOf("vimeos")),
-        SENVID("Senvid", listOf("senvid"));
+        SENVID("Senvid", listOf("senvid")),
+        TURBOVIDPLAY(
+            "TurboVidPlay", listOf(
+                "turboviplay", "turbovidplay", "emturbovid", "tuborstb", "javggvideo",
+                "stbturbo", "turbovidhls"
+            )
+        ),
+        GUPLOAD("GUpload", listOf("gupload")),
+        VIDOZA("Vidoza", listOf("vidoza", "videzz")),
+        VIDFAST("VidFast", listOf("vidfast")),
+        VIXCLOUD("VixCloud", listOf("vixcloud")),
+        FASTREAM("Fastream", listOf("fastream")),
+        SUPERVIDEO("Supervideo", listOf("supervideo"));
 
         fun matches(host: String): Boolean = domains.any { host.contains(it) }
     }
@@ -137,8 +149,14 @@ class HosterExtractors(
                 Host.RPMSTREAM -> protocols.rpmstream(url)
                 Host.FIRELOAD -> protocols.fireload(url)
                 Host.HEXLOAD -> protocols.hexload(url)
+                Host.TURBOVIDPLAY -> protocols.turbovidplay(url)
+                Host.GUPLOAD -> protocols.gupload(url)
+                Host.VIDOZA -> protocols.vidoza(url)
+                Host.VIDFAST -> protocols.vidfast(url)
+                Host.VIXCLOUD -> protocols.vixcloud(url)
                 Host.MIXDROP, Host.UQLOAD, Host.SAVEFILES,
-                Host.LULUSTREAM, Host.VIMEOS, Host.SENVID -> protocols.packedPage(url, host.label)
+                Host.LULUSTREAM, Host.VIMEOS, Host.SENVID,
+                Host.FASTREAM, Host.SUPERVIDEO -> protocols.packedPage(url, host.label)
             }
         }.onFailure { runCatching { android.util.Log.w("NovaFinder", "host extractor failed for $host", it) } }.getOrDefault(emptyList())
     }

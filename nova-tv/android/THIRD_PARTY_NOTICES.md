@@ -116,3 +116,18 @@ them; the implementations are new Kotlin on Media3:
 - Caption presets (Cinema / Outline / Minimal / High contrast) follow the
   BBC Subtitle Guidelines and iPlayer's outline style, implemented with
   `CaptionStyleCompat`.
+
+## Extractor pattern references (MIT)
+
+Nova's embed-host extractors follow the public patterns of two MIT-licensed
+projects. No code is copied wholesale; each handshake is reimplemented in
+Kotlin against Nova's guarded HTTP client.
+
+- **MoonGetter** — https://github.com/darkryh/MoonGetter (MIT; full text:
+  `licenses/MoonGetter-LICENSE-MIT.txt`). The tier-1 packed-host parsers and
+  the Doodstream/Streamtape/Abyss/RPMStream/Fireload/Hexload handshakes in
+  `finder/website/ProviderProtocols.kt` follow its protocols.
+- **MediaFlow Proxy** — https://github.com/mhdzumair/mediaflow-proxy (MIT;
+  full text: `licenses/MediaFlowProxy-LICENSE-MIT.txt`). The TurboVidPlay,
+  GUpload, Vidoza, VidFast and VixCloud handshakes, plus the Fastream and
+  Supervideo packed-page hosts, follow its extractors.
