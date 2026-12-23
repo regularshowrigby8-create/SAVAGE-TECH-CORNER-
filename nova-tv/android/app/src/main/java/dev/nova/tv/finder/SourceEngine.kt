@@ -297,13 +297,22 @@ class SourceEngine(
                 val (provider, found) = landed.receive()
                 received++
                 if (found.isEmpty()) continue
-                successes++
-                narrate(FinderNarrator.nativeHit(provider.name, found.size))
                 val directs = found.map { (streamUrl, referer) ->
                     DirectSource(key, streamUrl, provider.name, referer)
                 }
-                imported += library.addDirectSources(key, directs)
-                onImported?.invoke(directs)
+                // Verify before persisting (the hiwa1do/movies pattern):
+                // a link enters the cache only if it actually serves
+                // media - dead hosts that swap in HTML/placeholder
+                // segments are dropped here instead of poisoning the
+                // title's server list forever.
+                val streams = directs.map { directStream(it, request) }
+                val verdicts = probe.probeAll(streams, limit = streams.size)
+                val live = directs.filter { verdicts[it.url]?.ok == true }
+                if (live.isEmpty()) continue
+                successes++
+                narrate(FinderNarrator.nativeHit(provider.name, live.size))
+                imported += library.addDirectSources(key, live)
+                onImported?.invoke(live)
             }
             jobs.forEach { it.await() }
         }
@@ -564,7 +573,10 @@ class SourceEngine(
             if (request.autoImportNative) {
                 launch {
                     val key = library.directKey(request.meta, request.season, request.episode)
-                    if (request.refreshNative || library.directSourcesFor(key).isEmpty()) {
+                    val existing = library.directSourcesFor(key)
+                    val staleLinks = existing.isEmpty() ||
+                        existing.all { it.createdAt < System.currentTimeMillis() - LINK_REFRESH_MS }
+                    if (request.refreshNative || staleLinks) {
                         withTimeoutOrNull(NATIVE_AUTO_IMPORT_BUDGET_MS) {
                             runCatching {
                                 importNativeProviders(request) { directs ->
@@ -799,7 +811,9 @@ class SourceEngine(
         private const val POOL_RETRY_PAUSE_MS = 4_000L
         private const val VERIFY_CONCURRENCY = 16
         const val POOL_BATCH = 150
-        private const val NATIVE_PARALLEL = 4
+        private const val NATIVE_PARALLEL = 8
+        /** Linked directs older than this are re-verified on next resolve. */
+        private const val LINK_REFRESH_MS = 7L * 24 * 60 * 60 * 1000
         private const val NATIVE_AUTO_IMPORT_BUDGET_MS = 30_000L
         private const val WEBSITE_SEARCH_CAP = 12
         private const val WEBSITE_SEARCH_BUDGET_MS = 12_000L

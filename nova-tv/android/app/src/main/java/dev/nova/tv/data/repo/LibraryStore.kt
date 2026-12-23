@@ -56,7 +56,9 @@ data class DirectSource(
     val titleKey: String,
     val url: String,
     val label: String,
-    val referer: String? = null
+    val referer: String? = null,
+    /** Epoch ms of last verified import; 0 on pre-existing entries (treated stale). */
+    val createdAt: Long = 0
 )
 
 @Serializable
@@ -204,14 +206,19 @@ class LibraryStore(private val prefs: SharedPreferences) {
 
     /** Imports [incoming] for [key] (deduped by URL); returns the new count. */
     fun addDirectSources(key: String, incoming: List<DirectSource>): Int {
-        val existing = _directSources.value
+        val now = System.currentTimeMillis()
+        val stamped = incoming.map { it.copy(createdAt = now) }.distinctBy { it.url }
+        val existingUrls = _directSources.value
             .filter { it.titleKey == key }
             .mapTo(HashSet()) { it.url }
-        val fresh = incoming.filter { it.url !in existing }.distinctBy { it.url }
-        if (fresh.isEmpty()) return 0
-        _directSources.value = (_directSources.value + fresh).takeLast(MAX_DIRECT)
+        val freshCount = stamped.count { it.url !in existingUrls }
+        // Re-stamp refreshed links: staleness measures time since last
+        // VERIFICATION, not first import (see SourceEngine LINK_REFRESH).
+        val stampedUrls = stamped.mapTo(HashSet()) { it.url }
+        val kept = _directSources.value.filter { !(it.titleKey == key && it.url in stampedUrls) }
+        _directSources.value = (kept + stamped).takeLast(MAX_DIRECT)
         write(KEY_DIRECT, DirectSource.serializer(), _directSources.value)
-        return fresh.size
+        return freshCount
     }
 
     fun removeDirectSource(key: String, url: String) {

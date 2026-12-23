@@ -1146,3 +1146,43 @@ parallel across 22 providers, streamed in completion order); every
 revisit is instant from the persisted link. True first-open
 zero-latency would require synthetic embed-URL entries + extract-on-
 play in the player - a larger refactor, not taken here.
+
+## 34. Research: how existing projects link TMDB ids to streams (Dec 2026)
+
+Reviewed: hiwa1do/movies (MIT, Bun server scraping ~15 embed
+providers per TMDB id), vidfun (parallel scrape + 10min cache +
+iframe fallback), Astralchemist/tmdb-embed-providers (provider
+registry/probe), MediaFusion (MIT - debrid/torrent aggregation,
+different problem; Nova excludes torrents by design), AIOStreams
+(AGPL - dedupe/sort patterns only), MoonGetter/MediaFlow (extractor
+registries, already adopted in sections 15/20).
+
+hiwa1do/movies scrapeAll() is the closest working model of Nova's
+import leg: all providers in parallel, per-provider timeout 15s,
+hard deadline 18s, 6s grace after first live stream (stragglers
+settle into cache), and - key pattern - every extracted URL is
+liveness-checked (master -> media playlist -> first segment
+>=1024 bytes, HTML/1x1-PNG swaps rejected) BEFORE it is returned or
+cached (20min in-memory cache in their route). vidfun independently
+uses the same shape (parallel scrape, TTL cache).
+
+Adopted into Nova this round:
+- Verify-before-persist: importNativeProviders probes each
+  extracted stream (StreamProbe.probeAll - 200 + media flow, HTML
+  rejected) and only verified links are persisted/emitted. Dead
+  hosts no longer poison a title's cache forever.
+- DirectSource.createdAt (epoch ms, 0 on legacy entries) +
+  restamping on re-import; links older than LINK_REFRESH_MS (7d,
+  legacy 0 counts stale) auto-refresh during resolve
+  (stale-while-revalidate; manual Sweep button still forces).
+- NATIVE_PARALLEL 4 -> 8 (hiwa1do starts all providers at once;
+  Nova's WebView-sniff fallbacks justify a bound, and the website
+  tier already fans out wider).
+
+Deferred protocol candidates from hiwa1do's registry: VidPrime
+(/api/vidora/v1/... with x-player-key header - easy protocol add),
+VidZee (WASM-encrypted responses - same hard class as FlixCloud
+WASM-KDF), VidNest (rotating secret discovery), XPass (AES-GCM +
+rotating build id). Their embed-page URL forms can be added as
+NativeProvider entries only once a matching on-device extractor
+exists; entries alone would extract empty.
