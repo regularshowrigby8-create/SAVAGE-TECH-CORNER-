@@ -1414,3 +1414,32 @@ source selection/player must be adjusted to match.
   more arrivals to work with. Assistant site counts include built-ins.
 - **Sources UI** lists active built-ins with the 25-row peek + "Show all"
   pattern (TV + mobile) and notes the auto-expiry of dead sites.
+
+## 41. Dedicated built-in-site engine (10 at a time); addon-count latch; faster probes (§41)
+
+Viewer direction: the 678 FMHY sites must land in the server category and
+appear fast; addons keep fluctuating in number; import a dedicated
+multithreaded engine for the sites and wire it through the UI.
+
+- **`BuiltinSiteEngine`** (`finder/website/BuiltinSiteEngine.kt`): searches
+  the built-in sites (user sites ride the same path) with a site-level
+  semaphore of 10 — ten site searches in flight, the rest queued in list
+  order (user sites, then the FMHY top 24, then the rotating tail slice).
+  Bounding concurrency at the site level, not the shared OkHttp dispatcher,
+  keeps each site's internal page fetches predictable. Results emit per
+  site the moment it finishes; the resolve leg is now one producer tracked
+  as "Websites" instead of up to 60 per-site labels churning the running
+  list. Classification verified: WebsiteFinder tags every website-found
+  stream `bingeGroup = "website:<host>"`, and `Stream.isWebsiteServer` is
+  exactly that prefix — built-in hits are server-tier in the chooser,
+  ranking and playback queue with no special-casing.
+- **Addon counts no longer fluctuate.** Root cause: the working-set filter
+  hid probe-failed addons as soon as any probe landed, so addons vanished
+  (and reappeared on later arrivals) while probing settled. `EngineState`
+  now latches shown membership (`everShown`): once a source is listed in a
+  resolve it stays listed for that resolve — counts only grow. Servers were
+  already always-listed; this extends the same stability to addons. Rank
+  order can still settle as probes land; membership cannot shrink.
+- **Probes faster:** StreamProbe concurrency 6 -> 10, so the top-candidate
+  probe rounds that feed ranking (and, pre-latch, addon visibility) settle
+  sooner.

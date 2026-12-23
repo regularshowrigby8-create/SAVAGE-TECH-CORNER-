@@ -12,6 +12,7 @@ import dev.nova.tv.finder.website.HosterExtractors
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.ProviderExtractors
 import dev.nova.tv.finder.website.SavedWebsite
+import dev.nova.tv.finder.website.BuiltinSiteEngine
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.finder.website.WebsiteRules
 import dev.nova.tv.finder.pool.ServerHarvester
@@ -126,6 +127,9 @@ class SourceEngine(
     /** At most [PARALLELISM] network calls at once, across every finder. */
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
     private val background = CoroutineScope(SupervisorJob() + io)
+
+    /** Dedicated built-in-site search engine (10 sites at a time). */
+    private val builtinEngine = BuiltinSiteEngine(websites)
 
     /**
      * Optional live activity lines (see FinderNarrator), set by the UI layer
@@ -599,14 +603,16 @@ class SourceEngine(
                 episode = request.episode.coerceAtLeast(1),
                 imdb = request.meta.id.substringBefore(':')
             )
-            for (site in library.searchableWebsites(library.directKey(request.meta, request.season, request.episode))) {
-                launch {
-                    state.track(site.name) {
-                        val found = websites.findStreams(site, siteQuery).filter { it.url != null }
+            launch {
+                state.track("Websites") {
+                    builtinEngine.search(
+                        library.searchableWebsites(library.directKey(request.meta, request.season, request.episode)),
+                        siteQuery
+                    ) { site, found ->
                         if (found.isNotEmpty()) library.reviveBuiltinSite(site.url)
                         state.add(found)
+                        publish(state)
                     }
-                    publish(state)
                 }
             }
             // Native TMDB-id servers (VidFast, VidLink, ...): auto-imported
@@ -733,6 +739,8 @@ class SourceEngine(
         private val lock = Any()
         private val streams = LinkedHashMap<String, Stream>()
         private val probes = HashMap<String, ProbeResult>()
+        /** URLs already shown this resolve: membership never shrinks mid-resolve. */
+        private val everShown = HashSet<String>()
         private val running = LinkedHashSet<String>()
         private val claimed = HashSet<String>()
         private val installed = mutableListOf<String>()
@@ -813,9 +821,15 @@ class SourceEngine(
             // is nothing to filter by, so the discoverable list stays live.
             // Tier order is preserved, so if every server failed its probe
             // but an addon passes, only secondaries remain — the fallback.
-            val working = tiered.filter { val u = it.url; u != null && p[u]?.ok == true }
+            val working = tiered.filter { val u = it.url; u != null && (p[u]?.ok == true || u in everShown) }
+            val shown = shownStreams(tiered, working)
+            // Latch shown membership: an addon vanishing merely because its
+            // probe landed badly made the counts jump around mid-resolve.
+            // Once listed, a source stays listed for this resolve; the
+            // viewer's pick (and playback failover) sorts out the dead.
+            everShown.addAll(shown.mapNotNull { it.url })
             SourceSnapshot(
-                streams = shownStreams(tiered, working),
+                streams = shown,
                 probes = p,
                 running = running.toSet(),
                 installed = installed.toList(),
