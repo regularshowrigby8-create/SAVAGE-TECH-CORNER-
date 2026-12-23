@@ -10,10 +10,10 @@ Daemon will be stopped at the end of the build
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
 > Task :app:extractTvReleaseNativeSymbolTables FROM-CACHE
+> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:generateTvReleaseBuildConfig FROM-CACHE
-> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
 > Task :app:compileTvReleaseNavigationResources FROM-CACHE
@@ -76,12 +76,10 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:processMobileReleaseResources FROM-CACHE
 > Task :app:compileTvReleaseKotlin
 > Task :app:compileMobileReleaseKotlin
-
-> Task :app:compileTvReleaseKotlin
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
 
-> Task :app:compileMobileReleaseKotlin
+> Task :app:compileTvReleaseKotlin
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
 
@@ -110,6 +108,12 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compressMobileReleaseAssets FROM-CACHE
 > Task :app:extractMobileReleaseVersionControlInfo
 > Task :app:generateMobileReleaseLintVitalReportModel
+> Task :app:compileTvReleaseArtProfile
+> Task :app:convertShrunkResourcesToBinaryTvRelease
+> Task :app:optimizeTvReleaseResources
+> Task :app:packageTvRelease
+> Task :app:createTvReleaseApkListingFileRedirect
+> Task :app:assembleTvRelease
 > Task :app:lintVitalAnalyzeMobileRelease
 > Task :app:lintVitalReportMobileRelease
 > Task :app:lintVitalMobileRelease
@@ -118,12 +122,6 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:validateSigningMobileRelease
 > Task :app:writeMobileReleaseAppMetadata
 > Task :app:writeMobileReleaseSigningConfigVersions
-> Task :app:convertShrunkResourcesToBinaryTvRelease
-> Task :app:compileTvReleaseArtProfile
-> Task :app:optimizeTvReleaseResources
-> Task :app:packageTvRelease
-> Task :app:createTvReleaseApkListingFileRedirect
-> Task :app:assembleTvRelease
 > Task :app:minifyMobileReleaseWithR8
 > Task :app:convertShrunkResourcesToBinaryMobileRelease
 > Task :app:compileMobileReleaseArtProfile
@@ -132,5 +130,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 4m 54s
+BUILD SUCCESSFUL in 3m 23s
 101 actionable tasks: 69 executed, 32 from cache

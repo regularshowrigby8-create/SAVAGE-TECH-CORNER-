@@ -42,8 +42,8 @@ Daemon will be stopped at the end of the build
 > Task :app:stripTvDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
-> Task :app:validateSigningTvDebug
 > Task :app:mergeTvDebugJavaResource
+> Task :app:validateSigningTvDebug
 > Task :app:writeTvDebugAppMetadata
 > Task :app:writeTvDebugSigningConfigVersions
 > Task :app:preMobileDebugBuild UP-TO-DATE
@@ -100,5 +100,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileDebugApkListingFileRedirect
 > Task :app:assembleMobileDebug
 
-BUILD SUCCESSFUL in 1m 29s
+BUILD SUCCESSFUL in 59s
 78 actionable tasks: 34 executed, 24 from cache, 20 up-to-date
