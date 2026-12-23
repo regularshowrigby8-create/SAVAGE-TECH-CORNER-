@@ -211,7 +211,7 @@ configurations.configureEach {
         force("com.squareup.okhttp3:okhttp:4.12.0")
         dependencySubstitution {
             substitute(module("com.squareup.okhttp3:okhttp-android"))
-                .with(module("com.squareup.okhttp3:okhttp:4.12.0"))
+                .using(module("com.squareup.okhttp3:okhttp:4.12.0"))
         }
     }
 }
