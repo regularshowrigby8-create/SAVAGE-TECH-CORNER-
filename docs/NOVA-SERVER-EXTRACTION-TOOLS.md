@@ -1516,3 +1516,9 @@ let a search engine find candidate pages first.
 - resolveEpisode no longer probe-fetches guessed episode URLs; guesses go
   straight through extraction. Native budgets tightened (10s/provider,
   30s sweep) so resolves finish sooner.
+
+## 45. Compile fix for section 44
+
+HosterExtractors.extract and ProviderExtractors.extract return different
+result types (both expose url+referer); the parallel embed race now maps
+both into ResolvedMedia explicitly instead of concatenating the lists.

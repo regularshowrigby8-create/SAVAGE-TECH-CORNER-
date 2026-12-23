@@ -393,8 +393,16 @@ class WebsiteFinder(
                             val ch = Channel<List<ResolvedMedia>>(Channel.UNLIMITED)
                             val jobs = cands.map { u ->
                                 async {
-                                    val r = (if (extractors.supports(u)) extractors.extract(u, doc.finalUrl) else emptyList<ResolvedMedia>()) +
-                                        (if (providers.supports(u)) providers.extract(u, doc.finalUrl) else emptyList<ResolvedMedia>())
+                                    // Extractor results and provider results are
+                                    // different types (both carry url+referer);
+                                    // normalise into ResolvedMedia explicitly.
+                                    val r = mutableListOf<ResolvedMedia>()
+                                    if (extractors.supports(u)) {
+                                        extractors.extract(u, doc.finalUrl).forEach { r += ResolvedMedia(it.url, it.referer) }
+                                    }
+                                    if (r.isEmpty() && providers.supports(u)) {
+                                        providers.extract(u, doc.finalUrl).forEach { r += ResolvedMedia(it.url, it.referer) }
+                                    }
                                     ch.send(r)
                                 }
                             }
