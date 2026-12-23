@@ -100,5 +100,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileDebugApkListingFileRedirect
 > Task :app:assembleMobileDebug
 
-BUILD SUCCESSFUL in 59s
+BUILD SUCCESSFUL in 1m
 78 actionable tasks: 34 executed, 24 from cache, 20 up-to-date
