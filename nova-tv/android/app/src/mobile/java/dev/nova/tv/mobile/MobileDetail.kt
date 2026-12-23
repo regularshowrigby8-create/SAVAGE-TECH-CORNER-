@@ -432,6 +432,13 @@ private fun SourcesSheet(
                 else FilledTonalButton(onClick = { pickedCategory = "addons" }, enabled = addonCount > 0) { Text("Addons \u00b7 $addonCount", style = MType.label) }
             }
         }
+        if (resolving && serverCount == 0 && addonCount > 0) {
+            Text(
+                "Servers are still linking for this title \u2014 they appear under Servers as they land.",
+                style = MType.meta.copy(color = NovaPalette.accent),
+                modifier = Modifier.padding(bottom = 10.dp)
+            )
+        }
         if (!resolving && serverCount == 0 && addonCount > 0) {
             Text(
                 "No server sources for this title \u2014 addons only. Paste a watch link under Sources to extract servers.",

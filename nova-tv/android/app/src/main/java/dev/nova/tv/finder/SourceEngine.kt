@@ -248,7 +248,12 @@ class SourceEngine(
     ): Int {
         val tmdb = request.meta.moviedbId
             ?: request.meta.id.removePrefix("tmdb:").toLongOrNull()
-            ?: return 0
+        if (tmdb == null) {
+            // Silent zero here is why a title can show no servers with
+            // no explanation anywhere. Say it in Activity instead.
+            narrate("No TMDB id on this catalogue entry, so the native servers cannot be linked to it yet - its servers come from your saved sites.")
+            return 0
+        }
         val key = library.directKey(request.meta, request.season, request.episode)
         narrate(FinderNarrator.nativeStart(request.meta.name))
         val providers = library.effectiveNativeProviders()
@@ -477,6 +482,27 @@ class SourceEngine(
         )
 
         coroutineScope {
+            // 0. Already-linked servers: directs persisted for exactly
+            // this title/episode (catalogue TMDB id -> servers) publish
+            // INSTANTLY, before any network producer answers. This is
+            // the instant link on every revisit; fresh sweeps below
+            // append newly extracted servers as they land.
+            val linkedDirects = library.directSourcesFor(
+                library.directKey(request.meta, request.season, request.episode)
+            )
+            if (linkedDirects.isNotEmpty()) {
+                launch {
+                    state.track("Linked servers") {
+                        state.add(
+                            linkedDirects
+                                .map { directStream(it, request) }
+                                .filter { it.url != null }
+                        )
+                    }
+                    publish(state)
+                }
+            }
+
             // 1. Installed addons: the fast path.
             launch {
                 state.track("addons") {
@@ -532,8 +558,8 @@ class SourceEngine(
             // for catalogue titles too, so server sources exist without a
             // manual Title-finder run. Each provider's directs are emitted
             // the moment they land (onImported), so servers reach the sheet
-            // in seconds; the direct tier after this scope re-emits them
-            // harmlessly (state.add dedupes by URL). Budget-capped; titles
+            // in seconds (state.add dedupes by URL against step 0).
+            // Budget-capped; titles
             // already imported skip the network entirely.
             if (request.autoImportNative) {
                 launch {
@@ -556,22 +582,10 @@ class SourceEngine(
                 }
             }
         }
-        // Imported direct sources (Details Title finder): m3u8s imported
-        // for exactly this title/episode. Primary tier, like websites.
-        val directKey = library.directKey(request.meta, request.season, request.episode)
-        val importedDirects = library.directSourcesFor(directKey)
-        if (importedDirects.isNotEmpty()) {
-            launch {
-                state.track("Imported sources") {
-                    state.add(
-                        importedDirects
-                            .map { directStream(it, request) }
-                            .filter { it.url != null }
-                    )
-                }
-                publish(state)
-            }
-        }
+        // (Imported directs are emitted at step 0 inside the scope now -
+        // instant on revisit - plus per-provider via onImported during
+        // the native sweep. The old post-scope tier waited for the
+        // slowest producer, which is why linked servers showed late.)
         // Nothing anywhere: scramble the pool once and try the new servers.
         if (FinderKind.TITLE in request.finders && pool != null && state.isEmpty()) {
             state.track(SCRAMBLE_LABEL) {

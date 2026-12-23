@@ -1120,3 +1120,29 @@ resolving) that re-runs it on demand via TitleRequest.refreshNative,
 which bypasses the already-imported skip so providers that were down
 (or newly added) get retried, streaming results back in through the
 usual publish path.
+
+## 33. Instant catalogue-ID -> server linking (Dec 2026)
+
+User ask: "link catalogue IDs with the servers so they instantly
+show up as sources." The link already existed as persisted directs
+keyed by title, but three defects kept it from feeling instant:
+
+- Emission waited for the whole producer scope to join (post-scope
+  directs tier): even fully-linked titles showed servers only after
+  the slowest finder/website producer finished. FIX: step-0 launch
+  inside the scope publishes persisted directs FIRST, before any
+  network producer; post-scope tier removed (auto-import callback +
+  step 0 cover both fresh and cached directs).
+- directKey used raw meta.id when moviedbId was null, so "tmdb:95479"
+  and 95479 (same title, different addon rows) missed each other's
+  cache. FIX: TMDB-first keying (moviedbId, else id minus "tmdb:" ·
+  prefix). One-time re-import for titles cached under the old form.
+- Missing TMDB id returned 0 silently (kitsu/imdb-only catalogue
+  rows): the sheet showed addons with no explanation. FIX: narrates
+  the reason into Activity (and thus the assistant's diagnostics).
+
+First-ever link for a title still takes extraction time (seconds,
+parallel across 22 providers, streamed in completion order); every
+revisit is instant from the persisted link. True first-open
+zero-latency would require synthetic embed-URL entries + extract-on-
+play in the player - a larger refactor, not taken here.
