@@ -168,6 +168,8 @@ data class NovaState(
     val finderRunning: Set<FinderKind> = emptySet(),
     /** Live extraction activity lines (see FinderNarrator), oldest first. */
     val finderLog: List<String> = emptyList(),
+    /** Latest assistant line, shown as a popup card while fresh. */
+    val assistantLine: String? = null,
     val toast: String? = null,
     val addingWebsite: Boolean = false,
     val websiteDraft: String = "",
@@ -224,6 +226,7 @@ class NovaViewModel : ViewModel() {
     /** Playable streams behind catalogue-search website rows, by row id. */
     private val websiteSearchStreams = HashMap<String, Stream>()
     private var toastJob: Job? = null
+    private var assistantJob: Job? = null
     private val shelfJobs = HashMap<String, Job>()
     private var shelfPlan: List<Shelf> = emptyList()
     private var dualPlan: List<Shelf> = emptyList()
@@ -727,7 +730,12 @@ class NovaViewModel : ViewModel() {
 
     /** One live activity line into the Sources Activity log (see FinderNarrator). */
     private fun narrate(line: String) {
-        _state.update { it.copy(finderLog = (it.finderLog + line).takeLast(40)) }
+        _state.update { it.copy(finderLog = (it.finderLog + line).takeLast(40), assistantLine = line) }
+        assistantJob?.cancel()
+        assistantJob = viewModelScope.launch {
+            delay(ASSISTANT_VISIBLE_MS)
+            _state.update { s -> if (s.assistantLine == line) s.copy(assistantLine = null) else s }
+        }
     }
 
     fun closeTitle() {
@@ -1310,6 +1318,7 @@ class NovaViewModel : ViewModel() {
 
     companion object {
         const val SEARCH_DEBOUNCE_MS = 400L
+        const val ASSISTANT_VISIBLE_MS = 6_500L
         const val TOAST_MS = 2_600L
         const val INITIAL_SHELVES = 6
         const val MORE_SHELVES = 4

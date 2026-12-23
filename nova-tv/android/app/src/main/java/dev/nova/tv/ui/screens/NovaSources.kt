@@ -43,6 +43,7 @@ import androidx.tv.material3.Text
 import dev.nova.tv.BuildConfig
 import dev.nova.tv.finder.FinderKind
 import dev.nova.tv.finder.website.ServerRegistry
+import dev.nova.tv.ui.components.AssistantCard
 import dev.nova.tv.ui.components.FocusableRow
 import dev.nova.tv.ui.components.PrimaryButton
 import dev.nova.tv.ui.components.RegisterContentEntry
@@ -101,9 +102,10 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 if (state.finderLog.isEmpty()) {
                     item { Text("Extraction and finder runs narrate here as they happen.", style = NovaType.meta) }
                 } else {
-                    val logTail = state.finderLog.takeLast(6).reversed()
-                    itemsIndexed(logTail, key = { i, _ -> "log:$i" }) { i, line ->
-                        Text(line, style = if (i == 0) NovaType.body else NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    item(key = "log:assistant") { AssistantCard(state.finderLog.last()) }
+                    val logRest = state.finderLog.dropLast(1).takeLast(5).reversed()
+                    itemsIndexed(logRest, key = { i, _ -> "log:$i" }) { _, line ->
+                        Text(line, style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

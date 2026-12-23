@@ -905,3 +905,26 @@ the server (m3u8) sources. All four source lists now open with a
 - The chooser renders only when both categories are non-empty; with a
   single category the list simply shows it. Empty-category fallbacks
   keep a stale pick from blanking the sheet.
+
+
+## 24. Assistant presence + sheet-open fix (correction, Dec 2026)
+
+The narrator now has a designed home instead of plain text rows:
+
+- `AssistantCard` (NovaComponents.kt for TV, MobileCards.kt for mobile):
+  accent avatar, "Nova Assistant" label, live line \u2014 same surfaces/type
+  as the rest of the app. The Sources Activity section leads with the
+  card (latest line) over the recent-history lines.
+- Player popup: `NovaState.assistantLine` (set by every `narrate()`,
+  auto-clears after 6.5 s) renders the card bottom-left in both player
+  surfaces, suppressed while a panel or the stall card owns the screen.
+- The brain stays `FinderNarrator` \u2014 a local rotating template bank,
+  deliberately not a downloaded LLM: TV sticks lack the RAM for one,
+  the model file alone is 1 GB+, and a native inference stack is a
+  build risk this project can't verify blind. The swap point is one
+  file (`FinderNarrator`) behind the existing `activityListener`.
+
+Mobile Sources sheet "stuck at peek" fixed: `ModalBottomSheet` now
+starts `SheetValue.Expanded` with `skipPartiallyExpanded = true`
+instead of settling at the partially-expanded anchor with the list
+below the fold.

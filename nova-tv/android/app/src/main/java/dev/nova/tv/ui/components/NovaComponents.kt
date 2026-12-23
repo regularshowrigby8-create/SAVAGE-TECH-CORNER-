@@ -320,6 +320,33 @@ fun NovaCard(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Compo
 }
 
 /** Artwork over a shimmer; the name shows only when there is no image. */
+/**
+ * The Nova Assistant presence: extraction/finder activity lines, drawn
+ * with the same surfaces and type as the rest of the app (player popup
+ * and the Sources Activity card share this one design).
+ */
+@Composable
+fun AssistantCard(line: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier.background(NovaPalette.surfaceHigh, RoundedCornerShape(NovaShape.card)),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier.padding(start = 16.dp, top = 14.dp, bottom = 14.dp).size(36.dp)
+                .background(NovaPalette.accent, RoundedCornerShape(50)),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.size(11.dp).background(NovaPalette.background, RoundedCornerShape(50)))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.padding(end = 16.dp, top = 12.dp, bottom = 12.dp).weight(1f)) {
+            Text("Nova Assistant", style = NovaType.meta, color = NovaPalette.accent)
+            Spacer(Modifier.height(3.dp))
+            Text(line, style = NovaType.body, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
 @Composable
 fun Artwork(url: String?, fallback: String, modifier: Modifier = Modifier) {
     var state by remember(url) { mutableStateOf(if (url.isNullOrBlank()) ArtState.FAILED else ArtState.LOADING) }

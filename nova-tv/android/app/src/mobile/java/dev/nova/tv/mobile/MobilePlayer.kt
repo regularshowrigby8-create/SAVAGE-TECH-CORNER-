@@ -222,6 +222,14 @@ fun MobilePlayerSurface(player: NovaPlayer, title: String, viewModel: NovaViewMo
             }
         }
 
+        // Nova Assistant popup: live extraction lines while a sweep runs.
+        ui.assistantLine?.takeIf { panel == null && !session.stallPrompt }?.let { line ->
+            AssistantCard(
+                line,
+                Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 16.dp, vertical = 104.dp)
+            )
+        }
+
         AnimatedVisibility(visible = showChrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
             Controls(player, title, viewModel, onPip = { pip.enter() })
         }

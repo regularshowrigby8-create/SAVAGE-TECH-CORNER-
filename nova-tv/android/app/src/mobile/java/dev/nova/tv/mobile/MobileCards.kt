@@ -259,6 +259,31 @@ internal fun PosterGrid(
 }
 
 /** A screen title, with a back arrow for pages reached from More. */
+/**
+ * The Nova Assistant presence (mobile): same design language as the
+ * app's cards — surface fill, accent avatar, title + live line.
+ */
+@Composable
+internal fun AssistantCard(line: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier.background(NovaPalette.surfaceHigh, RoundedCornerShape(16.dp)).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier.size(36.dp).background(NovaPalette.accent, RoundedCornerShape(50)),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.size(11.dp).background(NovaPalette.background, RoundedCornerShape(50)))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Nova Assistant", style = MType.meta.copy(color = NovaPalette.accent))
+            Spacer(Modifier.height(3.dp))
+            Text(line, style = MType.body, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
 @Composable
 internal fun ScreenHeader(title: String, onBack: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
     Row(

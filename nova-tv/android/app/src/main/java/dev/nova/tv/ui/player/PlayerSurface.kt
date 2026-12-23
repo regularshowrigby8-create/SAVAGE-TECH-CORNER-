@@ -65,6 +65,7 @@ import dev.nova.tv.player.nextPlaybackRate
 import dev.nova.tv.player.applySubtitleStyle
 import dev.nova.tv.ui.components.FocusableRow
 import dev.nova.tv.ui.components.PrimaryButton
+import dev.nova.tv.ui.components.AssistantCard
 import dev.nova.tv.ui.components.SecondaryButton
 import dev.nova.tv.ui.screens.NovaViewModel
 import dev.nova.tv.ui.screens.PlayerPanel
@@ -210,6 +211,15 @@ fun PlayerSurface(
                     .padding(top = NovaSpace.safeVertical)
                     .background(NovaPalette.surface.copy(alpha = 0.9f), RoundedCornerShape(50))
                     .padding(horizontal = 24.dp, vertical = 10.dp)
+            )
+        }
+
+        // Nova Assistant popup: live extraction lines while a sweep runs.
+        // Never over the stall card or an open panel.
+        ui.assistantLine?.takeIf { panel == null && !session.stallPrompt }?.let { line ->
+            AssistantCard(
+                line,
+                Modifier.align(Alignment.BottomStart).width(440.dp).padding(start = 28.dp, bottom = 120.dp)
             )
         }
 
