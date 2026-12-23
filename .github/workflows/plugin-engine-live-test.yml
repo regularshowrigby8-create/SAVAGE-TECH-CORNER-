@@ -80,13 +80,13 @@ jobs:
 
       - name: Run the engine live
         env:
-          TITLE: ${{ inputs.title }}
-          MEDIA_TYPE: ${{ inputs.media_type }}
-          YEAR: ${{ inputs.year }}
-          SEASON: ${{ inputs.season }}
-          EPISODE: ${{ inputs.episode }}
-          TMDB_ID: ${{ inputs.tmdb_id }}
-          SITE_SLICE: ${{ inputs.site_slice }}
+          TITLE: ${{ inputs.title || 'FROM' }}
+          MEDIA_TYPE: ${{ inputs.media_type || 'tv' }}
+          YEAR: ${{ inputs.year || '2022' }}
+          SEASON: ${{ inputs.season || '1' }}
+          EPISODE: ${{ inputs.episode || '1' }}
+          TMDB_ID: ${{ inputs.tmdb_id || '93405' }}
+          SITE_SLICE: ${{ inputs.site_slice || '12' }}
         working-directory: tools/plugin-engine-live
         run: ./gradlew --no-daemon run --args="$TITLE $MEDIA_TYPE $YEAR $SEASON $EPISODE $TMDB_ID $SITE_SLICE"
 
