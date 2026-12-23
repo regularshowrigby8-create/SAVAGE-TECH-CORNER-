@@ -134,7 +134,7 @@ Kotlin against Nova's guarded HTTP client.
 
 ## FMHY video directory (link-list reference)
 
-The native provider list in `finder/website/NativeServers.kt` was
+The native provider list in `finder/website/NativeServers.kt` and the native site list in `finder/website/BuiltInWebsites.kt` were
 compiled from the FMHY (FreeMediaHeckYeah) video directory,
 https://fmhy.net/video (markdown source: github.com/fmhy/edit,
 docs/video.md). Only provider names and embed URL formats \u2014 factual

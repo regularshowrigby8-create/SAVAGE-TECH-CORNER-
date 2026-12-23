@@ -160,7 +160,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 }
             }
             items(state.websites, key = { "w:" + it.url }) { site ->
-                ItemRow(site.name, site.url) { viewModel.removeWebsite(site.url) }
+                ItemRow(site.name, site.url + if (viewModel.isBuiltInSite(site.url)) " \u00b7 Built-in" else "") { viewModel.removeWebsite(site.url) }
             }
 
             item { Section("Native servers") }

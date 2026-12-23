@@ -19,6 +19,7 @@ import dev.nova.tv.finder.StremioFinder
 import dev.nova.tv.finder.servers.ServerFinder
 import dev.nova.tv.finder.website.ExtractorBundle
 import dev.nova.tv.finder.website.HosterExtractors
+import dev.nova.tv.finder.website.BuiltInHealth
 import dev.nova.tv.finder.website.NativeServerHealth
 import dev.nova.tv.finder.website.ProviderExtractors
 import dev.nova.tv.finder.website.WebEmbedSniffer
@@ -144,6 +145,7 @@ class NovaApplication : Application(), ImageLoaderFactory {
         // Every few days, probe the hardcoded native servers and auto-remove
         // the ones that stay dead (see NativeServerHealth).
         appScope.launch { runCatching { NativeServerHealth.sweepIfDue(http, library) } }
+        appScope.launch { runCatching { BuiltInHealth.sweepIfDue(http, library) } }
         // Mobile-data download pauses resume by themselves back on
         // unmetered Wi-Fi (and once at launch if already on it).
         runCatching {

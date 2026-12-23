@@ -152,7 +152,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 FocusableRow(onClick = { viewModel.removeWebsite(site.url) }, trailing = { Text("Remove", style = NovaType.meta) }) {
                     Column {
                         Text(site.name, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(site.url, style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(site.url + if (viewModel.isBuiltInSite(site.url)) " \u00b7 Built-in" else "", style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

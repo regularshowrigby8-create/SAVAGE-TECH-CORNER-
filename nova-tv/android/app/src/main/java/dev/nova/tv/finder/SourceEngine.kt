@@ -300,7 +300,7 @@ class SourceEngine(
     suspend fun discoverSites(budgetMs: Long = 180_000L): Int {
         val finder = siteFinder ?: return 0
         runCatching { finder.runRound(budgetMs) }.getOrNull() ?: return 0
-        val existingHosts = library.websites.value.mapTo(HashSet()) { site ->
+        val existingHosts = library.effectiveWebsites().mapTo(HashSet()) { site ->
             site.url.removePrefix("https://").removePrefix("http://").substringBefore('/').removePrefix("www.").lowercase()
         }
         var saved = 0
@@ -423,22 +423,53 @@ class SourceEngine(
             }
             // Website servers are PRIMARY: always searched on every title,
             // whatever finder toggles say. An m3u8 server outranks addons.
+            val siteQuery = WebsiteRules.Query(
+                titles = listOfNotNull(request.meta.name),
+                type = request.type,
+                year = request.meta.year.orEmpty().take(4),
+                season = request.season.coerceAtLeast(1),
+                episode = request.episode.coerceAtLeast(1),
+                imdb = request.meta.id.substringBefore(':')
+            )
             for (site in library.websites.value) {
-                    launch {
-                        state.track(site.name) {
-                            val query = WebsiteRules.Query(
-                                titles = listOfNotNull(request.meta.name),
-                                type = request.type,
-                                year = request.meta.year.orEmpty().take(4),
-                                season = request.season.coerceAtLeast(1),
-                                episode = request.episode.coerceAtLeast(1),
-                                imdb = request.meta.id.substringBefore(':')
-                            )
-                            state.add(websites.findStreams(site, query).filter { it.url != null })
-                        }
-                        publish(state)
+                launch {
+                    state.track(site.name) {
+                        state.add(websites.findStreams(site, siteQuery).filter { it.url != null })
                     }
+                    publish(state)
                 }
+            }
+            // Hardcoded native sites (FMHY directory, quality-ordered):
+            // swept with bounded concurrency + hard budget + early stop
+            // once enough built-ins produced for this title.
+            val builtIns = library.builtInSites()
+            if (builtIns.isNotEmpty()) {
+                launch {
+                    state.track("Built-in servers") {
+                        val gate = Semaphore(BUILTIN_SITE_CONCURRENCY)
+                        val productive = java.util.concurrent.atomic.AtomicInteger(0)
+                        withTimeoutOrNull(BUILTIN_SITE_SEARCH_BUDGET_MS) {
+                            coroutineScope {
+                                builtIns.map { site ->
+                                    async {
+                                        gate.withPermit {
+                                            if (productive.get() >= BUILTIN_SITE_PRODUCTIVE_CAP) return@withPermit
+                                            val found = websites.findStreams(site, siteQuery)
+                                                .filter { it.url != null }
+                                            if (found.isNotEmpty()) {
+                                                productive.incrementAndGet()
+                                                state.add(found)
+                                                publish(state)
+                                            }
+                                        }
+                                    }
+                                }.awaitAll()
+                            }
+                        }
+                    }
+                    publish(state)
+                }
+            }
         }
         // Imported direct sources (Details Title finder): m3u8s imported
         // for exactly this title/episode. Primary tier, like websites.
@@ -624,6 +655,9 @@ class SourceEngine(
         private const val VERIFY_CONCURRENCY = 16
         const val POOL_BATCH = 150
         private const val MAX_PROVIDER_SUCCESSES = 4
+        private const val BUILTIN_SITE_CONCURRENCY = 12
+        private const val BUILTIN_SITE_PRODUCTIVE_CAP = 6
+        private const val BUILTIN_SITE_SEARCH_BUDGET_MS = 25_000L
         private const val NATIVE_EXTRACT_TIMEOUT_MS = 20_000L
         const val SCRAMBLE_LABEL = "New servers"
         private const val MAX_VERIFY = 60

@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import dev.nova.tv.data.model.MetaPreview
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.NativeServers
+import dev.nova.tv.finder.website.BuiltInWebsites
 import dev.nova.tv.finder.website.SavedWebsite
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,6 +65,9 @@ private data class IdRecord(val id: String)
 private data class NativeHealthRecord(val id: String, val strikes: Int, val lastCheckedMs: Long)
 
 @Serializable
+private data class SiteHealthRecord(val hostKey: String, val strikes: Int, val lastCheckedMs: Long)
+
+@Serializable
 private data class WebsiteRecord(val url: String, val name: String, val templates: List<String> = emptyList())
 
 /**
@@ -99,6 +103,17 @@ class LibraryStore(private val prefs: SharedPreferences) {
     )
     private val nativeHealth = read(KEY_NATIVE_HEALTH, NativeHealthRecord.serializer())
         .associateBy { it.id }.toMutableMap()
+
+    // Built-in native SITES (FMHY directory): tombstones + dead set + strikes,
+    // same lifecycle as providers above (see BuiltInHealth).
+    private val _removedSites = MutableStateFlow(
+        read(KEY_SITES_REMOVED, IdRecord.serializer()).map { it.id }.toSet()
+    )
+    private val _deadSites = MutableStateFlow(
+        read(KEY_SITES_DEAD, IdRecord.serializer()).map { it.id }.toSet()
+    )
+    private val siteHealth = read(KEY_SITES_HEALTH, SiteHealthRecord.serializer())
+        .associateBy { it.hostKey }.toMutableMap()
 
     private val lastSources = read(KEY_LAST, LastSource.serializer()).associateBy { it.titleId }.toMutableMap()
 
@@ -150,6 +165,14 @@ class LibraryStore(private val prefs: SharedPreferences) {
     fun addWebsite(site: SavedWebsite) {
         _websites.value = _websites.value.filterNot { sameHost(it.url, site.url) } + site
         persistSites()
+        // Manually (re-)adding a built-in host lifts its removal/dead marks.
+        val key = BuiltInWebsites.hostKey(site.url)
+        if (key in _removedSites.value || key in _deadSites.value) {
+            _removedSites.value = _removedSites.value - key
+            _deadSites.value = _deadSites.value - key
+            siteHealth.remove(key)
+            persistSiteState()
+        }
     }
 
     fun removeWebsite(url: String) {
@@ -239,11 +262,68 @@ class LibraryStore(private val prefs: SharedPreferences) {
         write(KEY_NATIVE_HEALTH, NativeHealthRecord.serializer(), nativeHealth.values.toList())
     }
 
+    // -- built-in native sites (FMHY directory) ---------------------------
+
+    /** Hardcoded sites currently offered: not removed, not auto-dead, not shadowed by a user site. */
+    fun builtInSites(): List<SavedWebsite> {
+        val userHosts = _websites.value.mapTo(HashSet()) { BuiltInWebsites.hostKey(it.url) }
+        return BuiltInWebsites.sites().filter { site ->
+            val key = BuiltInWebsites.hostKey(site.url)
+            key !in userHosts && key !in _removedSites.value && key !in _deadSites.value
+        }
+    }
+
+    /** Everything searched/listed as a website server: yours first, then built-ins. */
+    fun effectiveWebsites(): List<SavedWebsite> = _websites.value + builtInSites()
+
+    /** Built-in sites the health sweep should probe (all but user-removed). */
+    fun builtInSiteSweepTargets(): List<SavedWebsite> =
+        BuiltInWebsites.sites().filter { BuiltInWebsites.hostKey(it.url) !in _removedSites.value }
+
+    /**
+     * Removes a website listing entry: built-ins are tombstoned by host
+     * (they live in code, so removal is remembered state); user sites
+     * are deleted outright.
+     */
+    fun removeServer(url: String) {
+        if (BuiltInWebsites.isBuiltIn(url)) {
+            _removedSites.value = _removedSites.value + BuiltInWebsites.hostKey(url)
+            persistSiteState()
+        }
+        removeWebsite(url)
+    }
+
+    fun lastSiteSweepMs(): Long = prefs.getLong(KEY_SITES_SWEEP, 0L)
+
+    /**
+     * Records one site health sweep: alive clears strikes (and any dead
+     * mark); two consecutive dead sweeps auto-remove the site.
+     */
+    fun recordSiteSweep(alive: Map<String, Boolean>, nowMs: Long) {
+        val dead = _deadSites.value.toMutableSet()
+        for ((key, ok) in alive) {
+            val strikes = if (ok) 0 else (siteHealth[key]?.strikes ?: 0) + 1
+            siteHealth[key] = SiteHealthRecord(key, strikes, nowMs)
+            if (ok) dead -= key else if (strikes >= 2) dead += key
+        }
+        _deadSites.value = dead
+        prefs.edit().putLong(KEY_SITES_SWEEP, nowMs).apply()
+        persistSiteState()
+    }
+
+    private fun persistSiteState() {
+        write(KEY_SITES_REMOVED, IdRecord.serializer(), _removedSites.value.map { IdRecord(it) })
+        write(KEY_SITES_DEAD, IdRecord.serializer(), _deadSites.value.map { IdRecord(it) })
+        write(KEY_SITES_HEALTH, SiteHealthRecord.serializer(), siteHealth.values.toList())
+    }
+
     fun clear() {
         prefs.edit().remove(KEY_PROGRESS).remove(KEY_LIST).remove(KEY_LAST).remove(KEY_SITES).remove(KEY_DIRECT)
-            .remove(KEY_NATIVE_REMOVED).remove(KEY_NATIVE_DEAD).remove(KEY_NATIVE_HEALTH).remove(KEY_NATIVE_SWEEP).apply()
+            .remove(KEY_NATIVE_REMOVED).remove(KEY_NATIVE_DEAD).remove(KEY_NATIVE_HEALTH).remove(KEY_NATIVE_SWEEP)
+            .remove(KEY_SITES_REMOVED).remove(KEY_SITES_DEAD).remove(KEY_SITES_HEALTH).remove(KEY_SITES_SWEEP).apply()
         _progress.value = emptyList(); _myList.value = emptyList(); _websites.value = emptyList(); _directSources.value = emptyList(); lastSources.clear()
         _removedNative.value = emptySet(); _deadNative.value = emptySet(); nativeHealth.clear()
+        _removedSites.value = emptySet(); _deadSites.value = emptySet(); siteHealth.clear()
     }
 
     private fun <T> read(key: String, serializer: kotlinx.serialization.KSerializer<T>): List<T> =
@@ -263,6 +343,10 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val KEY_NATIVE_DEAD = "library_native_dead"
         private const val KEY_NATIVE_HEALTH = "library_native_health"
         private const val KEY_NATIVE_SWEEP = "library_native_sweep"
+        private const val KEY_SITES_REMOVED = "library_sites_removed"
+        private const val KEY_SITES_DEAD = "library_sites_dead"
+        private const val KEY_SITES_HEALTH = "library_sites_health"
+        private const val KEY_SITES_SWEEP = "library_sites_sweep"
 
         private const val MAX_PROGRESS = 60
         private const val MAX_DIRECT = 200

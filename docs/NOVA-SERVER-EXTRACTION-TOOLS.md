@@ -782,3 +782,27 @@ Wiring ([NativeServers.kt](../nova-tv/android/app/src/main/java/dev/nova/tv/find
 Provider discovery credit: FMHY video directory (fmhy.net/video,
 markdown in github.com/fmhy/edit) \u2014 link targets only, no prose/code.
 
+## 19. Both layers: 693 native site-servers + 10 native providers (2026-12-23)
+
+Section 18 hardcoded only the 10 canonical TMDB-id providers. The full
+FMHY directory (693 deduped streaming-site hosts after mirror/host
+dedupe, FMHY quality order) is now hardcoded too as native site-servers
+([BuiltInWebsites.kt](../nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/BuiltInWebsites.kt)),
+so the app ships with agreed-working server front-ends out of the box:
+
+- **Per-title search stays bounded**: user websites searched fully;
+  built-ins swept in FMHY order with semaphore 12, a 25s hard budget,
+  and an early stop after 6 productive built-ins. Streams tier as
+  PRIMARY (website servers) ahead of addons, as before.
+- **Health sweep** (`BuiltInHealth`, app start, at most every 3 days):
+  one guarded GET per listed site (16-way concurrency, any HTTP
+  response = alive). Two consecutive dead sweeps auto-remove the site;
+  an alive answer clears strikes and any dead mark. State persists in
+  LibraryStore (tombstones/dead/strikes/last-sweep per host key).
+- **Removable listings**: built-in sites appear in the Websites list
+  tagged "Built-in"; removing one tombstones its host. Manually
+  re-adding a built-in host (paste/add) lifts tombstone+dead marks.
+  `discoverSites` no longer re-adds built-in hosts as user sites.
+- The 10 TMDB-id providers from §18 remain as the provider layer
+  (Details Title-finder import by locked TMDB id, own health sweep).
+

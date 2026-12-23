@@ -134,7 +134,7 @@ object NativeServerHealth {
                     .header("User-Agent", WebsiteRules.BROWSER_UA)
                     .header("Accept", "text/html,*/*;q=0.8")
                     .build()
-                client.newCall(request).execute().use { it.code() in 100..599 }
+                client.newCall(request).execute().use { it.code in 100..599 }
             }.getOrDefault(false)
         }
 }
