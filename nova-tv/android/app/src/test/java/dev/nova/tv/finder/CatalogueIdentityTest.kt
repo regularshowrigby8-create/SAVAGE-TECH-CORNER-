@@ -82,8 +82,13 @@ class CatalogueIdentityTest {
 
     @Test
     fun `identity-aware merge collapses imdb and tmdb rows`() {
+        // Row 1 carries BOTH aliases (imdb id + moviedb_id, as TMDB-
+        // catalogue addons emit); row 2 is the same film by tmdb only.
         val rows = listOf(
-            MetaPreview(id = "tt1160419", name = "Dune", poster = "p.jpg"),
+            MetaPreview(
+                id = "tt1160419", name = "Dune", poster = "p.jpg",
+                moviedbId = 438631
+            ),
             MetaPreview(
                 id = "tmdb:438631", name = "Dune", moviedbId = 438631,
                 description = "Full."
