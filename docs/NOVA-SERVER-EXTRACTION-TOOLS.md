@@ -1670,3 +1670,15 @@ SitePlugins at SITE_CONCURRENCY under a leg cap; NativeStreamPlugins with the
 hit counts honestly. Defaults to the device-reported zero-source case (FROM
 S1E1, TMDB 93405). Contract checks drive the exit code; live counts are
 reported, not asserted (sites rot).
+
+**Live proof results (2026-12-23, runs 51387347554 / 51387832322 / 51388142820):**
+11/11 contract checks PASS against the verbatim app sources — completion-order
+emission, throwing-plugin isolation, Dynamic exit, per-plugin timeout, 22-server
+fleet + installedCount + repo manifest + plugin ids, §49 budget = 12, both legs
+complete within budget never-throw. Live outcome for FROM S1E1 (the
+device-reported zero-source case): siteHits=2, nativeHits=0 — 7movies.mn and
+7shows.st each resolved sources for the title (the site leg carries it, as §48
+designed; native providers vary run to run). Verdicts are mirrored into step
+summary + annotations by the workflow (raw logs/artifacts are unreachable from
+some networks). App build for the same app code: Nova Android Build 51387290463
+SUCCESS (unit tests incl. §49 failover cases, TV+mobile debug/release).
