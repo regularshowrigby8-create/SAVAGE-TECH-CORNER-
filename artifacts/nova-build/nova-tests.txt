@@ -21,10 +21,10 @@ Daemon will be stopped at the end of the build
 > Task :app:mapTvDebugSourceSetPaths
 > Task :app:generateTvDebugResources
 > Task :app:packageTvDebugResources
-> Task :app:parseTvDebugLocalResources
+> Task :app:mergeTvDebugResources
 > Task :app:createTvDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTvDebug
-> Task :app:mergeTvDebugResources
+> Task :app:parseTvDebugLocalResources
 > Task :app:processTvDebugMainManifest
 > Task :app:processTvDebugManifest
 > Task :app:processTvDebugManifestForPackage
@@ -55,5 +55,5 @@ Execution failed for task ':app:compileTvDebugKotlin'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 55s
+BUILD FAILED in 52s
 19 actionable tasks: 18 executed, 1 from cache
