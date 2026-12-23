@@ -418,13 +418,23 @@ class SourceEngine(
                 state.track("Websites") {
                     withTimeoutOrNull(WEBSITE_LEG_BUDGET_MS) {
                         val sites = library.searchableWebsites(library.directKey(request.meta, request.season, request.episode))
+                        narrate("Websites: searching ${sites.size} sites for ${request.meta.name}")
                         // Browser-style discovery: one web search says which
                         // sites actually index this title - those jump the
                         // queue, and exact title-page hits skip site search
-                        // entirely. Capped, so a blocked engine costs <5s.
-                        val hits = withTimeoutOrNull(WEB_DISCOVERY_TIMEOUT_MS) { websites.searchWebForTitle(siteQuery) }.orEmpty()
-                        val byHost = sites.associateBy { dev.nova.tv.finder.website.BuiltInWebsites.hostKey(it.url) }
-                        val hitHosts = hits.map { dev.nova.tv.finder.website.BuiltInWebsites.hostKey(it) }.toSet()
+                        // entirely. Hardened: ANY failure here (blocked
+                        // engine, odd result URL) degrades to the plain
+                        // slice search, never aborts the leg.
+                        val hits = runCatching {
+                            withTimeoutOrNull(WEB_DISCOVERY_TIMEOUT_MS) { websites.searchWebForTitle(siteQuery) }
+                        }.getOrNull().orEmpty()
+                        if (hits.isNotEmpty()) narrate("Web search found ${hits.size} pages for ${request.meta.name}")
+                        val byHost = runCatching {
+                            sites.associateBy { dev.nova.tv.finder.website.BuiltInWebsites.hostKey(it.url) }
+                        }.getOrDefault(emptyMap())
+                        val hitHosts = runCatching {
+                            hits.map { dev.nova.tv.finder.website.BuiltInWebsites.hostKey(it) }.toSet()
+                        }.getOrDefault(emptySet())
                         val ordered = (sites.filter { dev.nova.tv.finder.website.BuiltInWebsites.hostKey(it.url) in hitHosts } + sites).distinctBy { it.url }
                         coroutineScope {
                             // Exact title pages the search engine surfaced:
@@ -436,20 +446,30 @@ class SourceEngine(
                                 val cand = dev.nova.tv.finder.website.WebsiteRules.Candidate(slug, slug, hit)
                                 if (dev.nova.tv.finder.website.WebsiteRules.titleScore(cand, siteQuery) < 80) continue
                                 launch {
-                                    val streams = websites.findOnDirectLink(site, hit, siteQuery)
-                                    if (streams.isNotEmpty()) {
-                                        library.reviveBuiltinSite(site.url)
-                                        state.add(streams)
-                                        publish(state)
-                                    }
+                                    // One bad direct link must never cancel
+                                    // the slice search sharing this scope.
+                                    runCatching { websites.findOnDirectLink(site, hit, siteQuery) }
+                                        .fold(
+                                            onSuccess = { streams ->
+                                                if (streams.isNotEmpty()) {
+                                                    library.reviveBuiltinSite(site.url)
+                                                    state.add(streams)
+                                                    publish(state)
+                                                }
+                                            },
+                                            onFailure = { android.util.Log.w("NovaFinder", "direct-link extraction failed for $hit", it) }
+                                        )
                                 }
                             }
-                            builtinEngine.search(ordered, siteQuery) { site, found ->
-                                if (found.isNotEmpty()) library.reviveBuiltinSite(site.url)
-                                state.add(found)
-                                publish(state)
-                            }
+                            runCatching {
+                                builtinEngine.search(ordered, siteQuery) { site, found ->
+                                    if (found.isNotEmpty()) library.reviveBuiltinSite(site.url)
+                                    state.add(found)
+                                    publish(state)
+                                }
+                            }.onFailure { e -> android.util.Log.w("NovaFinder", "websites slice search failed", e) }
                         }
+                        narrate("Websites: ${state.streamCount()} servers linked for ${request.meta.name}")
                     }
                 }
             }
@@ -561,6 +581,8 @@ class SourceEngine(
         fun isClaimed(base: String) = synchronized(lock) { base.trimEnd('/').lowercase() in claimed }
 
         fun isEmpty() = synchronized(lock) { streams.isEmpty() }
+
+        fun streamCount(): Int = synchronized(lock) { streams.size }
 
         fun reserveInstall() = synchronized(lock) { if (installs < MAX_AUTO_INSTALL) { installs++; true } else false }
 
@@ -678,10 +700,10 @@ class SourceEngine(
         private const val VERIFY_CONCURRENCY = 16
         const val POOL_BATCH = 150
         private const val NATIVE_PARALLEL = 22
-        private const val NATIVE_PROVIDER_TIMEOUT_MS = 10_000L
+        private const val NATIVE_PROVIDER_TIMEOUT_MS = 15_000L
         /** Linked directs older than this are re-verified on next resolve. */
         private const val LINK_REFRESH_MS = 7L * 24 * 60 * 60 * 1000
-        private const val NATIVE_AUTO_IMPORT_BUDGET_MS = 30_000L
+        private const val NATIVE_AUTO_IMPORT_BUDGET_MS = 45_000L
         private const val WEBSITE_SEARCH_CAP = 12
         private const val WEBSITE_SEARCH_BUDGET_MS = 12_000L
         /** Hard cap on the whole websites leg: late sites are dropped, partial results stay. */

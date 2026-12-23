@@ -163,7 +163,7 @@ data class Stream(
      * the title exists or survives probing (SourceEngine.serverFirstTier).
      */
     val isWebsiteServer: Boolean
-        get() = behaviorHints?.bingeGroup?.startsWith("website:") == true
+        get() = behaviorHints?.bingeGroup?.startsWith("website:") == true || behaviorHints?.bingeGroup?.startsWith("webpage:") == true
 
     /** "1080p", "2160p", or "" when the addon did not say. */
     val quality: String

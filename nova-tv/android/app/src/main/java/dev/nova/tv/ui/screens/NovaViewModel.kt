@@ -854,7 +854,22 @@ class NovaViewModel : ViewModel() {
     // -- playback -------------------------------------------------------------------
 
     /** Play the best source (or [index]); the player keeps the rest as failover. */
+    /** Web-intact sources open in the in-app WebView player; true when handled. */
+    fun openWebPlayerIfWeb(stream: Stream): Boolean {
+        if (stream.behaviorHints?.bingeGroup?.startsWith("webpage:") != true) return false
+        val url = stream.url?.takeIf { it.isNotBlank() } ?: return false
+        val intent = android.content.Intent(app, dev.nova.tv.ui.player.WebPlayerActivity::class.java).apply {
+            putExtra("url", url)
+            putExtra("referer", stream.requestHeaders["Referer"])
+            addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { app.startActivity(intent) }
+        return true
+    }
+
     fun play(index: Int = 0, fromStart: Boolean = false) {
+        // Intact web pages play in the in-app WebView, never ExoPlayer.
+        _state.value.detail?.sources?.streams?.getOrNull(index)?.let { if (openWebPlayerIfWeb(it)) return }
         val s = _state.value
         val d = s.detail ?: return
         val streams = d.sources.streams

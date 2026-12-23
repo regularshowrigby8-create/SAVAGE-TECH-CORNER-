@@ -464,7 +464,7 @@ private fun Panel(
                 ).joinToString(" · ").ifBlank { null },
                 selected = i == session.index
             ) {
-                player.selectSource(i)
+                if (!viewModel.openWebPlayerIfWeb(stream)) player.selectSource(i)
                 viewModel.closePlayerPanel()
             }
         }

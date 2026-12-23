@@ -1522,3 +1522,28 @@ let a search engine find candidate pages first.
 HosterExtractors.extract and ProviderExtractors.extract return different
 result types (both expose url+referer); the parallel embed race now maps
 both into ResolvedMedia explicitly instead of concatenating the lists.
+
+## 46. Zero-servers hardening: exception-proof legs, sniff promotion, WP-JSON search, intact-page WebView sources
+
+Device evidence: FROM resolved to zero sources on the section 44 build.
+Audit found the discovery leg could be poisoned by a single throwing
+direct-link extraction (launch child cancelling the shared scope), and
+several extractor calls in resolveMedia could throw whole-page results
+away. Outside patterns adopted (CloudStream extractor discipline, Sora
+host WebView networking, generic HTML -> WebView-sniff chains):
+
+- Every extractor/provider call in resolveMedia and every direct-link
+  launch in the websites leg is failure-isolated (runCatching/fold); the
+  parallel embed race always sends a result per candidate.
+- Leg diagnostics narrate into Activity: sites searched, web hits,
+  servers linked - a silent zero is now impossible to miss.
+- Sniff promotion: when static stages extract nothing from a watch page,
+  the WebView sniffer (with server clicks) runs immediately and its
+  embeds go through the extractors, instead of waiting for BFS burnout.
+- WP-JSON search wave: WordPress/Dooplay sites answer
+  /wp-json/wp/v2/search even when their HTML search is JS-driven.
+- Intact-page fallback: a matched title whose media cannot be extracted
+  is still listed as a webpage:<host> source and plays the site's own
+  player in WebPlayerActivity (WebView), instead of vanishing.
+- Native provider timeout restored to 15s (10s cut slow-but-working
+  providers such as VidLink-class chains).

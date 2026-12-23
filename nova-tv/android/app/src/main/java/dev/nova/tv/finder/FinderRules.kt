@@ -239,6 +239,11 @@ object FinderRules {
         if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) {
             return Verdict.Rejected("unsupported-scheme")
         }
+        // Intact web pages are playable - in the in-app WebView, which the
+        // player routes to by this bingeGroup tag (never ExoPlayer).
+        if (stream.behaviorHints?.bingeGroup?.startsWith("webpage:") == true) {
+            return Verdict.Playable(StreamKind.DIRECT)
+        }
         val path = url.substringBefore('?').substringBefore('#').lowercase()
         return when {
             Regex("""\.m3u8?$""").containsMatchIn(path) -> Verdict.Playable(StreamKind.HLS)

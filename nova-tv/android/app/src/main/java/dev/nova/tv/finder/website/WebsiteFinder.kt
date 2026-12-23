@@ -147,11 +147,33 @@ class WebsiteFinder(
             }
         }
         val variants = query.titles.filter { it.isNotBlank() }.distinct().take(3)
+        suspend fun searchWpJson(variant: String) {
+            // WordPress sites (a large share of the built-in list, incl.
+            // Dooplay themes) expose a JSON search API that answers even
+            // when the HTML search form is JS-driven or bot-walled.
+            val origin = runCatching { java.net.URL(site.url) }.getOrNull()?.let { "${it.protocol}://${it.authority}" } ?: return
+            val q = java.net.URLEncoder.encode(variant, "UTF-8")
+            val doc = runCatching { fetchDocument("$origin/wp-json/wp/v2/search?search=$q&per_page=20") }.getOrNull() ?: return
+            val arr = runCatching { org.json.JSONArray(doc.text) }.getOrNull() ?: return
+            val cands = mutableListOf<WebsiteRules.Candidate>()
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val u = o.optString("url")
+                if (u.isEmpty() || !WebsiteRules.sameSite(u, site.url)) continue
+                val t = o.optJSONObject("title")?.optString("rendered").orEmpty()
+                cands += WebsiteRules.Candidate(t, WebsiteRules.candidateSlugTitle(u), u)
+            }
+            consider(cands)
+        }
         // The homepage fetch runs in parallel with the first search wave:
         // it only contributes extra templates and trending candidates, so
         // it must not serialise the common-template searches behind it.
         coroutineScope {
             val homeDeferred = async { runCatching { fetchDocument(site.url) }.getOrNull() }
+            for (variant in variants) {
+                if ((best?.first ?: 0) >= 95) break
+                searchWpJson(variant)
+            }
             for (variant in variants) {
                 if ((best?.first ?: 0) >= 95) break
                 searchTemplates((site.templates + WebsiteRules.commonSearchTemplates(site.url)).take(8), variant)
@@ -188,9 +210,10 @@ class WebsiteFinder(
             runCatching { android.util.Log.w("NovaFinder", "no title match on ${site.url} (best=${best?.first ?: 0})") }
             return emptyList()
         }
-        val media = extractForMatch(site, match, query)
+        val (watchUrl, media) = extractForMatch(site, match, query)
         if (media.isEmpty()) {
-            runCatching { android.util.Log.w("NovaFinder", "no media from ${site.url} match=$match") }
+            runCatching { android.util.Log.w("NovaFinder", "no direct media from ${site.url} - offering intact page") }
+            return listOf(toWebPageStream(site, watchUrl, query))
         }
         return media.map { m -> toStream(site, m.url, m.referer, query) }
     }
@@ -225,25 +248,50 @@ class WebsiteFinder(
     }
 
     /** Match page -> episode page -> direct media (shared by site search
-     *  and the search-engine direct-link shortcut). */
-    private suspend fun extractForMatch(site: SavedWebsite, matchUrl: String, query: WebsiteRules.Query): List<ResolvedMedia> {
+     *  and the search-engine direct-link shortcut). The resolved watch
+     *  URL rides along so callers can offer the intact page as a
+     *  last-resort WebView source when extraction yields nothing. */
+    private suspend fun extractForMatch(site: SavedWebsite, matchUrl: String, query: WebsiteRules.Query): Pair<String, List<ResolvedMedia>> {
         val watchUrl = resolveEpisode(matchUrl, query)
-        var media = resolveMedia(watchUrl)
+        var media = runCatching { resolveMedia(watchUrl) }.getOrDefault(emptyList())
         // The episode hunt missed (JS-rendered episode lists): run the
         // standard guessed episode URLs through extraction directly.
         if (media.isEmpty() && query.isSeries) {
             for (guess in WebsiteRules.episodeCandidateUrls(matchUrl, query.episode)) {
-                media = resolveMedia(guess)
+                media = runCatching { resolveMedia(guess) }.getOrDefault(emptyList())
                 if (media.isNotEmpty()) break
             }
         }
-        return media
+        return watchUrl to media
     }
 
     /** Browser shortcut: a web search already surfaced this exact title
      *  page on a known site - extract from it without a site search. */
-    suspend fun findOnDirectLink(site: SavedWebsite, url: String, query: WebsiteRules.Query): List<Stream> =
-        extractForMatch(site, url, query).map { m -> toStream(site, m.url, m.referer, query) }.filter { it.url != null }
+    suspend fun findOnDirectLink(site: SavedWebsite, url: String, query: WebsiteRules.Query): List<Stream> {
+        val (watchUrl, media) = extractForMatch(site, url, query)
+        val streams = media.map { m -> toStream(site, m.url, m.referer, query) }.filter { it.url != null }
+        // Nothing extractable: still hand back the intact title page as a
+        // WebView source so a matched site always yields something.
+        return streams.ifEmpty { listOf(toWebPageStream(site, watchUrl, query)) }
+    }
+
+    /** The site's own watch page, played intact in the in-app WebView when
+     *  no direct media could be extracted. Tagged webpage:<host> so the
+     *  player routes it to WebView instead of ExoPlayer. */
+    private fun toWebPageStream(site: SavedWebsite, watchUrl: String, query: WebsiteRules.Query): Stream {
+        val host = runCatching { java.net.URL(site.url).host.removePrefix("www.") }.getOrDefault(site.name)
+        return Stream(
+            url = watchUrl,
+            name = site.name.ifBlank { host },
+            title = query.titles.firstOrNull().orEmpty() + if (query.isSeries) " S${query.season}E${query.episode}" else "",
+            behaviorHints = StreamHints(
+                proxyHeaders = ProxyHeaders(request = mapOf("Referer" to site.url, "User-Agent" to WebsiteRules.BROWSER_UA)),
+                bingeGroup = "webpage:$host"
+            ),
+            sourceName = site.name.ifBlank { host },
+            sourceBase = site.url
+        )
+    }
 
     /** extract.js resolveMatchedWatch, reduced to "which page is the episode". */
     private suspend fun resolveEpisode(matchUrl: String, query: WebsiteRules.Query): String {
@@ -319,10 +367,16 @@ class WebsiteFinder(
             // fetch would otherwise discard unheard.
             if (depth > 0) {
                 if (extractors.supports(url)) {
-                    extractors.extract(url, referer).forEach { add(it.url, it.referer) }
+                    runCatching { extractors.extract(url, referer) }.fold(
+                        onSuccess = { found -> found.forEach { add(it.url, it.referer) } },
+                        onFailure = { android.util.Log.w("NovaFinder", "extractor failed for $url", it) }
+                    )
                 }
                 if (out.isEmpty() && providers.supports(url)) {
-                    providers.extract(url, referer).forEach { add(it.url, it.referer) }
+                    runCatching { providers.extract(url, referer) }.fold(
+                        onSuccess = { found -> found.forEach { add(it.url, it.referer) } },
+                        onFailure = { android.util.Log.w("NovaFinder", "provider failed for $url", it) }
+                    )
                 }
                 if (out.size > before) productive += url
                 if (out.isNotEmpty() && !collectAll) break
@@ -358,15 +412,24 @@ class WebsiteFinder(
                 }
                 // Stage 2 — unpack p.a.c.k.e.r scripts, then host-config regexes.
                 if (collectAll || out.isEmpty()) {
-                    extractors.extractFromHtml(doc.text, doc.finalUrl).forEach { add(it.url, it.referer) }
+                    runCatching { extractors.extractFromHtml(doc.text, doc.finalUrl) }.fold(
+                        onSuccess = { found -> found.forEach { add(it.url, it.referer) } },
+                        onFailure = { }
+                    )
                 }
                 // Stages 3-4 — per-host extractor by URL (FileMoon's includes the Byse API).
                 if (collectAll || out.isEmpty()) {
                     if (extractors.supports(doc.finalUrl)) {
-                        extractors.extract(doc.finalUrl, referer = url).forEach { add(it.url, it.referer) }
+                        runCatching { extractors.extract(doc.finalUrl, referer = url) }.fold(
+                            onSuccess = { found -> found.forEach { add(it.url, it.referer) } },
+                            onFailure = { }
+                        )
                     }
                     if (doc.finalUrl != url && extractors.supports(url)) {
-                        extractors.extract(url, referer = url).forEach { add(it.url, it.referer) }
+                        runCatching { extractors.extract(url, referer = url) }.fold(
+                            onSuccess = { found -> found.forEach { add(it.url, it.referer) } },
+                            onFailure = { }
+                        )
                     }
                 }
                 // Stage 4b — provider protocols: encrypted/encoded source lists
@@ -374,10 +437,16 @@ class WebsiteFinder(
                 // that no page-shape regex can see.
                 if (collectAll || out.isEmpty()) {
                     if (providers.supports(doc.finalUrl)) {
-                        providers.extract(doc.finalUrl, referer = url).forEach { add(it.url, it.referer) }
+                        runCatching { providers.extract(doc.finalUrl, referer = url) }.fold(
+                            onSuccess = { found -> found.forEach { add(it.url, it.referer) } },
+                            onFailure = { }
+                        )
                     }
                     if (providers.supports(url)) {
-                        providers.extract(url, referer = url).forEach { add(it.url, it.referer) }
+                        runCatching { providers.extract(url, referer = url) }.fold(
+                            onSuccess = { found -> found.forEach { add(it.url, it.referer) } },
+                            onFailure = { }
+                        )
                     }
                 }
                 // Parallel embed extraction (search flow): the queue below
@@ -396,13 +465,17 @@ class WebsiteFinder(
                                     // Extractor results and provider results are
                                     // different types (both carry url+referer);
                                     // normalise into ResolvedMedia explicitly.
+                                    // A throwing extractor must still send
+                                    // (empty) or the receive loop hangs.
                                     val r = mutableListOf<ResolvedMedia>()
-                                    if (extractors.supports(u)) {
-                                        extractors.extract(u, doc.finalUrl).forEach { r += ResolvedMedia(it.url, it.referer) }
-                                    }
-                                    if (r.isEmpty() && providers.supports(u)) {
-                                        providers.extract(u, doc.finalUrl).forEach { r += ResolvedMedia(it.url, it.referer) }
-                                    }
+                                    runCatching {
+                                        if (extractors.supports(u)) {
+                                            extractors.extract(u, doc.finalUrl).forEach { r += ResolvedMedia(it.url, it.referer) }
+                                        }
+                                        if (r.isEmpty() && providers.supports(u)) {
+                                            providers.extract(u, doc.finalUrl).forEach { r += ResolvedMedia(it.url, it.referer) }
+                                        }
+                                    }.onFailure { android.util.Log.w("NovaFinder", "embed race failed for $u", it) }
                                     ch.send(r)
                                 }
                             }
@@ -418,6 +491,29 @@ class WebsiteFinder(
                         }
                         if (got) break
                     }
+                }
+                // Sniff promotion: static stages found nothing on the watch
+                // page - render it in a real WebView NOW (server clicks
+                // included) and crack whatever embeds it surfaces, instead
+                // of burning the site budget paging the BFS queue first.
+                if (!collectAll && depth == 0 && out.isEmpty() && webSniff != null) {
+                    val sniffed = runCatching { webSniff(pageUrl, true) }.getOrNull()
+                    sniffed?.media?.forEach { add(it, pageUrl) }
+                    if (out.isEmpty() && sniffed != null) {
+                        for (emb in sniffed.embeds.take(3)) {
+                            runCatching { extractors.extract(emb, pageUrl) }.fold(
+                                onSuccess = { found -> found.forEach { add(it.url, it.referer) } },
+                                onFailure = { }
+                            )
+                            if (out.isNotEmpty()) break
+                            runCatching { providers.extract(emb, pageUrl) }.fold(
+                                onSuccess = { found -> found.forEach { add(it.url, it.referer) } },
+                                onFailure = { }
+                            )
+                            if (out.isNotEmpty()) break
+                        }
+                    }
+                    if (out.isNotEmpty()) break
                 }
                 if (depth < MAX_FRAME_DEPTH) {
                     watch.embeds.take(embedsPerPage).forEach { enqueue(it, depth + 1, doc.finalUrl) }
