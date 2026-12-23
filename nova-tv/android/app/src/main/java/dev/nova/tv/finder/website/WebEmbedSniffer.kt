@@ -140,7 +140,19 @@ var E=window.__novaEmbeds||(window.__novaEmbeds=[]);
 document.querySelectorAll('iframe').forEach(function(f){
 if(f.src&&f.src.indexOf('about:')!==0&&E.indexOf(f.src)<0)E.push(f.src);
 });
+document.querySelectorAll('select option').forEach(function(o){
+var v=o.value||'';if(v.indexOf('http')===0&&E.indexOf(v)<0)E.push(v);
+});
 }catch(e){}
+try{document.querySelectorAll('select').forEach(function(s){
+try{
+if(s.options&&s.options.length>1){
+for(var i=0;i<s.options.length;i++){if(s.options[i].value){s.selectedIndex=i;break;}}
+s.dispatchEvent(new Event('input',{bubbles:true}));
+s.dispatchEvent(new Event('change',{bubbles:true}));
+if(typeof s.onchange==='function')s.onchange(new Event('change'));
+}
+}catch(e){}});}catch(e){}
 try{window.scrollTo(0,Math.floor(document.body?document.body.scrollHeight/2:0));}catch(e){}
 try{
 var L=window.__novaLinks||(window.__novaLinks=[]);

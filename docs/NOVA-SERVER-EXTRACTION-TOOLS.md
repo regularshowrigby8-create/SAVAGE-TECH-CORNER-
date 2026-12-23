@@ -972,3 +972,27 @@ Two player bugs reported from device:
   successes + website hits + directs) \u2014 the 265-domain registry is
   the routing table those streams are extracted through, not 265
   sources per title.
+
+
+## 27. Dropdown-player sites (wlext.is/series/consuelo) (correction, Dec 2026)
+
+Reported: pasting a wlext.is series page extracted zero servers. The
+page itself confirms servers exist \u2014 its own text describes a server
+dropdown ("Select Value in the drop down menu with no player... use the
+red button to request re-upload", i.e. multiple backup players). The
+extraction chain missed them because Dooplay-style selectors only
+materialise the player iframe after a `change` event: no iframe in
+static HTML for parseWatch to find, and the WebView click script never
+touched <select> elements.
+
+Fixes:
+
+- Static sweep stage in `WebsiteFinder.resolveMedia`:
+  `sweepEmbedUrls` scans the whole document for absolute URLs the
+  hoster table/registry supports (option values, JS config objects,
+  data-* attributes) and enqueues them as embeds. Pure and
+  unit-tested (WebsiteSweepTest) with a Dooplay-style fixture.
+- WebView sniffer CLICK_SCRIPT now drives <select> dropdowns (pick
+  first valued option, dispatch input+change, call onchange) and
+  harvests option values into the embed list directly, so ajax-loaded
+  players surface on the next poll.

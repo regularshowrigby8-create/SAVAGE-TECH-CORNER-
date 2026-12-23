@@ -245,6 +245,17 @@ class WebsiteFinder(
                     }
                 }
                 watch.direct.forEach { add(it, doc.finalUrl) }
+                // Sweep: embed URLs hiding in dropdown <option> values, JS
+                // config objects and data-* attributes. Dooplay-style
+                // server selectors only materialise the player iframe
+                // after a change event, so no static iframe exists to
+                // parse — but the URLs themselves are right there.
+                if (collectAll || out.isEmpty()) {
+                    if (depth < MAX_FRAME_DEPTH) {
+                        sweepEmbedUrls(doc.text, doc.finalUrl) { extractors.supports(it) }
+                            .forEach { enqueue(it, depth + 1) }
+                    }
+                }
                 // Stage 2 — unpack p.a.c.k.e.r scripts, then host-config regexes.
                 if (collectAll || out.isEmpty()) {
                     extractors.extractFromHtml(doc.text, doc.finalUrl).forEach { add(it.url, it.referer) }
@@ -355,6 +366,25 @@ class WebsiteFinder(
         private const val MAX_DIRECT_ALL = 24
         private const val MAX_SNIFF_VISITS = 3
         private val ANCHOR = Regex("""<a\s[^>]*href\s*=\s*"([^"]+)""", RegexOption.IGNORE_CASE)
+
+        private val ABS_URL = Regex("https?://[^\\s"'<>]+")
+
+        /**
+         * Every absolute URL in [html] (capped) that [supported] accepts,
+         * absolutised against [baseUrl] and entity-decoded. Pure — the
+         * unit-testable core of the dropdown/config embed sweep.
+         */
+        fun sweepEmbedUrls(html: String, baseUrl: String, supported: (String) -> Boolean): List<String> {
+            val found = LinkedHashSet<String>()
+            for (m in ABS_URL.findAll(html).take(MAX_SWEEP_URLS)) {
+                val cleaned = WebsiteRules.decodeEntities(m.value).trimEnd('.', ',', ';', ')', ']', '}')
+                val abs = WebsiteRules.abs(cleaned, baseUrl)
+                if (abs.isNotEmpty() && supported(abs)) found += abs
+            }
+            return found.toList()
+        }
+
+        private const val MAX_SWEEP_URLS = 300
 
         /** Path shapes that mark a watch/episode page (vs nav/legal links). */
         private val WATCHISH = Regex("""/(watch|movies?|series|serie|anime|episodes?|play|stream|ep[-_]\d+)""", RegexOption.IGNORE_CASE)
