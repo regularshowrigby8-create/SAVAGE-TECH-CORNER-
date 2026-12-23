@@ -119,6 +119,17 @@ class SourceEngine(
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
     private val background = CoroutineScope(SupervisorJob() + io)
 
+    /**
+     * Optional live activity lines (see FinderNarrator), set by the UI layer
+     * at startup. Extraction legs call [narrate]; a throwing listener can
+     * never break a sweep.
+     */
+    @Volatile var activityListener: ((String) -> Unit)? = null
+
+    private fun narrate(line: String) {
+        runCatching { activityListener?.invoke(line) }
+    }
+
     private val discoveryLock = Mutex()
     private val discovered = java.util.concurrent.ConcurrentHashMap<FinderKind, Pair<Long, FinderReport>>()
     private val inflight = HashMap<FinderKind, Deferred<FinderReport>>()
@@ -227,10 +238,13 @@ class SourceEngine(
             ?: request.meta.id.removePrefix("tmdb:").toLongOrNull()
             ?: return 0
         val key = library.directKey(request.meta, request.season, request.episode)
+        narrate(FinderNarrator.nativeStart(request.meta.name))
         var imported = 0
         var successes = 0
+        var tried = 0
         for (provider in library.effectiveNativeProviders()) {
             if (successes >= MAX_PROVIDER_SUCCESSES) break
+            tried++
             val url = if (request.meta.isSeries) {
                 provider.tvUrl(
                     tmdb,
@@ -243,11 +257,13 @@ class SourceEngine(
             val found = extractNativeUrl(url)
             if (found.isEmpty()) continue
             successes++
+            narrate(FinderNarrator.nativeHit(provider.name, found.size))
             imported += library.addDirectSources(
                 key,
                 found.map { (streamUrl, referer) -> DirectSource(key, streamUrl, provider.name, referer) }
             )
         }
+        if (tried > 0) narrate(FinderNarrator.nativeSummary(imported, successes, tried))
         return imported
     }
 
@@ -286,13 +302,16 @@ class SourceEngine(
         val sites = library.websites.value.take(capSites)
         if (sites.isEmpty()) return emptyList()
         val query = WebsiteRules.Query(titles = listOf(q))
-        return withTimeoutOrNull(WEBSITE_SEARCH_BUDGET_MS) {
+        narrate(FinderNarrator.searchStart(q, sites.size))
+        val hits = withTimeoutOrNull(WEBSITE_SEARCH_BUDGET_MS) {
             coroutineScope {
                 sites.map { site ->
                     async { runCatching { websites.findStreams(site, query) }.getOrDefault(emptyList()) }
                 }.awaitAll().flatten()
             }
         }.orEmpty().filter { it.isPlayable }
+        narrate(FinderNarrator.searchSummary(sites.size, hits.size))
+        return hits
     }
 
     /** An imported direct source as a primary-tier [Stream] (mirrors WebsiteFinder.toStream). */
@@ -327,12 +346,14 @@ class SourceEngine(
      */
     suspend fun discoverSites(budgetMs: Long = 180_000L): Int {
         val finder = siteFinder ?: return 0
+        narrate(FinderNarrator.discoverStart())
         runCatching { finder.runRound(budgetMs) }.getOrNull() ?: return 0
         val existingHosts = library.websites.value.mapTo(HashSet()) { site ->
             site.url.removePrefix("https://").removePrefix("http://").substringBefore('/').removePrefix("www.").lowercase()
         }
         var saved = 0
-        for (site in finder.verifiedSites()) {
+        val verified = finder.verifiedSites()
+        for (site in verified) {
             if (saved >= MAX_DISCOVERED_SITES) break
             val host = site.host.removePrefix("www.").lowercase()
             if (host in existingHosts) continue
@@ -343,6 +364,7 @@ class SourceEngine(
             existingHosts += host
             saved++
         }
+        narrate(FinderNarrator.discoverSummary(saved, verified.size))
         return saved
     }
 

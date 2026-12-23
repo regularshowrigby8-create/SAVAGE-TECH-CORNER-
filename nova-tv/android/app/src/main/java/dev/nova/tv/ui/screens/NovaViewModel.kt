@@ -17,6 +17,7 @@ import dev.nova.tv.data.remote.DnsProvider
 import dev.nova.tv.data.remote.NovaDns
 import dev.nova.tv.finder.DualAudio
 import dev.nova.tv.finder.FinderKind
+import dev.nova.tv.finder.FinderNarrator
 import dev.nova.tv.finder.pool.PoolState
 import dev.nova.tv.player.preload.PreloadMode
 import dev.nova.tv.finder.FinderReport
@@ -105,6 +106,8 @@ data class DetailState(
     val showSources: Boolean = false,
     /** Details Title-finder sweep running (see runTitleFinder). */
     val titleFinding: Boolean = false,
+    /** Latest live line of the Title-finder run, shown on the Details button. */
+    val findStatus: String = "",
     /** Opened from the Dual Audio row: the source sheet starts at that lane. */
     val fromDualAudio: Boolean = false
 ) {
@@ -163,6 +166,8 @@ data class NovaState(
     val finders: Set<FinderKind> = FinderKind.entries.toSet(),
     val finderReports: Map<FinderKind, FinderReport> = emptyMap(),
     val finderRunning: Set<FinderKind> = emptySet(),
+    /** Live extraction activity lines (see FinderNarrator), oldest first. */
+    val finderLog: List<String> = emptyList(),
     val toast: String? = null,
     val addingWebsite: Boolean = false,
     val websiteDraft: String = "",
@@ -225,6 +230,7 @@ class NovaViewModel : ViewModel() {
     private val dualEmpty = HashSet<String>()
 
     init {
+        engine.activityListener = { line -> narrate(line) }
         val saved = settings.settings.value
         _state.value = _state.value.copy(
             reduceMotion = saved.reduceMotion,
@@ -719,6 +725,11 @@ class NovaViewModel : ViewModel() {
         toast(if (now) "Added to My List" else "Removed from My List")
     }
 
+    /** One live activity line into the Sources Activity log (see FinderNarrator). */
+    private fun narrate(line: String) {
+        _state.update { it.copy(finderLog = (it.finderLog + line).takeLast(40)) }
+    }
+
     fun closeTitle() {
         resolveJob?.cancel()
         autoPlayJob?.cancel()
@@ -794,7 +805,9 @@ class NovaViewModel : ViewModel() {
     fun runTitleFinder() {
         val d0 = _state.value.detail ?: return
         if (d0.titleFinding) return
-        _state.update { it.copy(detail = it.detail?.copy(titleFinding = true)) }
+        val startLine = FinderNarrator.titleFinderStart(d0.title.name)
+        narrate(startLine)
+        _state.update { it.copy(detail = it.detail?.copy(titleFinding = true, findStatus = startLine)) }
         viewModelScope.launch {
             val request = TitleRequest(
                 meta = d0.title, season = d0.season, episode = d0.episode,
@@ -802,15 +815,24 @@ class NovaViewModel : ViewModel() {
             )
             launch {
                 runCatching { engine.discoverSites() }.onSuccess { n ->
-                    if (n > 0) _state.update { it.copy(websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
+                    val sitesLine = FinderNarrator.titleFinderSitesLine(n)
+                    _state.update { s ->
+                        s.copy(
+                            detail = s.detail?.copy(findStatus = sitesLine),
+                            websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()
+                        )
+                    }
                 }
             }
             val imported = runCatching { engine.importNativeProviders(request) }.getOrDefault(0)
+            _state.update { it.copy(detail = it.detail?.copy(findStatus = "Native servers checked — now assembling every source…")) }
             val before = _state.value.detail?.sources?.streams?.size ?: 0
             resolve(forceTitle = true)
             resolveJob?.join()
             val after = _state.value.detail?.sources?.streams?.size ?: 0
-            _state.update { it.copy(detail = it.detail?.copy(titleFinding = false)) }
+            val summary = FinderNarrator.titleFinderSummary(d0.title.name, imported, after)
+            narrate(summary)
+            _state.update { it.copy(detail = it.detail?.copy(titleFinding = false, findStatus = summary)) }
             toast(
                 when {
                     imported > 0 && after > before -> "Imported $imported direct source(s) \u00b7 ${after} sources now"
@@ -1046,11 +1068,13 @@ class NovaViewModel : ViewModel() {
         val draft = _state.value.pasteDraft.trim()
         if (draft.length < 8 || _state.value.pasting) return
         _state.update { it.copy(pasting = true, pasteError = null, pastedResults = emptyList()) }
+        narrate(FinderNarrator.pasteStart())
         viewModelScope.launch {
             val target = WebsiteFinder.normaliseInput(draft)
             val results = withTimeoutOrNull(90_000L) {
                 runCatching { app.websiteFinder.resolveMedia(target, collectAll = true) }.getOrDefault(emptyList())
             }.orEmpty()
+            narrate(FinderNarrator.pasteSummary(results.size))
             if (results.isNotEmpty()) {
                 _state.update {
                     it.copy(pasting = false, pastedResults = results, pasteError = null)

@@ -42,6 +42,12 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -86,98 +92,37 @@ private fun MoreRow(label: String, icon: ImageVector, onClick: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit) {
+    var activityOpen by rememberSaveable { mutableStateOf(true) }
+    var nativeOpen by rememberSaveable { mutableStateOf(true) }
+    var embedOpen by rememberSaveable { mutableStateOf(false) }
+    var embedShowAll by rememberSaveable { mutableStateOf(false) }
+    var addedOpen by rememberSaveable { mutableStateOf(true) }
+    var findersOpen by rememberSaveable { mutableStateOf(true) }
+    var poolOpen by rememberSaveable { mutableStateOf(false) }
+    var addonsOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("Sources", onBack = onBack)
         LazyColumn(contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { Section("Finders") }
-            items(FinderKind.entries.filter { it != FinderKind.TITLE }, key = { it.name }) { kind ->
-                val running = kind in state.finderRunning
-                val found = state.finderReports[kind]?.candidates?.size
-                SettingRow(kind.label, onClick = { viewModel.toggleFinder(kind) }) {
-                    when {
-                        running -> Text("Searching", style = MType.meta.copy(color = NovaPalette.accent))
-                        found != null -> Text("$found found", style = MType.meta)
+            item { SectionHeader("Activity", state.finderLog.size, activityOpen) { activityOpen = !activityOpen } }
+            if (activityOpen) {
+                if (state.finderLog.isEmpty()) {
+                    item {
+                        Text(
+                            "Extraction and finder runs narrate here as they happen.",
+                            style = MType.meta,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
                     }
-                    Spacer(Modifier.width(10.dp))
-                    NovaSwitch(kind in state.finders) { viewModel.toggleFinder(kind) }
-                }
-            }
-            item {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FinderKind.entries.filter { it in state.finders && it != FinderKind.TITLE }.forEach { kind ->
-                        FilledTonalButton(onClick = { viewModel.runFinder(kind) }) {
-                            Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Run ${kind.label.substringBefore(' ')}", style = MType.label)
-                        }
+                } else {
+                    val logTail = state.finderLog.takeLast(6).reversed()
+                    itemsIndexed(logTail, key = { i, _ -> "log:$i" }) { i, line ->
+                        Text(
+                            line,
+                            style = if (i == 0) MType.body else MType.meta,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
                     }
                 }
-            }
-
-            item { Section("Servers") }
-            item {
-                // Only servers that have answered for a title are listed; the
-                // 3000-slot pool is an internal queue, not a user-facing count.
-                SettingRow("Working servers", onClick = viewModel::fillServers) {
-                    if (state.poolBusy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = NovaPalette.accent)
-                    else Text("${state.workingServers.size}", style = MType.meta)
-                }
-            }
-            item {
-                // The finders share this pool; whatever is switched on keeps
-                // filling it until every slot is used.
-                SettingRow("Server slots", onClick = null) {
-                    Text("${state.pool.size} / ${state.pool.capacity}", style = MType.meta)
-                }
-            }
-            items(state.workingServers.take(8), key = { "srv:" + it }) { name ->
-                SettingRow(name, onClick = null) { Text("Working", style = MType.meta.copy(color = NovaPalette.accent)) }
-            }
-            if (state.workingServers.isEmpty()) {
-                item {
-                    Text(
-                        "No server has answered yet. Fill or scramble to find new ones.",
-                        style = MType.meta,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-                    )
-                }
-            }
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = viewModel::fillServers, enabled = !state.poolBusy) { Text("Fill", style = MType.label) }
-                    FilledTonalButton(onClick = viewModel::scrambleServers, enabled = !state.poolBusy) { Text("Scramble", style = MType.label) }
-                    if (state.pool.canRevert) {
-                        FilledTonalButton(onClick = viewModel::revertServers, enabled = !state.poolBusy) { Text("Revert", style = MType.label) }
-                    }
-                }
-            }
-
-            item { Section("Websites") }
-            item {
-                Button(onClick = viewModel::startAddWebsite) {
-                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Add website", style = MType.label)
-                }
-            }
-            items(state.websites, key = { "w:" + it.url }) { site ->
-                ItemRow(site.name, site.url) { viewModel.removeWebsite(site.url) }
-            }
-
-            item { Section("Native servers") }
-            items(state.nativeProviders, key = { "n:" + it.id }) { provider ->
-                ItemRow(provider.name, provider.homeUrl) { viewModel.removeNativeProvider(provider.id) }
-            }
-            if (state.directSources.isNotEmpty()) {
-                item { Section("Imported servers") }
-                items(state.directSources, key = { "d:" + it.titleKey + "|" + it.url }) { src ->
-                    ItemRow(src.label, src.url) { viewModel.removeDirectSource(src.titleKey, src.url) }
-                }
-            }
-
-            item { Section("Embed servers") }
-            items(state.embedServers, key = { "s:" + it.domain }) { entry ->
-                ItemRow(entry.domain, ServerRegistry.label(entry.family)) { viewModel.removeEmbedServer(entry.domain) }
             }
 
             item { Section("Paste a link") }
@@ -196,12 +141,138 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 }
             }
 
-            item { Section("Installed") }
-            items(state.addons, key = { "a:" + it.baseUrl }) { addon ->
-                if (addon.isBuiltIn) {
-                    SettingRow(addon.name, onClick = null) { Text("Built in", style = MType.meta) }
-                } else {
-                    ItemRow(addon.name, addon.baseUrl) { viewModel.removeAddon(addon.baseUrl) }
+            item { SectionHeader("Native servers", state.nativeProviders.size, nativeOpen) { nativeOpen = !nativeOpen } }
+            if (nativeOpen) {
+                if (state.nativeProviders.isEmpty()) {
+                    item {
+                        Text(
+                            "No native servers enabled. They are built in — reinstall Nova to restore them.",
+                            style = MType.meta,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+                items(state.nativeProviders, key = { "n:" + it.id }) { provider ->
+                    ItemRow(provider.name, provider.homeUrl) { viewModel.removeNativeProvider(provider.id) }
+                }
+            }
+
+            item { SectionHeader("Embed servers", state.embedServers.size, embedOpen) { embedOpen = !embedOpen } }
+            if (embedOpen) {
+                val embedShown = if (embedShowAll) state.embedServers else state.embedServers.take(25)
+                items(embedShown, key = { "s:" + it.domain }) { entry ->
+                    ItemRow(entry.domain, ServerRegistry.label(entry.family)) { viewModel.removeEmbedServer(entry.domain) }
+                }
+                if (state.embedServers.size > 25) {
+                    item {
+                        SettingRow(if (embedShowAll) "Show fewer embed servers" else "Show all ${state.embedServers.size} embed servers", onClick = { embedShowAll = !embedShowAll }) {
+                            Text(if (embedShowAll) "Less" else "All", style = MType.meta)
+                        }
+                    }
+                }
+            }
+
+            item { SectionHeader("Added by you", state.websites.size + state.directSources.size, addedOpen) { addedOpen = !addedOpen } }
+            if (addedOpen) {
+                item { Section("Websites") }
+                item {
+                    Button(onClick = viewModel::startAddWebsite) {
+                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Add website", style = MType.label)
+                    }
+                }
+                if (state.websites.isEmpty()) {
+                    item {
+                        Text(
+                            "Nothing added yet — paste a link above or add a site Nova should pull servers from.",
+                            style = MType.meta,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+                items(state.websites, key = { "w:" + it.url }) { site ->
+                    ItemRow(site.name, site.url) { viewModel.removeWebsite(site.url) }
+                }
+                if (state.directSources.isNotEmpty()) {
+                    item { Section("Imported for titles") }
+                    items(state.directSources, key = { "d:" + it.titleKey + "|" + it.url }) { src ->
+                        ItemRow(src.label, src.url) { viewModel.removeDirectSource(src.titleKey, src.url) }
+                    }
+                }
+            }
+
+            item { SectionHeader("Finders", null, findersOpen) { findersOpen = !findersOpen } }
+            if (findersOpen) {
+                items(FinderKind.entries.filter { it != FinderKind.TITLE }, key = { it.name }) { kind ->
+                    val running = kind in state.finderRunning
+                    val found = state.finderReports[kind]?.candidates?.size
+                    SettingRow(kind.label, onClick = { viewModel.toggleFinder(kind) }) {
+                        when {
+                            running -> Text("Searching", style = MType.meta.copy(color = NovaPalette.accent))
+                            found != null -> Text("$found found", style = MType.meta)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        NovaSwitch(kind in state.finders) { viewModel.toggleFinder(kind) }
+                    }
+                }
+                item {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FinderKind.entries.filter { it in state.finders && it != FinderKind.TITLE }.forEach { kind ->
+                            FilledTonalButton(onClick = { viewModel.runFinder(kind) }) {
+                                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Run ${kind.label.substringBefore(' ')}", style = MType.label)
+                            }
+                        }
+                    }
+                }
+            }
+
+            item { SectionHeader("Server pool", null, poolOpen) { poolOpen = !poolOpen } }
+            if (poolOpen) {
+                item {
+                    SettingRow("Working servers", onClick = viewModel::fillServers) {
+                        if (state.poolBusy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = NovaPalette.accent)
+                        else Text("${state.workingServers.size}", style = MType.meta)
+                    }
+                }
+                item {
+                    SettingRow("Server slots", onClick = null) {
+                        Text("${state.pool.size} / ${state.pool.capacity}", style = MType.meta)
+                    }
+                }
+                items(state.workingServers.take(8), key = { "srv:" + it }) { name ->
+                    SettingRow(name, onClick = null) { Text("Working", style = MType.meta.copy(color = NovaPalette.accent)) }
+                }
+                if (state.workingServers.isEmpty()) {
+                    item {
+                        Text(
+                            "No server has answered yet. Fill or scramble to find new ones.",
+                            style = MType.meta,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(onClick = viewModel::fillServers, enabled = !state.poolBusy) { Text("Fill", style = MType.label) }
+                        FilledTonalButton(onClick = viewModel::scrambleServers, enabled = !state.poolBusy) { Text("Scramble", style = MType.label) }
+                        if (state.pool.canRevert) {
+                            FilledTonalButton(onClick = viewModel::revertServers, enabled = !state.poolBusy) { Text("Revert", style = MType.label) }
+                        }
+                    }
+                }
+            }
+
+            item { SectionHeader("Addons", state.addons.size, addonsOpen) { addonsOpen = !addonsOpen } }
+            if (addonsOpen) {
+                items(state.addons, key = { "a:" + it.baseUrl }) { addon ->
+                    if (addon.isBuiltIn) {
+                        SettingRow(addon.name, onClick = null) { Text("Built in", style = MType.meta) }
+                    } else {
+                        ItemRow(addon.name, addon.baseUrl) { viewModel.removeAddon(addon.baseUrl) }
+                    }
                 }
             }
             item { Spacer(Modifier.padding(bottom = 24.dp)) }
@@ -304,6 +375,21 @@ fun MobileSettings(state: NovaState, viewModel: NovaViewModel, onBack: () -> Uni
             SettingRow("Clear watch history", onClick = viewModel::clearHistory) {}
             SettingRow("Reload catalogue", onClick = viewModel::refresh) { Text("Nova ${BuildConfig.VERSION_NAME}", style = MType.meta) }
         }
+    }
+}
+
+@Composable
+private fun SectionHeader(text: String, count: Int? = null, open: Boolean, onToggle: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(top = 18.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text + if (count != null) " \u00b7 $count" else "", style = MType.section, modifier = Modifier.weight(1f))
+        Icon(
+            if (open) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = NovaPalette.textMuted
+        )
     }
 }
 

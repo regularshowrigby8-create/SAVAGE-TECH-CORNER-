@@ -84,6 +84,12 @@ class FinderRulesTest {
         assertEquals("tt0903747", FinderRules.catalogueId("tt0903747", isSeries = false))
         assertEquals("tt0903747:2:5", FinderRules.catalogueId("tt0903747", isSeries = true, season = 2, episode = 5))
         assertEquals("tt0903747:1:1", FinderRules.catalogueId("tt0903747:9:9", isSeries = true))
+        // Prefixed ids keep their number: kitsu/tmdb/mal are NOT tt ids.
+        assertEquals("kitsu:43805:2:12", FinderRules.catalogueId("kitsu:43805", isSeries = true, season = 2, episode = 12))
+        assertEquals("kitsu:43805", FinderRules.catalogueId("kitsu:43805", isSeries = false))
+        assertEquals("tmdb:95479:2:12", FinderRules.catalogueId("tmdb:95479", isSeries = true, season = 2, episode = 12))
+        assertEquals("tmdb:95479:1:3", FinderRules.catalogueId("tmdb:95479:7:7", isSeries = true, episode = 3))
+        assertEquals("mal:21:1:1", FinderRules.catalogueId("mal:21", isSeries = true))
         assertEquals("tt1:2:3", FinderRules.streamSegment("tt1:2:3"))
         assertEquals("a%20b", FinderRules.streamSegment("a b"))
     }

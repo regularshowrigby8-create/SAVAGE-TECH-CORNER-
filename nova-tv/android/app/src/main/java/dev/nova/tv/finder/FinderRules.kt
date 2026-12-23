@@ -184,9 +184,17 @@ object FinderRules {
      * sources.js catalogueId: `tt0903747` for a film, `tt0903747:1:2` for an
      * episode. Colons stay literal; encoding them is the 404 the feed layer
      * already hit once.
+     *
+     * The base is the FULL catalogue id minus any trailing episode suffix
+     * already present (`tt0903747:9:9` re-numbers to the picked episode).
+     * Taking everything before the first colon instead would mangle
+     * prefixed ids — `kitsu:43805` became `kitsu:2:12`, and addons happily
+     * resolved that to a completely different title.
      */
+    private val EPISODE_SUFFIX = Regex(""":\\d+:\\d+$""")
+
     fun catalogueId(id: String, isSeries: Boolean, season: Int = 1, episode: Int = 1): String {
-        val base = id.substringBefore(':')
+        val base = id.replace(EPISODE_SUFFIX, "")
         if (!isSeries) return base
         return "$base:${season.coerceAtLeast(1)}:${episode.coerceAtLeast(1)}"
     }

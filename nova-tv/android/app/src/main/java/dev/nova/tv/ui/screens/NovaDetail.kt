@@ -218,7 +218,7 @@ private fun Actions(detail: DetailState, viewModel: NovaViewModel, primary: Focu
         )
         if (streams.size > 1) SecondaryButton("Sources  ${streams.size}", onClick = viewModel::toggleSourcesSheet)
         SecondaryButton(
-            if (detail.titleFinding) "Finding sources\u2026" else "Find sources",
+            if (detail.titleFinding) detail.findStatus.ifBlank { "Finding sources\u2026" } else "Find sources",
             icon = Icons.Filled.Search,
             onClick = { if (!detail.titleFinding) viewModel.runTitleFinder() }
         )

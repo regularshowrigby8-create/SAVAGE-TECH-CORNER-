@@ -857,3 +857,32 @@ automatic:
 - Shelves remain addon catalogues: websites/providers expose no browsable
   catalogue API, so servers attach per-title and at search time \u2014 which is
   where they can actually be playable.
+
+
+## 22. Sources UI cleanup, activity narrator, catalogueId fix (correction, Dec 2026)
+
+Reported from the player: "Black Clover S2 E12" played a live-action film.
+Root cause in our code: `FinderRules.catalogueId` took everything before
+the first colon as the base id, so `kitsu:43805` -> `kitsu:2:12` and
+`tmdb:95479` -> `tmdb:2:12` \u2014 mangled stream ids the addon resolved to
+whatever it liked. Fixed to strip only a trailing episode suffix
+(`tt0903747:9:9` still re-numbers correctly); unit tests cover
+kitsu/tmdb/mal prefixes now.
+
+Sources screens (TV + mobile) restructured so nobody scrolls 265 embed
+servers to reach anything:
+
+- Collapsible dropdown sections everywhere (rememberSaveable state):
+  Activity, Paste a link (always visible, moved up), Native servers,
+  Embed servers (closed by default, 25-row cap + Show all), Added by you
+  (Websites + Imported for titles), Finders, Server pool, Addons.
+  Native vs added are now strictly separate, with count badges.
+- `FinderNarrator` (finder/FinderNarrator.kt): a local rotating
+  template bank \u2014 no API, no model. Extraction legs (site discovery,
+  native imports, website search, paste) emit live lines via
+  `SourceEngine.activityListener`; the ViewModel narrates Title-finder
+  phases and paste runs into `NovaState.finderLog`, shown in the
+  Activity section (latest line first, plain counts in every summary).
+- Title finder feedback: Details button shows the live phase line
+  (`DetailState.findStatus`) while sweeping and the closing summary
+  after \u2014 success/failure is visible without opening Sources.

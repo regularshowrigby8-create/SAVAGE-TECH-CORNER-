@@ -233,7 +233,7 @@ private fun Actions(detail: DetailState, viewModel: NovaViewModel) {
             )
             ActionIcon(label = "Download", icon = Icons.Filled.KeyboardArrowDown, onClick = viewModel::downloadBest)
             ActionIcon(
-                label = if (detail.titleFinding) "Finding\u2026" else "Find sources",
+                label = if (detail.titleFinding) detail.findStatus.ifBlank { "Finding\u2026" } else "Find sources",
                 icon = Icons.Filled.Search,
                 onClick = viewModel::runTitleFinder
             )
