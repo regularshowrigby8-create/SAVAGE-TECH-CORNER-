@@ -334,7 +334,7 @@ fun AssistantCard(line: String, modifier: Modifier = Modifier, onAsk: (() -> Uni
         Surface(
             onClick = onAsk,
             modifier = modifier,
-            shape = RoundedCornerShape(NovaShape.card),
+            shape = androidx.tv.material3.ClickableSurfaceDefaults.shape(RoundedCornerShape(NovaShape.card)),
             colors = androidx.tv.material3.ClickableSurfaceDefaults.colors(
                 containerColor = NovaPalette.surfaceHigh,
                 contentColor = NovaPalette.textPrimary,

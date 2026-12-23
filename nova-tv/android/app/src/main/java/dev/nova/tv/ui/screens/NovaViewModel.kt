@@ -751,7 +751,7 @@ class NovaViewModel : ViewModel() {
         return AssistantContext(
             events = AssistantMemory.snapshot(),
             titleName = d?.title?.name.orEmpty(),
-            titleOverview = d?.title?.overview.orEmpty(),
+            titleOverview = d?.title?.description.orEmpty(),
             titleYear = d?.title?.releaseInfo.orEmpty(),
             isSeries = d?.isSeries ?: false,
             serverCount = sources.count { it.isWebsiteServer },
@@ -766,7 +766,7 @@ class NovaViewModel : ViewModel() {
     fun openAssistant() {
         val ctx = assistantContext()
         val greeting = AssistantBrain.greeting(ctx)
-        AssistantMemory.record("ASK", "You opened the assistant ("${ctx.titleName.ifBlank { "no title open" }}").")
+        AssistantMemory.record("ASK", "You opened the assistant (${ctx.titleName.ifBlank { "no title open"}}).")
         _state.update {
             it.copy(
                 assistantSheetOpen = true,

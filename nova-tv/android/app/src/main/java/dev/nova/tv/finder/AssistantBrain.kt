@@ -45,7 +45,7 @@ object AssistantBrain {
             "I've been logging every extraction, resolve and playback event. " +
                 "Ask me for diagnostics, suggestions, or how sources are wired."
         }
-        return if (last.isNotBlank()) "$head\n\nLast thing that happened: $last" else head
+        return if (!last.isNullOrBlank()) "$head\n\nLast thing that happened: $last" else head
     }
 
     fun answer(question: String, ctx: AssistantContext): String {
