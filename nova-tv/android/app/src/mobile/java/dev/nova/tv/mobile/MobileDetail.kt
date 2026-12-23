@@ -377,7 +377,7 @@ private fun SourcesSheet(
         "addons" -> false
         else -> !fromDualAudio && serverCount > 0
     }
-    val showServers = if (wantedServers) serverCount > 0 else addonCount > 0
+    val showServers = if (wantedServers) serverCount > 0 else addonCount == 0
     val sections = remember(grouped, showServers) {
         val servers = grouped.flatMap { (_, entries) -> entries }.filter { it.second.isWebsiteServer }
         val lanes = grouped

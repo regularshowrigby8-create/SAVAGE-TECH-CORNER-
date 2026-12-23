@@ -746,17 +746,36 @@ class NovaPlayer(
     }
 
     /**
-     * Learn whether this host honoured the seek: if the playhead is not
-     * near the target shortly after, it restarted from the beginning.
+     * Learn whether this host honoured the seek. Polls until the player
+     * is actually ready and playing (a seek into unbuffered territory
+     * buffers for seconds — judging then would miss every verdict, and
+     * the next skip would restart again). If the playhead restarted
+     * from the beginning, recover at the target on a source that can
+     * skip instead of leaving the viewer at zero.
      */
     private fun scheduleSeekCheck(stream: Stream, targetMs: Long) {
         scope.launch {
-            delay(SEEK_CHECK_MS)
-            val now = _session.value.current ?: return@launch
-            if (now.url != stream.url) return@launch
-            if (exo.playbackState != Player.STATE_READY || !exo.isPlaying) return@launch
-            val honoured = kotlin.math.abs(exo.currentPosition - targetMs) <= SEEK_TOLERANCE_MS
-            serverEngine.noteSeek(stream, honoured)
+            val startedAt = System.currentTimeMillis()
+            var waitedMs = 0L
+            while (waitedMs <= SEEK_LEARN_WINDOW_MS) {
+                delay(SEEK_CHECK_POLL_MS)
+                waitedMs += SEEK_CHECK_POLL_MS
+                val now = _session.value.current ?: return@launch
+                if (now.url != stream.url) return@launch
+                if (exo.playbackState != Player.STATE_READY || !exo.isPlaying) continue
+                val elapsedSec = (System.currentTimeMillis() - startedAt) / 1000.0
+                val expected = targetMs + (elapsedSec * currentRate * 1000).toLong()
+                val pos = exo.currentPosition
+                val honoured = pos >= targetMs - SEEK_TOLERANCE_MS && pos <= expected + SEEK_TOLERANCE_MS
+                serverEngine.noteSeek(stream, honoured)
+                if (!honoured && pos < targetMs - SEEK_TOLERANCE_MS) {
+                    val alt = nextSeekableIndex(_session.value)
+                    if (alt >= 0) performSwitch(alt, targetMs, "Switching source to skip")
+                }
+                return@launch
+            }
+            // Never became ready+playing inside the window: leave the
+            // host unjudged — a buffering (or paused) seek proves nothing.
         }
     }
 
@@ -816,7 +835,8 @@ class NovaPlayer(
         const val SHORT_FF_MAX_MS = 60_000L
         private const val AUTO_4K_MIN_BPS = 25_000_000L
         private const val FF_CHECK_MS = 250L
-        private const val SEEK_CHECK_MS = 1_500L
+        private const val SEEK_CHECK_POLL_MS = 700L
+        private const val SEEK_LEARN_WINDOW_MS = 9_000L
         private const val SEEK_TOLERANCE_MS = 5_000L
         private const val STILL_CONNECTING_MS = 4_000L
         private const val PREWARM_COUNT = 2

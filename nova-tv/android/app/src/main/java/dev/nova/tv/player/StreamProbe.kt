@@ -30,7 +30,13 @@ data class ProbeResult(
     val ttfbMs: Long = -1,
     val bytesPerSecond: Long = -1,
     /** From Content-Range / Content-Length; 0 when the server did not say. */
-    val totalBytes: Long = 0
+    val totalBytes: Long = 0,
+    /**
+     * Progressive only: the server answered the Range probe with 206.
+     * A 200 means Range was ignored — such hosts restart on seek, and
+     * the player's skip ladder must know before the viewer suffers it.
+     */
+    val rangeHonoured: Boolean = true
 )
 
 /**
@@ -121,7 +127,8 @@ class StreamProbe(baseClient: OkHttpClient) {
                     status = status,
                     ttfbMs = ttfb,
                     bytesPerSecond = if (read >= MIN_SAMPLE_BYTES) read * 1_000_000_000 / elapsedNs else -1,
-                    totalBytes = total
+                    totalBytes = total,
+                    rangeHonoured = status == 206
                 )
             }
         }.getOrElse { ProbeResult(ok = false) }
@@ -176,7 +183,19 @@ object HostHealth {
 
     fun noteProbe(url: String, result: ProbeResult) {
         if (!result.ok) noteFailure(url)
+        // Seek memory by host: a probe the server answered without Range
+        // (200, not 206) means this host restarts on seek — remember it
+        // before the viewer ever presses skip.
+        if (result.ok) seekableHosts[host(url)] = result.rangeHonoured
     }
+
+    private val seekableHosts = ConcurrentHashMap<String, Boolean>()
+
+    fun noteSeek(url: String?, honoured: Boolean) {
+        seekableHosts[host(url)] = honoured
+    }
+
+    fun seekable(url: String?): Boolean? = seekableHosts[host(url)]
 
     /**
      * Positive is good. Bounded, so one host cannot dominate the ranking
@@ -197,5 +216,8 @@ object HostHealth {
 
     private const val DECAY_HALF_LIFE_MS = 10 * 60_000L
 
-    fun reset() = hosts.clear()
+    fun reset() {
+        hosts.clear()
+        seekableHosts.clear()
+    }
 }

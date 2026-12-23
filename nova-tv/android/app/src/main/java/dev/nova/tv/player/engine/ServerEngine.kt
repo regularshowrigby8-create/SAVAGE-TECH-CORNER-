@@ -16,6 +16,7 @@
 package dev.nova.tv.player.engine
 
 import dev.nova.tv.data.model.Stream
+import dev.nova.tv.player.HostHealth
 import kotlin.math.pow
 
 /**
@@ -150,15 +151,20 @@ class ServerEngine {
 
     // -- seekability ------------------------------------------------------------
 
-    /** null = never tested on this host. Keyed by host: signed URLs rotate. */
+    /**
+     * null = never tested on this host. Keyed by host: signed URLs rotate.
+     * Session-local verdicts win; otherwise the cross-title memory in
+     * HostHealth (seeded by probes' Range answers) speaks first.
+     */
     fun seekable(stream: Stream?): Boolean? {
         val host = hostOf(stream?.url) ?: return null
-        return synchronized(this) { seekableByHost[host] }
+        return synchronized(this) { seekableByHost[host] } ?: HostHealth.seekable(stream?.url)
     }
 
     fun noteSeek(stream: Stream?, honoured: Boolean) {
         val host = hostOf(stream?.url) ?: return
         synchronized(this) { seekableByHost[host] = honoured }
+        HostHealth.noteSeek(stream?.url, honoured)
     }
 
     private fun hostOf(url: String?): String? =

@@ -457,7 +457,7 @@ private fun Panel(
         "addons" -> false
         else -> session.sources.getOrNull(session.index)?.isWebsiteServer == true || addonCount == 0
     }
-    val showServers = if (wantedServers) serverCount > 0 else addonCount > 0
+    val showServers = if (wantedServers) serverCount > 0 else addonCount == 0
 
     val options: List<PanelOption> = when (panel) {
         PlayerPanel.SOURCES -> session.sources.withIndex()

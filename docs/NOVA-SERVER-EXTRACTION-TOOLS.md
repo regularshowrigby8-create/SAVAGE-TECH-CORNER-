@@ -928,3 +928,26 @@ Mobile Sources sheet "stuck at peek" fixed: `ModalBottomSheet` now
 starts `SheetValue.Expanded` with `skipPartiallyExpanded = true`
 instead of settling at the partially-expanded anchor with the list
 below the fold.
+
+
+## 25. Chooser fallback + seek-restart ownership (correction, Dec 2026)
+
+Two player bugs reported from device:
+
+- **Sources panel "None available" while playing.** The category
+  chooser's empty-category fallback pointed the wrong way:
+  `showServers = if (wanted) serverCount > 0 else addonCount > 0` \u2014
+  picking Addons when only servers exist filtered to an empty addon
+  list. Fixed in all four sheets/panels: an empty wanted category
+  falls back to the other side (`else addonCount == 0`).
+- **Some sources restart on skip.** Hosts that ignore HTTP Range
+  (answer 200 to a Range request) restart the playhead on seek. The
+  probe now records `rangeHonoured` (206 or not) and seeds cross-title
+  seek memory in `HostHealth`; `ServerEngine.seekable` consults it, so
+  the skip ladder (buffered-only seek / source switch at target /
+  double-speed hop) engages on the FIRST skip. The in-player seek
+  learner also changed from one check at 1.5 s (which silently skipped
+  judgement whenever the seek was still buffering, so nothing was ever
+  learned) to polling until ready+playing within a 9 s window, with
+  recovery: a detected restart switches at the target instead of
+  stranding the viewer at zero.
