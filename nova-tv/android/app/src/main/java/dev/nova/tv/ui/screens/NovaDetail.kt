@@ -295,33 +295,10 @@ private fun SourceSheet(
     // Presentation lanes (dual/multi first); ranking inside a lane and
     // failover order are unchanged — entries keep their ranked index.
     val grouped = remember(streams) { dev.nova.tv.finder.DualAudio.groupByLane(streams) }
-    // Category first: the viewer picks Servers or Addons, then sees only
-    // that category — no more addon flood burying the server streams.
-    // Default: servers when any exist (from Dual Audio: the addon lanes).
+    // Servers-only edition: every source is a server - one list, no categories.
     // Entries keep their ranked index into the full list for play().
-    val serverCount = streams.count { it.isWebsiteServer }
-    val addonCount = streams.size - serverCount
-    // Keyed by title: a pick on one title never latches onto the next;
-    // every title opens on Servers when servers exist.
-    var pickedCategory by rememberSaveable(streamId) { mutableStateOf<String?>(null) }
-    val wantedServers = when (pickedCategory) {
-        "servers" -> true
-        "addons" -> false
-        else -> !fromDualAudio && serverCount > 0
-    }
-    val showServers = if (wantedServers) serverCount > 0 else addonCount == 0
-    val sections = remember(grouped, showServers) {
-        val servers = grouped.flatMap { (_, entries) -> entries }.filter { it.second.isWebsiteServer }
-        val lanes = grouped
-            .map { (lane, entries) -> lane to entries.filter { !it.second.isWebsiteServer } }
-            .filter { it.second.isNotEmpty() }
-        buildList {
-            if (showServers) {
-                if (servers.isNotEmpty()) add(null to servers)
-            } else {
-                addAll(lanes)
-            }
-        }
+    val sections = remember(grouped) {
+        grouped.filter { (_, entries) -> entries.isNotEmpty() }
     }
     val listState = rememberLazyListState()
     LaunchedEffect(fromDualAudio, sections) {
@@ -357,24 +334,9 @@ private fun SourceSheet(
             Text("Finding sources" + dots(), style = NovaType.meta, color = NovaPalette.accent)
             Spacer(Modifier.height(10.dp))
         }
-        if (resolving || (serverCount > 0 && addonCount > 0)) {
-            Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (showServers) PrimaryButton("Servers \u00b7 $serverCount", onClick = { if (serverCount > 0) pickedCategory = "servers" })
-                else SecondaryButton("Servers \u00b7 $serverCount", onClick = { if (serverCount > 0) pickedCategory = "servers" })
-                if (!showServers) PrimaryButton("Addons \u00b7 $addonCount", onClick = { if (addonCount > 0) pickedCategory = "addons" })
-                else SecondaryButton("Addons \u00b7 $addonCount", onClick = { if (addonCount > 0) pickedCategory = "addons" })
-            }
-        }
-        if (resolving && serverCount == 0 && addonCount > 0) {
+        if (!resolving && streams.isEmpty()) {
             Text(
-                "Servers are still linking for this title \u2014 they appear under Servers as they land.",
-                style = NovaType.meta, color = NovaPalette.accent,
-                modifier = Modifier.padding(bottom = 10.dp)
-            )
-        }
-        if (!resolving && serverCount == 0 && addonCount > 0) {
-            Text(
-                "No server sources for this title \u2014 addons only. Paste a watch link under Sources to extract servers.",
+                "No server sources for this title yet. Paste a watch link under Sources to extract servers.",
                 style = NovaType.meta, color = NovaPalette.textMuted,
                 modifier = Modifier.padding(bottom = 10.dp)
             )

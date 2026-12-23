@@ -6,9 +6,6 @@ import coil.ImageLoaderFactory
 import dev.nova.tv.data.remote.AddonClient
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.data.remote.NovaDns
-import dev.nova.tv.finder.pool.PoolStore
-import dev.nova.tv.finder.pool.ServerHarvester
-import dev.nova.tv.finder.pool.ServerPool
 import dev.nova.tv.data.repo.CatalogRepository
 import dev.nova.tv.download.DownloadManager
 import dev.nova.tv.data.repo.CrashLog
@@ -86,20 +83,6 @@ class NovaApplication : Application(), ImageLoaderFactory {
     }
     val probe: StreamProbe by lazy { StreamProbe(http.okHttp) }
 
-    /** Up to 3000 server options, saved between launches. */
-    val serverPool: ServerPool by lazy {
-        val file = java.io.File(filesDir, "server_pool.json")
-        ServerPool(object : PoolStore {
-            override fun read(): String? = if (file.exists()) file.readText() else null
-            override fun write(text: String) {
-                // Write then rename, so a crash mid-save never leaves half a pool.
-                val tmp = java.io.File(filesDir, "server_pool.json.tmp")
-                tmp.writeText(text)
-                if (!tmp.renameTo(file)) { file.writeText(text); tmp.delete() }
-            }
-        })
-    }
-
     /**
      * Offline downloads. Files live in app-specific external storage, which
      * needs no runtime permission and is removed with the app.
@@ -123,8 +106,8 @@ class NovaApplication : Application(), ImageLoaderFactory {
     /** One engine for the whole app so discovery and probes are cached across titles. */
     val engine: SourceEngine by lazy {
         SourceEngine(
-            repository, zeroPlayFinder, stremioFinder, websiteFinder, zeroPlayFinder, library, probe,
-            pool = serverPool, harvester = ServerHarvester(http), siteFinder = ServerFinder(this), hostExtractors = hostExtractors, providers = providerExtractors
+            websiteFinder, library, probe,
+            siteFinder = ServerFinder(this), hostExtractors = hostExtractors, providers = providerExtractors
         )
     }
 

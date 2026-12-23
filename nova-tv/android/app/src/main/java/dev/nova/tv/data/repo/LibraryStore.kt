@@ -450,8 +450,8 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val KEY_SERVER_SWEEP = "library_server_sweep"
 
         private const val MAX_PROGRESS = 60
-        private const val MAX_BUILTIN_SEARCH = 60
-        private const val BUILTIN_HEAD = 24
+        private const val MAX_BUILTIN_SEARCH = 120
+        private const val BUILTIN_HEAD = 32
         private const val MAX_DIRECT = 200
         private const val MIN_POSITION_MS = 30_000L
     }

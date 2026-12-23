@@ -3,6 +3,7 @@ package dev.nova.tv.data.remote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
@@ -38,6 +39,9 @@ class HttpClient(
         // ARVIO: a larger pool keeps video hosts' connections warm between
         // seeks and source switches; DNS is cached and IPv4-first (NovaDns).
         .connectionPool(okhttp3.ConnectionPool(24, 5, TimeUnit.MINUTES))
+        // Servers-only edition leans on very wide parallel search: the
+        // default 64-request dispatcher would queue most of it.
+        .dispatcher(Dispatcher().apply { maxRequests = 256; maxRequestsPerHost = 20 })
         .dns(NovaDns)
         .retryOnConnectionFailure(true)
         .addNetworkInterceptor { chain ->

@@ -107,19 +107,12 @@ data class SourceSnapshot(
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SourceEngine(
-    private val repo: CatalogRepository,
-    private val zeroPlay: SourceFinder,
-    private val stremio: StremioFinder,
     private val websites: WebsiteFinder,
-    private val verifier: SourceFinder,
     private val library: LibraryStore,
     private val probe: StreamProbe,
-    /** The 3000-slot server pool; null in tests that do not need it. */
-    val pool: ServerPool? = null,
-    private val harvester: ServerHarvester? = null,
     /** Site-discovery crawler (finder/servers); null in tests. */
     private val siteFinder: ServerFinder? = null,
-    /** Embed-host extractors for the Title finder's direct-m3u8 import leg; null in tests. */
+    /** Embed-host extractors for native-server imports; null in tests. */
     private val hostExtractors: HosterExtractors? = null,
     /** Tier-2 provider protocols for native-server imports; null in tests. */
     private val providers: ProviderExtractors? = null
@@ -142,100 +135,7 @@ class SourceEngine(
         runCatching { activityListener?.invoke(line) }
     }
 
-    private val discoveryLock = Mutex()
-    private val discovered = java.util.concurrent.ConcurrentHashMap<FinderKind, Pair<Long, FinderReport>>()
-    private val inflight = HashMap<FinderKind, Deferred<FinderReport>>()
 
-    /** Start directory reads in the background at launch, so the first title is quick. */
-    fun warmUp(kinds: Set<FinderKind>) {
-        background.launch { kinds.filter { it != FinderKind.TITLE }.forEach { kind -> launch { discover(kind) } } }
-        syncPoolFill(kinds)
-    }
-
-    private var poolFillJob: Job? = null
-
-    /** The finders currently switched on; the pool may only be fed by these. */
-    @Volatile private var poolKinds: Set<FinderKind> = FinderKind.entries.toSet()
-
-    /**
-     * Keep filling the pool from whichever finders are switched on.
-     *
-     * The 3000 slots are one shared pool, so switching a finder off never
-     * leaves a hole: the finders still on carry on harvesting until
-     * [ServerPool.CAPACITY] is reached. [syncPoolFill] is called on launch and
-     * again on every toggle, so a finder switched back on resumes the fill from
-     * where it stopped. The loop ends when the pool is full, or when the
-     * directories stop returning anything new for [POOL_EMPTY_ROUNDS] rounds.
-     */
-    fun syncPoolFill(kinds: Set<FinderKind>) {
-        poolFillJob?.cancel()
-        poolFillJob = null
-        poolKinds = kinds
-        val pool = pool ?: return
-        if (harvester == null || kinds.isEmpty()) return
-        poolFillJob = background.launch {
-            var emptyRounds = 0
-            while (isActive && pool.state.value.size < ServerPool.CAPACITY) {
-                val before = pool.state.value.size
-                try { fillPool(kinds) } catch (e: CancellationException) { throw e } catch (e: Exception) { }
-                val after = pool.state.value.size
-                if (after > before) emptyRounds = 0 else emptyRounds++
-                if (emptyRounds >= POOL_EMPTY_ROUNDS) break
-                delay(if (after > before) POOL_FILL_PAUSE_MS else POOL_RETRY_PAUSE_MS)
-            }
-        }
-    }
-
-    private val harvestLock = Mutex()
-
-    /**
-     * Read the next slice of every directory into the pool (one round).
-     *
-     * Only the finders in [kinds] may feed the pool: a finder switched off
-     * stops contributing, both its discovered candidates and the directory
-     * harvest behind it. Title search is not a directory source, so a pool fed
-     * only by it makes no background requests at all.
-     */
-    suspend fun fillPool(kinds: Set<FinderKind> = poolKinds): Int {
-        val pool = pool ?: return 0
-        val harvester = harvester ?: return 0
-        return harvestLock.withLock {
-            if (pool.state.value.size >= ServerPool.CAPACITY) return@withLock 0
-            val found = if (kinds.any { it != FinderKind.TITLE }) {
-                val round = pool.cursor
-                val harvested = runCatching { harvester.harvest(round) }.getOrDefault(emptyList())
-                pool.cursor = round + 1
-                harvested
-            } else {
-                emptyList()
-            }
-            pool.add(found + cachedCandidates(kinds))
-        }
-    }
-
-    /**
-     * Swap in new server options: harvest the next directory slice, then let
-     * the pool retire the dead ones and rotate the new ones in. Returns how
-     * many options are new.
-     */
-    suspend fun scramblePool(): Int {
-        val pool = pool ?: return 0
-        val harvester = harvester ?: return 0
-        return harvestLock.withLock {
-            val round = pool.cursor
-            val fresh = if (poolKinds.any { it != FinderKind.TITLE }) {
-                val harvested = runCatching { harvester.harvest(round) }.getOrDefault(emptyList())
-                pool.cursor = round + 1
-                harvested
-            } else {
-                emptyList()
-            }
-            pool.scramble(fresh + cachedCandidates(poolKinds))
-        }
-    }
-
-    /** Back to the previous pool. */
-    fun revertPool(): Boolean = pool?.revert() ?: false
 
     /**
      * Native-provider import leg (Details Title finder): for each
@@ -469,62 +369,6 @@ class SourceEngine(
         return saved
     }
 
-    /** One finder's discovery, cached and shared between concurrent callers. */
-    suspend fun discover(kind: FinderKind, force: Boolean = false): FinderReport {
-        val job = discoveryLock.withLock {
-            val cached = discovered[kind]
-            if (!force && cached != null && System.currentTimeMillis() - cached.first < DISCOVERY_TTL_MS) return cached.second
-            inflight[kind]?.takeIf { it.isActive } ?: background.async {
-                val installed = repo.addons.value.map { it.baseUrl }.toSet()
-                when (kind) {
-                    FinderKind.ZEROPLAY -> zeroPlay.find(exclude = installed)
-                    FinderKind.STREMIO -> stremio.find(exclude = installed)
-                    FinderKind.TITLE -> FinderReport(emptyList(), emptyList())
-                }
-            }.also { inflight[kind] = it }
-        }
-        val report = job.await()
-        discoveryLock.withLock { discovered[kind] = System.currentTimeMillis() to report; inflight.remove(kind) }
-        pool?.add(report.candidates)
-        return report
-    }
-
-    /**
-     * Ranked direct import (finder Run buttons): install the best
-     * stream-capable, non-torrent candidates right away, best stars first
-     * (stremio-addons.net order). Candidates were already torrent/debrid
-     * filtered at identification; the redundant check repeats here for
-     * cached reports. Sequential adds keep CatalogRepository's list
-     * read-modify-write race-free. Returns how many were installed.
-     */
-    suspend fun importRankedAddons(
-        candidates: List<FinderCandidate>,
-        limit: Int = RANKED_IMPORT_LIMIT
-    ): Int {
-        val todo = candidates
-            .filter { it.acceptsImdbIds }
-            .filter { c ->
-                FinderRules.manifestSupports(listOf("stream"), c.types, "movie") ||
-                    FinderRules.manifestSupports(listOf("stream"), c.types, "series")
-            }
-            .filter { !FinderRules.isRedundantSource(it.name, it.baseUrl) }
-            .filterNot { repo.isInstalled(it.baseUrl) }
-            .distinctBy { it.baseUrl.lowercase() }
-            .sortedByDescending { it.stars }
-            .take(limit)
-        var installed = 0
-        for (candidate in todo) {
-            if (repo.add(candidate.baseUrl).isSuccess) installed++
-        }
-        return installed
-    }
-
-    fun cachedCandidates(kinds: Set<FinderKind> = FinderKind.entries.toSet()): List<FinderCandidate> =
-        discovered.filterKeys { it in kinds }.values
-            .flatMap { it.second.candidates }
-            .distinctBy { it.baseUrl.lowercase() }
-
-    fun report(kind: FinderKind): FinderReport? = discovered[kind]?.second
 
     fun resolve(request: TitleRequest): Flow<SourceSnapshot> = channelFlow {
         val state = EngineState(request)
@@ -560,39 +404,6 @@ class SourceEngine(
                 }
             }
 
-            // 1. Installed addons: the fast path.
-            launch {
-                state.track("addons") {
-                    state.add(runCatching { repo.loadStreams(request.type, request.streamId) }.getOrDefault(emptyList()))
-                    publish(state)
-                    // Probe the first answers straight away; Play is ranked by health.
-                    state.probe(probe)
-                }
-                publish(state)
-            }
-
-            // 2 + 3. ZeroPlay and Stremio finders: discover, then verify for this id.
-            for (kind in listOf(FinderKind.ZEROPLAY, FinderKind.STREMIO).filter { it in request.finders }) {
-                launch {
-                    state.track(kind.label) {
-                        val report = withTimeoutOrNull(DISCOVERY_BUDGET_MS) { discover(kind) }
-                        if (report != null) verifyInto(state, report.candidates)
-                    }
-                    publish(state)
-                }
-            }
-
-            // 4. Title finder: every candidate any finder has ever seen, against
-            //    the exact title and episode, plus the user's websites.
-            if (FinderKind.TITLE in request.finders) {
-                launch {
-                    state.track(FinderKind.TITLE.label) {
-                        verifyInto(state, cachedCandidates())
-                        pool?.let { verifyInto(state, it.batch(POOL_BATCH) { base -> state.isClaimed(base) }, POOL_BATCH) }
-                    }
-                    publish(state)
-                }
-            }
             // Website servers are PRIMARY: always searched on every title,
             // whatever finder toggles say. An m3u8 server outranks addons.
             val siteQuery = WebsiteRules.Query(
@@ -657,15 +468,6 @@ class SourceEngine(
         // instant on revisit - plus per-provider via onImported during
         // the native sweep. The old post-scope tier waited for the
         // slowest producer, which is why linked servers showed late.)
-        // Nothing anywhere: scramble the pool once and try the new servers.
-        if (FinderKind.TITLE in request.finders && pool != null && state.isEmpty()) {
-            state.track(SCRAMBLE_LABEL) {
-                publish(state)
-                scramblePool()
-                verifyInto(state, pool.batch(POOL_BATCH) { base -> state.isClaimed(base) }, POOL_BATCH)
-            }
-        }
-        pool?.flush()
         // Everything has answered: probe whatever is now on top, then finish.
         state.probe(probe)
         send(state.snapshot(done = true))
@@ -694,43 +496,6 @@ class SourceEngine(
                     state.releaseProbe()
                 }
             }
-        }
-    }
-
-    /**
-     * Ask candidates for this exact id, [VERIFY_CONCURRENCY] at a time; every
-     * hit is merged immediately and the best few are installed so the next
-     * title does not need a finder at all.
-     */
-    private suspend fun ProducerScope<SourceSnapshot>.verifyInto(
-        state: EngineState,
-        candidates: List<FinderCandidate>,
-        limit: Int = MAX_VERIFY
-    ) {
-        val request = state.request
-        val todo = candidates
-            .filter { it.acceptsImdbIds && FinderRules.manifestSupports(listOf("stream"), it.types, request.type) }
-            .filterNot { repo.isInstalled(it.baseUrl) }
-            .filter { state.claim(it.baseUrl) }
-            .sortedByDescending { it.stars }
-            .take(limit)
-        val gate = Semaphore(VERIFY_CONCURRENCY)
-        coroutineScope {
-            todo.map { candidate ->
-                async {
-                    gate.withPermit {
-                        val hit = verifier.verify(listOf(candidate), request.type, request.streamId).firstOrNull()
-                        this@SourceEngine.pool?.noteResult(candidate.baseUrl, hit != null)
-                        if (hit != null) {
-                            state.add(hit.streams.filter { it.isPlayable })
-                            if (state.reserveInstall()) {
-                                repo.add(candidate.baseUrl).onSuccess { state.noteInstalled(it.name) }
-                            }
-                            publish(state)
-                        }
-                    }
-                }
-            }.awaitAll()
         }
     }
 

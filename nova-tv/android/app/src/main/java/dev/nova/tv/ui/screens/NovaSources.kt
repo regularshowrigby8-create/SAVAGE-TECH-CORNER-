@@ -85,9 +85,6 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
     var builtinOpen by rememberSaveable { mutableStateOf(false) }
     var builtinShowAll by rememberSaveable { mutableStateOf(false) }
     var addedOpen by rememberSaveable { mutableStateOf(true) }
-    var findersOpen by rememberSaveable { mutableStateOf(true) }
-    var poolOpen by rememberSaveable { mutableStateOf(false) }
-    var addonsOpen by rememberSaveable { mutableStateOf(false) }
     var diagOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.focusDiagnostics) {
         if (state.focusDiagnostics) {
@@ -229,90 +226,6 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 }
             }
 
-            item { SectionHeader("Finders", null, findersOpen) { findersOpen = !findersOpen } }
-            if (findersOpen) {
-                items(FinderKind.entries.filter { it != FinderKind.TITLE }, key = { it.name }) { kind ->
-                    val on = kind in state.finders
-                    val running = kind in state.finderRunning
-                    val found = state.finderReports[kind]?.candidates?.size
-                    FocusableRow(
-                        onClick = { viewModel.toggleFinder(kind) },
-                        modifier = if (kind == FinderKind.entries.first()) Modifier.focusRequester(firstRow) else Modifier,
-                        trailing = {
-                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                if (running) Text("Searching", style = NovaType.meta, color = NovaPalette.accent)
-                                else if (found != null) Text("$found found", style = NovaType.meta)
-                                Toggle(on)
-                            }
-                        }
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            StatusDot(on)
-                            Spacer(Modifier.width(14.dp))
-                            Text(kind.label, style = NovaType.body)
-                        }
-                    }
-                }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 6.dp)) {
-                        FinderKind.entries.filter { it in state.finders && it != FinderKind.TITLE }.forEach { kind ->
-                            SecondaryButton("Run ${kind.label.substringBefore(' ')}", icon = Icons.Filled.Refresh) { viewModel.runFinder(kind) }
-                        }
-                    }
-                }
-            }
-
-            item { SectionHeader("Server pool", null, poolOpen) { poolOpen = !poolOpen } }
-            if (poolOpen) {
-                item {
-                    FocusableRow(
-                        onClick = viewModel::fillServers,
-                        trailing = {
-                            Text(
-                                if (state.poolBusy) "Updating" else "${state.workingServers.size} working",
-                                style = NovaType.meta,
-                                color = if (state.poolBusy) NovaPalette.accent else NovaPalette.textMuted
-                            )
-                        }
-                    ) {
-                        Column {
-                            Text("Working servers", style = NovaType.body)
-                            Text(
-                                "${state.pool.size} / ${state.pool.capacity} slots · filled by the finders that are on",
-                                style = NovaType.meta
-                            )
-                        }
-                    }
-                }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 6.dp)) {
-                        SecondaryButton("Scramble servers", icon = Icons.Filled.Refresh, onClick = viewModel::scrambleServers)
-                        if (state.pool.canRevert) SecondaryButton("Revert", onClick = viewModel::revertServers)
-                    }
-                }
-            }
-
-            item { SectionHeader("Addons", state.addons.size, addonsOpen) { addonsOpen = !addonsOpen } }
-            if (addonsOpen) {
-                items(state.addons, key = { it.baseUrl }) { addon ->
-                    if (addon.isBuiltIn) {
-                        Row(
-                            Modifier.fillMaxWidth().background(NovaPalette.surface, RoundedCornerShape(dev.nova.tv.ui.theme.NovaShape.card)).padding(horizontal = 24.dp, vertical = 18.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(addon.name, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            Text("Built in", style = NovaType.meta)
-                        }
-                    } else {
-                        FocusableRow(
-                            onClick = { viewModel.removeAddon(addon.baseUrl) },
-                            trailing = { Text("Remove", style = NovaType.meta) }
-                        ) {
-                            Text(addon.name, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                }
-            }
         }
 
         AnimatedVisibility(visible = state.addingWebsite, enter = fadeIn(), exit = fadeOut()) {

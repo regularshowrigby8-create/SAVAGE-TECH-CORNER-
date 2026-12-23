@@ -1443,3 +1443,30 @@ multithreaded engine for the sites and wire it through the UI.
 - **Probes faster:** StreamProbe concurrency 6 -> 10, so the top-candidate
   probe rounds that feed ranking (and, pre-latch, addon visibility) settle
   sooner.
+
+## 42. Servers-only edition (2.0.0-servers) - forked from 26ea5db (section 41)
+
+A completely separate flavour: **no addon-based sources anywhere** - internals
+or UI. Sources are servers only: linked/pasted directs, the 22 native
+providers, and user + FMHY built-in websites via BuiltinSiteEngine.
+
+- Removed from SourceEngine.resolve(): the installed-addon leg
+  (CatalogRepository.loadStreams), the ZeroPlay/Stremio finder legs
+  (discover/verifyInto), the Title-finder pool leg and the scramble fallback.
+  warmUp/syncPoolFill/fillPool machinery deleted; the 3000-slot ServerPool is
+  no longer constructed in NovaApplication.
+- CatalogRepository.installDefaults: saved addon URLs are never loaded
+  (the Cinemeta/OpenSubtitles metadata defaults still install for catalogue).
+- ViewModel: toggleFinder/runFinder/removeAddon and the pool
+  scramble/fill/revert actions (plus pool seeding/collect) removed.
+- UI: Finders, Server pool and Addons sections removed from TV + mobile
+  Sources; the Servers/Addons category logic removed from NovaDetail,
+  MobileDetail and PlayerSurface - one server list, always.
+- Speed: BuiltinSiteEngine SITE_PARALLELISM 10 -> 50; searchable website
+  slice 60 -> 120 per title (head 24 -> 32); OkHttp Dispatcher raised to
+  256 requests / 20 per host so parallel search is not queued behind the
+  default 64-request cap. Target: ~50 site searches per 4-5s round.
+- Identity: app_name "Nova Servers", versionName 2.0.0-servers,
+  versionCode 200, red launcher icons + TV banner.
+- Fork point: the pre-edition tree is commit 26ea5db (section 41); branch
+  the full edition from there.

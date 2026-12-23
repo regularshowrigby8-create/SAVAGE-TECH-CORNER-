@@ -269,21 +269,10 @@ class NovaViewModel : ViewModel() {
             preferredQuality = saved.preferredQuality,
             qualityCeiling = saved.qualityCeiling,
             playbackRate = saved.playbackRate,
-            pool = engine.pool?.state?.value ?: PoolState(),
-            workingServers = engine.pool?.working()?.map { it.name.ifBlank { it.baseUrl } }.orEmpty(),
             websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers(),
             myList = library.myList.value.map { it.toMeta() }
         )
         refresh()
-        engine.pool?.let { pool ->
-            viewModelScope.launch {
-                pool.state.collect { p ->
-                    _state.update {
-                        it.copy(pool = p, workingServers = pool.working().map { entry -> entry.name.ifBlank { entry.baseUrl } })
-                    }
-                }
-            }
-        }
         viewModelScope.launch {
             app.downloads.jobs.collect { jobs -> _state.update { it.copy(downloads = jobs) } }
         }
@@ -360,8 +349,6 @@ class NovaViewModel : ViewModel() {
                     toast(if (dead.size == 1) "Removed 1 unavailable addon" else "Removed ${dead.size} unavailable addons")
                 }
             }
-            engine.warmUp(_state.value.finders)
-            engine.syncPoolFill(_state.value.finders)
             shelfPlan = planShelves()
             val first = shelfPlan.take(INITIAL_SHELVES)
             val loaded = first.map { shelf -> async { shelf.copy(items = repository.loadPage(shelf.type, shelf.catalog, shelf.genre)) } }
@@ -1075,65 +1062,6 @@ class NovaViewModel : ViewModel() {
     fun appendQuery(character: Char) = setQuery(_state.value.query + character)
     fun backspaceQuery() = setQuery(_state.value.query.dropLast(1))
 
-    // -- sources: finders, websites, addons ----------------------------------------
-
-    fun toggleFinder(kind: FinderKind) {
-        val set = _state.value.finders
-        val next = if (kind in set) set - kind else set + kind
-        settings.setFinders(next)
-        _state.update { it.copy(finders = next) }
-        // The finders share one 3000-slot pool: whichever are on keep filling
-        // it, so switching one off leaves the others to close the gap.
-        engine.syncPoolFill(next)
-    }
-
-    /** Run one finder now and install whatever plays the top title. */
-    fun runFinder(kind: FinderKind) {
-        if (kind in _state.value.finderRunning) return
-        _state.update { it.copy(finderRunning = it.finderRunning + kind) }
-        val addonsBefore = repository.addons.value.size
-        viewModelScope.launch {
-            val report = runCatching { engine.discover(kind, force = true) }.getOrNull()
-            val probe = _state.value.shelves.firstOrNull { it.type == "movie" && it.style == ShelfStyle.POSTER }?.items?.firstOrNull()
-            var found = 0
-            if (probe != null) {
-                val candidates = report?.candidates ?: engine.cachedCandidates()
-                val snap = engine.resolve(TitleRequest(probe, finders = setOf(kind))).let { flow ->
-                    var last = SourceSnapshot()
-                    flow.collect { last = it }
-                    last
-                }
-                found = snap.streams.size
-            }
-            // Ranked direct import: install the best stream-capable,
-            // non-torrent candidates now (stremio-addons.net star order),
-            // instead of only pooling them for a future title.
-            val ranked = runCatching { engine.importRankedAddons(report?.candidates.orEmpty()) }.getOrDefault(0)
-            if (ranked > 0) _state.update { it.copy(addons = repository.addons.value) }
-            _state.update {
-                it.copy(
-                    finderRunning = it.finderRunning - kind,
-                    finderReports = if (report != null) it.finderReports + (kind to report) else it.finderReports,
-                    addons = repository.addons.value
-                )
-            }
-            val added = repository.addons.value.size - addonsBefore
-            toast(
-                when {
-                    added > 0 -> "Added $added new addon${if (added == 1) "" else "s"}"
-                    probe == null -> "Catalogue not loaded yet"
-                    found > 0 -> "${kind.label}: sources ready"
-                    else -> "${kind.label}: nothing new found"
-                }
-            )
-        }
-    }
-
-    fun removeAddon(baseUrl: String) {
-        repository.remove(baseUrl)
-        _state.update { it.copy(addons = repository.addons.value) }
-    }
-
     fun startAddWebsite() = _state.update { it.copy(addingWebsite = true, websiteDraft = "") }
     fun cancelAddWebsite() = _state.update { it.copy(addingWebsite = false) }
     fun typeWebsite(c: Char) = _state.update { it.copy(websiteDraft = (it.websiteDraft + c).take(120)) }
@@ -1402,32 +1330,6 @@ class NovaViewModel : ViewModel() {
         val next = !_state.value.preferEnglishAudio
         settings.setPreferEnglishAudio(next)
         _state.update { it.copy(preferEnglishAudio = next) }
-    }
-
-    // -- server pool ------------------------------------------------------------------
-
-    fun scrambleServers() {
-        if (_state.value.poolBusy) return
-        _state.update { it.copy(poolBusy = true) }
-        viewModelScope.launch {
-            val added = runCatching { engine.scramblePool() }.getOrDefault(0)
-            _state.update { it.copy(poolBusy = false) }
-            toast(if (added > 0) "$added new servers" else "No new servers right now")
-        }
-    }
-
-    fun fillServers() {
-        if (_state.value.poolBusy) return
-        _state.update { it.copy(poolBusy = true) }
-        viewModelScope.launch {
-            val added = runCatching { engine.fillPool() }.getOrDefault(0)
-            _state.update { it.copy(poolBusy = false) }
-            toast(if (added > 0) "$added servers added" else "Pool is up to date")
-        }
-    }
-
-    fun revertServers() {
-        toast(if (engine.revertPool()) "Previous servers restored" else "Nothing to restore")
     }
 
     fun clearHistory() {

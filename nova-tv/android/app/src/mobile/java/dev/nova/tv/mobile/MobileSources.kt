@@ -104,9 +104,6 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
     var builtinOpen by rememberSaveable { mutableStateOf(false) }
     var builtinShowAll by rememberSaveable { mutableStateOf(false) }
     var addedOpen by rememberSaveable { mutableStateOf(true) }
-    var findersOpen by rememberSaveable { mutableStateOf(true) }
-    var poolOpen by rememberSaveable { mutableStateOf(false) }
-    var addonsOpen by rememberSaveable { mutableStateOf(false) }
     var diagOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.focusDiagnostics) {
         if (state.focusDiagnostics) {
@@ -249,79 +246,6 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 }
             }
 
-            item { SectionHeader("Finders", null, findersOpen) { findersOpen = !findersOpen } }
-            if (findersOpen) {
-                items(FinderKind.entries.filter { it != FinderKind.TITLE }, key = { it.name }) { kind ->
-                    val running = kind in state.finderRunning
-                    val found = state.finderReports[kind]?.candidates?.size
-                    SettingRow(kind.label, onClick = { viewModel.toggleFinder(kind) }) {
-                        when {
-                            running -> Text("Searching", style = MType.meta.copy(color = NovaPalette.accent))
-                            found != null -> Text("$found found", style = MType.meta)
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        NovaSwitch(kind in state.finders) { viewModel.toggleFinder(kind) }
-                    }
-                }
-                item {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FinderKind.entries.filter { it in state.finders && it != FinderKind.TITLE }.forEach { kind ->
-                            FilledTonalButton(onClick = { viewModel.runFinder(kind) }) {
-                                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Run ${kind.label.substringBefore(' ')}", style = MType.label)
-                            }
-                        }
-                    }
-                }
-            }
-
-            item { SectionHeader("Server pool", null, poolOpen) { poolOpen = !poolOpen } }
-            if (poolOpen) {
-                item {
-                    SettingRow("Working servers", onClick = viewModel::fillServers) {
-                        if (state.poolBusy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = NovaPalette.accent)
-                        else Text("${state.workingServers.size}", style = MType.meta)
-                    }
-                }
-                item {
-                    SettingRow("Server slots", onClick = null) {
-                        Text("${state.pool.size} / ${state.pool.capacity}", style = MType.meta)
-                    }
-                }
-                items(state.workingServers.take(8), key = { "srv:" + it }) { name ->
-                    SettingRow(name, onClick = null) { Text("Working", style = MType.meta.copy(color = NovaPalette.accent)) }
-                }
-                if (state.workingServers.isEmpty()) {
-                    item {
-                        Text(
-                            "No server has answered yet. Fill or scramble to find new ones.",
-                            style = MType.meta,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(onClick = viewModel::fillServers, enabled = !state.poolBusy) { Text("Fill", style = MType.label) }
-                        FilledTonalButton(onClick = viewModel::scrambleServers, enabled = !state.poolBusy) { Text("Scramble", style = MType.label) }
-                        if (state.pool.canRevert) {
-                            FilledTonalButton(onClick = viewModel::revertServers, enabled = !state.poolBusy) { Text("Revert", style = MType.label) }
-                        }
-                    }
-                }
-            }
-
-            item { SectionHeader("Addons", state.addons.size, addonsOpen) { addonsOpen = !addonsOpen } }
-            if (addonsOpen) {
-                items(state.addons, key = { "a:" + it.baseUrl }) { addon ->
-                    if (addon.isBuiltIn) {
-                        SettingRow(addon.name, onClick = null) { Text("Built in", style = MType.meta) }
-                    } else {
-                        ItemRow(addon.name, addon.baseUrl) { viewModel.removeAddon(addon.baseUrl) }
-                    }
-                }
-            }
             item { Spacer(Modifier.padding(bottom = 24.dp)) }
         }
     }

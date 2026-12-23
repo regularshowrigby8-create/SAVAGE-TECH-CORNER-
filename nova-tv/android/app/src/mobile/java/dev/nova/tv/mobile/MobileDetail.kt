@@ -367,30 +367,10 @@ private fun SourcesSheet(
     // Presentation lanes (dual/multi first); ranking inside a lane and
     // failover order are unchanged — entries keep their ranked index.
     val grouped = remember(streams) { DualAudio.groupByLane(streams) }
-    // Category first: pick Servers or Addons, then see only that category.
-    // Default: servers when any exist (from Dual Audio: the addon lanes).
-    val serverCount = streams.count { it.isWebsiteServer }
-    val addonCount = streams.size - serverCount
-    // Keyed by title: a pick on one title never latches onto the next.
-    var pickedCategory by rememberSaveable(streamId) { mutableStateOf<String?>(null) }
-    val wantedServers = when (pickedCategory) {
-        "servers" -> true
-        "addons" -> false
-        else -> !fromDualAudio && serverCount > 0
-    }
-    val showServers = if (wantedServers) serverCount > 0 else addonCount == 0
-    val sections = remember(grouped, showServers) {
-        val servers = grouped.flatMap { (_, entries) -> entries }.filter { it.second.isWebsiteServer }
-        val lanes = grouped
-            .map { (lane, entries) -> lane to entries.filter { !it.second.isWebsiteServer } }
-            .filter { it.second.isNotEmpty() }
-        buildList {
-            if (showServers) {
-                if (servers.isNotEmpty()) add(null to servers)
-            } else {
-                addAll(lanes)
-            }
-        }
+    // Servers-only edition: every source is a server - one list, no categories.
+    // Entries keep their ranked index into the full list for play().
+    val sections = remember(grouped) {
+        grouped.filter { (_, entries) -> entries.isNotEmpty() }
     }
     val listState = rememberLazyListState()
     LaunchedEffect(fromDualAudio, sections) {
@@ -420,31 +400,6 @@ private fun SourcesSheet(
             Text("Sources", style = MType.title, modifier = Modifier.weight(1f))
             if (!resolving) FilledTonalButton(onClick = viewModel::sweepServers) { Text("Sweep servers", style = MType.label) }
             if (resolving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = NovaPalette.accent)
-        }
-        if (resolving || (serverCount > 0 && addonCount > 0)) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (showServers) Button(onClick = { pickedCategory = "servers" }, enabled = serverCount > 0) { Text("Servers \u00b7 $serverCount", style = MType.label) }
-                else FilledTonalButton(onClick = { pickedCategory = "servers" }, enabled = serverCount > 0) { Text("Servers \u00b7 $serverCount", style = MType.label) }
-                if (!showServers) Button(onClick = { pickedCategory = "addons" }, enabled = addonCount > 0) { Text("Addons \u00b7 $addonCount", style = MType.label) }
-                else FilledTonalButton(onClick = { pickedCategory = "addons" }, enabled = addonCount > 0) { Text("Addons \u00b7 $addonCount", style = MType.label) }
-            }
-        }
-        if (resolving && serverCount == 0 && addonCount > 0) {
-            Text(
-                "Servers are still linking for this title \u2014 they appear under Servers as they land.",
-                style = MType.meta.copy(color = NovaPalette.accent),
-                modifier = Modifier.padding(bottom = 10.dp)
-            )
-        }
-        if (!resolving && serverCount == 0 && addonCount > 0) {
-            Text(
-                "No server sources for this title \u2014 addons only. Paste a watch link under Sources to extract servers.",
-                style = MType.meta,
-                modifier = Modifier.padding(bottom = 10.dp)
-            )
         }
         if (streams.isEmpty()) {
             EmptyNote(if (resolving) "Searching" else "None found yet")

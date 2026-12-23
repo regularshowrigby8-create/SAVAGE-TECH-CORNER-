@@ -49,7 +49,7 @@ class CatalogRepository(
     suspend fun installDefaults() = coroutineScope {
         if (_addons.value.isNotEmpty()) return@coroutineScope
         val builtIns = FinderRules.DEFAULT_SOURCES
-        val saved = store?.savedAddonUrls().orEmpty().filter { url -> builtIns.none { same(it, url) } }
+        val saved = emptyList<String>() // Servers-only edition: saved addon URLs are never loaded.
         val loaded = (builtIns.map { it to true } + saved.map { it to false }).map { (url, builtIn) ->
             async {
                 // One saved server that no longer answers must not hold the

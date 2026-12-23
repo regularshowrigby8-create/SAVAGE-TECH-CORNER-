@@ -59,6 +59,6 @@ class BuiltinSiteEngine(private val websites: WebsiteFinder) {
 
     companion object {
         /** Sites searched concurrently; the rest queue on the gate in list order. */
-        const val SITE_PARALLELISM = 10
+        const val SITE_PARALLELISM = 50
     }
 }
