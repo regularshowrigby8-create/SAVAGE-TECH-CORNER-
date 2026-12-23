@@ -184,7 +184,7 @@ class WebsiteFinder(
      * stage on every reachable page comes up empty does the injected WebView
      * sniffer get its turn.
      */
-    suspend fun resolveMedia(pageUrl: String, collectAll: Boolean = false): List<ResolvedMedia> {
+    suspend fun resolveMedia(pageUrl: String, collectAll: Boolean = false, crawlDepth: Int = 0): List<ResolvedMedia> {
         val out = LinkedHashMap<String, ResolvedMedia>()
         fun add(url: String, referer: String) {
             if (url !in out && WebsiteRules.guardUrl(url) != null) out[url] = ResolvedMedia(url, referer)
@@ -204,6 +204,8 @@ class WebsiteFinder(
             }
         }
         enqueue(pageUrl, 0)
+        val sniffLinks = mutableListOf<String>()
+        val staticLinks = mutableListOf<String>()
         // Collect-all (paste-a-link): sniff the watch page FIRST. On modern
         // SPA sites the server list lives behind JS/API calls; the sniffer's
         // fetch/XHR hooks, DOM scan and generic server clicks surface embeds
@@ -215,6 +217,7 @@ class WebsiteFinder(
                 .getOrNull()?.let { sniffed ->
                 sniffed.media.forEach { add(it, pageUrl) }
                 sniffed.embeds.forEach { enqueue(it, 1) }
+                sniffLinks += sniffed.links
             }
             if (out.size > beforeSniff) productive += pageUrl
         }
@@ -231,6 +234,16 @@ class WebsiteFinder(
             } else {
                 // Stage 1 — static regex over the raw HTML (original behavior).
                 val watch = WebsiteRules.parseWatch(doc.text, doc.finalUrl)
+                if (depth == 0 && collectAll && crawlDepth == 0) {
+                    // A pasted home/catalogue page has no embeds of its own;
+                    // remember its watch links for the crawl fallback below.
+                    for (m in ANCHOR.findAll(doc.text)) {
+                        val href = WebsiteRules.abs(WebsiteRules.decodeEntities(m.groupValues[1]), doc.finalUrl)
+                        if (href.isNotEmpty() && WATCHISH.containsMatchIn(href) && WebsiteRules.sameSite(href, pageUrl)) {
+                            staticLinks += href
+                        }
+                    }
+                }
                 watch.direct.forEach { add(it, doc.finalUrl) }
                 // Stage 2 — unpack p.a.c.k.e.r scripts, then host-config regexes.
                 if (collectAll || out.isEmpty()) {
@@ -284,6 +297,27 @@ class WebsiteFinder(
                     .getOrNull()?.media?.forEach { add(it, embed) }
             }
         }
+        // Collect-all crawl fallback: the pasted page itself had no servers
+        // (a home/catalogue page). Follow up to two of its own watch links
+        // and extract there — pasting any part of a site should land on
+        // servers, not a dead end. Depth is capped so links can't chain.
+        if (collectAll && crawlDepth == 0 && out.isEmpty()) {
+            val candidates = (sniffLinks + staticLinks)
+                .filter {
+                    WebsiteRules.guardUrl(it) != null &&
+                        WebsiteRules.sameSite(it, pageUrl) &&
+                        WATCHISH.containsMatchIn(it)
+                }
+                .distinct().take(2)
+            for (link in candidates) {
+                runCatching { resolveMedia(link, collectAll = true, crawlDepth = 1) }
+                    .onFailure {
+                        runCatching { android.util.Log.w("NovaFinder", "watch-link crawl failed for $link", it) }
+                    }
+                    .getOrNull()?.forEach { add(it.url, it.referer) }
+                if (out.isNotEmpty()) break
+            }
+        }
         return out.values.take(maxDirect).toList()
     }
 
@@ -320,6 +354,10 @@ class WebsiteFinder(
         private const val EMBEDS_PER_PAGE_ALL = 5
         private const val MAX_DIRECT_ALL = 24
         private const val MAX_SNIFF_VISITS = 3
+        private val ANCHOR = Regex("""<a\s[^>]*href\s*=\s*"([^"]+)""", RegexOption.IGNORE_CASE)
+
+        /** Path shapes that mark a watch/episode page (vs nav/legal links). */
+        private val WATCHISH = Regex("""/(watch|movies?|series|serie|anime|episodes?|play|stream|ep[-_]\d+)""", RegexOption.IGNORE_CASE)
 
         /** "example.com" -> "https://example.com/". */
         fun normaliseInput(raw: String): String {

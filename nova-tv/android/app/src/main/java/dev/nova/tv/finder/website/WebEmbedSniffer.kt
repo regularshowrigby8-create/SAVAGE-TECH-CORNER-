@@ -21,7 +21,9 @@ import kotlin.coroutines.resume
  *  that the caller can feed back into the static chain. */
 data class SniffResult(
     val media: List<String> = emptyList(),
-    val embeds: List<String> = emptyList()
+    val embeds: List<String> = emptyList(),
+    /** Same-site watch/episode page links found on the page (home/catalogue crawl). */
+    val links: List<String> = emptyList()
 )
 
 /**
@@ -140,6 +142,14 @@ if(f.src&&f.src.indexOf('about:')!==0&&E.indexOf(f.src)<0)E.push(f.src);
 });
 }catch(e){}
 try{window.scrollTo(0,Math.floor(document.body?document.body.scrollHeight/2:0));}catch(e){}
+try{
+var L=window.__novaLinks||(window.__novaLinks=[]);
+document.querySelectorAll('a[href]').forEach(function(a){
+var h=a.href||'';if(!h||h.indexOf('http')!==0)return;
+if(!/\/(watch|movies?|series|serie|anime|episodes?|play|stream|ep[-_]\d+)/i.test(h))return;
+if(L.length<24&&L.indexOf(h)<0)L.push(h);
+});
+}catch(e){}
 return true;})()"""
 
     const val DEFAULT_TIMEOUT_MS = 12_000L
@@ -154,13 +164,23 @@ return true;})()"""
         if (WebsiteRules.guardUrl(url) == null) return SniffResult()
         val found = LinkedHashSet<String>()
         val embeds = LinkedHashMap<String, String>()
+        val links = LinkedHashSet<String>()
         fun recordEmbed(u: String) {
             if (u.isNotEmpty() && !MEDIA.containsMatchIn(u) && WebsiteRules.guardUrl(u) != null) {
                 synchronized(embeds) { embeds.putIfAbsent(WebsiteRules.embedKey(u), u) }
             }
         }
+        fun recordLink(u: String) {
+            if (u.isNotEmpty() && WebsiteRules.guardUrl(u) != null && !WebsiteRules.isBlockedPath(u)) {
+                synchronized(links) { links += u }
+            }
+        }
         fun result(): SniffResult = synchronized(found) {
-            SniffResult(found.toList(), synchronized(embeds) { embeds.values.toList() })
+            SniffResult(
+                found.toList(),
+                synchronized(embeds) { embeds.values.toList() },
+                synchronized(links) { links.toList() }
+            )
         }
         return withContext(Dispatchers.Main) {
             val view = WebView(context.applicationContext)
@@ -225,6 +245,14 @@ return true;})()"""
                                             for (i in 0 until arr.length()) {
                                                 recordEmbed(arr.optString(i))
                                             }
+                                        }
+                                    }
+                                }
+                                runCatching {
+                                    view.evaluateJavascript("JSON.stringify(window.__novaLinks||[])") { raw ->
+                                        runCatching {
+                                            val arr = JSONArray(raw)
+                                            for (i in 0 until arr.length()) recordLink(arr.optString(i))
                                         }
                                     }
                                 }
