@@ -370,7 +370,7 @@ private fun SourcesSheet(
     // Servers-only edition: every source is a server - one list, no categories.
     // Entries keep their ranked index into the full list for play().
     val sections = remember(grouped) {
-        grouped.filter { (_, entries) -> entries.isNotEmpty() }
+        grouped.filter { (_, entries) -> entries.isNotEmpty() }.toList()
     }
     val listState = rememberLazyListState()
     LaunchedEffect(fromDualAudio, sections) {
