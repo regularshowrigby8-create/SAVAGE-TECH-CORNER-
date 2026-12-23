@@ -88,7 +88,9 @@ class ServerPlaybackEngine(
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // Throwable, not just Exception: a linkage/API mismatch in the
+            // imported engine must lose only this stage, never the player.
             null
         }
     }
@@ -145,7 +147,7 @@ class ServerPlaybackEngine(
                     .setTimeout(MOON_TIMEOUT_MS)
                     .setEngine(Engine.Builder().onCore(serverBundle).build())
             )
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             // Stage 1 is one of four; Nova's ladders still run.
         }
     }

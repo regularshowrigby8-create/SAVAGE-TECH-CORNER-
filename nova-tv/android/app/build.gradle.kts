@@ -202,6 +202,20 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     }
 }
 
+// Ktor 3.6 (via MoonGetter's client) pulls OkHttp 5.5, whose AAR demands
+// compileSdk 37 - past what AGP 8.13 / this app (35) support. The app's
+// media stack is built on OkHttp 4.12; pin it everywhere (Ktor's OkHttp
+// engine uses the stable 4.x-era API surface).
+configurations.configureEach {
+    resolutionStrategy {
+        force("com.squareup.okhttp3:okhttp:4.12.0")
+        dependencySubstitution {
+            substitute(module("com.squareup.okhttp3:okhttp-android"))
+                .with(module("com.squareup.okhttp3:okhttp:4.12.0"))
+        }
+    }
+}
+
 dependencies {
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)

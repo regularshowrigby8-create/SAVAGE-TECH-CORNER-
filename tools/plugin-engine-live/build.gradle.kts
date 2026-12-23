@@ -8,6 +8,12 @@ repositories {
     mavenCentral()
 }
 
+configurations.configureEach {
+    resolutionStrategy {
+        force("com.squareup.okhttp3:okhttp:4.12.0")
+    }
+}
+
 dependencies {
     // Same versions the app uses (nova-tv/android/gradle/libs.versions.toml),
     // minus Android-only artifacts: the copied app sources here are the
