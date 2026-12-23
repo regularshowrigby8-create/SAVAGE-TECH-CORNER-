@@ -398,13 +398,13 @@ class NovaPlayer(
         if (next < 0) return // nothing better to go to; keep buffering
         if (!current.stallPrompt) {
             // Ask before abandoning the chosen source: keep (locks it for
-            // this title) or change (resumes at the same spot). The card's
-            // countdown changes for the viewer if they do nothing.
+            // this title) or change (resumes at the same spot). Nothing
+            // changes on its own if the viewer does nothing.
             _session.update { it.copy(stallPrompt = true) }
             return
         }
         // Prompt already on screen and still stalling: the decision
-        // belongs to the card (keep / change / countdown expiry).
+        // belongs to the card (keep / change).
     }
 
     /** Viewer chose to stay: lock this source for the rest of the title. */
@@ -415,7 +415,7 @@ class NovaPlayer(
         showNoticeBriefly()
     }
 
-    /** Viewer chose to move, or the keep-or-change countdown ran out. */
+    /** Viewer chose to move: switch to the next source at the same spot. */
     fun changeSourceAfterStall() {
         val current = _session.value
         if (!current.stallPrompt) return

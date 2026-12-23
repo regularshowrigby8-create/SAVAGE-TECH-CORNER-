@@ -214,19 +214,14 @@ fun PlayerSurface(
 
         if (session.stallPrompt && failure == null && panel == null) {
             // Keep-or-change: buffering escalated past the cheap fixes.
-            // Keep locks this source for the title; the countdown changes
-            // source at the same spot if the viewer does nothing.
-            var left by remember { mutableIntStateOf(STALL_PROMPT_SECONDS) }
+            // Nothing switches on its own anymore: the card stays until
+            // the viewer decides, however long this source needs to load
+            // (a slow source that IS the only one must get its chance).
+            // Keep locks it for the title; Change resumes at same spot.
             val keepFocus = remember { FocusRequester() }
             LaunchedEffect(session.stallPrompt) {
                 withFrameNanos { }
                 runCatching { keepFocus.requestFocus() }
-                left = STALL_PROMPT_SECONDS
-                while (left > 0) {
-                    delay(1_000)
-                    left--
-                }
-                player.changeSourceAfterStall()
             }
             Column(
                 Modifier
@@ -238,19 +233,13 @@ fun PlayerSurface(
             ) {
                 Text("Still buffering", style = NovaType.sectionTitle, color = NovaPalette.textPrimary)
                 Text(
-                    "Keep this source, or switch? Switching resumes at the same spot.",
+                    "Still buffering. It won't switch on its own \u2014 keep waiting here, or change source (resumes at the same spot).",
                     style = NovaType.meta,
                     color = NovaPalette.textMuted
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     PrimaryButton("Keep source", modifier = Modifier.focusRequester(keepFocus)) { player.keepCurrentSource() }
                     SecondaryButton("Change source") { player.changeSourceAfterStall() }
-                    Text(
-                        "$left",
-                        style = NovaType.meta,
-                        color = NovaPalette.textMuted,
-                        modifier = Modifier.align(Alignment.CenterVertically).padding(start = 4.dp)
-                    )
                 }
             }
         }
@@ -634,4 +623,3 @@ private fun UpNextCard(next: UpNext, viewModel: NovaViewModel, modifier: Modifie
 }
 
 private const val UP_NEXT_SECONDS = 8
-private const val STALL_PROMPT_SECONDS = 6

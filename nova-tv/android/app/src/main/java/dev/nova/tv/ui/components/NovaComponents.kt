@@ -395,7 +395,7 @@ fun PrimaryButton(
         scale = focusScale(),
         border = focusBorder(PillShape)
     ) {
-        ButtonContent(label, icon, NovaType.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+        ButtonContent(label, icon, NovaType.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), NovaPalette.background)
     }
 }
 
@@ -430,18 +430,18 @@ fun SecondaryButton(
             focusedBorder = Border(BorderStroke(FocusRingWidth, NovaPalette.accent), shape = PillShape)
         )
     ) {
-        ButtonContent(label, icon, NovaType.body)
+        ButtonContent(label, icon, NovaType.body, if (active) NovaPalette.accent else NovaPalette.textPrimary)
     }
 }
 
 @Composable
-private fun ButtonContent(label: String, icon: ImageVector?, style: androidx.compose.ui.text.TextStyle) {
+private fun ButtonContent(label: String, icon: ImageVector?, style: androidx.compose.ui.text.TextStyle, tint: Color) {
     Row(
         Modifier.padding(start = if (icon != null) 24.dp else 32.dp, end = 32.dp, top = 16.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            androidx.tv.material3.Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+            androidx.tv.material3.Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = tint)
             Spacer(Modifier.width(10.dp))
         }
         Text(text = label, style = style, maxLines = 1)
