@@ -46,5 +46,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:processTvDebugUnitTestJavaRes
 > Task :app:testTvDebugUnitTest
 
-BUILD SUCCESSFUL in 47s
+BUILD SUCCESSFUL in 1m 6s
 26 actionable tasks: 11 executed, 15 from cache
