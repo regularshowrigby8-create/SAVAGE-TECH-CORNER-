@@ -416,13 +416,40 @@ class SourceEngine(
             )
             launch {
                 state.track("Websites") {
-                    builtinEngine.search(
-                        library.searchableWebsites(library.directKey(request.meta, request.season, request.episode)),
-                        siteQuery
-                    ) { site, found ->
-                        if (found.isNotEmpty()) library.reviveBuiltinSite(site.url)
-                        state.add(found)
-                        publish(state)
+                    withTimeoutOrNull(WEBSITE_LEG_BUDGET_MS) {
+                        val sites = library.searchableWebsites(library.directKey(request.meta, request.season, request.episode))
+                        // Browser-style discovery: one web search says which
+                        // sites actually index this title - those jump the
+                        // queue, and exact title-page hits skip site search
+                        // entirely. Capped, so a blocked engine costs <5s.
+                        val hits = withTimeoutOrNull(WEB_DISCOVERY_TIMEOUT_MS) { websites.searchWebForTitle(siteQuery) }.orEmpty()
+                        val byHost = sites.associateBy { dev.nova.tv.finder.website.BuiltInWebsites.hostKey(it.url) }
+                        val hitHosts = hits.map { dev.nova.tv.finder.website.BuiltInWebsites.hostKey(it) }.toSet()
+                        val ordered = (sites.filter { dev.nova.tv.finder.website.BuiltInWebsites.hostKey(it.url) in hitHosts } + sites).distinctBy { it.url }
+                        coroutineScope {
+                            // Exact title pages the search engine surfaced:
+                            // extract directly, in parallel with the slice.
+                            for (hit in hits) {
+                                val host = dev.nova.tv.finder.website.BuiltInWebsites.hostKey(hit)
+                                val site = byHost[host] ?: continue
+                                val slug = dev.nova.tv.finder.website.WebsiteRules.candidateSlugTitle(hit)
+                                val cand = dev.nova.tv.finder.website.WebsiteRules.Candidate(slug, slug, hit)
+                                if (dev.nova.tv.finder.website.WebsiteRules.titleScore(cand, siteQuery) < 80) continue
+                                launch {
+                                    val streams = websites.findOnDirectLink(site, hit, siteQuery)
+                                    if (streams.isNotEmpty()) {
+                                        library.reviveBuiltinSite(site.url)
+                                        state.add(streams)
+                                        publish(state)
+                                    }
+                                }
+                            }
+                            builtinEngine.search(ordered, siteQuery) { site, found ->
+                                if (found.isNotEmpty()) library.reviveBuiltinSite(site.url)
+                                state.add(found)
+                                publish(state)
+                            }
+                        }
                     }
                 }
             }
@@ -651,12 +678,16 @@ class SourceEngine(
         private const val VERIFY_CONCURRENCY = 16
         const val POOL_BATCH = 150
         private const val NATIVE_PARALLEL = 22
-        private const val NATIVE_PROVIDER_TIMEOUT_MS = 15_000L
+        private const val NATIVE_PROVIDER_TIMEOUT_MS = 10_000L
         /** Linked directs older than this are re-verified on next resolve. */
         private const val LINK_REFRESH_MS = 7L * 24 * 60 * 60 * 1000
-        private const val NATIVE_AUTO_IMPORT_BUDGET_MS = 60_000L
+        private const val NATIVE_AUTO_IMPORT_BUDGET_MS = 30_000L
         private const val WEBSITE_SEARCH_CAP = 12
         private const val WEBSITE_SEARCH_BUDGET_MS = 12_000L
+        /** Hard cap on the whole websites leg: late sites are dropped, partial results stay. */
+        private const val WEBSITE_LEG_BUDGET_MS = 45_000L
+        /** Web-search discovery allowance inside the leg budget. */
+        private const val WEB_DISCOVERY_TIMEOUT_MS = 4_000L
         private const val NATIVE_EXTRACT_TIMEOUT_MS = 20_000L
         const val SCRAMBLE_LABEL = "New servers"
         private const val MAX_VERIFY = 60

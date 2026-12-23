@@ -1495,3 +1495,24 @@ WebsiteFinder:
 4. Episode landing: when the episode hunt missed, extraction ran on the
    series page only. Fix: guessed episode URLs now go through extraction
    directly as a fallback. Failure points now log to NovaFinder logcat.
+
+## 44. Speed-to-first-source: web-search discovery, parallel embed racing (servers-only edition)
+
+Problem (device evidence: Black Clover sheet stuck on "Searching"): nothing
+emits until a full site pipeline completes, the 120-site slice is searched
+blind, embeds crack one at a time, and the episode hunt burned sequential
+6s fetches probing guesses. Browsers and existing projects (CloudStream,
+AIOStreams/Comet, Sora/Elm modules) instead stream per-source answers and
+let a search engine find candidate pages first.
+
+- WebsiteFinder.searchWebForTitle: DuckDuckGo Lite (uddg unwrap), Bing
+  fallback; raw result URLs returned for scoring/host-matching.
+- SourceEngine websites leg: discovery capped at 4s; sites matching result
+  hosts jump the queue; exact title-page hits (score >= 80 on a known site)
+  extract directly via findOnDirectLink in parallel with the slice search.
+  Whole leg capped at 45s - partial results stay, late sites drop.
+- resolveMedia races embed extraction (extractors + providers) across the
+  watch page's embeds with first-result-wins; queue path remains fallback.
+- resolveEpisode no longer probe-fetches guessed episode URLs; guesses go
+  straight through extraction. Native budgets tightened (10s/provider,
+  30s sweep) so resolves finish sooner.

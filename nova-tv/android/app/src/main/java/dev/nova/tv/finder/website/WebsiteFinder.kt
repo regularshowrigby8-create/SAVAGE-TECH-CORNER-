@@ -7,6 +7,7 @@ import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.finder.FinderRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
@@ -187,21 +188,62 @@ class WebsiteFinder(
             runCatching { android.util.Log.w("NovaFinder", "no title match on ${site.url} (best=${best?.first ?: 0})") }
             return emptyList()
         }
-        val watchUrl = resolveEpisode(match, query)
+        val media = extractForMatch(site, match, query)
+        if (media.isEmpty()) {
+            runCatching { android.util.Log.w("NovaFinder", "no media from ${site.url} match=$match") }
+        }
+        return media.map { m -> toStream(site, m.url, m.referer, query) }
+    }
+
+    /**
+     * Browser-style discovery: ask a web search engine which pages index
+     * this title, instead of blindly searching the whole site slice.
+     * Returns raw result URLs with redirect wrappers unwrapped; callers
+     * score and host-match them. Empty when every engine blocks us.
+     */
+    suspend fun searchWebForTitle(query: WebsiteRules.Query): List<String> {
+        val title = query.titles.firstOrNull().orEmpty()
+        if (title.isBlank()) return emptyList()
+        val seen = LinkedHashSet<String>()
+        fun harvest(text: String) {
+            // DuckDuckGo lite: result links are /l/?uddg=<url-encoded target>.
+            for (m in Regex("""uddg=([^&"' ]+)""").findAll(text)) {
+                val decoded = runCatching { java.net.URLDecoder.decode(m.groupValues[1], "UTF-8") }.getOrNull().orEmpty()
+                if (decoded.startsWith("http")) seen += decoded
+            }
+            // Bing: results are <h2><a href="https://...">.
+            for (m in Regex("""<h2[^>]*>\s*<a[^>]+href="(https?://[^"]+)"""", RegexOption.IGNORE_CASE).findAll(text)) {
+                seen += m.groupValues[1]
+            }
+        }
+        val q = java.net.URLEncoder.encode("$title ${query.year} watch online".trim(), "UTF-8")
+        for (attempt in listOf("https://lite.duckduckgo.com/lite/?q=$q", "https://www.bing.com/search?q=$q")) {
+            runCatching { fetchDocument(attempt) }.getOrNull()?.let { harvest(it.text) }
+            if (seen.size >= 3) break
+        }
+        return seen.take(30).toList()
+    }
+
+    /** Match page -> episode page -> direct media (shared by site search
+     *  and the search-engine direct-link shortcut). */
+    private suspend fun extractForMatch(site: SavedWebsite, matchUrl: String, query: WebsiteRules.Query): List<ResolvedMedia> {
+        val watchUrl = resolveEpisode(matchUrl, query)
         var media = resolveMedia(watchUrl)
         // The episode hunt missed (JS-rendered episode lists): run the
         // standard guessed episode URLs through extraction directly.
         if (media.isEmpty() && query.isSeries) {
-            for (guess in WebsiteRules.episodeCandidateUrls(match, query.episode)) {
+            for (guess in WebsiteRules.episodeCandidateUrls(matchUrl, query.episode)) {
                 media = resolveMedia(guess)
                 if (media.isNotEmpty()) break
             }
         }
-        if (media.isEmpty()) {
-            runCatching { android.util.Log.w("NovaFinder", "no media from ${site.url} watch=$watchUrl") }
-        }
-        return media.map { m -> toStream(site, m.url, m.referer, query) }
+        return media
     }
+
+    /** Browser shortcut: a web search already surfaced this exact title
+     *  page on a known site - extract from it without a site search. */
+    suspend fun findOnDirectLink(site: SavedWebsite, url: String, query: WebsiteRules.Query): List<Stream> =
+        extractForMatch(site, url, query).map { m -> toStream(site, m.url, m.referer, query) }.filter { it.url != null }
 
     /** extract.js resolveMatchedWatch, reduced to "which page is the episode". */
     private suspend fun resolveEpisode(matchUrl: String, query: WebsiteRules.Query): String {
@@ -210,10 +252,9 @@ class WebsiteFinder(
         if (adjusted != matchUrl) return adjusted
         val doc = runCatching { fetchDocument(matchUrl) }.getOrNull() ?: return matchUrl
         WebsiteRules.findEpisodeUrl(doc.text, doc.finalUrl, query.season, query.episode).takeIf { it.isNotEmpty() }?.let { return it }
-        for (guess in WebsiteRules.episodeCandidateUrls(doc.finalUrl, query.episode)) {
-            val ok = runCatching { fetchDocument(guess) }.getOrNull()
-            if (ok != null && WebsiteRules.isEpisodeUrl(ok.finalUrl)) return ok.finalUrl
-        }
+        // Guessed episode URLs are not probed here: each guess fetch cost
+        // up to a full document timeout before extraction even started.
+        // The caller runs guesses straight through extraction instead.
         return matchUrl
     }
 
@@ -337,6 +378,37 @@ class WebsiteFinder(
                     }
                     if (providers.supports(url)) {
                         providers.extract(url, referer = url).forEach { add(it.url, it.referer) }
+                    }
+                }
+                // Parallel embed extraction (search flow): the queue below
+                // cracks embeds one at a time; racing them puts the first
+                // embed server seconds earlier - the difference between a
+                // live sheet and an endless "Searching".
+                if (!collectAll && depth == 0 && out.isEmpty()) {
+                    val cands = (watch.embeds.take(embedsPerPage) +
+                        sweepEmbedUrls(doc.text, doc.finalUrl) { extractors.supports(it) }.take(3)).distinct()
+                    if (cands.isNotEmpty()) {
+                        var got = false
+                        coroutineScope {
+                            val ch = Channel<List<ResolvedMedia>>(Channel.UNLIMITED)
+                            val jobs = cands.map { u ->
+                                async {
+                                    val r = (if (extractors.supports(u)) extractors.extract(u, doc.finalUrl) else emptyList<ResolvedMedia>()) +
+                                        (if (providers.supports(u)) providers.extract(u, doc.finalUrl) else emptyList<ResolvedMedia>())
+                                    ch.send(r)
+                                }
+                            }
+                            for (j in cands.indices) {
+                                val r = ch.receive()
+                                if (r.isNotEmpty()) {
+                                    r.forEach { add(it.url, it.referer) }
+                                    got = true
+                                    break
+                                }
+                            }
+                            jobs.forEach { it.cancel() }
+                        }
+                        if (got) break
                     }
                 }
                 if (depth < MAX_FRAME_DEPTH) {
