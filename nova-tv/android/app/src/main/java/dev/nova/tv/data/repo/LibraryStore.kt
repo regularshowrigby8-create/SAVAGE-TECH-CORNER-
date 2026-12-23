@@ -3,6 +3,10 @@ package dev.nova.tv.data.repo
 import android.content.SharedPreferences
 import dev.nova.tv.data.model.MetaPreview
 import dev.nova.tv.finder.CatalogueIdentity
+import dev.nova.tv.finder.DirectoryKind
+import dev.nova.tv.finder.ServerDirectoryBuilder
+import dev.nova.tv.finder.ServerDirectoryEntry
+import dev.nova.tv.finder.ServerDirectorySnapshot
 import dev.nova.tv.finder.plugin.PluginRegistry
 import dev.nova.tv.finder.website.BuiltInWebsites
 import dev.nova.tv.finder.website.NativeProvider
@@ -150,7 +154,10 @@ class LibraryStore(private val prefs: SharedPreferences) {
         return _userWebsites.value + builtins
     }
 
-    private fun syncWebsites() { _websites.value = mergedWebsites() }
+    private fun syncWebsites() {
+        _websites.value = mergedWebsites()
+        refreshServerDirectory()
+    }
 
     /** Sites the viewer added themselves. */
     fun userWebsites(): List<SavedWebsite> = _userWebsites.value
@@ -295,6 +302,49 @@ class LibraryStore(private val prefs: SharedPreferences) {
         }
     }
 
+    // -- unified server directory (§53 hybrid wiring) -----------------------
+    // Generated locally from the fleet (natives + sites + embed hosts),
+    // merged over the persisted snapshot doc-style: tombstones delete,
+    // incoming wins, version advances only on real change. Instant
+    // publish on startup comes from the persisted copy; refresh runs
+    // behind it whenever the fleet mutates.
+
+    fun refreshServerDirectory() {
+        val incoming = ServerDirectoryBuilder.fromFleet(
+            natives = effectiveNativeProviders(),
+            userSites = userWebsites(),
+            builtinSites = builtinWebsites(),
+            embedHosts = effectiveServers()
+        )
+        val deleted = buildSet {
+            _removedNative.value.forEach { add("native:$it") }
+            _deadNative.value.forEach { add("native:$it") }
+            _removedBuiltins.value.forEach { add("site:$it") }
+            _deadSites.value.forEach { add("site:$it") }
+            _removedServers.value.forEach { add("embed:$it") }
+            _deadServers.value.forEach { add("embed:$it") }
+        }
+        val merged = ServerDirectoryBuilder.merge(_serverDirectory.value, incoming, deleted)
+        val current = _serverDirectory.value
+        if (merged.entries == current.entries && merged.version == current.version) return
+        _serverDirectory.value = merged
+        write(KEY_DIRECTORY, ServerDirectoryEntry.serializer(), merged.entries)
+        prefs.edit()
+            .putLong(KEY_DIRECTORY_VERSION, merged.version)
+            .putLong(KEY_DIRECTORY_AT, merged.generatedAtEpochMs)
+            .apply()
+    }
+
+    /** (native, site, embed-host) enabled counts for diagnostics (§53). */
+    fun directoryCounts(): Triple<Int, Int, Int> {
+        val e = _serverDirectory.value.entries
+        return Triple(
+            e.count { it.kind == DirectoryKind.NATIVE && it.enabled },
+            e.count { it.kind == DirectoryKind.SITE && it.enabled },
+            e.count { it.kind == DirectoryKind.EMBED_HOST && it.enabled }
+        )
+    }
+
     private val _directSources = MutableStateFlow(read(KEY_DIRECT, DirectSource.serializer()))
     val directSources: StateFlow<List<DirectSource>> = _directSources.asStateFlow()
 
@@ -306,6 +356,17 @@ class LibraryStore(private val prefs: SharedPreferences) {
     private val _siteYields = MutableStateFlow(
         read(KEY_SITE_YIELDS, SiteYield.serializer())
     )
+
+    // §53 hybrid directory: persisted instantly, refreshed from the
+    // fleet behind the first paint (versioned merge, §53 doc).
+    private val _serverDirectory = MutableStateFlow(
+        ServerDirectorySnapshot(
+            version = prefs.getLong(KEY_DIRECTORY_VERSION, 0L),
+            generatedAtEpochMs = prefs.getLong(KEY_DIRECTORY_AT, 0L),
+            entries = read(KEY_DIRECTORY, ServerDirectoryEntry.serializer())
+        )
+    )
+    val serverDirectory: StateFlow<ServerDirectorySnapshot> = _serverDirectory.asStateFlow()
 
     // Native servers (hardcoded providers): removals tombstone by id and
     // the health sweep auto-removes ids that stay dead (see NativeServerHealth).
@@ -595,6 +656,7 @@ class LibraryStore(private val prefs: SharedPreferences) {
         write(KEY_NATIVE_REMOVED, IdRecord.serializer(), _removedNative.value.map { IdRecord(it) })
         write(KEY_NATIVE_DEAD, IdRecord.serializer(), _deadNative.value.map { IdRecord(it) })
         write(KEY_NATIVE_HEALTH, NativeHealthRecord.serializer(), nativeHealth.values.toList())
+        refreshServerDirectory()
     }
 
     // -- embed servers (ServerRegistry) ------------------------------------
@@ -635,16 +697,17 @@ class LibraryStore(private val prefs: SharedPreferences) {
         write(KEY_SERVER_REMOVED, IdRecord.serializer(), _removedServers.value.map { IdRecord(it) })
         write(KEY_SERVER_DEAD, IdRecord.serializer(), _deadServers.value.map { IdRecord(it) })
         write(KEY_SERVER_HEALTH, ServerHealthRecord.serializer(), serverHealth.values.toList())
+        refreshServerDirectory()
     }
 
     fun clear() {
         prefs.edit().remove(KEY_PROGRESS).remove(KEY_LIST).remove(KEY_LAST).remove(KEY_SITES).remove(KEY_DIRECT)
             .remove(KEY_NATIVE_REMOVED).remove(KEY_NATIVE_DEAD).remove(KEY_NATIVE_HEALTH).remove(KEY_NATIVE_SWEEP)
             .remove(KEY_SERVER_REMOVED).remove(KEY_SERVER_DEAD).remove(KEY_SERVER_HEALTH).remove(KEY_SERVER_SWEEP)
-            .remove(KEY_BUILTIN_REMOVED).remove(KEY_SITES_DEAD).remove(KEY_SITES_HEALTH).remove(KEY_SITES_SWEEP).remove(KEY_PLUGINS_DISABLED).remove(KEY_SERVER_BINDINGS).remove(KEY_SITE_YIELDS).apply()
+            .remove(KEY_BUILTIN_REMOVED).remove(KEY_SITES_DEAD).remove(KEY_SITES_HEALTH).remove(KEY_SITES_SWEEP).remove(KEY_PLUGINS_DISABLED).remove(KEY_SERVER_BINDINGS).remove(KEY_SITE_YIELDS).remove(KEY_DIRECTORY).remove(KEY_DIRECTORY_VERSION).remove(KEY_DIRECTORY_AT).apply()
         _progress.value = emptyList(); _myList.value = emptyList(); _userWebsites.value = emptyList(); _removedBuiltins.value = emptySet(); _deadSites.value = emptySet(); siteHealth.clear(); syncWebsites(); _directSources.value = emptyList(); lastSources.clear()
         _removedNative.value = emptySet(); _deadNative.value = emptySet(); nativeHealth.clear()
-        _removedServers.value = emptySet(); _deadServers.value = emptySet(); serverHealth.clear(); _disabledPlugins.value = emptySet(); _serverBindings.value = emptyList(); _siteYields.value = emptyList()
+        _removedServers.value = emptySet(); _deadServers.value = emptySet(); serverHealth.clear(); _disabledPlugins.value = emptySet(); _serverBindings.value = emptyList(); _siteYields.value = emptyList(); _serverDirectory.value = ServerDirectorySnapshot()
     }
 
     private fun <T> read(key: String, serializer: kotlinx.serialization.KSerializer<T>): List<T> =
@@ -652,6 +715,12 @@ class LibraryStore(private val prefs: SharedPreferences) {
 
     private fun <T> write(key: String, serializer: kotlinx.serialization.KSerializer<T>, value: List<T>) {
         prefs.edit().putString(key, json.encodeToString(ListSerializer(serializer), value)).apply()
+    }
+
+    init {
+        // Publish the instant directory from cache, then refresh it
+        // from the fleet behind the first paint (§53).
+        refreshServerDirectory()
     }
 
     companion object {
@@ -666,6 +735,9 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val KEY_DIRECT = "library_direct_sources"
         private const val KEY_SERVER_BINDINGS = "library_server_bindings"
         private const val KEY_SITE_YIELDS = "library_site_yields"
+        private const val KEY_DIRECTORY = "library_server_directory"
+        private const val KEY_DIRECTORY_VERSION = "library_server_directory_version"
+        private const val KEY_DIRECTORY_AT = "library_server_directory_at"
         private const val KEY_NATIVE_REMOVED = "library_native_removed"
         private const val KEY_NATIVE_DEAD = "library_native_dead"
         private const val KEY_NATIVE_HEALTH = "library_native_health"

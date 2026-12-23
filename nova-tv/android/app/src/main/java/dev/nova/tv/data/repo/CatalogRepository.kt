@@ -7,6 +7,7 @@ import dev.nova.tv.data.model.SubtitleRef
 import dev.nova.tv.data.remote.AddonClient
 import dev.nova.tv.finder.FinderRules
 import dev.nova.tv.finder.mergeIdentityAware
+import dev.nova.tv.finder.rankSubtitles
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -235,7 +236,7 @@ class CatalogRepository(
                     runCatching { client.fetchSubtitles(addon, type, id) }.getOrDefault(emptyList())
                 }.orEmpty()
             }
-        }.awaitAll().flatten().distinctBy { it.url }
+        }.awaitAll().flatten().let { rankSubtitles(it) }
     }
 
     /** De-duplicate by id, preferring the higher-rated copy. */

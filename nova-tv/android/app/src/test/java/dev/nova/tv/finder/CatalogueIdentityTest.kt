@@ -117,4 +117,41 @@ class CatalogueIdentityTest {
         assertEquals("tt1160419", merged.imdbId)
         assertEquals("2021", merged.year)
     }
+
+    // §53 fuzzy canonical merge (hybrid doc): near-identical titles merge
+    // only when neither row carries a conflicting TMDB/IMDB id.
+
+    @Test
+    fun `fuzzy merge joins near duplicate titles without ids`() {
+        val rows = listOf(
+            MetaPreview(id = "x1", name = "The Dark Knight", year = "2008"),
+            MetaPreview(id = "x2", name = "Dark Knight, The", year = "2008")
+        )
+        val merged = mergeIdentityAware(rows)
+        assertEquals(1, merged.size)
+    }
+
+    @Test
+    fun `fuzzy merge never joins different tmdb titles`() {
+        val rows = listOf(
+            MetaPreview(id = "tmdb:155", name = "The Dark Knight", moviedbId = 155, year = "2008"),
+            MetaPreview(id = "tmdb:999", name = "Dark Knight", moviedbId = 999, year = "2008")
+        )
+        val merged = mergeIdentityAware(rows)
+        assertEquals(2, merged.size)
+    }
+
+    @Test
+    fun `jaro winkler scores identical titles as one`() {
+        assertEquals(1.0, jaroWinkler("dark knight", "dark knight"), 0.0001)
+        assertTrue(jaroWinkler("dark knight", "dark knight rises") < 1.0)
+        assertTrue(jaroWinkler("dark knight", "dark knight rises") > 0.7)
+    }
+
+    @Test
+    fun `title normalization strips articles and punctuation`() {
+        assertEquals("dark knight", normalizeTitleForMatch("The Dark Knight!"))
+        // Only a LEADING article is stripped (doc rules).
+        assertEquals("dark knight the", normalizeTitleForMatch("Dark Knight, The"))
+    }
 }

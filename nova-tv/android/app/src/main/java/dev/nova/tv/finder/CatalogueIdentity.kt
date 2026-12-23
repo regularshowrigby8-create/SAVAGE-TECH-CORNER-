@@ -142,12 +142,18 @@ fun MetaPreview.mergedWith(full: MetaPreview): MetaPreview = copy(
  * here rather than in CatalogRepository so it is unit-testable pure logic;
  * behaviour identical to the spec's version, comparing series-ness rather
  * than the raw type string so "tv"/"series" spellings also merge.)
+ *
+ * §53 adds the hybrid doc's fuzzy fallback: after exact-alias merging,
+ * rows that still carry no shared alias merge when their normalized
+ * titles are Jaro-Winkler-close inside small year|series|first-letter
+ * buckets — never when both rows already have TMDB ids (different ids
+ * are different works, however similar the titles read).
  */
 internal fun mergeIdentityAware(items: List<MetaPreview>): List<MetaPreview> {
-    val out = mutableListOf<MetaPreview>()
+    val exact = mutableListOf<MetaPreview>()
     for (item in items) {
         val itemIdentity = CatalogueIdentity.from(item, 1, 1)
-        val index = out.indexOfFirst { existing ->
+        val index = exact.indexOfFirst { existing ->
             val existingIdentity = CatalogueIdentity.from(existing, 1, 1)
             existing.isSeries == item.isSeries && (
                 existing.id == item.id ||
@@ -158,10 +164,128 @@ internal fun mergeIdentityAware(items: List<MetaPreview>): List<MetaPreview> {
                 )
         }
         if (index >= 0) {
-            out[index] = out[index].mergedWith(item)
+            exact[index] = exact[index].mergedWith(item)
         } else {
-            out += item
+            exact += item
         }
     }
+    return fuzzyMerge(exact)
+}
+
+/** Doc-style fuzzy pass over the exact-merged rows (see [mergeIdentityAware]). */
+private fun fuzzyMerge(items: List<MetaPreview>): List<MetaPreview> {
+    if (items.size < 2) return items
+    val parent = IntArray(items.size) { it }
+    fun find(x: Int): Int {
+        var root = x
+        while (parent[root] != root) root = parent[root]
+        var cur = x
+        while (parent[cur] != cur) {
+            val next = parent[cur]
+            parent[cur] = root
+            cur = next
+        }
+        return root
+    }
+    fun union(a: Int, b: Int) {
+        val ra = find(a)
+        val rb = find(b)
+        if (ra != rb) parent[rb] = ra
+    }
+    val identities = items.map { CatalogueIdentity.from(it, 1, 1) }
+    val normalized = identities.map { normalizeTitleForMatch(it.title) }
+    val buckets = items.indices.groupBy { i ->
+        val id = identities[i]
+        listOf(
+            id.year,
+            if (id.isSeries) "series" else "movie",
+            normalized[i].firstOrNull()?.toString().orEmpty()
+        ).joinToString("|")
+    }
+    for (bucket in buckets.values) {
+        if (bucket.size < 2 || bucket.size > 400) continue
+        for (a in bucket.indices) {
+            for (b in a + 1 until bucket.size) {
+                val left = identities[bucket[a]]
+                val right = identities[bucket[b]]
+                if (left.tmdbId != null && right.tmdbId != null) continue
+                if (left.imdbId != null && right.imdbId != null) continue
+                if (left.year.isNotBlank() && right.year.isNotBlank() &&
+                    left.year != right.year
+                ) continue
+                val score = jaroWinkler(normalized[bucket[a]], normalized[bucket[b]])
+                if (score >= 0.94) union(bucket[a], bucket[b])
+            }
+        }
+    }
+    val groups = items.indices.groupBy { find(it) }
+    if (groups.size == items.size) return items
+    val out = mutableListOf<MetaPreview>()
+    val seenRoots = HashSet<Int>()
+    for (i in items.indices) {
+        val root = find(i)
+        if (!seenRoots.add(root)) continue
+        var merged = items[i]
+        for (j in groups.getValue(root)) {
+            if (j != i) merged = merged.mergedWith(items[j])
+        }
+        out += merged
+    }
     return out
+}
+
+/** Hybrid-doc title normalization: strip diacritics/articles/punctuation. */
+internal fun normalizeTitleForMatch(raw: String): String {
+    val withoutMarks = java.text.Normalizer.normalize(raw, java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")
+    return withoutMarks
+        .lowercase()
+        .replace("&", " and ")
+        .replace(Regex("[^a-z0-9]+"), " ")
+        .trim()
+        .removePrefix("the ")
+        .removePrefix("a ")
+        .removePrefix("an ")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+}
+
+/** Jaro-Winkler similarity (prefix-boosted Jaro), the doc's fuzzy metric. */
+internal fun jaroWinkler(a: String, b: String): Double {
+    if (a == b) return 1.0
+    if (a.isEmpty() || b.isEmpty()) return 0.0
+    val matchDistance = maxOf(a.length, b.length) / 2 - 1
+    if (matchDistance < 0) return 0.0
+    val aMatches = BooleanArray(a.length)
+    val bMatches = BooleanArray(b.length)
+    var matches = 0
+    for (i in a.indices) {
+        val start = maxOf(0, i - matchDistance)
+        val end = minOf(i + matchDistance + 1, b.length)
+        for (j in start until end) {
+            if (!bMatches[j] && a[i] == b[j]) {
+                aMatches[i] = true
+                bMatches[j] = true
+                matches++
+                break
+            }
+        }
+    }
+    if (matches == 0) return 0.0
+    var transpositions = 0
+    var k = 0
+    for (i in a.indices) {
+        if (!aMatches[i]) continue
+        while (!bMatches[k]) k++
+        if (a[i] != b[k]) transpositions++
+        k++
+    }
+    val jaro = (matches.toDouble() / a.length +
+        matches.toDouble() / b.length +
+        (matches - transpositions / 2).toDouble() / matches) / 3.0
+    if (jaro <= 0.7) return jaro
+    var prefix = 0
+    val maxPrefix = minOf(4, minOf(a.length, b.length))
+    while (prefix < maxPrefix && a[prefix] == b[prefix]) prefix++
+    return jaro + prefix * 0.1 * (1.0 - jaro)
 }

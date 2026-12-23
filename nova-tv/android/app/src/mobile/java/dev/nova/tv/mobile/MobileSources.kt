@@ -104,6 +104,8 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
     var nativeOpen by rememberSaveable { mutableStateOf(true) }
     var builtinOpen by rememberSaveable { mutableStateOf(false) }
     var builtinShowAll by rememberSaveable { mutableStateOf(false) }
+    var embedOpen by rememberSaveable { mutableStateOf(false) }
+    var embedShowAll by rememberSaveable { mutableStateOf(false) }
     var addedOpen by rememberSaveable { mutableStateOf(true) }
     var diagOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.focusDiagnostics) {
@@ -199,7 +201,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
             }
 
             item { SectionHeader("Searchable sites", state.builtinWebsites.size, builtinOpen) { builtinOpen = !builtinOpen } }
-            item { Text("Saved and built-in sites search by title + year + episode. Embed hosts only route/classify media URLs found on pages - they are not searched and not counted as servers.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            item { Text("Saved and built-in sites search by title + year + episode. Embed hosts (below) resolve media behind pages - listed in the directory, not searched by title.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (builtinOpen) {
                 item { Text("Streaming sites from the FMHY directory, searched automatically for every title. Dead sites drop off on their own after health sweeps. Remove any you don't want.", style = MType.meta) }
                 if (state.builtinWebsites.isEmpty()) {
@@ -213,6 +215,25 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                     item {
                         SettingRow(if (builtinShowAll) "Show fewer sites" else "Show all ${state.builtinWebsites.size} sites", onClick = { builtinShowAll = !builtinShowAll }) {
                             Text(if (builtinShowAll) "Less" else "All", style = MType.meta)
+                        }
+                    }
+                }
+            }
+
+            item { SectionHeader("Embed servers", state.embedServers.size, embedOpen) { embedOpen = !embedOpen } }
+            if (embedOpen) {
+                item { Text("Embed hosts are extractors, not title sources: they resolve the media behind pages and embeds other servers yield. Removing one stops Nova routing that host to its extractor.", style = MType.meta) }
+                if (state.embedServers.isEmpty()) {
+                    item { Text("No embed hosts active.", style = MType.meta) }
+                }
+                val embedShown = if (embedShowAll) state.embedServers else state.embedServers.take(25)
+                items(embedShown, key = { "e:" + it.domain }) { host ->
+                    ItemRow(host.domain, host.family) { viewModel.removeEmbedServer(host.domain) }
+                }
+                if (state.embedServers.size > 25) {
+                    item {
+                        SettingRow(if (embedShowAll) "Show fewer hosts" else "Show all ${state.embedServers.size} hosts", onClick = { embedShowAll = !embedShowAll }) {
+                            Text(if (embedShowAll) "Less" else "All", style = MType.meta)
                         }
                     }
                 }

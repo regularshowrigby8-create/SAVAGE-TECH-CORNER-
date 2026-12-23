@@ -118,7 +118,11 @@ data class ServerDiagnostics(
     val listedCount: Int = 0,
     val readyCount: Int = 0,
     val unavailableCount: Int = 0,
-    val failedCount: Int = 0
+    val failedCount: Int = 0,
+    /** Directory fleet tallies (§53): natives / sites / embed hosts. */
+    val directoryNativeCount: Int = 0,
+    val directorySiteCount: Int = 0,
+    val directoryEmbedCount: Int = 0
 ) {
     val line: String
         get() {
@@ -126,7 +130,7 @@ data class ServerDiagnostics(
             return "identity=$identityKey native=$triedNativeCount/$eligibleNativeCount " +
                 "sites=$triedSiteCount/$eligibleSiteCount playable=$playableCount " +
                 "bound=$boundServerCount linked=$linkedDirectCount exact=$exactPageHits " +
-                "entries=$listedCount ready=$readyCount unavail=$unavailableCount failed=$failedCount" +
+                "entries=$listedCount ready=$readyCount unavail=$unavailableCount failed=$failedCount directory=$directoryNativeCount/$directorySiteCount/$directoryEmbedCount" +
                 if (o.isNotBlank()) " outcomes=$o" else ""
         }
 }
@@ -625,6 +629,7 @@ class SourceEngine(
             if (y.isNotEmpty()) runCatching { library.recordSiteOutcomes(y) }
         }
         state.diagnosticsProvider = {
+            val dc = library.directoryCounts()
             ServerDiagnostics(
                 identityKey = identity.canonicalKey,
                 eligibleNativeCount = opEligibleNative,
@@ -636,7 +641,10 @@ class SourceEngine(
                 outcomes = opOutcomes.mapValues { it.value.get() },
                 boundServerCount = opBoundCount,
                 linkedDirectCount = opLinkedDirects,
-                exactPageHits = opExactHits
+                exactPageHits = opExactHits,
+                directoryNativeCount = dc.first,
+                directorySiteCount = dc.second,
+                directoryEmbedCount = dc.third
             )
         }
         val last = library.lastSource(request.meta.id)

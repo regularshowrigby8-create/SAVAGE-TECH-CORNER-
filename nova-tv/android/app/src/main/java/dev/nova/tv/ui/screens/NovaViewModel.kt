@@ -243,6 +243,9 @@ class NovaViewModel : ViewModel() {
     private var menuHold: (() -> Unit)? = null
 
     private var resolveJob: Job? = null
+    /** Subtitle preload cache (§53): filled on title open, consumed by play(). */
+    private var preloadedSubtitles: List<dev.nova.tv.data.model.SubtitleRef> = emptyList()
+    private var preloadedSubtitleId: String = ""
     private var autoPlayJob: Job? = null
     private var searchJob: Job? = null
     /** Playable streams behind catalogue-search website rows, by row id. */
@@ -684,6 +687,29 @@ class NovaViewModel : ViewModel() {
             }
             if (movedToRealEpisode) resolve()
         }
+        // §53 preload (hybrid doc's PreloadEngine, Nova-adapted):
+        // subtitles + artwork warm behind the first frame. Nothing here
+        // blocks Play — play() falls back to loading subtitles itself,
+        // and artwork preload is fire-and-forget through Coil.
+        val preloadId = DetailState(meta = title, season = season, episode = episode).streamId
+        viewModelScope.launch {
+            val subs = runCatching { repository.loadSubtitles(title.type, preloadId) }
+                .getOrDefault(emptyList())
+            if (_state.value.detail?.meta?.id == title.id) {
+                preloadedSubtitles = subs
+                preloadedSubtitleId = preloadId
+            }
+        }
+        runCatching {
+            val loader = coil.ImageLoader(app)
+            listOf(title.poster, title.background).forEach { url ->
+                if (!url.isNullOrBlank()) {
+                    loader.enqueue(
+                        coil.request.ImageRequest.Builder(app).data(url).build()
+                    )
+                }
+            }
+        }
         resolve()
     }
 
@@ -927,7 +953,11 @@ class NovaViewModel : ViewModel() {
         val type = if (d.isSeries) "series" else "movie"
         // Subtitles after playback starts (WuPlay SDK rule): they never delay Play.
         viewModelScope.launch {
-            val subs = runCatching { repository.loadSubtitles(type, d.streamId) }.getOrDefault(emptyList())
+            val subs = if (preloadedSubtitleId == d.streamId) {
+                preloadedSubtitles
+            } else {
+                runCatching { repository.loadSubtitles(type, d.streamId) }.getOrDefault(emptyList())
+            }
             _state.update { st -> st.playback?.let { pb -> st.copy(playback = pb.copy(subtitles = subs)) } ?: st }
         }
     }
