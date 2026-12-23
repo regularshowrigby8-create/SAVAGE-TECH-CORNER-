@@ -90,6 +90,27 @@ jobs:
         working-directory: tools/plugin-engine-live
         run: ./gradlew --no-daemon run --args="$TITLE $MEDIA_TYPE $YEAR $SEASON $EPISODE $TMDB_ID $SITE_SLICE"
 
+      # Mirror the verdict into step summary + annotations: readable
+      # via the API (check-runs annotations) even when raw logs and
+      # artifacts cannot be fetched from every network.
+      - name: Publish verdict (summary + annotations)
+        if: always()
+        continue-on-error: true
+        working-directory: tools/plugin-engine-live
+        run: |
+          if [ -f plugin-engine-live-report.txt ]; then
+            { echo "## Plugin Engine live verdict"; echo '```'; cat plugin-engine-live-report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            while IFS= read -r line; do
+              esc=$(printf '%s' "$line" | sed 's/%/%25/g')
+              case "$line" in
+                FAIL*)   echo "::error title=PluginEngine::$esc" ;;
+                PASS*)   echo "::notice title=PluginEngine::$esc" ;;
+                LIVE*)   echo "::notice title=PluginEngineLive::$esc" ;;
+                SITE\ *|NATIVE\ *) echo "::notice title=EngineHit::$esc" ;;
+              esac
+            done < plugin-engine-live-report.txt
+          fi
+
       - name: Upload the live report
         if: always()
         uses: actions/upload-artifact@v4
