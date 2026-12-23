@@ -191,7 +191,7 @@ object FinderRules {
      * prefixed ids — `kitsu:43805` became `kitsu:2:12`, and addons happily
      * resolved that to a completely different title.
      */
-    private val EPISODE_SUFFIX = Regex(""":\\d+:\\d+$""")
+    private val EPISODE_SUFFIX = Regex("""":\d+:\d+$""")
 
     fun catalogueId(id: String, isSeries: Boolean, season: Int = 1, episode: Int = 1): String {
         val base = id.replace(EPISODE_SUFFIX, "")
