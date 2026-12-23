@@ -1273,3 +1273,38 @@ background loops on `Dispatchers.IO` reading `pool.state.value` and
 
 If the crash recurs with the mapping + breadcrumbs, it can be pinpointed to
 the line and fixed precisely instead of by hardening guesses.
+
+## 37. Title-check linking: light gate, all-provider parallel import (§37)
+
+User report: "server probing/keying still taking too long... even after 60-120
+seconds VidLink is still the only source." Three compounding causes found in
+`importNativeProviders`, all fixed:
+
+1. **The heavy probe gated emission (§34's verify-before-persist, mis-tuned).**
+   Every extracted link had to pass the full 256 kB bandwidth probe (4 s
+   first-byte budget) before it could appear or persist. Any CDN slower than
+   four seconds to first byte — common on mobile links — silently vanished, and
+   the consume loop blocked on each probe before looking at the next provider.
+   → Replaced with `StreamProbe.lightCheck`: one short ranged read (≤4 kB,
+   2.5 s timeout) whose only job is "does this serve media" — the hiwa1do
+   pattern as actually implemented upstream. Only a clearly-not-media answer
+   (HTML/JSON-error swap, 404/410) drops a link; timeouts/403/5xx ship anyway
+   (the provider minted the URL for this exact TMDB id — that IS the title
+   check) and playback failover + HostHealth sort out the dead ones. Checks run
+   per-provider in parallel, outside the receive loop; drops are narrated.
+2. **Gate starvation.** 22 providers behind an 8-wide semaphore, no timeout on
+   the host-extractor/provider-protocol paths, and a 30 s overall budget: one
+   hung extractor held its slot until the budget cancelled everything —
+   providers 9-22 often never started. → `NATIVE_PARALLEL` 8→16, per-provider
+   15 s deadline on every extraction path, overall budget 30 s→60 s (safety
+   net only; normal completion is bounded by the per-provider cap).
+3. **Dead-mark exclusion.** `effectiveNativeProviders()` silently dropped
+   providers the 3-day homepage health sweep had marked dead (two failed 6 s
+   homepage GETs). Homepages are the most bot-defended page a provider has; the
+   mark said nothing about its embed endpoint. → Import now asks every
+   non-removed provider (alive ones first), and a provider that serves a real
+   stream is revived (`reviveNativeProvider` clears the mark + strikes).
+
+Net effect: first servers land in ~1-3 s (extraction-bound, as they should
+be), the full set within ~15-20 s worst case, and nothing the providers
+hand over is hidden by a benchmark.

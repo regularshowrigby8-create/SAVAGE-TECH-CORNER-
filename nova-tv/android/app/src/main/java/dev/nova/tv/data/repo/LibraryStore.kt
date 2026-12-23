@@ -259,6 +259,17 @@ class LibraryStore(private val prefs: SharedPreferences) {
         persistNativeState()
     }
 
+    /** Provider ids currently marked dead by the health sweep. */
+    fun deadNativeIds(): Set<String> = _deadNative.value
+
+    /** A provider just served a real stream for a title: clear its dead mark. */
+    fun reviveNativeProvider(id: String) {
+        if (id !in _deadNative.value) return
+        _deadNative.value = _deadNative.value - id
+        nativeHealth[id]?.let { nativeHealth[id] = it.copy(strikes = 0) }
+        persistNativeState()
+    }
+
     private fun persistNativeState() {
         write(KEY_NATIVE_REMOVED, IdRecord.serializer(), _removedNative.value.map { IdRecord(it) })
         write(KEY_NATIVE_DEAD, IdRecord.serializer(), _deadNative.value.map { IdRecord(it) })

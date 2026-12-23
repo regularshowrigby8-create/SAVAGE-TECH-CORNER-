@@ -59,6 +59,11 @@ object FinderNarrator {
         "$provider came through with ${plural(streams, "a stream", "$streams streams")}."
     )
 
+    fun nativeDrop(provider: String): String = variant(
+        "$provider's link didn't serve media, so it was skipped.",
+        "$provider handed over something unplayable — skipped."
+    )
+
     fun nativeSummary(imported: Int, providersOk: Int, tried: Int): String = when {
         imported > 0 -> variant(
             "Native servers: $imported direct source(s) imported from $providersOk of $tried providers.",

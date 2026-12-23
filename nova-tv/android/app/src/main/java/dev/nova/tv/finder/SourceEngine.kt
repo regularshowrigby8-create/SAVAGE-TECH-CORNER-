@@ -256,10 +256,18 @@ class SourceEngine(
         }
         val key = library.directKey(request.meta, request.season, request.episode)
         narrate(FinderNarrator.nativeStart(request.meta.name))
-        val providers = library.effectiveNativeProviders()
+        // Every non-removed provider is asked, alive ones first. The
+        // health sweep's dead mark comes from homepage probes only -
+        // homepages are the most bot-defended page a provider has, and
+        // excluding on that signal alone is how a title ends up with a
+        // single source while twenty working providers sit idle. A
+        // "dead" provider that serves a real stream is revived below.
+        val deadIds = library.deadNativeIds()
+        val providers = library.nativeSweepTargets()
+            .sortedBy { it.id in deadIds }
         if (providers.isEmpty()) return 0
-        var imported = 0
-        var successes = 0
+        val imported = java.util.concurrent.atomic.AtomicInteger(0)
+        val successes = java.util.concurrent.atomic.AtomicInteger(0)
         val tried = java.util.concurrent.atomic.AtomicInteger(0)
         val gate = Semaphore(NATIVE_PARALLEL)
         val landed = Channel<Pair<NativeProvider, List<Pair<String, String>>>>(Channel.UNLIMITED)
@@ -277,13 +285,20 @@ class SourceEngine(
                         } else {
                             provider.movieUrl(tmdb)
                         }
-                        val found = try {
-                            extractNativeUrl(url)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            emptyList()
-                        }
+                        // Per-provider deadline on EVERY path: before, only
+                        // the website-chain fallback was timed, so one hung
+                        // extractor held its gate slot until the whole
+                        // import budget died - and with 22 providers behind
+                        // an 8-wide gate, most never even started.
+                        val found = withTimeoutOrNull(NATIVE_PROVIDER_TIMEOUT_MS) {
+                            try {
+                                extractNativeUrl(url)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                emptyList()
+                            }
+                        }.orEmpty()
                         landed.send(provider to found)
                     }
                 }
@@ -292,6 +307,9 @@ class SourceEngine(
             // reaches the sheet immediately; slow ones trail behind
             // instead of blocking the fast ones (the old sequential
             // loop + 4-success cap is why titles showed few servers).
+            // Verification runs per provider OUTSIDE this loop, so one
+            // provider's check never delays the next provider's arrival.
+            val emitters = mutableListOf<Job>()
             var received = 0
             while (received < providers.size) {
                 val (provider, found) = landed.receive()
@@ -300,24 +318,47 @@ class SourceEngine(
                 val directs = found.map { (streamUrl, referer) ->
                     DirectSource(key, streamUrl, provider.name, referer)
                 }
-                // Verify before persisting (the hiwa1do/movies pattern):
-                // a link enters the cache only if it actually serves
-                // media - dead hosts that swap in HTML/placeholder
-                // segments are dropped here instead of poisoning the
-                // title's server list forever.
-                val streams = directs.map { directStream(it, request) }
-                val verdicts = probe.probeAll(streams, limit = streams.size)
-                val live = directs.filter { verdicts[it.url]?.ok == true }
-                if (live.isEmpty()) continue
-                successes++
-                narrate(FinderNarrator.nativeHit(provider.name, live.size))
-                imported += library.addDirectSources(key, live)
-                onImported?.invoke(live)
+                emitters += launch {
+                    try {
+                        // The title check (hiwa1do/movies pattern): the
+                        // provider minted this URL for this exact title -
+                        // that IS the title check. All a link still owes is
+                        // proof it serves media, not a bandwidth benchmark:
+                        // one short ranged read. Only a clearly-not-media
+                        // answer (HTML/JSON error swap, 404) is dropped;
+                        // inconclusive answers ship and let playback
+                        // failover sort them out. Before, the full 256 kB
+                        // probe gated emission, so any CDN slower than four
+                        // seconds to first byte silently vanished - the
+                        // "one source after two minutes" symptom.
+                        val verdicts = coroutineScope {
+                            directs.map { d ->
+                                async { d to probe.lightCheck(directStream(d, request)) }
+                            }.awaitAll()
+                        }
+                        val live = verdicts
+                            .filter { it.second != StreamProbe.LightVerdict.DEAD }
+                            .map { it.first }
+                        if (live.size < directs.size) {
+                            narrate(FinderNarrator.nativeDrop(provider.name))
+                        }
+                        if (live.isEmpty()) return@launch
+                        successes.incrementAndGet()
+                        narrate(FinderNarrator.nativeHit(provider.name, live.size))
+                        imported.addAndGet(library.addDirectSources(key, live))
+                        if (provider.id in deadIds) library.reviveNativeProvider(provider.id)
+                        onImported?.invoke(live)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                    }
+                }
             }
             jobs.forEach { it.await() }
+            emitters.forEach { it.join() }
         }
-        if (tried.get() > 0) narrate(FinderNarrator.nativeSummary(imported, successes, tried.get()))
-        return imported
+        if (tried.get() > 0) narrate(FinderNarrator.nativeSummary(imported.get(), successes.get(), tried.get()))
+        return imported.get()
     }
 
     /**
@@ -811,10 +852,11 @@ class SourceEngine(
         private const val POOL_RETRY_PAUSE_MS = 4_000L
         private const val VERIFY_CONCURRENCY = 16
         const val POOL_BATCH = 150
-        private const val NATIVE_PARALLEL = 8
+        private const val NATIVE_PARALLEL = 16
+        private const val NATIVE_PROVIDER_TIMEOUT_MS = 15_000L
         /** Linked directs older than this are re-verified on next resolve. */
         private const val LINK_REFRESH_MS = 7L * 24 * 60 * 60 * 1000
-        private const val NATIVE_AUTO_IMPORT_BUDGET_MS = 30_000L
+        private const val NATIVE_AUTO_IMPORT_BUDGET_MS = 60_000L
         private const val WEBSITE_SEARCH_CAP = 12
         private const val WEBSITE_SEARCH_BUDGET_MS = 12_000L
         private const val NATIVE_EXTRACT_TIMEOUT_MS = 20_000L

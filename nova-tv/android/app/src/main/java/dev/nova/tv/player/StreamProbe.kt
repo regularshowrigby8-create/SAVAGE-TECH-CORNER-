@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okio.Buffer
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
@@ -56,6 +57,13 @@ class StreamProbe(baseClient: OkHttpClient) {
         .callTimeout(PROBE_TIMEOUT_MS + 1_000, TimeUnit.MILLISECONDS)
         .build()
 
+    /** Short-timeout client for [lightCheck]: the title check, not a benchmark. */
+    private val lightClient = baseClient.newBuilder()
+        .connectTimeout(LIGHT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        .readTimeout(LIGHT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        .callTimeout(LIGHT_TIMEOUT_MS + 500L, TimeUnit.MILLISECONDS)
+        .build()
+
     private val cache = ConcurrentHashMap<String, Pair<Long, ProbeResult>>()
 
     suspend fun probe(stream: Stream): ProbeResult {
@@ -82,6 +90,59 @@ class StreamProbe(baseClient: OkHttpClient) {
      * cache keyed by URL alone served one host's probe result to the other.
      */
     private fun cacheKey(stream: Stream, url: String): String = url + "|" + stream.requestHeaders.hashCode()
+
+    /**
+     * The title check: does this link actually serve media?
+     *
+     * Deliberately NOT [probe]: no 256 kB bandwidth sample, no ranking.
+     * One short ranged read (at most [LIGHT_READ_BYTES], within
+     * [LIGHT_TIMEOUT_MS]) that only has to separate "real media" from an
+     * HTML error page or a placeholder swap. UNKNOWN covers everything
+     * inconclusive (timeout, 403, 5xx): the provider minted this URL for
+     * this exact title, so an inconclusive answer still ships - playback
+     * failover and [HostHealth] sort out the truly dead ones. Only a
+     * clearly-not-media answer is DEAD.
+     */
+    enum class LightVerdict { ALIVE, DEAD, UNKNOWN }
+
+    suspend fun lightCheck(stream: Stream): LightVerdict {
+        val url = stream.url ?: return LightVerdict.DEAD
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
+                val adaptive = kind == FinderRules.StreamKind.HLS || kind == FinderRules.StreamKind.DASH
+                val range = if (adaptive) null else "bytes=0-${LIGHT_READ_BYTES - 1}"
+                lightClient.newCall(request(stream, url, range)).execute().use { response ->
+                    val status = response.code
+                    when {
+                        status == 404 || status == 410 -> LightVerdict.DEAD
+                        status !in 200..299 -> LightVerdict.UNKNOWN
+                        response.header("Content-Type").orEmpty().lowercase()
+                            .startsWith("text/html") -> LightVerdict.DEAD
+                        else -> {
+                            val body = response.body ?: return@use LightVerdict.UNKNOWN
+                            val buf = Buffer()
+                            val n = body.source().read(buf, LIGHT_READ_BYTES.toLong())
+                            if (n <= 0L) {
+                                LightVerdict.UNKNOWN
+                            } else {
+                                val head = buf.readUtf8(minOf(buf.size, 4096L))
+                                    .trimStart('\uFEFF', '\n', '\r', ' ', '\t')
+                                when {
+                                    head.startsWith("#EXTM3U") -> LightVerdict.ALIVE
+                                    head.startsWith("<?xml") || head.startsWith("<MPD") -> LightVerdict.ALIVE
+                                    head.startsWith("<") -> LightVerdict.DEAD
+                                    head.startsWith("{") &&
+                                        head.take(256).contains("\"error\"") -> LightVerdict.DEAD
+                                    else -> LightVerdict.ALIVE
+                                }
+                            }
+                        }
+                    }
+                }
+            }.getOrDefault(LightVerdict.UNKNOWN)
+        }
+    }
 
     /**
      * ARVIO warmHttpConnection: a one-byte range request so the TLS session
@@ -144,6 +205,9 @@ class StreamProbe(baseClient: OkHttpClient) {
         const val SAMPLE_BYTES = 256 * 1024
         private const val MIN_SAMPLE_BYTES = 32 * 1024L
         const val PROBE_TIMEOUT_MS = 4_000L
+        /** Light-check bounds: one short ranged read, never a sample. */
+        private const val LIGHT_TIMEOUT_MS = 2_500L
+        private const val LIGHT_READ_BYTES = 4096
         const val CONCURRENCY = 6
         const val DEFAULT_LIMIT = 16
         private const val CACHE_MS = 5 * 60_000L
