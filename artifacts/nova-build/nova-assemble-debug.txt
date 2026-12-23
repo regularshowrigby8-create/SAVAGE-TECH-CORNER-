@@ -27,16 +27,15 @@ Daemon will be stopped at the end of the build
 > Task :app:compileTvDebugShaders NO-SOURCE
 > Task :app:generateTvDebugAssets UP-TO-DATE
 > Task :app:mergeTvDebugAssets
-> Task :app:compressTvDebugAssets
-> Task :app:desugarTvDebugFileDependencies
+> Task :app:compressTvDebugAssets FROM-CACHE
+> Task :app:desugarTvDebugFileDependencies FROM-CACHE
 > Task :app:checkTvDebugDuplicateClasses
 > Task :app:dexBuilderTvDebug
-> Task :app:mergeExtDexTvDebug
-> Task :app:mergeLibDexTvDebug
-> Task :app:mergeProjectDexTvDebug
-> Task :app:mergeTvDebugGlobalSynthetics
+> Task :app:mergeExtDexTvDebug FROM-CACHE
+> Task :app:mergeLibDexTvDebug FROM-CACHE
+> Task :app:mergeTvDebugGlobalSynthetics FROM-CACHE
 > Task :app:processTvDebugJavaRes UP-TO-DATE
-> Task :app:mergeTvDebugJavaResource
+> Task :app:mergeProjectDexTvDebug
 > Task :app:mergeTvDebugJniLibFolders
 > Task :app:mergeTvDebugNativeLibs
 
@@ -48,34 +47,35 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:writeTvDebugSigningConfigVersions
 > Task :app:preMobileDebugBuild UP-TO-DATE
 > Task :app:mergeMobileDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateMobileDebugBuildConfig
+> Task :app:generateMobileDebugBuildConfig FROM-CACHE
+> Task :app:mergeTvDebugJavaResource
 > Task :app:checkMobileDebugAarMetadata
-> Task :app:processMobileDebugNavigationResources
+> Task :app:processMobileDebugNavigationResources FROM-CACHE
 > Task :app:compileMobileDebugNavigationResources FROM-CACHE
 > Task :app:generateMobileDebugResValues FROM-CACHE
 > Task :app:mapMobileDebugSourceSetPaths
-> Task :app:generateMobileDebugResources
+> Task :app:generateMobileDebugResources FROM-CACHE
+> Task :app:mergeMobileDebugResources FROM-CACHE
+> Task :app:packageMobileDebugResources FROM-CACHE
+> Task :app:parseMobileDebugLocalResources FROM-CACHE
+> Task :app:createMobileDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksMobileDebug FROM-CACHE
+> Task :app:processMobileDebugMainManifest FROM-CACHE
+> Task :app:processMobileDebugManifest FROM-CACHE
+> Task :app:processMobileDebugManifestForPackage FROM-CACHE
+> Task :app:processMobileDebugResources FROM-CACHE
 > Task :app:packageTvDebug
 > Task :app:createTvDebugApkListingFileRedirect
 > Task :app:assembleTvDebug
-> Task :app:packageMobileDebugResources
-> Task :app:parseMobileDebugLocalResources
-> Task :app:createMobileDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksMobileDebug
-> Task :app:mergeMobileDebugResources
-> Task :app:processMobileDebugMainManifest
-> Task :app:processMobileDebugManifest
 > Task :app:javaPreCompileMobileDebug FROM-CACHE
 > Task :app:mergeMobileDebugShaders
 > Task :app:compileMobileDebugShaders NO-SOURCE
-> Task :app:processMobileDebugManifestForPackage
 > Task :app:generateMobileDebugAssets UP-TO-DATE
 > Task :app:mergeMobileDebugAssets
 > Task :app:compressMobileDebugAssets FROM-CACHE
 > Task :app:checkMobileDebugDuplicateClasses
 > Task :app:desugarMobileDebugFileDependencies FROM-CACHE
 > Task :app:mergeExtDexMobileDebug FROM-CACHE
-> Task :app:processMobileDebugResources
 > Task :app:mergeLibDexMobileDebug FROM-CACHE
 > Task :app:mergeMobileDebugJniLibFolders
 > Task :app:mergeMobileDebugNativeLibs
@@ -94,11 +94,11 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:dexBuilderMobileDebug
 > Task :app:mergeMobileDebugGlobalSynthetics FROM-CACHE
 > Task :app:processMobileDebugJavaRes
-> Task :app:mergeProjectDexMobileDebug
 > Task :app:mergeMobileDebugJavaResource
+> Task :app:mergeProjectDexMobileDebug
 > Task :app:packageMobileDebug
 > Task :app:createMobileDebugApkListingFileRedirect
 > Task :app:assembleMobileDebug
 
-BUILD SUCCESSFUL in 2m 38s
-78 actionable tasks: 50 executed, 8 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 1m 18s
+78 actionable tasks: 34 executed, 24 from cache, 20 up-to-date
