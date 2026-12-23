@@ -6,32 +6,10 @@ No zipfiles found.
 unzip:  cannot find or open nova-tv/android/app/build/outputs/apk/mobile/release/*.apk, nova-tv/android/app/build/outputs/apk/mobile/release/*.apk.zip or nova-tv/android/app/build/outputs/apk/mobile/release/*.apk.ZIP.
 
 No zipfiles found.
-== nova-tv/android/app/build/outputs/apk/tv/debug/app-tv-debug.apk ==
-        6  1981-01-01 01:01   META-INF/androidx.vectordrawable_vectordrawable.version
-        6  1981-01-01 01:01   META-INF/androidx.versionedparcelable_versionedparcelable.version
-        6  1981-01-01 01:01   META-INF/androidx.window_window-core.version
-        6  1981-01-01 01:01   META-INF/androidx.window_window.version
-    10175  1981-01-01 01:01   META-INF/androidx/annotation/annotation/LICENSE.txt
-    10175  1981-01-01 01:01   META-INF/androidx/collection/collection-ktx/LICENSE.txt
-    10175  1981-01-01 01:01   META-INF/androidx/collection/collection/LICENSE.txt
-    10175  1981-01-01 01:01   META-INF/androidx/lifecycle/lifecycle-common-java8/LICENSE.txt
-    10175  1981-01-01 01:01   META-INF/androidx/lifecycle/lifecycle-common/LICENSE.txt
-        5  1981-01-01 01:01   META-INF/kotlinx_coroutines_android.version
-        5  1981-01-01 01:01   META-INF/kotlinx_coroutines_core.version
-       54  1981-01-01 01:01   META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler
-       52  1981-01-01 01:01   META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory
-      865  1981-01-01 01:01   kotlin/annotation/annotation.kotlin_builtins
-     3635  1981-01-01 01:01   kotlin/collections/collections.kotlin_builtins
-     2471  1981-01-01 01:01   kotlin/concurrent/atomics/atomics.kotlin_builtins
-      137  1981-01-01 01:01   kotlin/coroutines/coroutines.kotlin_builtins
-      583  1981-01-01 01:01   kotlin/internal/internal.kotlin_builtins
-    18653  1981-01-01 01:01   kotlin/kotlin.kotlin_builtins
-     3349  1981-01-01 01:01   kotlin/ranges/ranges.kotlin_builtins
-     2370  1981-01-01 01:01   kotlin/reflect/reflect.kotlin_builtins
-      218  1981-01-01 01:01   okhttp3/internal/publicsuffix/NOTICE
-    41394  1981-01-01 01:01   okhttp3/internal/publicsuffix/publicsuffixes.gz
----------                     -------
- 73077740                     390 files
+== nova-tv/android/app/build/outputs/apk/tv/debug/*.apk ==
+unzip:  cannot find or open nova-tv/android/app/build/outputs/apk/tv/debug/*.apk, nova-tv/android/app/build/outputs/apk/tv/debug/*.apk.zip or nova-tv/android/app/build/outputs/apk/tv/debug/*.apk.ZIP.
+
+No zipfiles found.
 == nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk ==
 unzip:  cannot find or open nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk, nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk.zip or nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk.ZIP.
 
