@@ -44,24 +44,7 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
-
 > Task :app:testTvDebugUnitTest
 
-SourceEngineTierTest > shownStreams without working probes shows the tiered cap FAILED
-    java.lang.AssertionError at SourceEngineTierTest.kt:58
-
-192 tests completed, 1 failed
-
-> Task :app:testTvDebugUnitTest FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:testTvDebugUnitTest'.
-> There were failing tests. See the report at: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build/reports/tests/testTvDebugUnitTest/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 1m 33s
+BUILD SUCCESSFUL in 1m 16s
 26 actionable tasks: 25 executed, 1 from cache
