@@ -12,6 +12,7 @@ import dev.nova.tv.finder.pool.ServerPool
 import dev.nova.tv.data.repo.CatalogRepository
 import dev.nova.tv.download.DownloadManager
 import dev.nova.tv.data.repo.CrashLog
+import dev.nova.tv.finder.AssistantMemory
 import dev.nova.tv.data.repo.LibraryStore
 import dev.nova.tv.data.repo.SettingsStore
 import dev.nova.tv.finder.SourceEngine
@@ -142,6 +143,10 @@ class NovaApplication : Application(), ImageLoaderFactory {
         // persisted to filesDir/crashes and readable in Sources ->
         // Diagnostics on the next launch.
         CrashLog.install(filesDir)
+        CrashLog.contextSupplier = {
+            AssistantMemory.snapshot().takeLast(20)
+                .joinToString("\n") { "${it.tag}: ${it.message}" }
+        }
         instance = this
         NovaDns.provider = settings.settings.value.dns
         // Refresh the remote extractor bundle (rotating keys/host aliases);

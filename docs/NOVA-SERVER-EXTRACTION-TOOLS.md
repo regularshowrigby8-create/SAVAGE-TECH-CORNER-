@@ -1204,3 +1204,72 @@ Sources and only refreshed when Sources opened. Now:
   showing None / "N kept", jumping to the same expanded section.
   Mobile wrappers clear the local More/downloads overlays so the
   route change actually lands on Sources.
+
+---
+
+## 34. Existing-project adoption: verify-before-persist, timestamped links, 7-day refresh (§34)
+
+Adopted from patterns in maintained TMDB-ID→m3u8 provider projects (hiwa1do/movies
+MIT and peers), audited against Nova's own architecture:
+
+- **Verify extracted links before persisting.** Nova used to save native-import
+  directs straight from extraction. Now `importNativeProviders` probes results
+  and only `ProbeResult.ok` links are persisted/emitted as servers (same liveness
+  gate as website extraction). Tune: extracted JSON/HTML/1x1-segment swaps are
+  rejected by the probe gate already in place.
+- **Timestamped links + stale refresh.** `DirectSource.createdAt` (restamped on
+  every `addDirectSources`), `LINK_REFRESH_MS = 7 days`: the auto-import re-runs
+  when a title has no links or every link is older than the window (legacy
+  `createdAt = 0` counts stale, so upgraded titles refresh once).
+- **Parallel extraction budget.** `NATIVE_PARALLEL` 4→8: same cap, twice as fast
+  against slower resolvers; probes then filter the dead.
+- Adopted: verify-before-persist, 7-day link freshness, higher parallelism.
+  Explicitly NOT adopted: hiwa1do's per-provider scraping implementations
+  (VidZee WASM-decrypt, VidNest rotating secrets, XPass AES-GCM) — harder classes;
+  their VidPrime simple-API protocol is a candidate add. Nova's 22 callable
+  providers + 265-domain registry stay the only callable surface.
+
+## 35. Crash diagnostics wired into the UI (§35)
+
+The crash logger used to be invisible unless you opened Sources → Diagnostics
+(or asked the assistant): persisted crashes never announced themselves. Wired:
+
+- `NovaViewModel` loads persisted crashes at init (`refreshCrashes`); the
+  newest crash newer than the last-seen marker (`nova_diag` prefs,
+  `crash_seen_at`) raises `crashBanner`.
+- TV: top-centre banner card (580dp, focus-requested) with **View** (jumps to
+  Sources → Diagnostics, auto-expanded) and **Dismiss** (stamps the marker —
+  the banner returns only on the NEXT crash). Mobile: top card with the same
+  actions (Material3).
+- Settings entry both flavours: "Crash reports" row with the kept count
+  (TV row 10/10; mobile beside the existing rows).
+
+## 36. Crash triage: obfuscated NPE during cancellation; mapping retention + breadcrumbs (§36)
+
+User pasted a report: three identical `NullPointerException` —
+`Attempt to invoke virtual method 'Object b9.n.getValue()' on a null object
+reference` — on DefaultDispatcher IO workers, each suppressed under a
+`[t1{Cancelling}@…, Dispatchers.IO]` cancellation. The receiver `b9.n` is a
+Kotlin `getValue()` holder (delegated property / StateFlow read) in an
+R8-obfuscated release build with no retained mapping, so the frames
+(`r8.o3.o → h9.a.p → aa.m0.run → g8.p.run → ha.j.run → ha.a.run`) did not
+resolve.
+
+Ruled out as already thread-safe: `StreamProbe.cache` (`ConcurrentHashMap`),
+`HostHealth` (synchronized, CHM seekable hosts), `ServerPool` data (lock),
+`EngineState.probe()` (synchronized snapshot). The pattern that matches —
+background loops on `Dispatchers.IO` reading `pool.state.value` and
+`runCatching` swallowing cancellation — was hardened:
+
+- Publish probe loop and pool-fill loop now rethrow `CancellationException`
+  promptly instead of swallowing it via `runCatching` and doing further work
+  on a cancelled coroutine.
+- Crashes now append **breadcrumb context**: the last 20 assistant actions at
+  crash time (`CrashLog.contextSupplier`, wired in `NovaApplication`), so the
+  next report names what the app was doing when it died.
+- CI uploads the release **R8 mapping files** (`nova-tv-release-mapping`,
+  `nova-mobile-release-mapping` artifacts) so future obfuscated stacks
+  deobfuscate exactly.
+
+If the crash recurs with the mapping + breadcrumbs, it can be pinpointed to
+the line and fixed precisely instead of by hardening guesses.

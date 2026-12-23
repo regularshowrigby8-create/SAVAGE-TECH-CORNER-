@@ -173,7 +173,7 @@ class SourceEngine(
             var emptyRounds = 0
             while (isActive && pool.state.value.size < ServerPool.CAPACITY) {
                 val before = pool.state.value.size
-                runCatching { fillPool(kinds) }
+                try { fillPool(kinds) } catch (e: CancellationException) { throw e } catch (e: Exception) { }
                 val after = pool.state.value.size
                 if (after > before) emptyRounds = 0 else emptyRounds++
                 if (emptyRounds >= POOL_EMPTY_ROUNDS) break
@@ -627,8 +627,8 @@ class SourceEngine(
                     while (rounds < MAX_PROBE_ROUNDS) {
                         rounds++
                         val before = state.probedCount()
-                        runCatching { state.probe(probe) }
-                        runCatching { send(state.snapshot(done = false)) }
+                        try { state.probe(probe) } catch (e: CancellationException) { throw e } catch (e: Exception) { }
+                        try { send(state.snapshot(done = false)) } catch (e: CancellationException) { throw e } catch (e: Exception) { }
                         if (state.probedCount() == before || !state.hasUnprobed()) break
                     }
                 } finally {

@@ -32,6 +32,10 @@ object CrashLog {
     @Volatile
     private var dir: File? = null
 
+    /** Optional last-actions dump appended to every crash (set by the app). */
+    @Volatile
+    var contextSupplier: (() -> String)? = null
+
     fun install(filesDir: File) {
         val crashDir = File(filesDir, DIR_NAME).apply { runCatching { mkdirs() } }
         dir = crashDir
@@ -54,8 +58,17 @@ object CrashLog {
             summary = summaryOf(error),
             stackTrace = traceOf(error)
         )
+        val text = buildString {
+            append(formatReport(report))
+            val extra = runCatching { contextSupplier?.invoke() }.getOrNull()
+            if (!extra.isNullOrBlank()) {
+                append("\n--- last actions ---\n")
+                append(extra)
+                append("\n")
+            }
+        }
         runCatching {
-            File(target, "$FILE_PREFIX${report.atMs}.txt").writeText(formatReport(report))
+            File(target, "$FILE_PREFIX${report.atMs}.txt").writeText(text)
             prune(target)
         }
     }

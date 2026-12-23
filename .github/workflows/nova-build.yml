@@ -122,3 +122,17 @@ jobs:
           name: nova-mobile-release
           path: nova-tv/android/app/build/outputs/apk/mobile/release/*.apk
           if-no-files-found: warn
+
+      - name: Upload TV release mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-tv-release-mapping
+          path: nova-tv/android/app/build/outputs/mapping/tvRelease/mapping.txt
+          if-no-files-found: warn
+
+      - name: Upload mobile release mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-mobile-release-mapping
+          path: nova-tv/android/app/build/outputs/mapping/mobileRelease/mapping.txt
+          if-no-files-found: warn
