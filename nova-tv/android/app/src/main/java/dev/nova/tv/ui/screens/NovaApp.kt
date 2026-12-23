@@ -72,11 +72,15 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import androidx.compose.runtime.withFrameNanos
+import dev.nova.tv.data.repo.CrashLog
 import dev.nova.tv.ui.components.AssistantSheet
 import dev.nova.tv.ui.components.ContentEntry
 import dev.nova.tv.ui.components.FocusRestore
 import dev.nova.tv.ui.components.LocalContentEntry
 import dev.nova.tv.ui.components.LocalFocusRestore
+import dev.nova.tv.ui.components.PrimaryButton
+import dev.nova.tv.ui.components.SecondaryButton
 import dev.nova.tv.ui.focus.arvioDpadFocusGroup
 import dev.nova.tv.ui.theme.LocalReduceMotion
 import dev.nova.tv.ui.theme.NovaPalette
@@ -107,6 +111,7 @@ fun NovaApp(viewModel: NovaViewModel = viewModel()) {
         val reduced = LocalReduceMotion.current
 
         val restoreId = if (state.detail == null && state.playback == null) state.restoreFocusId else null
+        val bannerFocus = remember { FocusRequester() }
         val contentEntry = remember { ContentEntry() }
         CompositionLocalProvider(
             LocalFocusRestore provides FocusRestore(restoreId, viewModel::consumeFocusRestore),
@@ -160,6 +165,36 @@ fun NovaApp(viewModel: NovaViewModel = viewModel()) {
                 if (state.assistantSheetOpen) {
                     Box(Modifier.zIndex(5f)) {
                         AssistantSheet(state.assistantHistory, viewModel::askAssistant, viewModel::closeAssistant)
+                    }
+                }
+
+                if (state.crashBanner) {
+                    val crash = state.crashes.firstOrNull()
+                    LaunchedEffect(state.crashBanner) {
+                        withFrameNanos { }
+                        runCatching { bannerFocus.requestFocus() }
+                    }
+                    if (crash != null) {
+                        Column(
+                            Modifier.align(Alignment.TopCenter)
+                                .padding(top = NovaSpace.safeVertical)
+                                .width(580.dp)
+                                .zIndex(6f)
+                                .background(NovaPalette.surfaceHigh.copy(alpha = 0.98f), RoundedCornerShape(NovaShape.card))
+                                .padding(20.dp)
+                        ) {
+                            Text("Nova crashed last time", style = NovaType.sectionTitle)
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                crash.summary + " \u00b7 " + CrashLog.timeLabel(crash.atMs) + " \u00b7 trace kept in Sources, Diagnostics",
+                                style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                PrimaryButton("View crash report", modifier = Modifier.focusRequester(bannerFocus)) { viewModel.openDiagnosticsFromBanner() }
+                                SecondaryButton("Dismiss") { viewModel.dismissCrashBanner() }
+                            }
+                        }
                     }
                 }
             }

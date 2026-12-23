@@ -13,9 +13,16 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,7 +37,9 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,6 +59,7 @@ import dev.nova.tv.ui.screens.NovaPlayerHost
 import dev.nova.tv.ui.screens.NovaViewModel
 import dev.nova.tv.ui.screens.Route
 import dev.nova.tv.ui.theme.LocalReduceMotion
+import dev.nova.tv.data.repo.CrashLog
 import dev.nova.tv.ui.theme.NovaPalette
 
 /** Bottom tabs. Five is the most a phone bar holds; the rest live under More. */
@@ -150,7 +161,10 @@ fun MobileApp(viewModel: NovaViewModel = viewModel()) {
                         Route.SEARCH -> MobileSearch(state, viewModel)
                         Route.MY_LIST -> MobileMyList(state, viewModel, onBack = backToMore)
                         Route.SOURCES -> MobileSources(state, viewModel, onBack = backToMore)
-                        Route.SETTINGS -> MobileSettings(state, viewModel, onBack = backToMore)
+                        Route.SETTINGS -> MobileSettings(
+                            state, viewModel, onBack = backToMore,
+                            onShowDiagnostics = { moreMenu = false; viewModel.showDiagnostics() }
+                        )
                         Route.DOWNLOADS -> MobileDownloads(state, viewModel, onBack = backToMore)
                     }
                 }
@@ -192,6 +206,37 @@ fun MobileApp(viewModel: NovaViewModel = viewModel()) {
 
             if (state.assistantSheetOpen) {
                 AssistantSheet(state.assistantHistory, viewModel::askAssistant, viewModel::closeAssistant)
+            }
+
+            if (state.crashBanner) {
+                val crash = state.crashes.firstOrNull()
+                if (crash != null) {
+                    Column(
+                        Modifier.align(Alignment.TopCenter)
+                            .statusBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .fillMaxWidth()
+                            .zIndex(6f)
+                            .background(NovaPalette.surfaceHigh, RoundedCornerShape(16.dp))
+                            .padding(16.dp)
+                    ) {
+                        Text("Nova crashed last time", style = MType.title)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            crash.summary + " \u00b7 " + CrashLog.timeLabel(crash.atMs),
+                            style = MType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                downloadsOpen = false
+                                moreMenu = false
+                                viewModel.openDiagnosticsFromBanner()
+                            }) { Text("View crash report") }
+                            TextButton(onClick = viewModel::dismissCrashBanner) { Text("Dismiss") }
+                        }
+                    }
+                }
             }
         }
     }

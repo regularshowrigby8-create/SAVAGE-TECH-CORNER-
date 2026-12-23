@@ -89,6 +89,12 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
     var poolOpen by rememberSaveable { mutableStateOf(false) }
     var addonsOpen by rememberSaveable { mutableStateOf(false) }
     var diagOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.focusDiagnostics) {
+        if (state.focusDiagnostics) {
+            diagOpen = true
+            viewModel.consumeDiagnosticsFocus()
+        }
+    }
     val clipboard = LocalClipboardManager.current
     LaunchedEffect(Unit) { viewModel.refreshCrashes() }
     LaunchedEffect(Unit) {
@@ -434,7 +440,7 @@ private fun PasteLinkSheet(state: NovaState, viewModel: NovaViewModel) {
 /** Settings: only what a viewer would actually change. */
 @Composable
 fun SettingsScreen(state: NovaState, viewModel: NovaViewModel) {
-    // Nine rows, wired in order: Up/Down always move exactly one row and the
+    // Ten rows, wired in order: Up/Down always move exactly one row and the
     // rail's Right lands on Autoplay rather than the row level with its icon.
     val rows = rememberFocusColumn(SETTINGS_ROWS)
     RegisterContentEntry(rows.first())
@@ -495,10 +501,15 @@ fun SettingsScreen(state: NovaState, viewModel: NovaViewModel) {
             modifier = Modifier.focusColumnRow(8, rows),
             trailing = { Text("Nova ${BuildConfig.VERSION_NAME}", style = NovaType.meta) }
         ) { Text("Reload catalogue", style = NovaType.body) }
+        FocusableRow(
+            onClick = viewModel::showDiagnostics,
+            modifier = Modifier.focusColumnRow(9, rows),
+            trailing = { Text(if (state.crashes.isEmpty()) "None" else "${state.crashes.size} kept", style = NovaType.meta) }
+        ) { Text("Crash reports", style = NovaType.body) }
     }
 }
 
-private const val SETTINGS_ROWS = 9
+private const val SETTINGS_ROWS = 10
 
 @Composable
 private fun SectionHeader(title: String, count: Int? = null, open: Boolean, onToggle: () -> Unit) {

@@ -176,6 +176,10 @@ data class NovaState(
     val finderLog: List<String> = emptyList(),
     /** Captured crashes (newest first), shown in Sources -> Diagnostics. */
     val crashes: List<CrashReport> = emptyList(),
+    /** A crash happened since the user last acknowledged it: show the banner. */
+    val crashBanner: Boolean = false,
+    /** Sources should auto-expand Diagnostics (set by banner/Settings jumps). */
+    val focusDiagnostics: Boolean = false,
     /** Latest assistant line, shown as a popup card while fresh. */
     val assistantLine: String? = null,
     val assistantSheetOpen: Boolean = false,
@@ -244,6 +248,7 @@ class NovaViewModel : ViewModel() {
 
     init {
         engine.activityListener = { line -> narrate(line) }
+        refreshCrashes()
         val saved = settings.settings.value
         _state.value = _state.value.copy(
             reduceMotion = saved.reduceMotion,
@@ -777,12 +782,38 @@ class NovaViewModel : ViewModel() {
         )
     }
 
-    /** Reload persisted crash reports (called when Sources opens). */
+    private val diagPrefs by lazy { app.getSharedPreferences("nova_diag", 0) }
+
+    /** Reload persisted crash reports (startup + when Sources opens). */
     fun refreshCrashes() {
         viewModelScope.launch(Dispatchers.IO) {
             val reports = CrashLog.reports()
-            _state.update { it.copy(crashes = reports) }
+            val seenAt = diagPrefs.getLong("crash_seen_at", 0L)
+            val unseen = reports.firstOrNull()?.let { it.atMs > seenAt } == true
+            _state.update { it.copy(crashes = reports, crashBanner = unseen) }
         }
+    }
+
+    /** Acknowledge the crash banner until the NEXT crash happens. */
+    fun dismissCrashBanner() {
+        val newest = _state.value.crashes.firstOrNull()?.atMs ?: return
+        diagPrefs.edit().putLong("crash_seen_at", newest).apply()
+        _state.update { it.copy(crashBanner = false) }
+    }
+
+    /** Open Sources with the Diagnostics section expanded. */
+    fun showDiagnostics() {
+        _state.update { it.copy(focusDiagnostics = true) }
+        navigate(Route.SOURCES)
+    }
+
+    fun openDiagnosticsFromBanner() {
+        dismissCrashBanner()
+        showDiagnostics()
+    }
+
+    fun consumeDiagnosticsFocus() {
+        _state.update { it.copy(focusDiagnostics = false) }
     }
 
     fun openAssistant() {

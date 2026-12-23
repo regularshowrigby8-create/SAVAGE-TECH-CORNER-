@@ -108,6 +108,12 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
     var poolOpen by rememberSaveable { mutableStateOf(false) }
     var addonsOpen by rememberSaveable { mutableStateOf(false) }
     var diagOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.focusDiagnostics) {
+        if (state.focusDiagnostics) {
+            diagOpen = true
+            viewModel.consumeDiagnosticsFocus()
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("Sources", onBack = onBack)
         LazyColumn(contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -394,7 +400,12 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
 }
 
 @Composable
-fun MobileSettings(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit) {
+fun MobileSettings(
+    state: NovaState,
+    viewModel: NovaViewModel,
+    onBack: () -> Unit,
+    onShowDiagnostics: () -> Unit = { viewModel.showDiagnostics() }
+) {
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("Settings", onBack = onBack)
         Column(Modifier.padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -411,6 +422,9 @@ fun MobileSettings(state: NovaState, viewModel: NovaViewModel, onBack: () -> Uni
             }
             SettingRow("Clear watch history", onClick = viewModel::clearHistory) {}
             SettingRow("Reload catalogue", onClick = viewModel::refresh) { Text("Nova ${BuildConfig.VERSION_NAME}", style = MType.meta) }
+            SettingRow("Crash reports", onClick = onShowDiagnostics) {
+                Text(if (state.crashes.isEmpty()) "None" else "${state.crashes.size} kept", style = MType.meta)
+            }
         }
     }
 }

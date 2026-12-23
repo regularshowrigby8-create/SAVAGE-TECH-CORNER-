@@ -1186,3 +1186,21 @@ WASM-KDF), VidNest (rotating secret discovery), XPass (AES-GCM +
 rotating build id). Their embed-page URL forms can be added as
 NativeProvider entries only once a matching on-device extractor
 exists; entries alone would extract empty.
+
+## 35. Crash diagnostics wired into the UI surface (Dec 2026)
+
+The section-29 Diagnostics section existed but was buried in
+Sources and only refreshed when Sources opened. Now:
+- Startup: NovaViewModel.init calls refreshCrashes(); state carries
+  crashBanner (newest crash newer than the persisted
+  "crash_seen_at" marker in nova_diag prefs).
+- Crash banner (TV top-center card, mobile top card): "Nova crashed
+  last time" + summary/time, [View crash report] [Dismiss]. TV
+  requests D-pad focus on the button. Dismiss stamps the seen
+  marker; the banner returns only on the NEXT crash.
+- View jumps to Sources with focusDiagnostics set; both Sources
+  screens auto-expand the Diagnostics section and consume the flag.
+- Settings gains a "Crash reports" row (TV row 10 of 10, mobile)
+  showing None / "N kept", jumping to the same expanded section.
+  Mobile wrappers clear the local More/downloads overlays so the
+  route change actually lands on Sources.
