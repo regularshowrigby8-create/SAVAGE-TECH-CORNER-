@@ -42,7 +42,6 @@ Daemon will be stopped at the end of the build
 > Task :app:stripTvDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
-> Task :app:mergeTvDebugJavaResource
 > Task :app:validateSigningTvDebug
 > Task :app:writeTvDebugAppMetadata
 > Task :app:writeTvDebugSigningConfigVersions
@@ -55,6 +54,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:generateMobileDebugResValues FROM-CACHE
 > Task :app:mapMobileDebugSourceSetPaths
 > Task :app:generateMobileDebugResources FROM-CACHE
+> Task :app:mergeTvDebugJavaResource
 > Task :app:mergeMobileDebugResources FROM-CACHE
 > Task :app:packageMobileDebugResources FROM-CACHE
 > Task :app:parseMobileDebugLocalResources FROM-CACHE
@@ -86,7 +86,10 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningMobileDebug
 > Task :app:writeMobileDebugAppMetadata
 > Task :app:writeMobileDebugSigningConfigVersions
+
 > Task :app:compileMobileDebugKotlin
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:98:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
@@ -102,5 +105,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileDebugApkListingFileRedirect
 > Task :app:assembleMobileDebug
 
-BUILD SUCCESSFUL in 1m 11s
+BUILD SUCCESSFUL in 1m 33s
 78 actionable tasks: 34 executed, 24 from cache, 20 up-to-date
