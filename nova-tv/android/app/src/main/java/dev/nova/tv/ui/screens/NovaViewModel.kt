@@ -246,6 +246,12 @@ class NovaViewModel : ViewModel() {
     private var dualPlan: List<Shelf> = emptyList()
     private val dualEmpty = HashSet<String>()
 
+    // Declared ABOVE the init block on purpose: init launches
+    // refreshCrashes() on Dispatchers.IO, which reads this delegate.
+    // Below init, the delegate field is still null when that coroutine
+    // wins the race - the startup getValue()-on-null crash.
+    private val diagPrefs by lazy { app.getSharedPreferences("nova_diag", 0) }
+
     init {
         engine.activityListener = { line -> narrate(line) }
         refreshCrashes()
@@ -781,8 +787,6 @@ class NovaViewModel : ViewModel() {
             nativeProvidersOffered = s.nativeProviders.size
         )
     }
-
-    private val diagPrefs by lazy { app.getSharedPreferences("nova_diag", 0) }
 
     /** Reload persisted crash reports (startup + when Sources opens). */
     fun refreshCrashes() {

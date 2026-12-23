@@ -86,6 +86,11 @@ jobs:
         run: |
           mkdir -p artifacts/nova-build
           cp -f nova-tests.txt nova-assemble-debug.txt nova-assemble-release.txt artifacts/nova-build/ 2>/dev/null || true
+          # R8 mappings ride along with the bot logs (committed to the repo) so a
+          # release crash stack can be retraced exactly - artifact downloads are
+          # not reachable from every environment, git history is.
+          cp -f nova-tv/android/app/build/outputs/mapping/tvRelease/mapping.txt artifacts/nova-build/mapping-tv.txt 2>/dev/null || true
+          cp -f nova-tv/android/app/build/outputs/mapping/mobileRelease/mapping.txt artifacts/nova-build/mapping-mobile.txt 2>/dev/null || true
           if [ -z "$(ls -A artifacts/nova-build 2>/dev/null)" ]; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

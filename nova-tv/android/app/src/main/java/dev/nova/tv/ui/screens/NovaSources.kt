@@ -177,8 +177,9 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 }
             }
 
-            item { SectionHeader("Embed servers", state.embedServers.size, embedOpen) { embedOpen = !embedOpen } }
+            item { SectionHeader("Embed hosts", state.embedServers.size, embedOpen) { embedOpen = !embedOpen } }
             if (embedOpen) {
+                item { Text("File-host domains Nova recognises while extracting from your websites and the Title finder. They work automatically during extraction - they cannot be asked for a title directly. Per-title sources come from Built-in servers above and your Added-by-you sites.", style = NovaType.meta) }
                 val embedShown = if (embedShowAll) state.embedServers else state.embedServers.take(25)
                 items(embedShown, key = { "s:" + it.domain }) { entry ->
                     FocusableRow(onClick = { viewModel.removeEmbedServer(entry.domain) }, trailing = { Text("Remove", style = NovaType.meta) }) {
@@ -191,7 +192,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 if (state.embedServers.size > 25) {
                     item {
                         FocusableRow(onClick = { embedShowAll = !embedShowAll }, trailing = { Text(if (embedShowAll) "Show less" else "Show all ${state.embedServers.size}", style = NovaType.meta) }) {
-                            Text(if (embedShowAll) "Show fewer embed servers" else "Show all embed servers", style = NovaType.body)
+                            Text(if (embedShowAll) "Show fewer hosts" else "Show all hosts", style = NovaType.body)
                         }
                     }
                 }

@@ -200,15 +200,16 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 }
             }
 
-            item { SectionHeader("Embed servers", state.embedServers.size, embedOpen) { embedOpen = !embedOpen } }
+            item { SectionHeader("Embed hosts", state.embedServers.size, embedOpen) { embedOpen = !embedOpen } }
             if (embedOpen) {
+                item { Text("File-host domains Nova recognises while extracting from your websites and the Title finder. They work automatically during extraction - they cannot be asked for a title directly. Per-title sources come from Built-in servers above and your Added-by-you sites.", style = MType.meta) }
                 val embedShown = if (embedShowAll) state.embedServers else state.embedServers.take(25)
                 items(embedShown, key = { "s:" + it.domain }) { entry ->
                     ItemRow(entry.domain, ServerRegistry.label(entry.family)) { viewModel.removeEmbedServer(entry.domain) }
                 }
                 if (state.embedServers.size > 25) {
                     item {
-                        SettingRow(if (embedShowAll) "Show fewer embed servers" else "Show all ${state.embedServers.size} embed servers", onClick = { embedShowAll = !embedShowAll }) {
+                        SettingRow(if (embedShowAll) "Show fewer hosts" else "Show all ${state.embedServers.size} hosts", onClick = { embedShowAll = !embedShowAll }) {
                             Text(if (embedShowAll) "Less" else "All", style = MType.meta)
                         }
                     }

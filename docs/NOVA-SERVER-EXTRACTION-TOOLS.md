@@ -1308,3 +1308,48 @@ seconds VidLink is still the only source." Three compounding causes found in
 Net effect: first servers land in ~1-3 s (extraction-bound, as they should
 be), the full set within ~15-20 s worst case, and nothing the providers
 hand over is hidden by a benchmark.
+
+## 38. Startup crash root-caused (init-order lazy race); emit-on-extraction title check (§38)
+
+**The recurring obfuscated NPE is root-caused.** `b9.n.getValue()` on a null
+receiver, on DefaultDispatcher IO workers, suppressed under
+`[t1{Cancelling}@..., Dispatchers.IO]`, intermittent, and gone after a few
+launches. `NovaViewModel.diagPrefs` was declared at line 785 — over 500 lines
+*after* the `init` block (line 249). Kotlin runs property initializers and
+init blocks in textual order, so `init` executed (and launched
+`refreshCrashes()` on `Dispatchers.IO`, which reads `diagPrefs`) while the
+lazy delegate field was still null. When the IO coroutine won the race to
+its first `diagPrefs` read, the generated `delegate.getValue()` dereferenced
+null. Cold starts widen the window (class loading + disk); warm starts lose
+it — hence "crashes, then stops after the 3rd click". The empty Settings
+path was the same story: crashes fired during startup, before the assistant
+memory (crash breadcrumbs, §36) had recorded anything. Fix: `diagPrefs`
+moved above the init block, with a comment pinning the ordering constraint.
+Full audit of the same pattern elsewhere: DownloadManager, Discovery, Pool
+and RoundLog all declare their fields before their init blocks; NovaDns's
+lazy delegates are only read post-clinit through functions; the VM's
+`refresh()` touches constructor params and `_state` (line 229, before init).
+
+**Title check = extraction success, emitted immediately.** §37 still made a
+provider's servers wait for its light check. Now `onImported` fires the
+moment extraction lands — the provider minted that URL for this exact TMDB
+id, which is the confirmation the viewer asked for. The light check runs
+alongside and only *retracts* a source whose answer is clearly not media
+(HTML/JSON swap, 404) via the new `onRetracted` callback +
+`EngineState.retract`; persistence still requires a non-DEAD verdict, so the
+step-0 cache stays clean. `NATIVE_PARALLEL` 16->22 (every provider at once).
+
+**The 265 "servers" are embed hosts, and the UI now says so.** The registry
+domains (VOE, StreamWish, Doodstream, ...) are file hosts identified by
+opaque upload IDs — there is no query like "do you have TMDB 12345?" to
+send them, which is why they can never be per-title sources. They are the
+routing table `HosterExtractors` uses when a *website page* embeds one.
+Sources sections renamed "Embed servers" -> "Embed hosts" (TV + mobile)
+with an explanatory caption, so the count stops promising 265 usable
+per-title servers. Per-title server sources = the 22 TMDB-addressable
+providers + the user's own saved websites, as before.
+
+**Mappings now commit to the repo.** Artifact zip downloads are unreachable
+from some environments (blob storage EOF), so the bot log step also copies
+`mapping-tv.txt` / `mapping-mobile.txt` into `artifacts/nova-build/`. Any
+future release stack retraces exactly from the branch tip.

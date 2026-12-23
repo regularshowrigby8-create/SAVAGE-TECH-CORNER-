@@ -244,7 +244,8 @@ class SourceEngine(
      */
     suspend fun importNativeProviders(
         request: TitleRequest,
-        onImported: (suspend (List<DirectSource>) -> Unit)? = null
+        onImported: (suspend (List<DirectSource>) -> Unit)? = null,
+        onRetracted: (suspend (List<DirectSource>) -> Unit)? = null
     ): Int {
         val tmdb = request.meta.moviedbId
             ?: request.meta.id.removePrefix("tmdb:").toLongOrNull()
@@ -320,34 +321,36 @@ class SourceEngine(
                 }
                 emitters += launch {
                     try {
-                        // The title check (hiwa1do/movies pattern): the
-                        // provider minted this URL for this exact title -
-                        // that IS the title check. All a link still owes is
-                        // proof it serves media, not a bandwidth benchmark:
-                        // one short ranged read. Only a clearly-not-media
-                        // answer (HTML/JSON error swap, 404) is dropped;
-                        // inconclusive answers ship and let playback
-                        // failover sort them out. Before, the full 256 kB
-                        // probe gated emission, so any CDN slower than four
-                        // seconds to first byte silently vanished - the
-                        // "one source after two minutes" symptom.
+                        // The provider minted this URL for this exact title:
+                        // that IS the title check, so the source joins the
+                        // sheet the moment extraction lands - no verdict
+                        // stands between extraction and the viewer. The
+                        // light media check now runs alongside: only its
+                        // clearly-not-media verdict retracts the source (and
+                        // keeps it out of the persisted cache). Slow-but-real
+                        // links are playback's to judge, not the checker's.
+                        // Emitting first makes servers appear at extraction
+                        // speed instead of check speed.
+                        successes.incrementAndGet()
+                        narrate(FinderNarrator.nativeHit(provider.name, directs.size))
+                        onImported?.invoke(directs)
                         val verdicts = coroutineScope {
                             directs.map { d ->
                                 async { d to probe.lightCheck(directStream(d, request)) }
                             }.awaitAll()
                         }
-                        val live = verdicts
-                            .filter { it.second != StreamProbe.LightVerdict.DEAD }
+                        val dead = verdicts
+                            .filter { it.second == StreamProbe.LightVerdict.DEAD }
                             .map { it.first }
-                        if (live.size < directs.size) {
+                        val live = directs - dead.toSet()
+                        if (dead.isNotEmpty()) {
                             narrate(FinderNarrator.nativeDrop(provider.name))
+                            onRetracted?.invoke(dead)
                         }
-                        if (live.isEmpty()) return@launch
-                        successes.incrementAndGet()
-                        narrate(FinderNarrator.nativeHit(provider.name, live.size))
-                        imported.addAndGet(library.addDirectSources(key, live))
-                        if (provider.id in deadIds) library.reviveNativeProvider(provider.id)
-                        onImported?.invoke(live)
+                        if (live.isNotEmpty()) {
+                            imported.addAndGet(library.addDirectSources(key, live))
+                            if (provider.id in deadIds) library.reviveNativeProvider(provider.id)
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -620,15 +623,22 @@ class SourceEngine(
                     if (request.refreshNative || staleLinks) {
                         withTimeoutOrNull(NATIVE_AUTO_IMPORT_BUDGET_MS) {
                             runCatching {
-                                importNativeProviders(request) { directs ->
-                                    state.track("Native servers") {
-                                        state.add(
-                                            directs.map { directStream(it, request) }
-                                                .filter { it.url != null }
-                                        )
+                                importNativeProviders(
+                                    request,
+                                    onImported = { directs ->
+                                        state.track("Native servers") {
+                                            state.add(
+                                                directs.map { directStream(it, request) }
+                                                    .filter { it.url != null }
+                                            )
+                                        }
+                                        publish(state)
+                                    },
+                                    onRetracted = { directs ->
+                                        state.retract(directs.mapNotNull { it.url }.toSet())
+                                        publish(state)
                                     }
-                                    publish(state)
-                                }
+                                )
                             }
                         }
                     }
@@ -736,6 +746,13 @@ class SourceEngine(
         }
 
         fun noteInstalled(name: String) = synchronized(lock) { installed += name }
+
+        /** Pull sources back out (a just-emitted link the title check condemned). */
+        fun retract(urls: Set<String>) = synchronized(lock) {
+            if (urls.isEmpty()) return@synchronized
+            streams.keys.removeAll { it.substringBefore('|') in urls }
+            probes.keys.removeAll(urls)
+        }
 
         fun claim(base: String) = synchronized(lock) { claimed.add(base.trimEnd('/').lowercase()) }
 
@@ -852,7 +869,7 @@ class SourceEngine(
         private const val POOL_RETRY_PAUSE_MS = 4_000L
         private const val VERIFY_CONCURRENCY = 16
         const val POOL_BATCH = 150
-        private const val NATIVE_PARALLEL = 16
+        private const val NATIVE_PARALLEL = 22
         private const val NATIVE_PROVIDER_TIMEOUT_MS = 15_000L
         /** Linked directs older than this are re-verified on next resolve. */
         private const val LINK_REFRESH_MS = 7L * 24 * 60 * 60 * 1000
