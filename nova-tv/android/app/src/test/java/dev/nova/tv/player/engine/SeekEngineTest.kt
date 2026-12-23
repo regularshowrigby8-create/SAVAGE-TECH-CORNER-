@@ -70,7 +70,9 @@ class SeekEngineTest {
         val engine = SeekEngine()
         val s = stream()
         engine.noteSeek(s, honoured = false)
-        val d = engine.decide(s, targetMs = 0, deltaMs = -10_000, bufferedPositionMs = 0, sources = listOf(s), currentIndex = 0, tried = setOf(0))
+        // Backwards target (50s) sits beyond anything buffered on a host
+        // that cannot jump: explain, don't restart at zero.
+        val d = engine.decide(s, targetMs = 50_000, deltaMs = -10_000, bufferedPositionMs = 0, sources = listOf(s), currentIndex = 0, tried = setOf(0))
         assertTrue(d is SeekEngine.Decision.Notice)
     }
 
