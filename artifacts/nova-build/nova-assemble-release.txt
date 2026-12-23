@@ -10,9 +10,9 @@ Daemon will be stopped at the end of the build
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
 > Task :app:extractTvReleaseNativeSymbolTables FROM-CACHE
-> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:generateTvReleaseBuildConfig FROM-CACHE
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
@@ -86,8 +86,8 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compileTvReleaseJavaWithJavac
 > Task :app:mergeTvReleaseGeneratedProguardFiles
 > Task :app:processTvReleaseJavaRes
-> Task :app:expandTvReleaseArtProfileWildcards
 > Task :app:mergeTvReleaseJavaResource
+> Task :app:expandTvReleaseArtProfileWildcards
 > Task :app:generateTvReleaseLintVitalReportModel
 > Task :app:minifyTvReleaseWithR8
 > Task :app:lintVitalAnalyzeTvRelease
@@ -130,5 +130,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 3m 23s
+BUILD SUCCESSFUL in 3m 17s
 101 actionable tasks: 69 executed, 32 from cache
