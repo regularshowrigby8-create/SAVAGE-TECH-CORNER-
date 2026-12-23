@@ -29,10 +29,9 @@ Daemon will be stopped at the end of the build
 > Task :app:processTvDebugManifest
 > Task :app:javaPreCompileTvDebug FROM-CACHE
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
-> Task :app:processTvDebugManifestForPackage
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
+> Task :app:processTvDebugManifestForPackage
 > Task :app:processTvDebugResources
-
 > Task :app:compileTvDebugKotlin
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
@@ -47,5 +46,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:processTvDebugUnitTestJavaRes
 > Task :app:testTvDebugUnitTest
 
-BUILD SUCCESSFUL in 49s
+BUILD SUCCESSFUL in 55s
 26 actionable tasks: 21 executed, 5 from cache
