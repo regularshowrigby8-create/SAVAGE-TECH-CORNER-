@@ -72,6 +72,7 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import dev.nova.tv.data.repo.CrashLog
 import dev.nova.tv.ui.components.AssistantSheet
