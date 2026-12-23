@@ -749,14 +749,14 @@ class HostProtocols(private val http: HttpClient) {
 private class SimpleCookieJar : CookieJar {
     private val store = mutableMapOf<String, MutableList<Cookie>>()
 
-    override fun saveFromResponse(url: HttpUrl, cookies: MutableList<Cookie>) {
+    override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
         val list = store.getOrPut(url.host) { mutableListOf() }
         list.removeAll { saved -> cookies.any { it.name == saved.name } }
         list.addAll(cookies)
     }
 
-    override fun loadForRequest(url: HttpUrl): MutableList<Cookie> =
-        store[url.host]?.toMutableList() ?: mutableListOf()
+    override fun loadForRequest(url: HttpUrl): List<Cookie> =
+        store[url.host]?.toList() ?: emptyList()
 }
 
 // =============================================================================
