@@ -17,6 +17,7 @@ import dev.nova.tv.finder.website.SavedWebsite
 import dev.nova.tv.finder.plugin.DirectLinkPlugin
 import dev.nova.tv.finder.plugin.NativeStreamPlugin
 import dev.nova.tv.finder.plugin.PluginEngine
+import dev.nova.tv.finder.plugin.PluginHit
 import dev.nova.tv.finder.plugin.PluginOutcome
 import dev.nova.tv.finder.plugin.PluginResult
 import dev.nova.tv.finder.plugin.PluginRegistry
@@ -199,7 +200,9 @@ class SourceEngine(
     suspend fun importNativeProviders(
         request: TitleRequest,
         onImported: (suspend (List<DirectSource>) -> Unit)? = null,
-        onRetracted: (suspend (List<DirectSource>) -> Unit)? = null
+        onRetracted: (suspend (List<DirectSource>) -> Unit)? = null,
+        /** Every provider answer including empties (§51 diagnostics). */
+        onResult: (suspend (PluginHit) -> Unit)? = null
     ): Int {
         val identity = request.identity
         val tmdb = identity.tmdbId
@@ -251,7 +254,6 @@ class SourceEngine(
             siteQuery = WebsiteRules.Query(titles = listOf(request.meta.name))
         )
         var tried = 0
-        val onResult: (suspend (PluginHit) -> Unit)? = null
         coroutineScope {
             val scope = this
             val emitters = mutableListOf<Job>()
