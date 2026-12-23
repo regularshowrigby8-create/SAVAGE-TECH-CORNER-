@@ -16,6 +16,9 @@ import dev.nova.tv.download.DownloadJob
 import dev.nova.tv.data.remote.DnsProvider
 import dev.nova.tv.data.remote.NovaDns
 import dev.nova.tv.finder.DualAudio
+import dev.nova.tv.finder.AssistantBrain
+import dev.nova.tv.finder.AssistantContext
+import dev.nova.tv.finder.AssistantMemory
 import dev.nova.tv.finder.FinderKind
 import dev.nova.tv.finder.FinderNarrator
 import dev.nova.tv.finder.pool.PoolState
@@ -170,6 +173,8 @@ data class NovaState(
     val finderLog: List<String> = emptyList(),
     /** Latest assistant line, shown as a popup card while fresh. */
     val assistantLine: String? = null,
+    val assistantSheetOpen: Boolean = false,
+    val assistantHistory: List<Pair<String, String>> = emptyList(),
     val toast: String? = null,
     val addingWebsite: Boolean = false,
     val websiteDraft: String = "",
@@ -297,6 +302,10 @@ class NovaViewModel : ViewModel() {
 
     /** BACK: peel exactly one layer. Returns false only when the app should exit. */
     fun back(): Boolean {
+        if (_state.value.assistantSheetOpen) {
+            closeAssistant()
+            return true
+        }
         when (resolveBack(snapshot())) {
             BackAction.CLOSE_PLAYER_PANEL -> closePlayerPanel()
             BackAction.SHOW_PLAYER_CHROME -> chrome.onUserActive()
@@ -703,6 +712,7 @@ class NovaViewModel : ViewModel() {
             autoImportNative = true
         )
         val id = d.streamId
+        AssistantMemory.record("RESOLVE", "Source sweep started for ${d.title.name}.")
         _state.update { s -> s.copy(detail = s.detail?.copy(sources = SourceSnapshot(), resolving = true)) }
         resolveJob = viewModelScope.launch {
             engine.resolve(request).collect { snap ->
@@ -729,7 +739,58 @@ class NovaViewModel : ViewModel() {
     }
 
     /** One live activity line into the Sources Activity log (see FinderNarrator). */
+    // -- assistant Q&A ---------------------------------------------------------
+    // The assistant reads everything the app does (AssistantMemory) plus the
+    // live board, and answers locally. Switching engines behind these three
+    // functions later is a drop-in: the UI only sees state.
+
+    private fun assistantContext(): AssistantContext {
+        val s = _state.value
+        val d = s.detail
+        val sources = d?.sources?.streams.orEmpty()
+        return AssistantContext(
+            events = AssistantMemory.snapshot(),
+            titleName = d?.title?.name.orEmpty(),
+            titleOverview = d?.title?.overview.orEmpty(),
+            titleYear = d?.title?.releaseInfo.orEmpty(),
+            isSeries = d?.isSeries ?: false,
+            serverCount = sources.count { it.isWebsiteServer },
+            addonCount = sources.count { !it.isWebsiteServer },
+            resolving = d?.resolving ?: false,
+            websitesSaved = s.websites.size,
+            embedServersOffered = s.embedServers.size,
+            nativeProvidersOffered = s.nativeProviders.size
+        )
+    }
+
+    fun openAssistant() {
+        val ctx = assistantContext()
+        val greeting = AssistantBrain.greeting(ctx)
+        AssistantMemory.record("ASK", "You opened the assistant ("${ctx.titleName.ifBlank { "no title open" }}").")
+        _state.update {
+            it.copy(
+                assistantSheetOpen = true,
+                assistantHistory = listOf("Nova Assistant" to greeting)
+            )
+        }
+    }
+
+    fun closeAssistant() {
+        _state.update { it.copy(assistantSheetOpen = false) }
+    }
+
+    fun askAssistant(question: String) {
+        val q = question.trim()
+        if (q.isBlank()) return
+        AssistantMemory.record("ASK", "You asked the assistant: $q")
+        val answer = AssistantBrain.answer(q, assistantContext())
+        _state.update {
+            it.copy(assistantHistory = (it.assistantHistory + ("You" to q) + ("Nova Assistant" to answer)).takeLast(40))
+        }
+    }
+
     private fun narrate(line: String) {
+        AssistantMemory.record("ACTIVITY", line)
         _state.update { it.copy(finderLog = (it.finderLog + line).takeLast(40), assistantLine = line) }
         assistantJob?.cancel()
         assistantJob = viewModelScope.launch {
@@ -753,6 +814,7 @@ class NovaViewModel : ViewModel() {
         val streams = d.sources.streams
         if (streams.isEmpty()) return
         val label = if (d.isSeries) "${d.title.name}  ·  S${d.season} E${d.episode}" else d.title.name
+        AssistantMemory.record("PLAY", "Playing $label from source ${index + 1} of ${streams.size}.")
         val resumeAt = if (fromStart) 0L else d.resume?.positionMs ?: 0L
         _state.update {
             it.copy(
@@ -1037,21 +1099,25 @@ class NovaViewModel : ViewModel() {
     }
 
     fun removeWebsite(url: String) {
+        AssistantMemory.record("REMOVE", "You removed the website $url.")
         library.removeWebsite(url)
         _state.update { it.copy(websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
     }
 
     fun removeNativeProvider(id: String) {
+        AssistantMemory.record("REMOVE", "You removed the native server $id.")
         library.removeNativeProvider(id)
         _state.update { it.copy(nativeProviders = library.effectiveNativeProviders()) }
     }
 
     fun removeDirectSource(key: String, url: String) {
+        AssistantMemory.record("REMOVE", "You removed a direct source for $key.")
         library.removeDirectSource(key, url)
         _state.update { it.copy(directSources = library.directSources.value, embedServers = library.effectiveServers()) }
     }
 
     fun removeEmbedServer(domain: String) {
+        AssistantMemory.record("REMOVE", "You removed the embed server $domain.")
         library.removeEmbedServer(domain)
         _state.update { it.copy(embedServers = library.effectiveServers()) }
     }

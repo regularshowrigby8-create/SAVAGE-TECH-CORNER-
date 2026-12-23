@@ -711,12 +711,19 @@ class SourceEngine(
          */
         internal fun shownStreams(tiered: List<Stream>, working: List<Stream>): List<Stream> {
             if (working.isEmpty()) return tiered.take(MAX_SHOWN)
-            val shown = working.take(MAX_SHOWN).toMutableList()
-            if (working.size > MAX_SHOWN) {
+            val workingUrls = working.mapNotNull { it.url }.toSet()
+            // Servers are ALWAYS an option: every server-tier stream is
+            // listed whether or not its probe answered (the probe ranks;
+            // the viewer picks). Working addons fill the remaining room;
+            // probe-failed addons stay hidden — addons are the fallback
+            // tier, and dead ones are just noise.
+            val servers = tiered.filter { it.isWebsiteServer }
+            val shown = (servers + working.filter { !it.isWebsiteServer }).take(MAX_SHOWN).toMutableList()
+            if (shown.size >= MAX_SHOWN) {
                 val known = shown.mapNotNull { it.url }.toSet()
                 shown += tiered.filter {
                     val u = it.url
-                    !it.isWebsiteServer && !u.isNullOrBlank() && u !in known
+                    !it.isWebsiteServer && !u.isNullOrBlank() && u !in known && u in workingUrls
                 }.take(MAX_FALLBACK_TAIL)
             }
             return shown

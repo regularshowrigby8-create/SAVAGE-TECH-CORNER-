@@ -265,9 +265,11 @@ internal fun PosterGrid(
  * app's cards — surface fill, accent avatar, title + live line.
  */
 @Composable
-internal fun AssistantCard(line: String, modifier: Modifier = Modifier) {
+internal fun AssistantCard(line: String, modifier: Modifier = Modifier, onAsk: (() -> Unit)? = null) {
     Row(
-        modifier.background(NovaPalette.surfaceHigh, RoundedCornerShape(16.dp)).padding(14.dp),
+        modifier
+            .then(if (onAsk != null) Modifier.clickable { onAsk() } else Modifier)
+            .background(NovaPalette.surfaceHigh, RoundedCornerShape(16.dp)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -281,6 +283,10 @@ internal fun AssistantCard(line: String, modifier: Modifier = Modifier) {
             Text("Nova Assistant", style = MType.meta.copy(color = NovaPalette.accent))
             Spacer(Modifier.height(3.dp))
             Text(line, style = MType.body, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        }
+        if (onAsk != null) {
+            Spacer(Modifier.width(10.dp))
+            Text("Ask Nova", style = MType.meta.copy(color = NovaPalette.accent))
         }
     }
 }

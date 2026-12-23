@@ -97,6 +97,7 @@ fun MobileApp(viewModel: NovaViewModel = viewModel()) {
         val reduced = LocalReduceMotion.current
         BackHandler(enabled = true) {
             when {
+                state.assistantSheetOpen -> viewModel.closeAssistant()
                 state.playback != null -> if (state.playerPanel != null) viewModel.closePlayerPanel() else viewModel.stopPlayback()
                 state.detail != null || state.addingWebsite -> viewModel.back()
                 downloadsOpen -> downloadsOpen = false
@@ -188,6 +189,10 @@ fun MobileApp(viewModel: NovaViewModel = viewModel()) {
                 raised = state.playback == null && state.detail == null,
                 modifier = Modifier.align(Alignment.BottomCenter).zIndex(4f)
             )
+
+            if (state.assistantSheetOpen) {
+                AssistantSheet(state.assistantHistory, viewModel::askAssistant, viewModel::closeAssistant)
+            }
         }
     }
 }

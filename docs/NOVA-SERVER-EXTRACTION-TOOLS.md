@@ -996,3 +996,34 @@ Fixes:
   first valued option, dispatch input+change, call onchange) and
   harvests option values into the embed list directly, so ajax-loaded
   players surface on the next poll.
+
+## 28. Servers always listed + assistant reads every process (Dec 2026)
+
+Correction round after "back to full addons" and the wlext.is sweep
+shipping with a mangled regex line (run 51236062865 failed nova-tests
+compile only; assembles were green):
+
+- ABS_URL in WebsiteFinder rewritten by construction (the compile
+  blocker): `Regex("https?://[^\\s\"'<>]+")` verified char-by-char.
+- `SourceEngine.shownStreams`: server-tier streams are now ALWAYS in
+  the shown list, probed or not — probing ranks, the viewer chooses.
+  Working addons fill remaining room; probe-failed addons stay hidden
+  (dead addons are noise). New tier test pins this.
+- Player panels (TV + mobile) default to the Servers category whenever
+  servers exist; detail sheets already did.
+- Assistant upgraded from narrator to Q&A:
+  - `AssistantMemory` (finder/): bounded 200-event ring of every
+    process/action — ACTIVITY (narrator lines), RESOLVE, PLAY, SWITCH,
+    FAIL, STALL, LOCK, REMOVE, ASK. Recorded by SourceEngine activity,
+    NovaPlayer (switch/fail/stall/lock), ViewModel (resolve/play/
+    removals/questions).
+  - `AssistantBrain`: pure local answers from memory + live board —
+    diagnostics (counts, last resolve, recent failures), missing-server
+    explanation, suggestions, plot (catalogue overview), wiring
+    explainer, buffering recap. Same honesty rule as FinderNarrator;
+    swap point for a future on-device model is `answer()`/`greeting()`.
+  - UI: AssistantCard gains an "Ask Nova" affordance (clickable Surface
+    on TV, clickable row on mobile) in Sources Activity; new
+    AssistantSheet (TV centred panel, mobile ModalBottomSheet) with
+    history, quick-question chips, and a text field. BACK closes the
+    sheet first on both flavours. Unit-tested (AssistantBrainTest).

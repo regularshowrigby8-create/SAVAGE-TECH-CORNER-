@@ -72,6 +72,7 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import dev.nova.tv.ui.components.AssistantSheet
 import dev.nova.tv.ui.components.ContentEntry
 import dev.nova.tv.ui.components.FocusRestore
 import dev.nova.tv.ui.components.LocalContentEntry
@@ -155,6 +156,12 @@ fun NovaApp(viewModel: NovaViewModel = viewModel()) {
                 }
 
                 Toast(state.toast, Modifier.align(Alignment.BottomCenter).zIndex(4f))
+
+                if (state.assistantSheetOpen) {
+                    Box(Modifier.zIndex(5f)) {
+                        AssistantSheet(state.assistantHistory, viewModel::askAssistant, viewModel::closeAssistant)
+                    }
+                }
             }
         }
     }

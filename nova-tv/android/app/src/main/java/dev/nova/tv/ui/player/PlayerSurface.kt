@@ -455,7 +455,7 @@ private fun Panel(
     val wantedServers = when (pickedCategory) {
         "servers" -> true
         "addons" -> false
-        else -> session.sources.getOrNull(session.index)?.isWebsiteServer == true || addonCount == 0
+        else -> serverCount > 0
     }
     val showServers = if (wantedServers) serverCount > 0 else addonCount == 0
 

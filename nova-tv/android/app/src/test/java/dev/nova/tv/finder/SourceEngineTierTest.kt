@@ -59,6 +59,15 @@ class SourceEngineTierTest {
     }
 
     @Test
+    fun `shownStreams always lists servers even when their probes failed`() {
+        val servers = (0 until 3).map { stream("https://cdn$it.example/master.m3u8", "website:site.com") }
+        val addons = (0 until 2).map { stream("https://addon$it.example/movie.mp4", "addon-$it") }
+        val tiered = servers + addons
+        // Only addons probed ok — servers must still be listed (100% option).
+        assertEquals(servers + addons, SourceEngine.shownStreams(tiered, addons))
+    }
+
+    @Test
     fun `shownStreams under the cap returns the working list untouched`() {
         val working = listOf(stream("https://a.example/1.mp4", "addon-a"))
         assertEquals(working, SourceEngine.shownStreams(working, working))

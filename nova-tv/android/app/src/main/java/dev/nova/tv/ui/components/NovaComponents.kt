@@ -325,8 +325,32 @@ fun NovaCard(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Compo
  * with the same surfaces and type as the rest of the app (player popup
  * and the Sources Activity card share this one design).
  */
+@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun AssistantCard(line: String, modifier: Modifier = Modifier) {
+fun AssistantCard(line: String, modifier: Modifier = Modifier, onAsk: (() -> Unit)? = null) {
+    if (onAsk == null) {
+        AssistantCardContent(line, modifier, showAsk = false)
+    } else {
+        Surface(
+            onClick = onAsk,
+            modifier = modifier,
+            shape = RoundedCornerShape(NovaShape.card),
+            colors = androidx.tv.material3.ClickableSurfaceDefaults.colors(
+                containerColor = NovaPalette.surfaceHigh,
+                contentColor = NovaPalette.textPrimary,
+                focusedContainerColor = NovaPalette.surfaceHigh,
+                focusedContentColor = NovaPalette.textPrimary
+            ),
+            border = focusBorder(RoundedCornerShape(NovaShape.card)),
+            scale = focusScale()
+        ) {
+            AssistantCardContent(line, Modifier.fillMaxWidth(), showAsk = true)
+        }
+    }
+}
+
+@Composable
+private fun AssistantCardContent(line: String, modifier: Modifier, showAsk: Boolean) {
     Row(
         modifier.background(NovaPalette.surfaceHigh, RoundedCornerShape(NovaShape.card)),
         verticalAlignment = Alignment.CenterVertically
@@ -343,6 +367,14 @@ fun AssistantCard(line: String, modifier: Modifier = Modifier) {
             Text("Nova Assistant", style = NovaType.meta, color = NovaPalette.accent)
             Spacer(Modifier.height(3.dp))
             Text(line, style = NovaType.body, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        }
+        if (showAsk) {
+            Text(
+                "Ask Nova",
+                style = NovaType.meta,
+                color = NovaPalette.accent,
+                modifier = Modifier.padding(end = 16.dp)
+            )
         }
     }
 }

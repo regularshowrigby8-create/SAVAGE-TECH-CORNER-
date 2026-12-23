@@ -367,7 +367,7 @@ class WebsiteFinder(
         private const val MAX_SNIFF_VISITS = 3
         private val ANCHOR = Regex("""<a\s[^>]*href\s*=\s*"([^"]+)""", RegexOption.IGNORE_CASE)
 
-        private val ABS_URL = Regex("https?://[^\\s"'<>]+")
+        private val ABS_URL = Regex("https?://[^\\s\"'<>]+")
 
         /**
          * Every absolute URL in [html] (capped) that [supported] accepts,

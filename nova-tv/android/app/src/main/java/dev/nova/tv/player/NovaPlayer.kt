@@ -13,6 +13,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.model.SubtitleRef
 import dev.nova.tv.data.remote.HttpClient
+import dev.nova.tv.finder.AssistantMemory
 import dev.nova.tv.finder.FinderRules
 import dev.nova.tv.player.engine.PlayerEngine
 import dev.nova.tv.player.engine.ServerEngine
@@ -402,6 +403,7 @@ class NovaPlayer(
             // Ask before abandoning the chosen source: keep (locks it for
             // this title) or change (resumes at the same spot). Nothing
             // changes on its own if the viewer does nothing.
+            AssistantMemory.record("STALL", "Playback stalled on source ${current.index + 1} of ${current.sources.size}; waiting for your keep/change choice.")
             _session.update { it.copy(stallPrompt = true) }
             return
         }
@@ -411,6 +413,7 @@ class NovaPlayer(
 
     /** Viewer chose to stay: lock this source for the rest of the title. */
     fun keepCurrentSource() {
+        AssistantMemory.record("LOCK", "You locked source ${_session.value.index + 1} after a stall.")
         serverEngine.lock(_session.value.current)
         stalls.reset()
         _session.update { it.copy(stallPrompt = false, notice = "Source locked for this title") }
@@ -429,6 +432,7 @@ class NovaPlayer(
 
     private fun performSwitch(next: Int, resumeAt: Long, notice: String) {
         val current = _session.value
+        AssistantMemory.record("SWITCH", "Player switched to source ${next + 1} of ${current.sources.size} ($notice).")
         stalls.reset()
         _session.value = current.copy(
             index = next,
@@ -569,6 +573,7 @@ class NovaPlayer(
 
     /** Move to the next untried source, or surface the failure if none is left. */
     private fun fail(problem: PlaybackFailure) {
+        AssistantMemory.record("FAIL", "Playback failure: ${problem.reason}.")
         startupJob?.cancel()
         stallJob?.cancel()
         endBuffering()

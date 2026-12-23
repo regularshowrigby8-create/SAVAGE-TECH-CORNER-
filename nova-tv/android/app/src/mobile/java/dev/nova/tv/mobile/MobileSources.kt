@@ -115,7 +115,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                     }
                 } else {
                     item(key = "log:assistant") {
-                        AssistantCard(state.finderLog.last(), Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
+                        AssistantCard(state.finderLog.last(), Modifier.padding(horizontal = 4.dp, vertical = 4.dp), onAsk = { viewModel.openAssistant() })
                     }
                     val logRest = state.finderLog.dropLast(1).takeLast(5).reversed()
                     itemsIndexed(logRest, key = { i, _ -> "log:$i" }) { _, line ->

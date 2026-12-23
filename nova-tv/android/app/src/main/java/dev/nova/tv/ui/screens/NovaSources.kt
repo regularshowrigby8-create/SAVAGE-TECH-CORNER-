@@ -102,7 +102,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 if (state.finderLog.isEmpty()) {
                     item { Text("Extraction and finder runs narrate here as they happen.", style = NovaType.meta) }
                 } else {
-                    item(key = "log:assistant") { AssistantCard(state.finderLog.last()) }
+                    item(key = "log:assistant") { AssistantCard(state.finderLog.last(), onAsk = { viewModel.openAssistant() }) }
                     val logRest = state.finderLog.dropLast(1).takeLast(5).reversed()
                     itemsIndexed(logRest, key = { i, _ -> "log:$i" }) { _, line ->
                         Text(line, style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
