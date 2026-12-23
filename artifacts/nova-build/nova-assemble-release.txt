@@ -119,8 +119,8 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:writeMobileReleaseAppMetadata
 > Task :app:writeMobileReleaseSigningConfigVersions
 > Task :app:convertShrunkResourcesToBinaryTvRelease
-> Task :app:optimizeTvReleaseResources
 > Task :app:compileTvReleaseArtProfile
+> Task :app:optimizeTvReleaseResources
 > Task :app:packageTvRelease
 > Task :app:createTvReleaseApkListingFileRedirect
 > Task :app:assembleTvRelease
@@ -132,5 +132,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 4m 50s
+BUILD SUCCESSFUL in 5m 10s
 101 actionable tasks: 69 executed, 32 from cache
