@@ -1,5 +1,6 @@
 package dev.nova.tv
 
+import dev.nova.tv.player.engine.ServerPlaybackEngine
 import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
@@ -109,6 +110,11 @@ class NovaApplication : Application(), ImageLoaderFactory {
             websiteFinder, library, probe,
             siteFinder = ServerFinder(this), hostExtractors = hostExtractors, providers = providerExtractors
         )
+    }
+
+    /** Server playback engine (§50): check-on-click resolution for the 22 native servers. */
+    val serverPlaybackEngine: ServerPlaybackEngine by lazy {
+        ServerPlaybackEngine(websiteFinder, hostExtractors, providerExtractors)
     }
 
     /**

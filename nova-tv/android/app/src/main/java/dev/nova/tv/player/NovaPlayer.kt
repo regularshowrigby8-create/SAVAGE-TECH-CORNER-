@@ -69,7 +69,11 @@ class NovaPlayer(
     http: HttpClient,
     initialBitrateEstimate: Long = 0L,
     preferredAudioLanguage: String? = null,
-    initialPreload: PreloadMode = PreloadMode.OFF
+    initialPreload: PreloadMode = PreloadMode.OFF,
+    /** §50 check-on-click resolver for unchecked native-server entries. */
+    private val serverResolver: (suspend (Stream) -> Stream?)? = null,
+    /** Notified when a server entry resolved, so the link can persist. */
+    private val onServerResolved: ((Stream) -> Unit)? = null
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -131,6 +135,7 @@ class NovaPlayer(
     private var startupJob: Job? = null
     private var noticeJob: Job? = null
     private var stallJob: Job? = null
+    private var resolveJob: Job? = null
     private val recoveredOnce = mutableSetOf<String>()
     /** Sources whose bitrate was already capped after a stall. */
     private val downshifted = mutableSetOf<String>()
@@ -213,7 +218,12 @@ class NovaPlayer(
         clearQualityCeiling()
         serverEngine.resetForTitle()
         _session.value = Session(sources = playable, index = start, tried = setOf(start), subtitles = subtitles)
-        prepareCurrent(startPositionMs)
+        val first = playable[start]
+        if (first.isNativeServerEntry && serverResolver != null) {
+            resolveAndPlay(start, first, startPositionMs)
+        } else {
+            prepareCurrent(startPositionMs)
+        }
     }
 
     /**
@@ -268,10 +278,67 @@ class NovaPlayer(
         val current = _session.value
         if (index !in current.sources.indices) return
         val resumeAt = if (current.started) exo.currentPosition.coerceAtLeast(0L) else 0L
+        // §50: an unchecked native-server entry is checked first — the
+        // title check (does this server carry it?) runs now, on click.
+        val picked = current.sources[index]
+        if (picked.isNativeServerEntry && serverResolver != null) {
+            resolveAndPlay(index, picked, resumeAt)
+            return
+        }
         _session.value = current.copy(index = index, tried = current.tried + index, failure = null, stallPrompt = false, notice = null, ended = false, autoFailovers = 0)
         stalls.reset()
         resetQualityForSourceChange()
         prepareCurrent(resumeAt)
+    }
+
+    /**
+     * §50 check-on-click: resolve an unchecked native-server entry through
+     * the server playback engine, swap the resolved media into the queue,
+     * then play it from the same spot. No media found means this server
+     * does not carry the title — the normal failure ladder takes over
+     * (automatic options walk the remaining servers, §49/§50).
+     */
+    private fun resolveAndPlay(index: Int, entry: Stream, resumeAt: Long) {
+        val resolver = serverResolver ?: return
+        resolveJob?.cancel()
+        _session.value = _session.value.copy(
+            index = index,
+            tried = _session.value.tried + index,
+            failure = null,
+            stallPrompt = false,
+            notice = "Checking ${entry.name ?: "server"} - does it have this title?",
+            ended = false,
+            autoFailovers = 0
+        )
+        stalls.reset()
+        beginBuffering()
+        AssistantMemory.record("PLAY", "Checking server source ${index + 1} (${entry.name}) for this title.")
+        resolveJob = scope.launch {
+            val resolved = try {
+                resolver(entry)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            endBuffering()
+            val s = _session.value
+            // Viewer moved on (or the session was replaced) while checking.
+            if (s.index != index || s.sources.getOrNull(index) !== entry) return@launch
+            if (resolved?.url != null) {
+                onServerResolved?.invoke(resolved)
+                _session.value = s.copy(
+                    sources = s.sources.mapIndexed { i, st -> if (i == index) resolved else st },
+                    notice = "${entry.name} has this title - playing"
+                )
+                showNoticeBriefly()
+                resetQualityForSourceChange()
+                prepareCurrent(resumeAt)
+            } else {
+                AssistantMemory.record("FAIL", "Server ${entry.name} doesn't carry this title.")
+                fail(PlaybackFailure("server-unavailable", "This server doesn't have the title.", retryable = true))
+            }
+        }
     }
 
     // -- anti-buffering -------------------------------------------------------

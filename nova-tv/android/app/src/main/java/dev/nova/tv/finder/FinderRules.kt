@@ -244,6 +244,12 @@ object FinderRules {
         if (stream.behaviorHints?.bingeGroup?.startsWith("webpage:") == true) {
             return Verdict.Playable(StreamKind.DIRECT)
         }
+        // Unchecked native-server entries (§50) carry embed-page URLs that
+        // would otherwise read as pages; they are playable through the
+        // check-on-click resolver, which replaces the URL before playback.
+        if (stream.behaviorHints?.bingeGroup?.startsWith("website:native:") == true) {
+            return Verdict.Playable(StreamKind.DIRECT)
+        }
         val path = url.substringBefore('?').substringBefore('#').lowercase()
         return when {
             Regex("""\.m3u8?$""").containsMatchIn(path) -> Verdict.Playable(StreamKind.HLS)

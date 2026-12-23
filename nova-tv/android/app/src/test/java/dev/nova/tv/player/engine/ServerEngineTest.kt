@@ -171,11 +171,11 @@ class ServerEngineTest {
     // -- automatic failover options (§49) -----------------------------------
 
     @Test
-    fun `auto failover budget is twelve options`() {
-        assertEquals(12, MAX_AUTO_FAILOVER_OPTIONS)
+    fun `auto failover budget is twenty-two options`() {
+        assertEquals(22, MAX_AUTO_FAILOVER_OPTIONS)
         assertTrue(autoFailoverAllowed(0))
-        assertTrue(autoFailoverAllowed(11))
-        assertFalse(autoFailoverAllowed(12))
+        assertTrue(autoFailoverAllowed(21))
+        assertFalse(autoFailoverAllowed(22))
         assertFalse(autoFailoverAllowed(99))
     }
 

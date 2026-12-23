@@ -193,6 +193,15 @@ android {
 // renamed serializer is a runtime crash, not a compile error. That is why
 // proguard-rules.pro keeps the serialization plumbing explicitly.
 
+// MoonGetter 2.0.0-beta02 artifacts carry Kotlin metadata 2.4.0; the app
+// compiles with Kotlin 2.0.21, so skip the metadata version check (the
+// APIs used are stable across versions — same wiring as moongetter-harness).
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions {
+        freeCompilerArgs.add("-Xskip-metadata-version-check")
+    }
+}
+
 dependencies {
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)
@@ -237,6 +246,14 @@ dependencies {
     // Networking + JSON — HttpClient.kt uses OkHttp, Models.kt uses serialization
     implementation(libs.okhttp)
     implementation(libs.okhttp.doh)
+    // §50 server playback engine (MoonGetter, MIT): embed-host extraction
+    // for native-server sources, wired through ServerPlaybackEngine.
+    implementation(libs.moongetter.core)
+    implementation(libs.moongetter.server.bundle)
+    implementation(libs.moongetter.client.ktor)
+    implementation(libs.moongetter.client.cookie.managment)
+    implementation(libs.moongetter.client.trustmanager)
+    implementation(libs.ktor.client.okhttp)
     implementation(libs.media3.datasource)
     implementation(libs.media3.database)
     implementation(libs.kotlinx.serialization.json)

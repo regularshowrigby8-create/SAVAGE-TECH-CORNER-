@@ -362,6 +362,39 @@ class SourceEngine(
      * the viewer removes it in Sources. Returns how many sites were newly
      * saved (capped per round so the Sources list stays readable).
      */
+    /**
+     * One unchecked native-server entry (§50): all 22 servers are listed
+     * for a catalogue title the moment the title opens, embed URL and all;
+     * picking one runs the title check in the player (ServerPlaybackEngine)
+     * instead of gating the whole sheet on 22 parallel extractions first.
+     * Background extraction still upgrades entries as servers answer.
+     */
+    private fun nativeServerEntry(provider: NativeProvider, request: TitleRequest, tmdb: Long): Stream {
+        val embed = if (request.meta.isSeries) {
+            provider.tvUrl(tmdb, request.season.coerceAtLeast(1), request.episode.coerceAtLeast(1))
+        } else {
+            provider.movieUrl(tmdb)
+        }
+        val title = request.meta.name +
+            if (request.meta.isSeries) " S${request.season.coerceAtLeast(1)}E${request.episode.coerceAtLeast(1)}" else ""
+        return Stream(
+            url = embed,
+            name = provider.name,
+            title = title,
+            behaviorHints = StreamHints(
+                proxyHeaders = ProxyHeaders(
+                    request = mapOf(
+                        "Referer" to provider.homeUrl,
+                        "User-Agent" to WebsiteRules.BROWSER_UA
+                    )
+                ),
+                bingeGroup = "website:native:${provider.id}"
+            ),
+            sourceName = provider.name,
+            sourceBase = provider.homeUrl
+        )
+    }
+
     suspend fun discoverSites(budgetMs: Long = 180_000L): Int {
         val finder = siteFinder ?: return 0
         narrate(FinderNarrator.discoverStart())
@@ -511,6 +544,22 @@ class SourceEngine(
             // already imported skip the network entirely.
             if (request.autoImportNative) {
                 launch {
+                    // §50 presence: every active native server is listed
+                    // immediately (unchecked); background extraction below
+                    // upgrades the ones that answer, and picking an
+                    // unchecked one checks it on the spot in the player.
+                    val tmdb = request.meta.moviedbId
+                        ?: request.meta.id.removePrefix("tmdb:").toLongOrNull()
+                    if (tmdb != null) {
+                        val entries = library.nativeSweepTargets()
+                            .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
+                            .map { nativeServerEntry(it, request, tmdb) }
+                        if (entries.isNotEmpty()) {
+                            state.track("Native servers") { state.add(entries) }
+                            publish(state)
+                            narrate("Native servers: ${entries.size} servers listed for ${request.meta.name} - checked when picked")
+                        }
+                    }
                     val key = library.directKey(request.meta, request.season, request.episode)
                     val existing = library.directSourcesFor(key)
                     val staleLinks = existing.isEmpty() ||
@@ -646,7 +695,7 @@ class SourceEngine(
                 // secondaries, so snapshot()'s working-set filter can
                 // promote them as soon as one answers.
                 serverFirstTier(StreamRanker.rank(streams.values.toList(), ctx.copy(probes = probes.toMap())))
-                    .filter { val u = it.url; !u.isNullOrBlank() && u !in probes }.take(StreamProbe.DEFAULT_LIMIT)
+                    .filter { val u = it.url; !u.isNullOrBlank() && u !in probes && !it.isNativeServerEntry }.take(StreamProbe.DEFAULT_LIMIT)
             }
             if (todo.isEmpty()) return
             val results = probe.probeAll(todo)
@@ -659,13 +708,21 @@ class SourceEngine(
             // PRIMARY tier first: the user's website servers outrank every
             // addon/finder stream, whatever the ranker alone would say.
             val tiered = serverFirstTier(ranked)
+            // §50: an unchecked server entry steps aside once a resolved
+            // direct for the same server exists (extraction landed, or a
+            // persisted link) - one row per server, never both.
+            val resolvedNativeNames = tiered
+                .filter { it.behaviorHints?.bingeGroup?.startsWith("website:direct:") == true }
+                .map { it.sourceName }
+                .toSet()
+            val tieredNow = tiered.filter { !(it.isNativeServerEntry && it.sourceName in resolvedNativeNames) }
             // "Only ones that work": once anything has been probed, a stream
             // that failed its probe is not shown. Before the first probe there
             // is nothing to filter by, so the discoverable list stays live.
             // Tier order is preserved, so if every server failed its probe
             // but an addon passes, only secondaries remain — the fallback.
-            val working = tiered.filter { val u = it.url; u != null && (p[u]?.ok == true || u in everShown) }
-            val shown = shownStreams(tiered, working)
+            val working = tieredNow.filter { val u = it.url; u != null && (p[u]?.ok == true || u in everShown) }
+            val shown = shownStreams(tieredNow, working)
             // Latch shown membership: an addon vanishing merely because its
             // probe landed badly made the counts jump around mid-resolve.
             // Once listed, a source stays listed for this resolve; the

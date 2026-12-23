@@ -24,6 +24,7 @@ done
 copy "finder/website/ServerRegistry.kt"
 copy "finder/FinderRules.kt"
 copy "player/engine/SourceFailoverPolicy.kt"
+copy "player/engine/ServerPlaybackEngine.kt"
 copy "finder/DualAudio.kt"
 copy "data/model/Models.kt"
 copy "data/remote/HttpClient.kt"

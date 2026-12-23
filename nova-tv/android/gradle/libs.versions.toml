@@ -61,6 +61,8 @@ coil = "2.7.0"
 
 # Network + serialization
 okhttp = "4.12.0"
+moonGetter = "2.0.0-beta02"
+ktor = "3.6.0"
 kotlinxSerialization = "1.7.3"
 coroutines = "1.9.0"
 
@@ -95,6 +97,12 @@ media3-ffmpeg = { group = "org.jellyfin.media3", name = "media3-ffmpeg-decoder",
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+moongetter-core = { group = "io.github.darkryh.moongetter", name = "moongetter-core", version.ref = "moonGetter" }
+moongetter-server-bundle = { group = "io.github.darkryh.moongetter", name = "moongetter-server-bundle", version.ref = "moonGetter" }
+moongetter-client-ktor = { group = "io.github.darkryh.moongetter", name = "moongetter-client-ktor", version.ref = "moonGetter" }
+moongetter-client-cookie-managment = { group = "io.github.darkryh.moongetter", name = "moongetter-client-cookie-managment", version.ref = "moonGetter" }
+moongetter-client-trustmanager = { group = "io.github.darkryh.moongetter", name = "moongetter-client-trustmanager", version.ref = "moonGetter" }
+ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
 okhttp-doh = { group = "com.squareup.okhttp3", name = "okhttp-dnsoverhttps", version.ref = "okhttp" }
 media3-datasource = { group = "androidx.media3", name = "media3-datasource", version.ref = "media3" }
 media3-database = { group = "androidx.media3", name = "media3-database", version.ref = "media3" }

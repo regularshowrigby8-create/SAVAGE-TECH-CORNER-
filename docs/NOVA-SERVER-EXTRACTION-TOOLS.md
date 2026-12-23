@@ -1682,3 +1682,45 @@ designed; native providers vary run to run). Verdicts are mirrored into step
 summary + annotations by the workflow (raw logs/artifacts are unreachable from
 some networks). App build for the same app code: Nova Android Build 51387290463
 SUCCESS (unit tests incl. §49 failover cases, TV+mobile debug/release).
+
+## 50. All-22 presence + check-on-click + imported MoonGetter playback engine
+
+**The correction (2026-12-23):** the user clarified the §49 "12" meant the **22
+existing native servers**: click a title and all 22 are present in Sources, then
+the title is checked when you click one. Plus: the player had no engine for
+server playback (only finished addon/website media) — import an engine and wire
+it in.
+
+**Presence (§50, SourceEngine):** the native leg now lists every active native
+server as an unchecked entry the moment a catalogue title opens
+(`nativeServerEntry`: embed URL minted from the TMDB id, server name, referer
+headers, bingeGroup `website:native:<id>` — the `website:` prefix keeps it in
+the primary server tier, and `FinderRules.classifyStream` treats the tag as
+playable-through-the-resolver, mirroring the §46 `webpage:` precedent).
+Background parallel extraction is unchanged and still upgrades entries as
+servers answer; `EngineState.snapshot` hides an unchecked entry once a resolved
+direct for the same server exists (one row per server), and probing skips
+entries (embed pages are not media to probe).
+
+**Imported engine (`player/engine/ServerPlaybackEngine.kt` + MoonGetter
+2.0.0-beta02, MIT, Maven Central):** `resolve(entry)` runs a 4-stage ladder —
+MoonGetter (33 host modules, Ktor/OkHttp client as in moongetter-harness) →
+Nova tier-1 host extractors → tier-2 provider protocols → website resolution
+chain — under a 30s overall budget, returning the entry reshaped onto the
+resolved media (checked tag, referer+UA) or null when no stage found media.
+App wiring: catalog deps (+ktor-client-okhttp 3.6.0 alignment),
+`-Xskip-metadata-version-check` (MoonGetter metadata is Kotlin 2.4.0 vs app
+2.0.21, harness precedent), R8 keeps in proguard-rules.pro, one lazy instance in
+NovaApplication sharing the app's finder instances.
+
+**Player wiring (NovaPlayer, shared by TV + mobile):** `load`/`selectSource`
+detect `isNativeServerEntry` and run `resolveAndPlay` instead of preparing the
+embed page: "Checking <server>…" buffering notice, engine resolve, swap the
+resolved stream into the queue at the same position and play; empty result =
+server doesn't carry the title → the §49 failure ladder (automatic options now
+budget **22**, the full fleet — user correction superseding the §49 twelve).
+Resolved links persist via onServerResolved → LibraryStore directs (NovaPlayerHost),
+so a checked server is instant next time. Stalls still never auto-change; locked
+sources still never auto-abandoned. Live harness gained a §50 section
+(ServerPlaybackEngine copied verbatim, MoonGetter deps) proving the engine
+end-to-end in CI.

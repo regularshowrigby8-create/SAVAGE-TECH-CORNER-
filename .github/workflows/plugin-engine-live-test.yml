@@ -19,7 +19,7 @@ on:
       - ".github/workflows/plugin-engine-live-test.yml"
       - "nova-tv/android/app/src/main/java/dev/nova/tv/finder/**"
       - "nova-tv/android/app/src/main/java/dev/nova/tv/data/**"
-      - "nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/SourceFailoverPolicy.kt"
+      - "nova-tv/android/app/src/main/java/dev/nova/tv/player/**"
   workflow_dispatch:
     inputs:
       title:

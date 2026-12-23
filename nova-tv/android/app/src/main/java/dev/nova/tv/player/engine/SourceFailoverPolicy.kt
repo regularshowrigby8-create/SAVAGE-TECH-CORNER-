@@ -82,8 +82,9 @@ internal fun nextFailoverIndex(
  * in a hundred-server list. Stalls never use this budget (the stall
  * keep/change prompt stays manual), and a locked source is never
  * abandoned automatically.
+ * (§50: budget raised 12 -> 22 so the automatic walk covers the whole native fleet.)
  */
-internal const val MAX_AUTO_FAILOVER_OPTIONS = 12
+internal const val MAX_AUTO_FAILOVER_OPTIONS = 22
 
 internal fun autoFailoverAllowed(autoFailoversDone: Int): Boolean =
     autoFailoversDone < MAX_AUTO_FAILOVER_OPTIONS

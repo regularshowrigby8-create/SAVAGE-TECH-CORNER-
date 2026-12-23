@@ -1,5 +1,6 @@
 package dev.nova.tv.ui.screens
 
+import dev.nova.tv.data.repo.DirectSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -40,7 +41,27 @@ fun NovaPlayerHost(
         NovaPlayer(
             context, app.http, request.bandwidthEstimate,
             preferredAudioLanguage = if (state.preferEnglishAudio) "en" else null,
-            initialPreload = state.preload
+            initialPreload = state.preload,
+            // §50: picked native-server entries are checked on click by the
+            // server playback engine; a resolved link persists like a
+            // background import so the server is instant next time.
+            serverResolver = { entry -> app.serverPlaybackEngine.resolve(entry) },
+            onServerResolved = { resolved ->
+                val url = resolved.url
+                if (!url.isNullOrBlank()) {
+                    val key = app.library.directKey(request.meta, request.season, request.episode)
+                    app.library.addDirectSources(
+                        key,
+                        listOf(
+                            DirectSource(
+                                key, url,
+                                resolved.name?.takeIf { it.isNotBlank() } ?: resolved.sourceName,
+                                resolved.requestHeaders["Referer"]?.takeIf { it.isNotBlank() }
+                            )
+                        )
+                    )
+                }
+            }
         )
     }
 

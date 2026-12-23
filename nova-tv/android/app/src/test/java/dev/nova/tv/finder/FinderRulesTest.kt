@@ -134,4 +134,26 @@ class FinderRulesTest {
         assertEquals("", FinderRules.guessQuality("CAM"))
         assertTrue(FinderRules.qualityRank("2160p") > FinderRules.qualityRank("1080p"))
     }
+
+    @Test
+    fun `unchecked native server entry is playable and in the server tier`() {
+        // §50: embed-page URL, but the website:native: tag makes it a
+        // check-on-click server entry — playable (through the resolver)
+        // and primary-tier, never rejected as a page.
+        val entry = Stream(
+            url = "https://vidfast.pro/embed/93405/1/1",
+            name = "VidFast",
+            behaviorHints = StreamHints(bingeGroup = "website:native:vidfast")
+        )
+        assertTrue(entry.isNativeServerEntry)
+        assertTrue(entry.isWebsiteServer)
+        assertTrue(FinderRules.classifyStream(entry) is FinderRules.Verdict.Playable)
+        // And a resolved direct for the same title stays playable too.
+        val resolved = entry.copy(
+            url = "https://cdn.example/movie/master.m3u8",
+            behaviorHints = StreamHints(bingeGroup = "website:direct:checked")
+        )
+        assertTrue(!resolved.isNativeServerEntry)
+        assertTrue(FinderRules.classifyStream(resolved) is FinderRules.Verdict.Playable)
+    }
 }

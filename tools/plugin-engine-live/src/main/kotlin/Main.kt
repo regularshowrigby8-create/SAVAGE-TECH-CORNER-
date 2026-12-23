@@ -19,6 +19,7 @@ import dev.nova.tv.finder.website.NativeServers
 import dev.nova.tv.finder.website.ProviderExtractors
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.finder.website.WebsiteRules
+import dev.nova.tv.player.engine.ServerPlaybackEngine
 import dev.nova.tv.player.engine.MAX_AUTO_FAILOVER_OPTIONS
 import dev.nova.tv.player.engine.autoFailoverAllowed
 import kotlinx.coroutines.delay
@@ -135,9 +136,9 @@ fun main(args: Array<String>) = runBlocking {
     // -- 2. §49 automatic-failover budget ---------------------------------
     println()
     println("=== automatic failover (§49) ===")
-    check("automatic budget is 12 server options",
-        MAX_AUTO_FAILOVER_OPTIONS == 12 && autoFailoverAllowed(0) && autoFailoverAllowed(11) &&
-            !autoFailoverAllowed(12),
+    check("automatic budget is 22 server options (§50)",
+        MAX_AUTO_FAILOVER_OPTIONS == 22 && autoFailoverAllowed(0) && autoFailoverAllowed(21) &&
+            !autoFailoverAllowed(22),
         "budget=$MAX_AUTO_FAILOVER_OPTIONS")
 
     // -- 3. Live site leg (SourceEngine wiring, verbatim shape) ----------
@@ -274,6 +275,33 @@ fun main(args: Array<String>) = runBlocking {
     val nativeMs = (System.nanoTime() - nativeT0) / 1_000_000
     println("native leg done in ${nativeMs}ms: hits=${nativeHits.size} summary=$nativeSummary")
     check("native leg completed within its budget (never-throw)", nativeMs <= 50_000, "${nativeMs}ms")
+
+    // -- 5. Live check-on-click (§50 ServerPlaybackEngine) -----------------
+    println()
+    println("=== live server check (§50) ===")
+    if (tmdbId != null) {
+        val playbackEngine = ServerPlaybackEngine(finder, HosterExtractors(http), ProviderExtractors(http))
+        val provider = natives.first()
+        val embed = if (isSeries) provider.tvUrl(tmdbId, season, episode) else provider.movieUrl(tmdbId)
+        val entry = Stream(
+            url = embed, name = provider.name, title = title,
+            behaviorHints = StreamHints(
+                proxyHeaders = ProxyHeaders(mapOf("Referer" to provider.homeUrl, "User-Agent" to WebsiteRules.BROWSER_UA)),
+                bingeGroup = "website:native:${provider.id}"
+            ),
+            sourceName = provider.name, sourceBase = provider.homeUrl
+        )
+        val t3 = System.nanoTime()
+        val resolved = try { playbackEngine.resolve(entry) } catch (e: Exception) { println("engine threw: $e"); null }
+        val resolveMs = (System.nanoTime() - t3) / 1_000_000
+        println("check-on-click ${provider.name} ($embed) -> ${resolved?.url?.take(140) ?: "not available"} in ${resolveMs}ms")
+        check("server check completed within budget (never-throw)", resolveMs <= 40_000, "${resolveMs}ms resolved=${resolved?.url != null}")
+        if (resolved?.url != null) {
+            check("resolved link classifies playable", FinderRules.classifyStream(resolved) is FinderRules.Verdict.Playable, resolved.url?.take(80).orEmpty())
+        }
+    } else {
+        println("server check skipped (no tmdb id)")
+    }
 
     // -- verdict -----------------------------------------------------------
     println()

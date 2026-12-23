@@ -165,6 +165,15 @@ data class Stream(
     val isWebsiteServer: Boolean
         get() = behaviorHints?.bingeGroup?.startsWith("website:") == true || behaviorHints?.bingeGroup?.startsWith("webpage:") == true
 
+    /**
+     * An unchecked native-server entry (§50): one of the 22 TMDB-id servers
+     * listed for the title before any check, its url still the embed page.
+     * Picking it runs the title check (ServerPlaybackEngine) and only then
+     * plays. The "website:" prefix keeps it in the primary server tier.
+     */
+    val isNativeServerEntry: Boolean
+        get() = behaviorHints?.bingeGroup?.startsWith("website:native:") == true
+
     /** "1080p", "2160p", or "" when the addon did not say. */
     val quality: String
         get() = FinderRules.guessQuality(listOfNotNull(name, title, description).joinToString(" "))

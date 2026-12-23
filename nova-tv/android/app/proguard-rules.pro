@@ -47,3 +47,9 @@
 # calls back into these classes by name over JNI, which R8 cannot see.
 -keep class androidx.media3.decoder.ffmpeg.** { *; }
 -dontwarn androidx.media3.decoder.ffmpeg.**
+
+# §50 MoonGetter server engine: service/reflection-loaded pieces must survive shrinking.
+-keep class com.ead.lib.moongetter.** { *; }
+-keep class io.ktor.client.engine.okhttp.** { *; }
+-dontwarn com.ead.lib.moongetter.**
+-dontwarn io.ktor.**
