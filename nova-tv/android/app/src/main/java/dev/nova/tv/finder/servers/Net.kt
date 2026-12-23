@@ -45,14 +45,18 @@ object Net {
         url: String,
         cap: Int = 200_000,
         mobile: Boolean = true,
-        referer: String? = null
+        referer: String? = null,
+        headers: Map<String, String> = emptyMap()
     ): Fetch? = withContext(Dispatchers.IO) {
         val req = Request.Builder()
             .url(url)
             .header("User-Agent", if (mobile) Ua.next() else Ua.desktop())
             .header("Accept", "text/html,application/json;q=0.9,*/*;q=0.8")
             .header("Accept-Language", "en-US,en;q=0.9")
-            .apply { referer?.let { header("Referer", it) } }
+            .apply {
+                referer?.let { header("Referer", it) }
+                headers.forEach { (k, v) -> header(k, v) }
+            }
             .build()
         try {
             client.newCall(req).execute().use { r ->

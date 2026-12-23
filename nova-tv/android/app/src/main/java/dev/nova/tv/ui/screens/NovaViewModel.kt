@@ -848,6 +848,7 @@ class NovaViewModel : ViewModel() {
             var installed = 0
             var found = 0
             var noServers = false
+            var sitesFound = 0
             if (probe != null) {
                 val candidates = report?.candidates ?: engine.cachedCandidates()
                 val snap = engine.resolve(TitleRequest(probe, finders = setOf(kind))).let { flow ->
@@ -859,6 +860,15 @@ class NovaViewModel : ViewModel() {
                 found = snap.streams.size
                 if (candidates.isEmpty() && (engine.pool?.state?.value?.size ?: 0) == 0 && kind == FinderKind.TITLE) noServers = true
             }
+            if (kind == FinderKind.TITLE) {
+                // The Title finder also runs the site-discovery crawler:
+                // verified streaming sites are saved as websites, i.e.
+                // primary-tier servers ahead of every addon from now on.
+                sitesFound = runCatching { engine.discoverSites() }.getOrDefault(0)
+                if (sitesFound > 0) {
+                    _state.update { it.copy(websites = library.websites.value) }
+                }
+            }
             _state.update {
                 it.copy(
                     finderRunning = it.finderRunning - kind,
@@ -868,8 +878,10 @@ class NovaViewModel : ViewModel() {
             }
             toast(
                 when {
+                    installed > 0 && sitesFound > 0 -> "Added $installed sources + saved $sitesFound new sites"
                     installed > 0 -> "Added $installed new source${if (installed == 1) "" else "s"}"
-                    noServers -> "No servers yet: run the ZeroPlay or Stremio finder"
+                    sitesFound > 0 -> "Saved $sitesFound new streaming sites — primary sources now"
+                    noServers -> "No servers yet: run any finder" 
                     probe == null -> "Catalogue not loaded yet"
                     found > 0 -> "${kind.label}: sources ready"
                     else -> "${kind.label}: nothing new found"

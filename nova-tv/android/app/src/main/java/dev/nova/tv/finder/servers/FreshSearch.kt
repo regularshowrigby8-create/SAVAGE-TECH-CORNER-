@@ -52,12 +52,14 @@ object FreshSearch {
         }.mapNotNull { registrable(hostOf(it)) }.filter { it !in noise }.distinct()
 
     suspend fun github(token: String?): List<String> {
-        if (token.isNullOrBlank()) return emptyList()
+        // Repo search works unauthenticated (10 req/min); a token only
+        // raises the limit, so it must not gate the seed source entirely.
+        val auth = if (token.isNullOrBlank()) emptyMap() else mapOf("Authorization" to "Bearer $token")
         val queries = listOf("topic:stremio-addon", "stremio+addon+catalog", "filename:manifest.json+stremio")
         return queries.flatMap { q ->
             val r = Net.get(
                 "https://api.github.com/search/repositories?q=$q&per_page=50&sort=updated",
-                400_000, mobile = false
+                400_000, mobile = false, headers = auth
             ) ?: return@flatMap emptyList<String>()
             val homepage = Regex(""""homepage"\s*:\s*"([^"]+)"""")
             homepage.findAll(r.body).mapNotNull { it.groupValues[1].takeIf { h -> h.startsWith("http") } }.toList()

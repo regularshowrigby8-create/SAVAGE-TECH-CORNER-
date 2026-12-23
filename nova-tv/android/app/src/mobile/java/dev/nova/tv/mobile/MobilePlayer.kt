@@ -182,7 +182,7 @@ fun MobilePlayerSurface(player: NovaPlayer, title: String, viewModel: NovaViewMo
 
         // Buffering is shown once, in the middle, with its percentage, and
         // only while playback is actually waiting (never over a paused film).
-        if (!showChrome && failure == null && !pip.active && engine.isBuffering) {
+        if (!showChrome && failure == null && !pip.active && !session.stallPrompt && engine.isBuffering) {
             buffering?.let { status ->
                 BufferingOverlay(status, Modifier.align(Alignment.Center), ringSize = 88.dp)
             }
@@ -221,6 +221,10 @@ fun MobilePlayerSurface(player: NovaPlayer, title: String, viewModel: NovaViewMo
             }
         }
 
+        AnimatedVisibility(visible = showChrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
+            Controls(player, title, viewModel, onPip = { pip.enter() })
+        }
+
         if (session.stallPrompt && failure == null && panel == null && !pip.active) {
             // Keep-or-change (mobile twin of the TV card): Keep locks this
             // source for the title; the countdown switches at the same spot.
@@ -251,9 +255,6 @@ fun MobilePlayerSurface(player: NovaPlayer, title: String, viewModel: NovaViewMo
             }
         }
 
-        AnimatedVisibility(visible = showChrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
-            Controls(player, title, viewModel, onPip = { pip.enter() })
-        }
 
         failure?.let { problem ->
             if (!pip.active) {

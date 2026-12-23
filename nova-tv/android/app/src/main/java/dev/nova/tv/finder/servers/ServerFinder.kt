@@ -87,6 +87,10 @@ class ServerFinder(ctx: Context) {
         return Report(roundId, entered, discovery.depth(), pool.size, log.snapshot(), discovery.report(), now() - started)
     }
 
+    /** Verified streaming sites in the pool, best score first. */
+    fun verifiedSites(): List<SiteRecord> =
+        pool.all().filterIsInstance<SiteRecord>().sortedByDescending { it.score }
+
     private fun gateFree() = expansion.availablePermits + fresh.availablePermits
 
     private suspend fun handle(c: Candidate, log: RoundLog) {

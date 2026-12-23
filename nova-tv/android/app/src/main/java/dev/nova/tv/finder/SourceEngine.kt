@@ -4,6 +4,8 @@ import dev.nova.tv.data.model.MetaPreview
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.repo.CatalogRepository
 import dev.nova.tv.data.repo.LibraryStore
+import dev.nova.tv.finder.servers.ServerFinder
+import dev.nova.tv.finder.website.SavedWebsite
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.finder.website.WebsiteRules
 import dev.nova.tv.finder.pool.ServerHarvester
@@ -94,7 +96,9 @@ class SourceEngine(
     private val probe: StreamProbe,
     /** The 3000-slot server pool; null in tests that do not need it. */
     val pool: ServerPool? = null,
-    private val harvester: ServerHarvester? = null
+    private val harvester: ServerHarvester? = null,
+    /** Site-discovery crawler (finder/servers); null in tests. */
+    private val siteFinder: ServerFinder? = null
 ) {
     /** At most [PARALLELISM] network calls at once, across every finder. */
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
@@ -194,6 +198,34 @@ class SourceEngine(
 
     /** Back to the previous pool. */
     fun revertPool(): Boolean = pool?.revert() ?: false
+
+    /**
+     * One budgeted round of the site-discovery crawler ([siteFinder]): every
+     * verified streaming site is saved as a user website, which makes it a
+     * primary-tier server source from then on (see [serverFirstTier]), until
+     * the viewer removes it in Sources. Returns how many sites were newly
+     * saved (capped per round so the Sources list stays readable).
+     */
+    suspend fun discoverSites(budgetMs: Long = 180_000L): Int {
+        val finder = siteFinder ?: return 0
+        runCatching { finder.runRound(budgetMs) }.getOrNull() ?: return 0
+        val existingHosts = library.websites.value.mapTo(HashSet()) { site ->
+            site.url.removePrefix("https://").removePrefix("http://").substringBefore('/').removePrefix("www.").lowercase()
+        }
+        var saved = 0
+        for (site in finder.verifiedSites()) {
+            if (saved >= MAX_DISCOVERED_SITES) break
+            val host = site.host.removePrefix("www.").lowercase()
+            if (host in existingHosts) continue
+            val url = "https://$host/"
+            library.addWebsite(
+                SavedWebsite(url, host, WebsiteRules.commonSearchTemplates(url).take(4))
+            )
+            existingHosts += host
+            saved++
+        }
+        return saved
+    }
 
     /** One finder's discovery, cached and shared between concurrent callers. */
     suspend fun discover(kind: FinderKind, force: Boolean = false): FinderReport {
@@ -461,5 +493,6 @@ class SourceEngine(
         private const val MAX_AUTO_INSTALL = 3
         private const val DISCOVERY_TTL_MS = 30 * 60_000L
         private const val DISCOVERY_BUDGET_MS = 30_000L
+        private const val MAX_DISCOVERED_SITES = 40
     }
 }

@@ -153,7 +153,7 @@ fun PlayerSurface(
                     AndroidKeyEvent.KEYCODE_MEDIA_REWIND -> { player.seekBy(-SkipSeconds.HOLD); true }
                     AndroidKeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { player.seekBy(SkipSeconds.HOLD); true }
                     AndroidKeyEvent.KEYCODE_CAPTIONS -> { viewModel.openPlayerPanel(PlayerPanel.SUBTITLES); true }
-                    else -> if (showChrome || failure != null || panel != null || ui.upNext != null) {
+                    else -> if (showChrome || failure != null || panel != null || ui.upNext != null || session.stallPrompt) {
                         false // the focus system moves between buttons
                     } else when (code) {
                         AndroidKeyEvent.KEYCODE_DPAD_LEFT -> { player.seekBy(-SkipSeconds.TAP); true }
@@ -192,7 +192,7 @@ fun PlayerSurface(
         // sit in STATE_BUFFERING, and a ring over a paused film reads as broken.
         // `isPlaying` is real playback, so at the very start of a stream the
         // play intent (`playWhenReady`) is what keeps the ring up.
-        if (failure == null && panel == null && engine.isBuffering && (engine.isPlaying || exo.playWhenReady)) {
+        if (failure == null && panel == null && !session.stallPrompt && engine.isBuffering && (engine.isPlaying || exo.playWhenReady)) {
             buffering?.let { status ->
                 BufferingOverlay(status, Modifier.align(Alignment.Center))
             }

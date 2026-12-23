@@ -16,6 +16,7 @@ import dev.nova.tv.data.repo.SettingsStore
 import dev.nova.tv.finder.SourceEngine
 import dev.nova.tv.finder.SourceFinder
 import dev.nova.tv.finder.StremioFinder
+import dev.nova.tv.finder.servers.ServerFinder
 import dev.nova.tv.finder.website.WebEmbedSniffer
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.player.StreamProbe
@@ -103,7 +104,7 @@ class NovaApplication : Application(), ImageLoaderFactory {
     val engine: SourceEngine by lazy {
         SourceEngine(
             repository, zeroPlayFinder, stremioFinder, websiteFinder, zeroPlayFinder, library, probe,
-            pool = serverPool, harvester = ServerHarvester(http)
+            pool = serverPool, harvester = ServerHarvester(http), siteFinder = ServerFinder(this)
         )
     }
 
