@@ -9,6 +9,7 @@ import dev.nova.tv.data.repo.DirectSource
 import dev.nova.tv.data.repo.LibraryStore
 import dev.nova.tv.finder.servers.ServerFinder
 import dev.nova.tv.finder.website.HosterExtractors
+import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.ProviderExtractors
 import dev.nova.tv.finder.website.SavedWebsite
 import dev.nova.tv.finder.website.WebsiteFinder
