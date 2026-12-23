@@ -353,13 +353,20 @@ private fun SourceSheet(
             Text("Finding sources" + dots(), style = NovaType.meta, color = NovaPalette.accent)
             Spacer(Modifier.height(10.dp))
         }
-        if (serverCount > 0 && addonCount > 0) {
+        if (resolving || (serverCount > 0 && addonCount > 0)) {
             Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (showServers) PrimaryButton("Servers \u00b7 $serverCount", onClick = { pickedCategory = "servers" })
-                else SecondaryButton("Servers \u00b7 $serverCount", onClick = { pickedCategory = "servers" })
-                if (!showServers) PrimaryButton("Addons \u00b7 $addonCount", onClick = { pickedCategory = "addons" })
-                else SecondaryButton("Addons \u00b7 $addonCount", onClick = { pickedCategory = "addons" })
+                if (showServers) PrimaryButton("Servers \u00b7 $serverCount", onClick = { if (serverCount > 0) pickedCategory = "servers" })
+                else SecondaryButton("Servers \u00b7 $serverCount", onClick = { if (serverCount > 0) pickedCategory = "servers" })
+                if (!showServers) PrimaryButton("Addons \u00b7 $addonCount", onClick = { if (addonCount > 0) pickedCategory = "addons" })
+                else SecondaryButton("Addons \u00b7 $addonCount", onClick = { if (addonCount > 0) pickedCategory = "addons" })
             }
+        }
+        if (!resolving && serverCount == 0 && addonCount > 0) {
+            Text(
+                "No server sources for this title " + EM + " addons only. Paste a watch link under Sources to extract servers.",
+                style = NovaType.meta, color = NovaPalette.textMuted,
+                modifier = Modifier.padding(bottom = 10.dp)
+            )
         }
         LazyColumn(
             state = listState,

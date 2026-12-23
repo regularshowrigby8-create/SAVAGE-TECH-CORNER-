@@ -1048,3 +1048,26 @@ compile only; assembles were green):
   URL. Every title/playback opens on Servers when servers exist;
   switching inside the sheet still works. Dual Audio entry still opens
   on the addon lanes by design.
+
+## 30. Servers arrive late fix: early native emission (Dec 2026)
+
+Screenshot diagnosis (mobile sheet, Dual Audio entry, mid-sweep): a
+wall of one addon's files, no chooser, resolving spinner still on.
+Root cause in SourceEngine: the native auto-import launch ran in
+parallel but only PERSISTED directs; the streams entered the snapshot
+via the direct tier AFTER the whole producer scope joined on the
+slowest producer (website searches / finders, up to ~30s). Addons
+publish in <1s, so the sheet spent its first seconds looking like
+"full addons" and the chooser (needs serverCount > 0) didn't exist yet.
+
+- `importNativeProviders(request, onImported)`: each provider's
+  directs are handed out the moment they land. The auto-import launch
+  maps them via directStream into state and publishes immediately.
+  The post-scope direct tier re-emits the same streams; state.add
+  dedupes by url|headers, so no duplicates.
+- Detail sheets (TV + mobile): the Servers/Addons chooser now renders
+  while resolving too (empty side disabled with its live count), so
+  servers are visibly coming and the sheet flips to them on arrival.
+  When a sweep finishes with zero servers, an honest note says so
+  ("No server sources for this title - addons only...") instead of
+  silence that reads as hiding.

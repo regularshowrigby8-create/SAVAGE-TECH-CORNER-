@@ -420,16 +420,23 @@ private fun SourcesSheet(
             Text("Sources", style = MType.title, modifier = Modifier.weight(1f))
             if (resolving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = NovaPalette.accent)
         }
-        if (serverCount > 0 && addonCount > 0) {
+        if (resolving || (serverCount > 0 && addonCount > 0)) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (showServers) Button(onClick = { pickedCategory = "servers" }) { Text("Servers \u00b7 $serverCount", style = MType.label) }
-                else FilledTonalButton(onClick = { pickedCategory = "servers" }) { Text("Servers \u00b7 $serverCount", style = MType.label) }
-                if (!showServers) Button(onClick = { pickedCategory = "addons" }) { Text("Addons \u00b7 $addonCount", style = MType.label) }
-                else FilledTonalButton(onClick = { pickedCategory = "addons" }) { Text("Addons \u00b7 $addonCount", style = MType.label) }
+                if (showServers) Button(onClick = { pickedCategory = "servers" }, enabled = serverCount > 0) { Text("Servers \u00b7 $serverCount", style = MType.label) }
+                else FilledTonalButton(onClick = { pickedCategory = "servers" }, enabled = serverCount > 0) { Text("Servers \u00b7 $serverCount", style = MType.label) }
+                if (!showServers) Button(onClick = { pickedCategory = "addons" }, enabled = addonCount > 0) { Text("Addons \u00b7 $addonCount", style = MType.label) }
+                else FilledTonalButton(onClick = { pickedCategory = "addons" }, enabled = addonCount > 0) { Text("Addons \u00b7 $addonCount", style = MType.label) }
             }
+        }
+        if (!resolving && serverCount == 0 && addonCount > 0) {
+            Text(
+                "No server sources for this title \u2014 addons only. Paste a watch link under Sources to extract servers.",
+                style = MType.meta,
+                modifier = Modifier.padding(bottom = 10.dp)
+            )
         }
         if (streams.isEmpty()) {
             EmptyNote(if (resolving) "Searching" else "None found yet")

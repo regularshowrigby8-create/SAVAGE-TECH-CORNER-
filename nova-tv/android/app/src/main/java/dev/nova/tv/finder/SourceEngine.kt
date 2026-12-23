@@ -233,7 +233,10 @@ class SourceEngine(
      * title/episode. Stops after [MAX_PROVIDER_SUCCESSES] working
      * providers. Returns how many were newly imported. Never throws.
      */
-    suspend fun importNativeProviders(request: TitleRequest): Int {
+    suspend fun importNativeProviders(
+        request: TitleRequest,
+        onImported: (suspend (List<DirectSource>) -> Unit)? = null
+    ): Int {
         val tmdb = request.meta.moviedbId
             ?: request.meta.id.removePrefix("tmdb:").toLongOrNull()
             ?: return 0
@@ -258,10 +261,14 @@ class SourceEngine(
             if (found.isEmpty()) continue
             successes++
             narrate(FinderNarrator.nativeHit(provider.name, found.size))
-            imported += library.addDirectSources(
-                key,
-                found.map { (streamUrl, referer) -> DirectSource(key, streamUrl, provider.name, referer) }
-            )
+            val directs = found.map { (streamUrl, referer) ->
+                DirectSource(key, streamUrl, provider.name, referer)
+            }
+            imported += library.addDirectSources(key, directs)
+            // Hand each provider's servers out the moment they land, so
+            // the sheet shows servers in seconds instead of waiting for
+            // the slowest producer to finish (see auto-import below).
+            onImported?.invoke(directs)
         }
         if (tried > 0) narrate(FinderNarrator.nativeSummary(imported, successes, tried))
         return imported
@@ -491,15 +498,27 @@ class SourceEngine(
             }
             // Native TMDB-id servers (VidFast, VidLink, ...): auto-imported
             // for catalogue titles too, so server sources exist without a
-            // manual Title-finder run. The directs they persist are emitted
-            // by the direct tier below, after this scope joins. Budget-
-            // capped; titles already imported skip the network entirely.
+            // manual Title-finder run. Each provider's directs are emitted
+            // the moment they land (onImported), so servers reach the sheet
+            // in seconds; the direct tier after this scope re-emits them
+            // harmlessly (state.add dedupes by URL). Budget-capped; titles
+            // already imported skip the network entirely.
             if (request.autoImportNative) {
                 launch {
                     val key = library.directKey(request.meta, request.season, request.episode)
                     if (library.directSourcesFor(key).isEmpty()) {
                         withTimeoutOrNull(NATIVE_AUTO_IMPORT_BUDGET_MS) {
-                            runCatching { importNativeProviders(request) }
+                            runCatching {
+                                importNativeProviders(request) { directs ->
+                                    state.track("Native servers") {
+                                        state.add(
+                                            directs.map { directStream(it, request) }
+                                                .filter { it.url != null }
+                                        )
+                                    }
+                                    publish(state)
+                                }
+                            }
                         }
                     }
                 }
