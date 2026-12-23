@@ -353,7 +353,7 @@ object PackedHosts {
      */
     fun vidoza(html: String, pageUrl: String): List<String> {
         val found = Regex(
-            """["']?\s*(?:file|src)["']?\s*[:=,]?\s*["']([^"']+)["']?\s*res\s*["']?\s*[:=]\s*["']?([^"',\s]+)""",
+            """["']?\s*(?:file|src)["']?\s*[:=,]?\s*["']([^"']+)["']?(?:[^}>\]]+)["']?\s*res\s*["']?\s*[:=]\s*["']?([^"',\s]+)""",
             RegexOption.IGNORE_CASE
         ).find(html)?.groupValues?.get(1) ?: return emptyList()
         val url = if (found.startsWith("//")) "https:$found" else found
