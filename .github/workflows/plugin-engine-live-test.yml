@@ -100,15 +100,8 @@ jobs:
         run: |
           if [ -f plugin-engine-live-report.txt ]; then
             { echo "## Plugin Engine live verdict"; echo '```'; cat plugin-engine-live-report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-            while IFS= read -r line; do
-              esc=$(printf '%s' "$line" | sed 's/%/%25/g')
-              case "$line" in
-                FAIL*)   echo "::error title=PluginEngine::$esc" ;;
-                PASS*)   echo "::notice title=PluginEngine::$esc" ;;
-                LIVE*)   echo "::notice title=PluginEngineLive::$esc" ;;
-                SITE\ *|NATIVE\ *) echo "::notice title=EngineHit::$esc" ;;
-              esac
-            done < plugin-engine-live-report.txt
+            esc=$(cat plugin-engine-live-report.txt | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/%0A/g')
+            echo "::notice title=PluginEngineVerdict::$esc"
           fi
 
       - name: Upload the live report
