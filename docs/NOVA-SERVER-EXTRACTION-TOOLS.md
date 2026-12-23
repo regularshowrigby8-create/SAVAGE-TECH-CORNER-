@@ -1724,3 +1724,19 @@ so a checked server is instant next time. Stalls still never auto-change; locked
 sources still never auto-abandoned. Live harness gained a §50 section
 (ServerPlaybackEngine copied verbatim, MoonGetter deps) proving the engine
 end-to-end in CI.
+
+**§50 results (2026-12-23, runs 51453863388 + 51453863345):** Nova Android Build
+SUCCESS — unit tests (incl. new §50 classify + budget-22 cases), TV+mobile
+debug AND release assembled (MoonGetter passes R8 with the Rhino keep/dontwarn
+rules), all artifacts uploaded. Live harness 12/12 PASS including the new
+"server check completed within budget (never-throw)" — ServerPlaybackEngine ran
+the full ladder live (MoonGetter stage included, OkHttp pinned 4.12 to match
+the app) for FROM. Live outcome: siteHits=4 (web-discovery direct link to
+watch.plex.tv + 7movies.mn + 7shows.st + Plex site plugin), nativeHits=0 and
+the §50 vidfast check not-available that run — the engine contract holds; yield
+is provider/egress dependent (CI IPs). Build fixes en route: Ktor 3.6 pulls
+OkHttp 5.5 (compileSdk 37 > AGP 8.13's 36) -> pinned/substituted to the app's
+OkHttp 4.12.0; R8 missing java.beans from MoonGetter's Rhino -> keep+dontwarn;
+Maven Central 429s -> Gradle repository retry/backoff in gradle.properties.
+On-device MoonGetter runtime remains the one unproven link (stage-isolated by
+a Throwable catch; Nova's own ladders run behind it regardless).
