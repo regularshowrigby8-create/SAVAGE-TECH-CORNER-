@@ -9,7 +9,8 @@ class AssistantBrainTest {
     private fun ctx(
         serverCount: Int = 3,
         addonCount: Int = 2,
-        events: List<AssistantEvent> = emptyList()
+        events: List<AssistantEvent> = emptyList(),
+        lastCrash: String = ""
     ) = AssistantContext(
         events = events,
         titleName = "Consuelo",
@@ -20,7 +21,8 @@ class AssistantBrainTest {
         addonCount = addonCount,
         websitesSaved = 2,
         embedServersOffered = 265,
-        nativeProvidersOffered = 10
+        nativeProvidersOffered = 10,
+        lastCrash = lastCrash
     )
 
     @Test
@@ -35,6 +37,16 @@ class AssistantBrainTest {
         assertTrue(a.contains("Resolves run: 1"))
         assertTrue(a.contains("http 404"))
         assertTrue(a.contains("265 embed servers offered"))
+    }
+
+    @Test
+    fun `diagnostics quotes the last persisted crash`() {
+        val a = AssistantBrain.answer(
+            "Run diagnostics",
+            ctx(lastCrash = "java.lang.IllegalStateException: boom at 2026-12-23 04:12:00")
+        )
+        assertTrue(a.contains("Last crash"))
+        assertTrue(a.contains("IllegalStateException"))
     }
 
     @Test

@@ -162,7 +162,7 @@ fun DetailScreen(state: NovaState, viewModel: NovaViewModel) {
             exit = if (reduced) fadeOut(tween(0)) else slideOutHorizontally(tween(200)) { it } + fadeOut(),
             modifier = Modifier.align(Alignment.CenterEnd)
         ) {
-            SourceSheet(detail.sources.streams, detail.resolving, detail.fromDualAudio, viewModel)
+            SourceSheet(detail.sources.streams, detail.resolving, detail.fromDualAudio, detail.streamId, viewModel)
         }
     }
 }
@@ -284,6 +284,7 @@ private fun SourceSheet(
     streams: List<Stream>,
     resolving: Boolean,
     fromDualAudio: Boolean,
+    streamId: String,
     viewModel: NovaViewModel
 ) {
     val first = remember { FocusRequester() }
@@ -300,7 +301,9 @@ private fun SourceSheet(
     // Entries keep their ranked index into the full list for play().
     val serverCount = streams.count { it.isWebsiteServer }
     val addonCount = streams.size - serverCount
-    var pickedCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    // Keyed by title: a pick on one title never latches onto the next;
+    // every title opens on Servers when servers exist.
+    var pickedCategory by rememberSaveable(streamId) { mutableStateOf<String?>(null) }
     val wantedServers = when (pickedCategory) {
         "servers" -> true
         "addons" -> false

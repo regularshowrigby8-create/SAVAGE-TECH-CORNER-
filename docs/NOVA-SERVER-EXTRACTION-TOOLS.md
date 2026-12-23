@@ -1027,3 +1027,24 @@ compile only; assembles were green):
     AssistantSheet (TV centred panel, mobile ModalBottomSheet) with
     history, quick-question chips, and a text field. BACK closes the
     sheet first on both flavours. Unit-tested (AssistantBrainTest).
+
+## 29. Crash capture + diagnostics, chooser latch fix (Dec 2026)
+
+- `CrashLog` (data/repo): NovaApplication installs an uncaught-exception
+  handler FIRST in onCreate. Every crash is written to
+  filesDir/crashes/crash_<ts>.txt (newest 5 kept) before the previous
+  handler runs, so traces survive restarts. Format/parse/fullText are
+  pure and unit-tested (CrashLogTest).
+- Sources -> Diagnostics (TV + mobile, after Activity): crash count,
+  latest summary + time + thread, stack trace excerpt, older crash
+  lines, "Copy crash log" button (clipboard). Loaded via
+  `NovaViewModel.refreshCrashes()` into `NovaState.crashes`.
+- AssistantBrain diagnostics now quotes the last persisted crash
+  (AssistantContext.lastCrash, fed from state.crashes).
+- Chooser latch fix (the "addons took over again" root cause):
+  `pickedCategory` was `rememberSaveable` UNKEYED in all four lists, so
+  picking Addons once latched for every later title/session. Now keyed:
+  detail sheets by `streamId`, player panels by the queue-head source
+  URL. Every title/playback opens on Servers when servers exist;
+  switching inside the sheet still works. Dual Audio entry still opens
+  on the addon lanes by design.

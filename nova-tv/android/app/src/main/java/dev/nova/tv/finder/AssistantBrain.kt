@@ -15,7 +15,9 @@ data class AssistantContext(
     val resolving: Boolean = false,
     val websitesSaved: Int = 0,
     val embedServersOffered: Int = 0,
-    val nativeProvidersOffered: Int = 0
+    val nativeProvidersOffered: Int = 0,
+    /** Summary of the most recent persisted crash, or "" when none. */
+    val lastCrash: String = ""
 )
 
 /**
@@ -82,6 +84,9 @@ object AssistantBrain {
         } else {
             sb.append("\n• Recent playback failures:")
             fails.takeLast(3).forEach { sb.append("\n  – ${it.message}") }
+        }
+        if (ctx.lastCrash.isNotBlank()) {
+            sb.append("\n• Last crash (kept across restarts; full trace in Sources -> Diagnostics): ${ctx.lastCrash}")
         }
         sb.append("\n• Library now: ${ctx.websitesSaved} saved website(s), ${ctx.nativeProvidersOffered} native servers, ${ctx.embedServersOffered} embed servers offered.")
         return sb.toString()

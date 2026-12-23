@@ -622,7 +622,9 @@ private fun Panel(
     val session by player.session.collectAsStateWithLifecycle()
     // Sources panel category: Servers or Addons (default follows the
     // playing source). Options keep their global index for selectSource.
-    var pickedCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    // Keyed by this playback's queue head: a pick never latches onto
+        // the next title; every playback opens on Servers when present.
+    var pickedCategory by rememberSaveable(session.sources.firstOrNull()?.url) { mutableStateOf<String?>(null) }
     val serverCount = session.sources.count { it.isWebsiteServer }
     val addonCount = session.sources.size - serverCount
     val wantedServers = when (pickedCategory) {

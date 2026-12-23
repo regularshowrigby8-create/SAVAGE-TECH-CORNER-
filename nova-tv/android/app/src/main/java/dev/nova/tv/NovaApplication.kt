@@ -11,6 +11,7 @@ import dev.nova.tv.finder.pool.ServerHarvester
 import dev.nova.tv.finder.pool.ServerPool
 import dev.nova.tv.data.repo.CatalogRepository
 import dev.nova.tv.download.DownloadManager
+import dev.nova.tv.data.repo.CrashLog
 import dev.nova.tv.data.repo.LibraryStore
 import dev.nova.tv.data.repo.SettingsStore
 import dev.nova.tv.finder.SourceEngine
@@ -137,6 +138,10 @@ class NovaApplication : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        // Crash capture FIRST: every uncaught exception from here on is
+        // persisted to filesDir/crashes and readable in Sources ->
+        // Diagnostics on the next launch.
+        CrashLog.install(filesDir)
         instance = this
         NovaDns.provider = settings.settings.value.dns
         // Refresh the remote extractor bundle (rotating keys/host aliases);

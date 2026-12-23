@@ -54,6 +54,9 @@ import dev.nova.tv.ui.components.StatusDot
 import dev.nova.tv.ui.focus.arvioDpadFocusGroup
 import dev.nova.tv.ui.theme.NovaPalette
 import dev.nova.tv.ui.theme.NovaSpace
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import dev.nova.tv.data.repo.CrashLog
 import dev.nova.tv.ui.theme.NovaType
 
 /**
@@ -85,6 +88,9 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
     var findersOpen by rememberSaveable { mutableStateOf(true) }
     var poolOpen by rememberSaveable { mutableStateOf(false) }
     var addonsOpen by rememberSaveable { mutableStateOf(false) }
+    var diagOpen by rememberSaveable { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
+    LaunchedEffect(Unit) { viewModel.refreshCrashes() }
     LaunchedEffect(Unit) {
         withFrameNanos { }
         runCatching { firstRow.requestFocus() }
@@ -119,6 +125,34 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                         "Paste a watch or embed link and Nova extracts its servers.",
                         style = NovaType.meta
                     )
+                }
+            }
+
+            item { SectionHeader("Diagnostics", state.crashes.size, diagOpen) { diagOpen = !diagOpen } }
+            if (diagOpen) {
+                if (state.crashes.isEmpty()) {
+                    item { Text("No crashes recorded. If the app dies, the trace is kept here for the next launch.", style = NovaType.meta) }
+                } else {
+                    val crash = state.crashes.first()
+                    item(key = "crash:last") {
+                        Column {
+                            Text(crash.summary, style = NovaType.body)
+                            Text(CrashLog.timeLabel(crash.atMs) + " \u00b7 thread " + crash.thread, style = NovaType.meta)
+                            Spacer(Modifier.height(8.dp))
+                            Text(crash.stackTrace, style = NovaType.meta, maxLines = 16, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(10.dp))
+                            SecondaryButton("Copy crash log") {
+                                clipboard.setText(AnnotatedString(CrashLog.fullText(state.crashes)))
+                            }
+                            if (state.crashes.size > 1) {
+                                Spacer(Modifier.height(8.dp))
+                                Text("${state.crashes.size - 1} older crash(es) kept below.", style = NovaType.meta)
+                            }
+                        }
+                    }
+                    items(state.crashes.drop(1), key = { "crash:${it.atMs}" }) { older ->
+                        Text("${older.summary} \u00b7 ${CrashLog.timeLabel(older.atMs)}", style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
 

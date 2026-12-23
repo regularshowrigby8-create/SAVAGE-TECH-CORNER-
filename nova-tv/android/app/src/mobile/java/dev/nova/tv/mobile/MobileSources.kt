@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -61,6 +62,10 @@ import dev.nova.tv.finder.website.ServerRegistry
 import dev.nova.tv.ui.screens.NovaState
 import dev.nova.tv.ui.screens.NovaViewModel
 import dev.nova.tv.ui.screens.Route
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import dev.nova.tv.data.repo.CrashLog
 import dev.nova.tv.ui.theme.NovaPalette
 
 /** The More tab: the pages that do not need a tab of their own. */
@@ -92,6 +97,8 @@ private fun MoreRow(label: String, icon: ImageVector, onClick: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit) {
+    val clipboard = LocalClipboardManager.current
+    LaunchedEffect(Unit) { viewModel.refreshCrashes() }
     var activityOpen by rememberSaveable { mutableStateOf(true) }
     var nativeOpen by rememberSaveable { mutableStateOf(true) }
     var embedOpen by rememberSaveable { mutableStateOf(false) }
@@ -100,6 +107,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
     var findersOpen by rememberSaveable { mutableStateOf(true) }
     var poolOpen by rememberSaveable { mutableStateOf(false) }
     var addonsOpen by rememberSaveable { mutableStateOf(false) }
+    var diagOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("Sources", onBack = onBack)
         LazyColumn(contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -124,6 +132,32 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                             style = MType.meta,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                         )
+                    }
+                }
+            }
+
+            item { SectionHeader("Diagnostics", state.crashes.size, diagOpen) { diagOpen = !diagOpen } }
+            if (diagOpen) {
+                if (state.crashes.isEmpty()) {
+                    item { Text("No crashes recorded. If the app dies, the trace is kept here for the next launch.", style = MType.meta, modifier = Modifier.padding(horizontal = 4.dp)) }
+                } else {
+                    val crash = state.crashes.first()
+                    item(key = "crash:last") {
+                        Column(Modifier.padding(horizontal = 4.dp)) {
+                            Text(crash.summary, style = MType.body)
+                            Text(CrashLog.timeLabel(crash.atMs) + " \u00b7 thread " + crash.thread, style = MType.meta)
+                            Spacer(Modifier.height(8.dp))
+                            Text(crash.stackTrace, style = MType.meta, maxLines = 12, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(8.dp))
+                            Button(onClick = { clipboard.setText(AnnotatedString(CrashLog.fullText(state.crashes))) }) { Text("Copy crash log") }
+                            if (state.crashes.size > 1) {
+                                Spacer(Modifier.height(6.dp))
+                                Text("${state.crashes.size - 1} older crash(es) kept below.", style = MType.meta)
+                            }
+                        }
+                    }
+                    items(state.crashes.drop(1), key = { "crash:${it.atMs}" }) { older ->
+                        Text("${older.summary} \u00b7 ${CrashLog.timeLabel(older.atMs)}", style = MType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
                     }
                 }
             }

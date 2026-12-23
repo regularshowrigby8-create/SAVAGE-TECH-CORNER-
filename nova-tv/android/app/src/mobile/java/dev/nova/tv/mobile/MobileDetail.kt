@@ -155,7 +155,7 @@ fun MobileDetail(state: NovaState, viewModel: NovaViewModel) {
         }
 
         if (detail.showSources) {
-            SourcesSheet(detail.sources.streams, detail.resolving, detail.fromDualAudio, viewModel)
+            SourcesSheet(detail.sources.streams, detail.resolving, detail.fromDualAudio, detail.streamId, viewModel)
         }
     }
 }
@@ -361,6 +361,7 @@ private fun SourcesSheet(
     streams: List<Stream>,
     resolving: Boolean,
     fromDualAudio: Boolean,
+    streamId: String,
     viewModel: NovaViewModel
 ) {
     // Presentation lanes (dual/multi first); ranking inside a lane and
@@ -370,7 +371,8 @@ private fun SourcesSheet(
     // Default: servers when any exist (from Dual Audio: the addon lanes).
     val serverCount = streams.count { it.isWebsiteServer }
     val addonCount = streams.size - serverCount
-    var pickedCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    // Keyed by title: a pick on one title never latches onto the next.
+    var pickedCategory by rememberSaveable(streamId) { mutableStateOf<String?>(null) }
     val wantedServers = when (pickedCategory) {
         "servers" -> true
         "addons" -> false

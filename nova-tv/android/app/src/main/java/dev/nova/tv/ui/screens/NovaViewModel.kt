@@ -40,6 +40,9 @@ import dev.nova.tv.player.SubtitleStyle
 import dev.nova.tv.ui.nav.BackAction
 import dev.nova.tv.ui.nav.NavSnapshot
 import dev.nova.tv.ui.nav.resolveBack
+import dev.nova.tv.data.repo.CrashLog
+import dev.nova.tv.data.repo.CrashReport
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -171,6 +174,8 @@ data class NovaState(
     val finderRunning: Set<FinderKind> = emptySet(),
     /** Live extraction activity lines (see FinderNarrator), oldest first. */
     val finderLog: List<String> = emptyList(),
+    /** Captured crashes (newest first), shown in Sources -> Diagnostics. */
+    val crashes: List<CrashReport> = emptyList(),
     /** Latest assistant line, shown as a popup card while fresh. */
     val assistantLine: String? = null,
     val assistantSheetOpen: Boolean = false,
@@ -758,9 +763,20 @@ class NovaViewModel : ViewModel() {
             addonCount = sources.count { !it.isWebsiteServer },
             resolving = d?.resolving ?: false,
             websitesSaved = s.websites.size,
+            lastCrash = s.crashes.firstOrNull()?.let { crash ->
+                "${crash.summary} at ${CrashLog.timeLabel(crash.atMs)}"
+            }.orEmpty(),
             embedServersOffered = s.embedServers.size,
             nativeProvidersOffered = s.nativeProviders.size
         )
+    }
+
+    /** Reload persisted crash reports (called when Sources opens). */
+    fun refreshCrashes() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val reports = CrashLog.reports()
+            _state.update { it.copy(crashes = reports) }
+        }
     }
 
     fun openAssistant() {
