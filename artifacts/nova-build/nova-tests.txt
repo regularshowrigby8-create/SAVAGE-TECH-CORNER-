@@ -33,33 +33,14 @@ Daemon will be stopped at the end of the build
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
 
-> Task :app:compileTvDebugKotlin
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:255:25 Unresolved reference 'sweepEmbedUrls'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:255:86 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:256:48 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:370:31 Cannot access 'constructor(nativePattern: Pattern): Regex': it is internal in 'kotlin/text/Regex'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:370:53 Syntax error: Expecting ','.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:370:53 Incorrect character literal.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:370:60 Syntax error: Expecting ','.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:377:9 Anonymous functions with names are prohibited.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:379:23 Type checking has run into a recursive problem. Easiest workaround: specify the types of your declarations explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:379:31 Unresolved reference 'findAll'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:379:45 Method 'iterator()' is ambiguous for this expression. Applicable candidates:
-fun <T> Enumeration<T>.iterator(): Iterator<T>
-fun <T> Iterator<T>.iterator(): Iterator<T>
-fun <K, V> Map<out K, V>.iterator(): Iterator<Map.Entry<K, V>>
-fun <K, V> MutableMap<K, V>.iterator(): MutableIterator<MutableMap.MutableEntry<K, V>>
-fun CharSequence.iterator(): CharIterator
-fun BufferedInputStream.iterator(): ByteIterator
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:379:50 Unresolved reference 'MAX_SWEEP_URLS'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:387:9 Unresolved reference 'private'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:387:17 Unresolved reference 'const'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:387:23 Syntax error: Expecting ')'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:387:27 Unresolved reference 'MAX_SWEEP_URLS'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:387:42 Syntax error: Expecting an element.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/WebsiteFinder.kt:387:44 Syntax error: Property getter or setter expected.
-
 > Task :app:compileTvDebugKotlin FAILED
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/AssistantBrain.kt:48:24 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/components/NovaComponents.kt:337:21 Argument type mismatch: actual type is 'androidx.compose.foundation.shape.RoundedCornerShape', but 'androidx.tv.material3.ClickableSurfaceShape' was expected.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/components/NovaComponents.kt:347:13 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaViewModel.kt:754:39 Unresolved reference 'overview'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaViewModel.kt:769:67 Syntax error: Expecting ')'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaViewModel.kt:769:68 Too many arguments for 'fun record(tag: String, message: String): Unit'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaViewModel.kt:769:111 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
 
 FAILURE: Build failed with an exception.
 
@@ -74,5 +55,5 @@ Execution failed for task ':app:compileTvDebugKotlin'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 34s
+BUILD FAILED in 33s
 19 actionable tasks: 4 executed, 15 from cache
