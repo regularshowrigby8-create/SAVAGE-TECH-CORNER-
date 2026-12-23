@@ -65,7 +65,12 @@ data class TitleRequest(
      * resolve, so server sources exist without a manual Title-finder run.
      * Off for internal probe resolves (finder tests on shelf titles).
      */
-    val autoImportNative: Boolean = false
+    val autoImportNative: Boolean = false,
+    /**
+     * Force a fresh native-provider sweep even when directs are already
+     * imported for this title (the Sources sheet's "Sweep servers").
+     */
+    val refreshNative: Boolean = false
 ) {
     val type: String get() = if (meta.isSeries) "series" else "movie"
     val streamId: String get() = FinderRules.catalogueId(meta.id, meta.isSeries, season, episode)
@@ -533,7 +538,7 @@ class SourceEngine(
             if (request.autoImportNative) {
                 launch {
                     val key = library.directKey(request.meta, request.season, request.episode)
-                    if (library.directSourcesFor(key).isEmpty()) {
+                    if (request.refreshNative || library.directSourcesFor(key).isEmpty()) {
                         withTimeoutOrNull(NATIVE_AUTO_IMPORT_BUDGET_MS) {
                             runCatching {
                                 importNativeProviders(request) { directs ->

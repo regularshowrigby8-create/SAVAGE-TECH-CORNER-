@@ -418,6 +418,7 @@ private fun SourcesSheet(
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Sources", style = MType.title, modifier = Modifier.weight(1f))
+            if (!resolving) FilledTonalButton(onClick = viewModel::sweepServers) { Text("Sweep servers", style = MType.label) }
             if (resolving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = NovaPalette.accent)
         }
         if (resolving || (serverCount > 0 && addonCount > 0)) {

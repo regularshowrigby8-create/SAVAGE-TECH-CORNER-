@@ -1105,3 +1105,18 @@ Fixes:
 - Per-title server ceiling is now bounded by how many of the 22
   actually answer + extract (plus website/findings tier), not by a
   hardcoded 4.
+
+## 32. "Sweep servers" on-demand re-check (Dec 2026)
+
+Answering "aren't you adding a sweeper to check the 200+ embeds when
+I click Sources?": a sweep over the 265 registry hosts per title is
+not possible - file hosts have no title lookup (opaque upload IDs);
+they only enter via extraction routing when a page points at their
+file. What CAN be swept per title is the callable set: the 22
+TMDB-addressable providers + saved websites. That sweep already runs
+automatically at resolve; new in this section: a "Sweep servers"
+button in the detail Sources sheet (TV + mobile, shown when not
+resolving) that re-runs it on demand via TitleRequest.refreshNative,
+which bypasses the already-imported skip so providers that were down
+(or newly added) get retried, streaming results back in through the
+usual publish path.

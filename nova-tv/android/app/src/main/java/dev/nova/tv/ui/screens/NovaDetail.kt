@@ -347,7 +347,11 @@ private fun SourceSheet(
             // Modal: D-pad stays in the sheet until Back closes it.
             .focusProperties { onExit = { cancelFocusChange() } }
     ) {
-        Text("Sources", style = NovaType.sectionTitle)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Sources", style = NovaType.sectionTitle)
+            Spacer(Modifier.weight(1f))
+            if (!resolving) SecondaryButton("Sweep servers") { viewModel.sweepServers() }
+        }
         Spacer(Modifier.height(14.dp))
         if (resolving) {
             Text("Finding sources" + dots(), style = NovaType.meta, color = NovaPalette.accent)

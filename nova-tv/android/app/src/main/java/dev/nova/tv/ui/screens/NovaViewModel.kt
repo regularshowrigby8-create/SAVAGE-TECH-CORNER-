@@ -706,7 +706,7 @@ class NovaViewModel : ViewModel() {
     }
 
     /** Start (or restart) the source engine for whatever the detail shows. */
-    private fun resolve(forceTitle: Boolean = false) {
+    private fun resolve(forceTitle: Boolean = false, refreshNative: Boolean = false) {
         val d = _state.value.detail ?: return
         resolveJob?.cancel()
         val st = _state.value
@@ -714,7 +714,7 @@ class NovaViewModel : ViewModel() {
         val request = TitleRequest(
             d.title, d.season, d.episode, if (forceTitle) st.finders + FinderKind.TITLE else st.finders,
             preferDualAudio = dual, preferredQuality = st.preferredQuality,
-            autoImportNative = true
+            autoImportNative = true, refreshNative = refreshNative
         )
         val id = d.streamId
         AssistantMemory.record("RESOLVE", "Source sweep started for ${d.title.name}.")
@@ -729,6 +729,12 @@ class NovaViewModel : ViewModel() {
                 if (snap.installed.isNotEmpty()) _state.update { it.copy(addons = repository.addons.value) }
             }
         }
+    }
+
+    /** Re-check every callable server for this title right now. */
+    fun sweepServers() {
+        AssistantMemory.record("RESOLVE", "Manual server sweep requested.")
+        resolve(refreshNative = true)
     }
 
     fun toggleSourcesSheet() {
