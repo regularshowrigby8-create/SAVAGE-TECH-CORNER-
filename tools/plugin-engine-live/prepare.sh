@@ -23,6 +23,7 @@ for f in WebsiteFinder WebsiteRules BuiltInWebsites NativeServers \
 done
 copy "finder/website/ServerRegistry.kt"
 copy "finder/FinderRules.kt"
+copy "finder/CatalogueIdentity.kt"
 copy "player/engine/SourceFailoverPolicy.kt"
 copy "player/engine/ServerPlaybackEngine.kt"
 copy "finder/DualAudio.kt"

@@ -471,13 +471,15 @@ class SourceEngine(
         val opYields = java.util.concurrent.ConcurrentHashMap<String, SiteYield>()
         val opOutcomes = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>()
         val opMatchedPages = java.util.concurrent.ConcurrentLinkedQueue<String>()
-        @Volatile var opTriedSites = 0
-        @Volatile var opEligibleSites = 0
-        @Volatile var opTriedNative = 0
-        @Volatile var opEligibleNative = 0
-        @Volatile var opExactHits = 0
-        @Volatile var opBoundCount = 0
-        @Volatile var opLinkedDirects = 0
+        // Plain captured counters (diagnostics is best-effort; @Volatile
+        // is not a legal target for local variables in Kotlin).
+        var opTriedSites = 0
+        var opEligibleSites = 0
+        var opTriedNative = 0
+        var opEligibleNative = 0
+        var opExactHits = 0
+        var opBoundCount = 0
+        var opLinkedDirects = 0
         fun outcomeCount(k: String) {
             opOutcomes.computeIfAbsent(k) { java.util.concurrent.atomic.AtomicInteger(0) }.incrementAndGet()
         }
