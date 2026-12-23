@@ -835,3 +835,25 @@ plus Mp4Upload/GUpload/Vidoza.
 - Sources UI (TV + mobile) lists the effective servers under "Embed
   servers" with a Remove action, same as addons/websites. Dead servers
   disappear from the list automatically after two failed sweeps.
+
+
+## 21. Servers wired into the catalogue (correction, Dec 2026)
+
+Reported: catalogue sources were effectively addon-only for servers \u2014 the
+10 native TMDB-id providers imported ONLY on a manual Title-finder run, and
+catalogue search never consulted the user's websites. Both legs are now
+automatic:
+
+- `TitleRequest.autoImportNative` (set by `NovaViewModel.resolve()`, off for
+  internal finder-probe resolves): `resolve()` launches a budget-capped
+  (30 s) `importNativeProviders()` inside its scope when no directs exist
+  yet for the title/episode; persisted directs are emitted by the existing
+  direct tier as primary-tier streams. Catalogue titles opened from any
+  shelf now get native-server sources with zero manual steps.
+- `SourceEngine.searchWebsites()`: catalogue search (`setQuery`) appends
+  playable hits from the user's saved websites after the addon results
+  (12-site cap, 12 s budget, concurrent). Rows carry `website:<n>` ids;
+  `openTitle` special-cases them and plays the underlying stream directly.
+- Shelves remain addon catalogues: websites/providers expose no browsable
+  catalogue API, so servers attach per-title and at search time \u2014 which is
+  where they can actually be playable.

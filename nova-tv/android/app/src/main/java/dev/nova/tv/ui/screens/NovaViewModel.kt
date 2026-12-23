@@ -216,6 +216,8 @@ class NovaViewModel : ViewModel() {
     private var resolveJob: Job? = null
     private var autoPlayJob: Job? = null
     private var searchJob: Job? = null
+    /** Playable streams behind catalogue-search website rows, by row id. */
+    private val websiteSearchStreams = HashMap<String, Stream>()
     private var toastJob: Job? = null
     private val shelfJobs = HashMap<String, Job>()
     private var shelfPlan: List<Shelf> = emptyList()
@@ -581,6 +583,30 @@ class NovaViewModel : ViewModel() {
     fun openTitle(title: MetaPreview) {
         resolveJob?.cancel()
         autoPlayJob?.cancel()
+        // Catalogue-search hits from the user's own websites are playable
+        // streams, not catalogue metas: play them directly.
+        if (title.id.startsWith("website:")) {
+            val stream = websiteSearchStreams[title.id]
+            if (stream?.url != null) {
+                _state.update {
+                    it.copy(
+                        playback = PlaybackRequest(
+                            title = title.name,
+                            meta = MetaPreview(id = "website", name = title.name),
+                            season = 0, episode = 0,
+                            streams = listOf(stream),
+                            startIndex = 0,
+                            startPositionMs = 0L
+                        ),
+                        playerPanel = null,
+                        upNext = null
+                    )
+                }
+                chrome.clear()
+                chrome.onUserActive()
+            }
+            return
+        }
         val resume = library.progress.value.firstOrNull { it.id == title.id }
         val season = if (title.isSeries) resume?.season?.takeIf { it > 0 } ?: 1 else 0
         val episode = if (title.isSeries) resume?.episode?.takeIf { it > 0 } ?: 1 else 0
@@ -664,7 +690,8 @@ class NovaViewModel : ViewModel() {
         val dual = st.preferEnglishAudio && (st.route == Route.DUAL_AUDIO || DualAudio.isInternational(d.title))
         val request = TitleRequest(
             d.title, d.season, d.episode, if (forceTitle) st.finders + FinderKind.TITLE else st.finders,
-            preferDualAudio = dual, preferredQuality = st.preferredQuality
+            preferDualAudio = dual, preferredQuality = st.preferredQuality,
+            autoImportNative = true
         )
         val id = d.streamId
         _state.update { s -> s.copy(detail = s.detail?.copy(sources = SourceSnapshot(), resolving = true)) }
@@ -873,6 +900,24 @@ class NovaViewModel : ViewModel() {
                 .filter { it.name.isNotBlank() }
                 .sortedByDescending { if (it.name.equals(query.trim(), true)) 100.0 else it.rating }
             if (_state.value.query == query) _state.update { it.copy(results = found, searching = false) }
+            // Server leg: playable hits from the user's own websites join the
+            // catalogue results (website: row ids; openTitle plays them
+            // directly). Slower than addon search, so they land second.
+            val hits = runCatching { engine.searchWebsites(query) }.getOrDefault(emptyList())
+            if (hits.isNotEmpty() && _state.value.query == query) {
+                websiteSearchStreams.clear()
+                val rows = hits.mapIndexed { i, stream ->
+                    val id = "website:$i"
+                    websiteSearchStreams[id] = stream
+                    MetaPreview(
+                        id = id,
+                        type = "movie",
+                        name = stream.sourceName.ifBlank { query.trim() },
+                        description = "Server match"
+                    )
+                }
+                _state.update { it.copy(results = (found + rows).distinctBy { row -> row.id }) }
+            }
         }
     }
 

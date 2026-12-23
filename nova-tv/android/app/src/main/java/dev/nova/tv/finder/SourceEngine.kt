@@ -56,7 +56,13 @@ data class TitleRequest(
     val finders: Set<FinderKind> = FinderKind.entries.toSet(),
     val preferDualAudio: Boolean = false,
     /** Standard play target, from Settings; 720p by default. */
-    val preferredQuality: String = StreamRanker.DEFAULT_QUALITY
+    val preferredQuality: String = StreamRanker.DEFAULT_QUALITY,
+    /**
+     * Catalogue titles auto-import the native TMDB-id servers during
+     * resolve, so server sources exist without a manual Title-finder run.
+     * Off for internal probe resolves (finder tests on shelf titles).
+     */
+    val autoImportNative: Boolean = false
 ) {
     val type: String get() = if (meta.isSeries) "series" else "movie"
     val streamId: String get() = FinderRules.catalogueId(meta.id, meta.isSeries, season, episode)
@@ -267,6 +273,28 @@ class SourceEngine(
         }.orEmpty()
     }
 
+    /**
+     * Catalogue-search leg: playable matches from the user's OWN saved
+     * websites for a free-text query. The catalogue itself is addon-fed
+     * (websites expose no browsable catalogue), so server hits attach to
+     * search as direct playable results. Bounded fan-out + overall budget;
+     * never throws.
+     */
+    suspend fun searchWebsites(text: String, capSites: Int = WEBSITE_SEARCH_CAP): List<Stream> {
+        val q = text.trim()
+        if (q.isBlank()) return emptyList()
+        val sites = library.websites.value.take(capSites)
+        if (sites.isEmpty()) return emptyList()
+        val query = WebsiteRules.Query(titles = listOf(q))
+        return withTimeoutOrNull(WEBSITE_SEARCH_BUDGET_MS) {
+            coroutineScope {
+                sites.map { site ->
+                    async { runCatching { websites.findStreams(site, query) }.getOrDefault(emptyList()) }
+                }.awaitAll().flatten()
+            }
+        }.orEmpty().filter { it.isPlayable }
+    }
+
     /** An imported direct source as a primary-tier [Stream] (mirrors WebsiteFinder.toStream). */
     private fun directStream(d: DirectSource, request: TitleRequest): Stream {
         val title = request.meta.name +
@@ -437,6 +465,21 @@ class SourceEngine(
                         state.add(websites.findStreams(site, siteQuery).filter { it.url != null })
                     }
                     publish(state)
+                }
+            }
+            // Native TMDB-id servers (VidFast, VidLink, ...): auto-imported
+            // for catalogue titles too, so server sources exist without a
+            // manual Title-finder run. The directs they persist are emitted
+            // by the direct tier below, after this scope joins. Budget-
+            // capped; titles already imported skip the network entirely.
+            if (request.autoImportNative) {
+                launch {
+                    val key = library.directKey(request.meta, request.season, request.episode)
+                    if (library.directSourcesFor(key).isEmpty()) {
+                        withTimeoutOrNull(NATIVE_AUTO_IMPORT_BUDGET_MS) {
+                            runCatching { importNativeProviders(request) }
+                        }
+                    }
                 }
             }
         }
@@ -624,6 +667,9 @@ class SourceEngine(
         private const val VERIFY_CONCURRENCY = 16
         const val POOL_BATCH = 150
         private const val MAX_PROVIDER_SUCCESSES = 4
+        private const val NATIVE_AUTO_IMPORT_BUDGET_MS = 30_000L
+        private const val WEBSITE_SEARCH_CAP = 12
+        private const val WEBSITE_SEARCH_BUDGET_MS = 12_000L
         private const val NATIVE_EXTRACT_TIMEOUT_MS = 20_000L
         const val SCRAMBLE_LABEL = "New servers"
         private const val MAX_VERIFY = 60
