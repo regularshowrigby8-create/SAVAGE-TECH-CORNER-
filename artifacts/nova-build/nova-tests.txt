@@ -46,10 +46,16 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 
 > Task :app:testTvDebugUnitTest FAILED
 
-ServerEngineTest > seekability is remembered per host and shared across signed urls FAILED
-    java.lang.AssertionError at ServerEngineTest.kt:168
+SourceEngineTierTest > shownStreams caps a long server tier but keeps secondaries reachable FAILED
+    java.lang.AssertionError at SourceEngineTierTest.kt:48
 
-142 tests completed, 1 failed
+SourceEngineTierTest > shownStreams without working probes shows the tiered cap FAILED
+    java.lang.AssertionError at SourceEngineTierTest.kt:56
+
+SeekEngineTest > backward skip beyond buffer on unseekable host explains FAILED
+    java.lang.AssertionError at SeekEngineTest.kt:74
+
+149 tests completed, 3 failed
 
 FAILURE: Build failed with an exception.
 
@@ -60,5 +66,5 @@ Execution failed for task ':app:testTvDebugUnitTest'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 1m 4s
+BUILD FAILED in 47s
 26 actionable tasks: 11 executed, 15 from cache
