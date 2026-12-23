@@ -51,7 +51,7 @@ class ServerRefTest {
     }
 
     @Test
-    fun `ready requires media; a listed ref is pickable but not ready`() {
+    fun `ready requires media and a listed ref is pickable but not ready`() {
         val listed = stream("https://vidfast.pro/movie/1", "website:native:vidfast")
             .toSourceEntry(SourceEntryState.LISTED)
         assertFalse(listed.isReady)
