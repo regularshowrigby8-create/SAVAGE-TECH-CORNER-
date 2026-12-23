@@ -537,6 +537,28 @@ class SourceEngine(
 
     private suspend fun ProducerScope<SourceSnapshot>.publish(state: EngineState) {
         send(state.snapshot(done = false))
+        // Keep probing as late sources land: websites and native directs
+        // are the slow producers, and streams arriving after the last
+        // scheduled probe round would stay unprobed — and hidden by the
+        // working-set filter — for the whole resolve (the "1 server,
+        // 9 addons" symptom). Rounds are capped; probing never blocks
+        // the producers.
+        if (state.claimProbe()) {
+            launch {
+                try {
+                    var rounds = 0
+                    while (rounds < MAX_PROBE_ROUNDS) {
+                        rounds++
+                        val before = state.probedCount()
+                        runCatching { state.probe(probe) }
+                        runCatching { send(state.snapshot(done = false)) }
+                        if (state.probedCount() == before || !state.hasUnprobed()) break
+                    }
+                } finally {
+                    state.releaseProbe()
+                }
+            }
+        }
     }
 
     /**
@@ -610,6 +632,23 @@ class SourceEngine(
             try { block() } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
             } finally { synchronized(lock) { running -= name } }
+        }
+
+        @Volatile private var probing = false
+
+        /** One continuous-probing loop at a time per resolve. */
+        fun claimProbe(): Boolean = synchronized(lock) {
+            if (probing) false else { probing = true; true }
+        }
+
+        fun releaseProbe() {
+            synchronized(lock) { probing = false }
+        }
+
+        fun probedCount(): Int = synchronized(lock) { probes.size }
+
+        fun hasUnprobed(): Boolean = synchronized(lock) {
+            streams.values.any { val u = it.url; !u.isNullOrBlank() && u !in probes }
         }
 
         /** Probe the current top [StreamProbe.DEFAULT_LIMIT] that have not been probed yet. */
@@ -697,7 +736,8 @@ class SourceEngine(
         private const val MAX_VERIFY = 60
         private const val RANKED_IMPORT_LIMIT = 10
         /** The source sheet lists at most this many entries; the rest add noise. */
-        private const val MAX_SHOWN = 24
+        private const val MAX_SHOWN = 48
+        private const val MAX_PROBE_ROUNDS = 3
         /** Secondaries kept reachable behind a full server tier; see shownStreams. */
         private const val MAX_FALLBACK_TAIL = 2
         private const val MAX_AUTO_INSTALL = 3

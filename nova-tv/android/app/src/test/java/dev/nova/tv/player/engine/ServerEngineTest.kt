@@ -167,23 +167,4 @@ class ServerEngineTest {
         assertFalse(engine.isNetworkFailure(""))
     }
 
-    // -- seekability ------------------------------------------------------------
-
-    @Test
-    fun `seekability is remembered per host and shared across signed urls`() {
-        val engine = ServerEngine()
-        val first = stream("https://cdn.example/movie/master.m3u8?token=aaa")
-        val second = stream("https://cdn.example/movie/master.m3u8?token=bbb")
-        assertNull(engine.seekable(first))
-
-        engine.noteSeek(first, honoured = true)
-        assertEquals(true, engine.seekable(second))
-    }
-
-    @Test
-    fun `seekability ignores the www prefix`() {
-        val engine = ServerEngine()
-        engine.noteSeek(stream("https://www.cdn.example/x.m3u8"), honoured = false)
-        assertEquals(false, engine.seekable(stream("https://cdn.example/x.m3u8")))
-    }
 }

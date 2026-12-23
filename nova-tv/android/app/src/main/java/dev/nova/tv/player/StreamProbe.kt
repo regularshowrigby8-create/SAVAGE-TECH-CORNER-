@@ -145,7 +145,7 @@ class StreamProbe(baseClient: OkHttpClient) {
         private const val MIN_SAMPLE_BYTES = 32 * 1024L
         const val PROBE_TIMEOUT_MS = 4_000L
         const val CONCURRENCY = 6
-        const val DEFAULT_LIMIT = 10
+        const val DEFAULT_LIMIT = 16
         private const val CACHE_MS = 5 * 60_000L
 
         /** "bytes 0-262143/1234567" -> 1234567; falls back to Content-Length on a 200. */

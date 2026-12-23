@@ -951,3 +951,24 @@ Two player bugs reported from device:
   learned) to polling until ready+playing within a 9 s window, with
   recovery: a detected restart switches at the target instead of
   stranding the viewer at zero.
+
+
+## 26. SeekEngine + continuous probing (correction, Dec 2026)
+
+- **SeekEngine** (`player/engine/SeekEngine.kt`): seek decisions split
+  out of NovaPlayer/ServerEngine into a dedicated pure engine \u2014
+  per-host seekability memory (session verdicts, then probe-seeded
+  HostHealth), the skipping ladder as a sealed `Decision` (SeekTo /
+  SwitchTo / FastForward / Notice), seek adjudication and restart
+  recovery. NovaPlayer executes decisions; ServerEngine no longer
+  owns seekability. Unit-tested in SeekEngineTest.
+- **Details showing "1 server + 9 addons":** probing ran only twice
+  per resolve (after addons, at the end), so late-arriving server
+  streams (websites/native directs are the slow producers) stayed
+  unprobed and the working-set filter hid them. `publish()` now kicks
+  a capped continuous probing loop (3 rounds \u00d7 16) as sources land,
+  and the sheet cap rose 24 \u2192 48. Per-title server counts remain
+  bounded by what actually serves that title (\u22644 native provider
+  successes + website hits + directs) \u2014 the 265-domain registry is
+  the routing table those streams are extracted through, not 265
+  sources per title.

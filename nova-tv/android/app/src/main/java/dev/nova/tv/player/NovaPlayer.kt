@@ -16,6 +16,7 @@ import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.finder.FinderRules
 import dev.nova.tv.player.engine.PlayerEngine
 import dev.nova.tv.player.engine.ServerEngine
+import dev.nova.tv.player.engine.SeekEngine
 import dev.nova.tv.player.engine.PlayerEngineFactory
 import dev.nova.tv.player.engine.PlayerEngineState
 import dev.nova.tv.player.engine.PlayerEngineType
@@ -130,6 +131,7 @@ class NovaPlayer(
     private val downshifted = mutableSetOf<String>()
     private val stalls = StallTracker()
     private val serverEngine = ServerEngine()
+    private val seekEngine = SeekEngine()
     private var ffJob: Job? = null
     private var currentRate = 1f
     private var ffPrevRate = 1f
@@ -674,53 +676,20 @@ class NovaPlayer(
             is SeekResult.Clamped -> result.targetMs
             is SeekResult.Ignored -> return
         }
-        if (stream != null && serverEngine.seekable(stream) == false) {
-            seekOnUnseekable(stream, target, deltaMs)
-            return
-        }
-        engine.seekTo(target)
-        if (stream != null) scheduleSeekCheck(stream, target)
-    }
-
-    /**
-     * The skipping ladder for a host that cannot jump: land inside what
-     * is already buffered, else switch to a source that can (resuming
-     * at the exact target), else double-speed through a short hop,
-     * else say so. A forward skip never sends the viewer backwards.
-     */
-    private fun seekOnUnseekable(stream: Stream, targetMs: Long, deltaMs: Long) {
-        when {
-            targetMs <= exo.bufferedPosition -> {
-                engine.seekTo(targetMs)
-                scheduleSeekCheck(stream, targetMs)
+        val sessionNow = _session.value
+        when (val d = seekEngine.decide(stream, target, deltaMs, exo.bufferedPosition, sessionNow.sources, sessionNow.index, sessionNow.tried)) {
+            is SeekEngine.Decision.SeekTo -> {
+                engine.seekTo(d.targetMs)
+                if (stream != null) scheduleSeekCheck(stream, d.targetMs)
             }
-            deltaMs > 0L -> {
-                val alt = nextSeekableIndex(_session.value)
-                if (alt >= 0) {
-                    performSwitch(alt, targetMs, "Switching source to skip")
-                } else if (deltaMs <= SHORT_FF_MAX_MS) {
-                    fastForwardTo(targetMs)
-                } else {
-                    _session.update { it.copy(notice = "This source can't skip ahead here") }
-                    showNoticeBriefly()
-                }
-            }
-            else -> {
-                _session.update { it.copy(notice = "This source can't skip back") }
+            is SeekEngine.Decision.SwitchTo -> performSwitch(d.index, d.targetMs, "Switching source to skip")
+            is SeekEngine.Decision.FastForward -> fastForwardTo(d.targetMs)
+            is SeekEngine.Decision.Notice -> {
+                _session.update { it.copy(notice = d.message) }
                 showNoticeBriefly()
             }
+            SeekEngine.Decision.Ignore -> Unit
         }
-    }
-
-    /** Next untried source not already proven unable to skip. */
-    private fun nextSeekableIndex(session: Session): Int {
-        if (session.sources.isEmpty()) return -1
-        for (step in 1 until session.sources.size) {
-            val index = (session.index + step).mod(session.sources.size)
-            if (index in session.tried || index == session.index) continue
-            if (serverEngine.seekable(session.sources[index]) != false) return index
-        }
-        return -1
     }
 
     /** Short forward hop at double speed on a source that cannot jump. */
@@ -766,10 +735,11 @@ class NovaPlayer(
                 val elapsedSec = (System.currentTimeMillis() - startedAt) / 1000.0
                 val expected = targetMs + (elapsedSec * currentRate * 1000).toLong()
                 val pos = exo.currentPosition
-                val honoured = pos >= targetMs - SEEK_TOLERANCE_MS && pos <= expected + SEEK_TOLERANCE_MS
-                serverEngine.noteSeek(stream, honoured)
-                if (!honoured && pos < targetMs - SEEK_TOLERANCE_MS) {
-                    val alt = nextSeekableIndex(_session.value)
+                val honoured = seekEngine.adjudicate(pos, targetMs, expected)
+                seekEngine.noteSeek(stream, honoured)
+                if (!honoured) {
+                    val sessionNow = _session.value
+                    val alt = seekEngine.recoveryIndex(pos, targetMs, sessionNow.sources, sessionNow.index, sessionNow.tried)
                     if (alt >= 0) performSwitch(alt, targetMs, "Switching source to skip")
                 }
                 return@launch
@@ -832,12 +802,10 @@ class NovaPlayer(
          * the screen never looks frozen.
          */
         const val STARTUP_TIMEOUT_MS = 8_000L
-        const val SHORT_FF_MAX_MS = 60_000L
         private const val AUTO_4K_MIN_BPS = 25_000_000L
         private const val FF_CHECK_MS = 250L
         private const val SEEK_CHECK_POLL_MS = 700L
         private const val SEEK_LEARN_WINDOW_MS = 9_000L
-        private const val SEEK_TOLERANCE_MS = 5_000L
         private const val STILL_CONNECTING_MS = 4_000L
         private const val PREWARM_COUNT = 2
         private const val SEEK_GRACE_MS = 4_000L

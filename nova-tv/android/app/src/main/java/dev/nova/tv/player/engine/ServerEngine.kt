@@ -149,28 +149,6 @@ class ServerEngine {
     fun isNetworkFailure(reason: String): Boolean =
         reason == REASON_NETWORK || reason == REASON_TIMEOUT || reason == REASON_BAD_HTTP
 
-    // -- seekability ------------------------------------------------------------
-
-    /**
-     * null = never tested on this host. Keyed by host: signed URLs rotate.
-     * Session-local verdicts win; otherwise the cross-title memory in
-     * HostHealth (seeded by probes' Range answers) speaks first.
-     */
-    fun seekable(stream: Stream?): Boolean? {
-        val host = hostOf(stream?.url) ?: return null
-        return synchronized(this) { seekableByHost[host] } ?: HostHealth.seekable(stream?.url)
-    }
-
-    fun noteSeek(stream: Stream?, honoured: Boolean) {
-        val host = hostOf(stream?.url) ?: return
-        synchronized(this) { seekableByHost[host] = honoured }
-        HostHealth.noteSeek(stream?.url, honoured)
-    }
-
-    private fun hostOf(url: String?): String? =
-        url?.let { runCatching { java.net.URI(it).host?.lowercase() }.getOrNull() }
-            ?.removePrefix("www.")?.takeIf { it.isNotBlank() }
-
     companion object {
         const val HALF_LIFE_MS = 10 * 60_000L
         const val KNOWN_BAD_SCORE = -25
