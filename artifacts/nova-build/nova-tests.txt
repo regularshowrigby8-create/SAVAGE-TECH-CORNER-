@@ -34,17 +34,8 @@ Daemon will be stopped at the end of the build
 > Task :app:processTvDebugResources
 
 > Task :app:compileTvDebugKotlin FAILED
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:389:31 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:389:35 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:389:56 Unresolved reference 'stateCaption'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:390:31 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:390:31 Not enough information to infer type argument for 'T'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:390:35 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:396:55 Unresolved reference 'stream'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:406:58 Unresolved reference 'refId'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:409:40 Unresolved reference 'label'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:410:57 Unresolved reference 'stateCaption'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:410:78 Unresolved reference 'state'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:391:50 Too many arguments for 'fun SourceEntry.stateCaption(): String?'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaDetail.kt:414:51 Too many arguments for 'fun SourceEntry.stateCaption(): String?'.
 
 FAILURE: Build failed with an exception.
 
@@ -59,5 +50,5 @@ Execution failed for task ':app:compileTvDebugKotlin'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 1m 2s
+BUILD FAILED in 1m 3s
 19 actionable tasks: 18 executed, 1 from cache
