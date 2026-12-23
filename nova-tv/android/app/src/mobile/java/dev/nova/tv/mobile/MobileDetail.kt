@@ -56,7 +56,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
@@ -405,8 +404,11 @@ private fun SourcesSheet(
         }
     }
     // Open fully expanded: a partially-expanded start read as "stuck at
-    // the peek" with the source list hiding below the fold.
-    val sheet = rememberModalBottomSheetState(initialValue = SheetValue.Expanded, skipPartiallyExpanded = true)
+    // the peek" with the source list hiding below the fold. With the
+    // partial anchor skipped, Expanded is the sheet's only resting
+    // place besides Hidden.
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    LaunchedEffect(sheet) { runCatching { sheet.expand() } }
     ModalBottomSheet(
         onDismissRequest = viewModel::toggleSourcesSheet,
         sheetState = sheet,
