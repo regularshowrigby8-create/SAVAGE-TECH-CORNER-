@@ -101,8 +101,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
     LaunchedEffect(Unit) { viewModel.refreshCrashes() }
     var activityOpen by rememberSaveable { mutableStateOf(true) }
     var nativeOpen by rememberSaveable { mutableStateOf(true) }
-    var embedOpen by rememberSaveable { mutableStateOf(false) }
-    var embedShowAll by rememberSaveable { mutableStateOf(false) }
+    var builtinOpen by rememberSaveable { mutableStateOf(false) }
     var addedOpen by rememberSaveable { mutableStateOf(true) }
     var findersOpen by rememberSaveable { mutableStateOf(true) }
     var poolOpen by rememberSaveable { mutableStateOf(false) }
@@ -200,19 +199,14 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 }
             }
 
-            item { SectionHeader("Embed hosts", state.embedServers.size, embedOpen) { embedOpen = !embedOpen } }
-            if (embedOpen) {
-                item { Text("File-host domains Nova recognises while extracting from your websites and the Title finder. They work automatically during extraction - they cannot be asked for a title directly. Per-title sources come from Built-in servers above and your Added-by-you sites.", style = MType.meta) }
-                val embedShown = if (embedShowAll) state.embedServers else state.embedServers.take(25)
-                items(embedShown, key = { "s:" + it.domain }) { entry ->
-                    ItemRow(entry.domain, ServerRegistry.label(entry.family)) { viewModel.removeEmbedServer(entry.domain) }
+            item { SectionHeader("Built-in sites", state.builtinWebsites.size, builtinOpen) { builtinOpen = !builtinOpen } }
+            if (builtinOpen) {
+                item { Text("Streaming sites from the FMHY directory, searched automatically for every title. Remove any you don't want.", style = MType.meta) }
+                if (state.builtinWebsites.isEmpty()) {
+                    item { Text("None active - every built-in site has been removed.", style = MType.meta) }
                 }
-                if (state.embedServers.size > 25) {
-                    item {
-                        SettingRow(if (embedShowAll) "Show fewer hosts" else "Show all ${state.embedServers.size} hosts", onClick = { embedShowAll = !embedShowAll }) {
-                            Text(if (embedShowAll) "Less" else "All", style = MType.meta)
-                        }
-                    }
+                items(state.builtinWebsites, key = { "b:" + it.url }) { site ->
+                    ItemRow(site.name, site.url) { viewModel.removeBuiltinWebsite(site.url) }
                 }
             }
 

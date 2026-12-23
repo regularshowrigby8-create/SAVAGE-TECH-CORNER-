@@ -82,8 +82,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
     RegisterContentEntry(firstRow)
     var activityOpen by rememberSaveable { mutableStateOf(true) }
     var nativeOpen by rememberSaveable { mutableStateOf(true) }
-    var embedOpen by rememberSaveable { mutableStateOf(false) }
-    var embedShowAll by rememberSaveable { mutableStateOf(false) }
+    var builtinOpen by rememberSaveable { mutableStateOf(false) }
     var addedOpen by rememberSaveable { mutableStateOf(true) }
     var findersOpen by rememberSaveable { mutableStateOf(true) }
     var poolOpen by rememberSaveable { mutableStateOf(false) }
@@ -177,22 +176,17 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 }
             }
 
-            item { SectionHeader("Embed hosts", state.embedServers.size, embedOpen) { embedOpen = !embedOpen } }
-            if (embedOpen) {
-                item { Text("File-host domains Nova recognises while extracting from your websites and the Title finder. They work automatically during extraction - they cannot be asked for a title directly. Per-title sources come from Built-in servers above and your Added-by-you sites.", style = NovaType.meta) }
-                val embedShown = if (embedShowAll) state.embedServers else state.embedServers.take(25)
-                items(embedShown, key = { "s:" + it.domain }) { entry ->
-                    FocusableRow(onClick = { viewModel.removeEmbedServer(entry.domain) }, trailing = { Text("Remove", style = NovaType.meta) }) {
-                        Column {
-                            Text(entry.domain, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(ServerRegistry.label(entry.family), style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
+            item { SectionHeader("Built-in sites", state.builtinWebsites.size, builtinOpen) { builtinOpen = !builtinOpen } }
+            if (builtinOpen) {
+                item { Text("Streaming sites from the FMHY directory, searched automatically for every title. Remove any you don't want.", style = NovaType.meta) }
+                if (state.builtinWebsites.isEmpty()) {
+                    item { Text("None active - every built-in site has been removed.", style = NovaType.meta) }
                 }
-                if (state.embedServers.size > 25) {
-                    item {
-                        FocusableRow(onClick = { embedShowAll = !embedShowAll }, trailing = { Text(if (embedShowAll) "Show less" else "Show all ${state.embedServers.size}", style = NovaType.meta) }) {
-                            Text(if (embedShowAll) "Show fewer hosts" else "Show all hosts", style = NovaType.body)
+                items(state.builtinWebsites, key = { "b:" + it.url }) { site ->
+                    FocusableRow(onClick = { viewModel.removeBuiltinWebsite(site.url) }, trailing = { Text("Remove", style = NovaType.meta) }) {
+                        Column {
+                            Text(site.name, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(site.url, style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

@@ -1353,3 +1353,32 @@ providers + the user's own saved websites, as before.
 from some environments (blob storage EOF), so the bot log step also copies
 `mapping-tv.txt` / `mapping-mobile.txt` into `artifacts/nova-build/`. Any
 future release stack retraces exactly from the branch tip.
+
+## 39. Embed hosts hidden; FMHY built-in sites wired as real sources (§39)
+
+Per viewer direction, reversing the §20 decision to surface the 265-domain
+registry as "servers":
+
+- **Embed hosts section removed** from Sources (TV + mobile). The registry
+  still routes extraction internally (`HosterExtractors.hostOf`) and its
+  health/disposal state still lives in LibraryStore — it is simply no
+  longer presented as a list of usable sources, because file hosts with
+  opaque upload IDs cannot be queried per title.
+- **FMHY built-in sites restored, curated.** `BuiltInWebsites` (deleted in
+  §20 along with its 693-entry raw FMHY dump) returns as a top-25 selection
+  in FMHY quality order, mirrors deduped: BingeBox, Vumeto, 7Movies,
+  Catflix, PopcornMovies, Atlantic, fprime, ShuttleTV, SweetFox, 111flix,
+  FlyStream, CineLite, Vivarium, Sinya, ArrowTV, Cinezo, Flikhub, Cinejoy,
+  Movy, Cuebox, Rivestream, CorsFlix, Flixer, RIVO, HDToday. These are
+  real index sites: the engine searches them by title on every resolve
+  (templates derived at search time, as for saved sites) and extracts
+  media from matched watch pages.
+- **Lifecycle** (the proven pre-§20 design, current plumbing): LibraryStore
+  keeps user sites (`_userWebsites`, persisted as before) separate from
+  built-ins; the engine-facing `websites` flow is their merge, minus
+  tombstoned built-ins (`KEY_BUILTIN_REMOVED`, by host key) and minus any
+  built-in the viewer added themselves (shadowing). Sources gains a
+  "Built-in sites" section with per-site Remove (TV + mobile). Resolves
+  search user sites plus up to `MAX_BUILTIN_SEARCH = 20` built-ins
+  (`searchableWebsites()`), so fan-out stays bounded; catalogue search
+  keeps its own 12-site cap on the same list.

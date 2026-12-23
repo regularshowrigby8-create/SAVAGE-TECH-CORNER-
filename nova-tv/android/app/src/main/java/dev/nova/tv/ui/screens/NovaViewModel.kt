@@ -163,6 +163,8 @@ data class NovaState(
     val restoreFocusId: String? = null,
     val addons: List<NovaAddon> = emptyList(),
     val websites: List<SavedWebsite> = emptyList(),
+    /** FMHY-directory built-in sites currently offered (minus removed). */
+    val builtinWebsites: List<SavedWebsite> = emptyList(),
     /** Hardcoded native servers currently offered (minus removed/dead). */
     val nativeProviders: List<NativeProvider> = emptyList(),
     /** m3u8s imported per title by the Title finder (removable in Sources). */
@@ -269,7 +271,7 @@ class NovaViewModel : ViewModel() {
             playbackRate = saved.playbackRate,
             pool = engine.pool?.state?.value ?: PoolState(),
             workingServers = engine.pool?.working()?.map { it.name.ifBlank { it.baseUrl } }.orEmpty(),
-            websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers(),
+            websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers(),
             myList = library.myList.value.map { it.toMeta() }
         )
         refresh()
@@ -298,7 +300,7 @@ class NovaViewModel : ViewModel() {
             Route.MOVIES, Route.SERIES -> if (_state.value.browse[route]?.items.isNullOrEmpty()) loadBrowse(route, reset = true)
             Route.DUAL_AUDIO -> if (_state.value.dualShelves.isEmpty()) loadDualAudio()
             Route.MY_LIST -> _state.update { it.copy(myList = library.myList.value.map { t -> t.toMeta() }) }
-            Route.SOURCES -> _state.update { it.copy(addons = repository.addons.value, websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
+            Route.SOURCES -> _state.update { it.copy(addons = repository.addons.value, websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
             else -> Unit
         }
     }
@@ -946,7 +948,7 @@ class NovaViewModel : ViewModel() {
                     _state.update { s ->
                         s.copy(
                             detail = s.detail?.copy(findStatus = sitesLine),
-                            websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()
+                            websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()
                         )
                     }
                 }
@@ -1149,7 +1151,7 @@ class NovaViewModel : ViewModel() {
                 toast("Couldn't open that website")
             } else {
                 library.addWebsite(site)
-                _state.update { it.copy(websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
+                _state.update { it.copy(websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
                 toast("Added ${site.name}")
             }
         }
@@ -1158,7 +1160,13 @@ class NovaViewModel : ViewModel() {
     fun removeWebsite(url: String) {
         AssistantMemory.record("REMOVE", "You removed the website $url.")
         library.removeWebsite(url)
-        _state.update { it.copy(websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
+        _state.update { it.copy(websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
+    }
+
+    fun removeBuiltinWebsite(url: String) {
+        AssistantMemory.record("REMOVE", "You removed the built-in site $url.")
+        library.removeBuiltinWebsite(url)
+        _state.update { it.copy(websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
     }
 
     fun removeNativeProvider(id: String) {
@@ -1254,7 +1262,7 @@ class NovaViewModel : ViewModel() {
                 return null
             }
         library.addWebsite(site)
-        _state.update { it.copy(websites = library.websites.value, nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
+        _state.update { it.copy(websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
         return site
     }
 

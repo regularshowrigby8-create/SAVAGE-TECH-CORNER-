@@ -396,7 +396,7 @@ class SourceEngine(
     suspend fun searchWebsites(text: String, capSites: Int = WEBSITE_SEARCH_CAP): List<Stream> {
         val q = text.trim()
         if (q.isBlank()) return emptyList()
-        val sites = library.websites.value.take(capSites)
+        val sites = library.searchableWebsites().take(capSites)
         if (sites.isEmpty()) return emptyList()
         val query = WebsiteRules.Query(titles = listOf(q))
         narrate(FinderNarrator.searchStart(q, sites.size))
@@ -599,7 +599,7 @@ class SourceEngine(
                 episode = request.episode.coerceAtLeast(1),
                 imdb = request.meta.id.substringBefore(':')
             )
-            for (site in library.websites.value) {
+            for (site in library.searchableWebsites()) {
                 launch {
                     state.track(site.name) {
                         state.add(websites.findStreams(site, siteQuery).filter { it.url != null })

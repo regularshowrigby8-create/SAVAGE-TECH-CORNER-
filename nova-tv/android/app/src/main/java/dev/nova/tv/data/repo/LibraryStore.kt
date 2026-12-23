@@ -2,6 +2,7 @@ package dev.nova.tv.data.repo
 
 import android.content.SharedPreferences
 import dev.nova.tv.data.model.MetaPreview
+import dev.nova.tv.finder.website.BuiltInWebsites
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.NativeServers
 import dev.nova.tv.finder.website.ServerEntry
@@ -88,10 +89,39 @@ class LibraryStore(private val prefs: SharedPreferences) {
     private val _myList = MutableStateFlow(read(KEY_LIST, SavedTitle.serializer()))
     val myList: StateFlow<List<SavedTitle>> = _myList.asStateFlow()
 
-    private val _websites = MutableStateFlow(
+    private val _userWebsites = MutableStateFlow(
         read(KEY_SITES, WebsiteRecord.serializer()).map { SavedWebsite(it.url, it.name, it.templates) }
     )
+    /** Built-in sites (BuiltInWebsites) the viewer has removed, by host key. */
+    private val _removedBuiltins = MutableStateFlow(
+        read(KEY_BUILTIN_REMOVED, IdRecord.serializer()).map { it.id }.toSet()
+    )
+    // What the engine searches: the viewer's own sites plus the active
+    // built-ins (minus tombstoned, minus any the viewer added themselves).
+    private val _websites = MutableStateFlow(mergedWebsites())
     val websites: StateFlow<List<SavedWebsite>> = _websites.asStateFlow()
+
+    private fun mergedWebsites(): List<SavedWebsite> {
+        val shadowed = _userWebsites.value.mapTo(HashSet()) { BuiltInWebsites.hostKey(it.url) }
+        val builtins = BuiltInWebsites.sites().filter { site ->
+            val key = BuiltInWebsites.hostKey(site.url)
+            key !in _removedBuiltins.value && key !in shadowed
+        }
+        return _userWebsites.value + builtins
+    }
+
+    private fun syncWebsites() { _websites.value = mergedWebsites() }
+
+    /** Sites the viewer added themselves. */
+    fun userWebsites(): List<SavedWebsite> = _userWebsites.value
+
+    /** Active built-in sites (not removed, not shadowed by a user site). */
+    fun builtinWebsites(): List<SavedWebsite> =
+        _websites.value.filter { site -> _userWebsites.value.none { it.url == site.url } }
+
+    /** What a resolve searches: the viewer's sites, then built-ins up to the cap. */
+    fun searchableWebsites(maxBuiltins: Int = MAX_BUILTIN_SEARCH): List<SavedWebsite> =
+        _userWebsites.value + builtinWebsites().take(maxBuiltins)
 
     private val _directSources = MutableStateFlow(read(KEY_DIRECT, DirectSource.serializer()))
     val directSources: StateFlow<List<DirectSource>> = _directSources.asStateFlow()
@@ -166,17 +196,25 @@ class LibraryStore(private val prefs: SharedPreferences) {
     // -- websites --------------------------------------------------------------
 
     fun addWebsite(site: SavedWebsite) {
-        _websites.value = _websites.value.filterNot { sameHost(it.url, site.url) } + site
+        _userWebsites.value = _userWebsites.value.filterNot { sameHost(it.url, site.url) } + site
         persistSites()
+        syncWebsites()
     }
 
     fun removeWebsite(url: String) {
-        _websites.value = _websites.value.filterNot { it.url == url }
+        _userWebsites.value = _userWebsites.value.filterNot { it.url == url }
         persistSites()
+        syncWebsites()
+    }
+
+    fun removeBuiltinWebsite(url: String) {
+        _removedBuiltins.value = _removedBuiltins.value + BuiltInWebsites.hostKey(url)
+        write(KEY_BUILTIN_REMOVED, IdRecord.serializer(), _removedBuiltins.value.map { IdRecord(it) })
+        syncWebsites()
     }
 
     private fun persistSites() =
-        write(KEY_SITES, WebsiteRecord.serializer(), _websites.value.map { WebsiteRecord(it.url, it.name, it.templates) })
+        write(KEY_SITES, WebsiteRecord.serializer(), _userWebsites.value.map { WebsiteRecord(it.url, it.name, it.templates) })
 
     private fun sameHost(a: String, b: String) = runCatching {
         java.net.URI(a).host.removePrefix("www.").equals(java.net.URI(b).host.removePrefix("www."), true)
@@ -319,8 +357,9 @@ class LibraryStore(private val prefs: SharedPreferences) {
     fun clear() {
         prefs.edit().remove(KEY_PROGRESS).remove(KEY_LIST).remove(KEY_LAST).remove(KEY_SITES).remove(KEY_DIRECT)
             .remove(KEY_NATIVE_REMOVED).remove(KEY_NATIVE_DEAD).remove(KEY_NATIVE_HEALTH).remove(KEY_NATIVE_SWEEP)
-            .remove(KEY_SERVER_REMOVED).remove(KEY_SERVER_DEAD).remove(KEY_SERVER_HEALTH).remove(KEY_SERVER_SWEEP).apply()
-        _progress.value = emptyList(); _myList.value = emptyList(); _websites.value = emptyList(); _directSources.value = emptyList(); lastSources.clear()
+            .remove(KEY_SERVER_REMOVED).remove(KEY_SERVER_DEAD).remove(KEY_SERVER_HEALTH).remove(KEY_SERVER_SWEEP)
+            .remove(KEY_BUILTIN_REMOVED).apply()
+        _progress.value = emptyList(); _myList.value = emptyList(); _userWebsites.value = emptyList(); _removedBuiltins.value = emptySet(); syncWebsites(); _directSources.value = emptyList(); lastSources.clear()
         _removedNative.value = emptySet(); _deadNative.value = emptySet(); nativeHealth.clear()
         _removedServers.value = emptySet(); _deadServers.value = emptySet(); serverHealth.clear()
     }
@@ -337,6 +376,7 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val KEY_LIST = "library_my_list"
         private const val KEY_LAST = "library_last_source"
         private const val KEY_SITES = "library_websites"
+        private const val KEY_BUILTIN_REMOVED = "library_builtin_removed"
         private const val KEY_DIRECT = "library_direct_sources"
         private const val KEY_NATIVE_REMOVED = "library_native_removed"
         private const val KEY_NATIVE_DEAD = "library_native_dead"
@@ -348,6 +388,7 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val KEY_SERVER_SWEEP = "library_server_sweep"
 
         private const val MAX_PROGRESS = 60
+        private const val MAX_BUILTIN_SEARCH = 20
         private const val MAX_DIRECT = 200
         private const val MIN_POSITION_MS = 30_000L
     }
