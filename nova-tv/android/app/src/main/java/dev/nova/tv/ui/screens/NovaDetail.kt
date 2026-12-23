@@ -388,7 +388,7 @@ private fun SourceSheet(
                         val size = stream.sizeBytes.takeIf { it > 0 }?.let { dev.nova.tv.finder.FinderRules.formatSize(it) }
                         if (size != null) Text(size, style = NovaType.meta)
                         stream.url?.let { entryByUrl[it] }
-                            ?.let { stateCaption(it) }
+                            ?.let { it.stateCaption() }
                             ?.let { Text(it, style = NovaType.meta, color = NovaPalette.textMuted) }
                     }
                 }
@@ -411,7 +411,7 @@ private fun SourceSheet(
                         FocusableRow(onClick = { viewModel.sweepServers() }) {
                             Column {
                                 Text(e.label, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(stateCaption(e) ?: e.state.name, style = NovaType.meta)
+                                Text(e.stateCaption() ?: e.state.name, style = NovaType.meta)
                             }
                         }
                     }

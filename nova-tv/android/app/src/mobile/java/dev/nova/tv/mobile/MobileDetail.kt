@@ -448,7 +448,7 @@ private fun SourcesSheet(
                                 overflow = TextOverflow.Ellipsis
                             )
                             stream.sizeBytes.takeIf { it > 0 }?.let { Text(FinderRules.formatSize(it), style = MType.meta) }
-                            stream.url?.let { entryByUrl[it] }?.let { stateCaption(it) }
+                            stream.url?.let { entryByUrl[it] }?.let { it.stateCaption() }
                                 ?.let { Text(it, style = MType.meta) }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -481,7 +481,7 @@ private fun SourcesSheet(
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Text(e.label, style = MType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(stateCaption(e) ?: e.state.name, style = MType.meta)
+                                Text(e.stateCaption() ?: e.state.name, style = MType.meta)
                             }
                         }
                     }
