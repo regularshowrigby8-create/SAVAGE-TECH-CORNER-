@@ -16,6 +16,10 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    // WebsiteFinder parses one search format with org.json inside a
+    // runCatching; the reference implementation matches Android's
+    // API for this use (and failures degrade identically).
+    implementation("org.json:json:20240303")
 }
 
 application {
