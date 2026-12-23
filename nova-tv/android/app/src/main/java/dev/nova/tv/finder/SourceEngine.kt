@@ -599,10 +599,12 @@ class SourceEngine(
                 episode = request.episode.coerceAtLeast(1),
                 imdb = request.meta.id.substringBefore(':')
             )
-            for (site in library.searchableWebsites()) {
+            for (site in library.searchableWebsites(library.directKey(request.meta, request.season, request.episode))) {
                 launch {
                     state.track(site.name) {
-                        state.add(websites.findStreams(site, siteQuery).filter { it.url != null })
+                        val found = websites.findStreams(site, siteQuery).filter { it.url != null }
+                        if (found.isNotEmpty()) library.reviveBuiltinSite(site.url)
+                        state.add(found)
                     }
                     publish(state)
                 }
@@ -880,8 +882,8 @@ class SourceEngine(
         const val SCRAMBLE_LABEL = "New servers"
         private const val MAX_VERIFY = 60
         private const val RANKED_IMPORT_LIMIT = 10
-        /** The source sheet lists at most this many entries; the rest add noise. */
-        private const val MAX_SHOWN = 48
+        /** The source sheet lists at most this many entries (servers first). */
+        private const val MAX_SHOWN = 144
         private const val MAX_PROBE_ROUNDS = 3
         /** Secondaries kept reachable behind a full server tier; see shownStreams. */
         private const val MAX_FALLBACK_TAIL = 2

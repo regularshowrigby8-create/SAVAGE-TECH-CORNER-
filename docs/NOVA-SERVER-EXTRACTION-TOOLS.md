@@ -1382,3 +1382,35 @@ registry as "servers":
   search user sites plus up to `MAX_BUILTIN_SEARCH = 20` built-ins
   (`searchableWebsites()`), so fan-out stays bounded; catalogue search
   keeps its own 12-site cap on the same list.
+
+## 40. Full FMHY built-in list (678 sites) + health sweep + selection/player caps raised (§40)
+
+Viewer direction: maximise sources/servers; 25 built-ins insufficient, and
+source selection/player must be adjusted to match.
+
+- **Full FMHY list restored** (the pre-§20 catalogue, regenerated from git
+  history): 678 sites after dropping status-page links and same-host
+  duplicates, FMHY quality order preserved. `BuiltInWebsites` carries them;
+  `BuiltInHealth` (also restored) sweeps homepages every 3 days
+  (16-way parallel, 6 s/host): any HTTP response = alive, two consecutive
+  dead sweeps = dead-marked and excluded from search/UI until a later sweep
+  or a successful serve revives it (`reviveBuiltinSite`, called by the
+  engine whenever a built-in yields streams for a title — same pattern as
+  native-provider revival in §37).
+- **Searchable slice raised and rotated.** `searchableWebsites(titleKey)`:
+  user sites + up to 60 alive built-ins per title — the FMHY top 24 always,
+  plus a 36-site window rotating by title-key hash through the long tail,
+  so different titles sweep different parts of the catalogue instead of
+  only the head. Catalogue free-text search keeps its 12-site cap (head
+  slice). Per-site work stays bounded by `SITE_BUDGET_MS` (25 s) and sites
+  stream results in as they land.
+- **Selection/player caps adjusted to match.** `MAX_SHOWN` 48 -> 144: the
+  chooser sheet and the playback queue both feed from the snapshot's
+  `shownStreams` (servers always first), so website/built-in servers now
+  actually reach the picker and the failover queue instead of being
+  truncated behind addons. Late-arriving website servers already jump
+  directly behind the playing source (`NovaPlayer.appendSources`,
+  server-first insert with tried-index remap) — unchanged, now with far
+  more arrivals to work with. Assistant site counts include built-ins.
+- **Sources UI** lists active built-ins with the 25-row peek + "Show all"
+  pattern (TV + mobile) and notes the auto-expiry of dead sites.

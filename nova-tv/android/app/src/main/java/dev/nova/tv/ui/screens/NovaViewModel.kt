@@ -781,7 +781,7 @@ class NovaViewModel : ViewModel() {
             serverCount = sources.count { it.isWebsiteServer },
             addonCount = sources.count { !it.isWebsiteServer },
             resolving = d?.resolving ?: false,
-            websitesSaved = s.websites.size,
+            websitesSaved = s.websites.size + s.builtinWebsites.size,
             lastCrash = s.crashes.firstOrNull()?.let { crash ->
                 "${crash.summary} at ${CrashLog.timeLabel(crash.atMs)}"
             }.orEmpty(),

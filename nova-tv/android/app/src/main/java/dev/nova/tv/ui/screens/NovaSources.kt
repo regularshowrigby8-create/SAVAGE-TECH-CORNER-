@@ -83,6 +83,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
     var activityOpen by rememberSaveable { mutableStateOf(true) }
     var nativeOpen by rememberSaveable { mutableStateOf(true) }
     var builtinOpen by rememberSaveable { mutableStateOf(false) }
+    var builtinShowAll by rememberSaveable { mutableStateOf(false) }
     var addedOpen by rememberSaveable { mutableStateOf(true) }
     var findersOpen by rememberSaveable { mutableStateOf(true) }
     var poolOpen by rememberSaveable { mutableStateOf(false) }
@@ -178,15 +179,23 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
 
             item { SectionHeader("Built-in sites", state.builtinWebsites.size, builtinOpen) { builtinOpen = !builtinOpen } }
             if (builtinOpen) {
-                item { Text("Streaming sites from the FMHY directory, searched automatically for every title. Remove any you don't want.", style = NovaType.meta) }
+                item { Text("Streaming sites from the FMHY directory, searched automatically for every title. Dead sites drop off on their own after health sweeps. Remove any you don't want.", style = NovaType.meta) }
                 if (state.builtinWebsites.isEmpty()) {
                     item { Text("None active - every built-in site has been removed.", style = NovaType.meta) }
                 }
-                items(state.builtinWebsites, key = { "b:" + it.url }) { site ->
+                val builtinShown = if (builtinShowAll) state.builtinWebsites else state.builtinWebsites.take(25)
+                items(builtinShown, key = { "b:" + it.url }) { site ->
                     FocusableRow(onClick = { viewModel.removeBuiltinWebsite(site.url) }, trailing = { Text("Remove", style = NovaType.meta) }) {
                         Column {
                             Text(site.name, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(site.url, style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+                if (state.builtinWebsites.size > 25) {
+                    item {
+                        FocusableRow(onClick = { builtinShowAll = !builtinShowAll }, trailing = { Text(if (builtinShowAll) "Show less" else "Show all ${state.builtinWebsites.size}", style = NovaType.meta) }) {
+                            Text(if (builtinShowAll) "Show fewer sites" else "Show all sites", style = NovaType.body)
                         }
                     }
                 }

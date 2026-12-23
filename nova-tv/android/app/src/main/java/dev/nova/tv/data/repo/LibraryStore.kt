@@ -69,6 +69,9 @@ private data class IdRecord(val id: String)
 private data class NativeHealthRecord(val id: String, val strikes: Int, val lastCheckedMs: Long)
 
 @Serializable
+private data class SiteHealthRecord(val hostKey: String, val strikes: Int, val lastCheckedMs: Long)
+
+@Serializable
 private data class ServerHealthRecord(val domain: String, val strikes: Int, val lastCheckedMs: Long)
 
 @Serializable
@@ -96,6 +99,11 @@ class LibraryStore(private val prefs: SharedPreferences) {
     private val _removedBuiltins = MutableStateFlow(
         read(KEY_BUILTIN_REMOVED, IdRecord.serializer()).map { it.id }.toSet()
     )
+    private val _deadSites = MutableStateFlow(
+        read(KEY_SITES_DEAD, IdRecord.serializer()).map { it.id }.toSet()
+    )
+    private val siteHealth = read(KEY_SITES_HEALTH, SiteHealthRecord.serializer())
+        .associateBy { it.hostKey }.toMutableMap()
     // What the engine searches: the viewer's own sites plus the active
     // built-ins (minus tombstoned, minus any the viewer added themselves).
     private val _websites = MutableStateFlow(mergedWebsites())
@@ -117,11 +125,28 @@ class LibraryStore(private val prefs: SharedPreferences) {
 
     /** Active built-in sites (not removed, not shadowed by a user site). */
     fun builtinWebsites(): List<SavedWebsite> =
-        _websites.value.filter { site -> _userWebsites.value.none { it.url == site.url } }
+        _websites.value.filter { site ->
+            _userWebsites.value.none { it.url == site.url } &&
+                BuiltInWebsites.hostKey(site.url) !in _deadSites.value
+        }
 
     /** What a resolve searches: the viewer's sites, then built-ins up to the cap. */
-    fun searchableWebsites(maxBuiltins: Int = MAX_BUILTIN_SEARCH): List<SavedWebsite> =
-        _userWebsites.value + builtinWebsites().take(maxBuiltins)
+    fun searchableWebsites(titleKey: String? = null): List<SavedWebsite> {
+        val alive = builtinWebsites()
+        val picked = if (alive.size <= MAX_BUILTIN_SEARCH) {
+            alive
+        } else {
+            // The FMHY top always goes first; the rest rotate by title so
+            // different titles search different slices of the long tail
+            // instead of the same first sixty forever.
+            val head = alive.take(BUILTIN_HEAD)
+            val rest = alive.drop(BUILTIN_HEAD)
+            val want = (MAX_BUILTIN_SEARCH - head.size).coerceAtLeast(0)
+            val start = if (titleKey == null || rest.isEmpty()) 0 else Math.floorMod(titleKey.hashCode(), rest.size)
+            head + (0 until want).map { rest[(start + it) % rest.size] }
+        }
+        return _userWebsites.value + picked
+    }
 
     private val _directSources = MutableStateFlow(read(KEY_DIRECT, DirectSource.serializer()))
     val directSources: StateFlow<List<DirectSource>> = _directSources.asStateFlow()
@@ -211,6 +236,40 @@ class LibraryStore(private val prefs: SharedPreferences) {
         _removedBuiltins.value = _removedBuiltins.value + BuiltInWebsites.hostKey(url)
         write(KEY_BUILTIN_REMOVED, IdRecord.serializer(), _removedBuiltins.value.map { IdRecord(it) })
         syncWebsites()
+    }
+
+    fun lastSiteSweepMs(): Long = prefs.getLong(KEY_SITES_SWEEP, 0L)
+
+    /** Every built-in not user-removed (dead ones included, so they can revive). */
+    fun builtInSiteSweepTargets(): List<SavedWebsite> =
+        BuiltInWebsites.sites().filter { BuiltInWebsites.hostKey(it.url) !in _removedBuiltins.value }
+
+    /** One health sweep: alive clears strikes; two consecutive dead sweeps mark dead. */
+    fun recordSiteSweep(alive: Map<String, Boolean>, nowMs: Long) {
+        val dead = _deadSites.value.toMutableSet()
+        for ((key, ok) in alive) {
+            val strikes = if (ok) 0 else (siteHealth[key]?.strikes ?: 0) + 1
+            siteHealth[key] = SiteHealthRecord(key, strikes, nowMs)
+            if (ok) dead -= key else if (strikes >= 2) dead += key
+        }
+        _deadSites.value = dead
+        prefs.edit().putLong(KEY_SITES_SWEEP, nowMs).apply()
+        persistSiteState()
+    }
+
+    private fun persistSiteState() {
+        write(KEY_BUILTIN_REMOVED, IdRecord.serializer(), _removedBuiltins.value.map { IdRecord(it) })
+        write(KEY_SITES_DEAD, IdRecord.serializer(), _deadSites.value.map { IdRecord(it) })
+        write(KEY_SITES_HEALTH, SiteHealthRecord.serializer(), siteHealth.values.toList())
+    }
+
+    /** A built-in just served a real stream for a title: clear its dead mark. */
+    fun reviveBuiltinSite(url: String) {
+        val key = BuiltInWebsites.hostKey(url)
+        if (key !in _deadSites.value) return
+        _deadSites.value = _deadSites.value - key
+        siteHealth[key]?.let { siteHealth[key] = it.copy(strikes = 0) }
+        persistSiteState()
     }
 
     private fun persistSites() =
@@ -358,8 +417,8 @@ class LibraryStore(private val prefs: SharedPreferences) {
         prefs.edit().remove(KEY_PROGRESS).remove(KEY_LIST).remove(KEY_LAST).remove(KEY_SITES).remove(KEY_DIRECT)
             .remove(KEY_NATIVE_REMOVED).remove(KEY_NATIVE_DEAD).remove(KEY_NATIVE_HEALTH).remove(KEY_NATIVE_SWEEP)
             .remove(KEY_SERVER_REMOVED).remove(KEY_SERVER_DEAD).remove(KEY_SERVER_HEALTH).remove(KEY_SERVER_SWEEP)
-            .remove(KEY_BUILTIN_REMOVED).apply()
-        _progress.value = emptyList(); _myList.value = emptyList(); _userWebsites.value = emptyList(); _removedBuiltins.value = emptySet(); syncWebsites(); _directSources.value = emptyList(); lastSources.clear()
+            .remove(KEY_BUILTIN_REMOVED).remove(KEY_SITES_DEAD).remove(KEY_SITES_HEALTH).remove(KEY_SITES_SWEEP).apply()
+        _progress.value = emptyList(); _myList.value = emptyList(); _userWebsites.value = emptyList(); _removedBuiltins.value = emptySet(); _deadSites.value = emptySet(); siteHealth.clear(); syncWebsites(); _directSources.value = emptyList(); lastSources.clear()
         _removedNative.value = emptySet(); _deadNative.value = emptySet(); nativeHealth.clear()
         _removedServers.value = emptySet(); _deadServers.value = emptySet(); serverHealth.clear()
     }
@@ -377,6 +436,9 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val KEY_LAST = "library_last_source"
         private const val KEY_SITES = "library_websites"
         private const val KEY_BUILTIN_REMOVED = "library_builtin_removed"
+        private const val KEY_SITES_DEAD = "library_sites_dead"
+        private const val KEY_SITES_HEALTH = "library_sites_health"
+        private const val KEY_SITES_SWEEP = "library_sites_sweep"
         private const val KEY_DIRECT = "library_direct_sources"
         private const val KEY_NATIVE_REMOVED = "library_native_removed"
         private const val KEY_NATIVE_DEAD = "library_native_dead"
@@ -388,7 +450,8 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val KEY_SERVER_SWEEP = "library_server_sweep"
 
         private const val MAX_PROGRESS = 60
-        private const val MAX_BUILTIN_SEARCH = 20
+        private const val MAX_BUILTIN_SEARCH = 60
+        private const val BUILTIN_HEAD = 24
         private const val MAX_DIRECT = 200
         private const val MIN_POSITION_MS = 30_000L
     }
