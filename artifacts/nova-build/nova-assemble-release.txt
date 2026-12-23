@@ -10,9 +10,9 @@ Daemon will be stopped at the end of the build
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
 > Task :app:extractTvReleaseNativeSymbolTables FROM-CACHE
-> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:generateTvReleaseBuildConfig FROM-CACHE
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
@@ -112,23 +112,23 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:lintVitalReportMobileRelease
 > Task :app:lintVitalMobileRelease
 > Task :app:collectMobileReleaseDependencies
-> Task :app:convertShrunkResourcesToBinaryTvRelease FROM-CACHE
-> Task :app:optimizeTvReleaseResources FROM-CACHE
-> Task :app:compileTvReleaseArtProfile
-> Task :app:packageTvRelease
-> Task :app:createTvReleaseApkListingFileRedirect
-> Task :app:assembleTvRelease
 > Task :app:sdkMobileReleaseDependencyData
 > Task :app:validateSigningMobileRelease
 > Task :app:writeMobileReleaseAppMetadata
 > Task :app:writeMobileReleaseSigningConfigVersions
+> Task :app:convertShrunkResourcesToBinaryTvRelease
+> Task :app:compileTvReleaseArtProfile
+> Task :app:optimizeTvReleaseResources
+> Task :app:packageTvRelease
+> Task :app:createTvReleaseApkListingFileRedirect
+> Task :app:assembleTvRelease
 > Task :app:minifyMobileReleaseWithR8
-> Task :app:convertShrunkResourcesToBinaryMobileRelease FROM-CACHE
-> Task :app:optimizeMobileReleaseResources FROM-CACHE
+> Task :app:convertShrunkResourcesToBinaryMobileRelease
 > Task :app:compileMobileReleaseArtProfile
+> Task :app:optimizeMobileReleaseResources
 > Task :app:packageMobileRelease
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 3m 30s
-101 actionable tasks: 65 executed, 36 from cache
+BUILD SUCCESSFUL in 3m 24s
+101 actionable tasks: 69 executed, 32 from cache

@@ -21,9 +21,9 @@
      3014  1981-01-01 01:01   res/yn.png
       221  1981-01-01 01:01   res/z-.9.png
       468  1981-01-01 01:01   res/zZ.xml
-   369040  1981-01-01 01:01   resources.arsc
+   369164  1981-01-01 01:01   resources.arsc
 ---------                     -------
-  4755099                     311 files
+  4805347                     311 files
 == nova-tv/android/app/build/outputs/apk/mobile/release/app-mobile-release.apk ==
       880  1981-01-01 01:01   res/t6.xml
       265  1981-01-01 01:01   res/tK.png
@@ -47,9 +47,9 @@
      3014  1981-01-01 01:01   res/yn.png
       221  1981-01-01 01:01   res/z-.9.png
       468  1981-01-01 01:01   res/zZ.xml
-   407852  1981-01-01 01:01   resources.arsc
+   408028  1981-01-01 01:01   resources.arsc
 ---------                     -------
-  5326473                     312 files
+  5402669                     313 files
 == nova-tv/android/app/build/outputs/apk/tv/debug/app-tv-debug.apk ==
         6  1981-01-01 01:01   META-INF/androidx.vectordrawable_vectordrawable.version
         6  1981-01-01 01:01   META-INF/androidx.versionedparcelable_versionedparcelable.version
@@ -75,7 +75,7 @@
       218  1981-01-01 01:01   okhttp3/internal/publicsuffix/NOTICE
     41394  1981-01-01 01:01   okhttp3/internal/publicsuffix/publicsuffixes.gz
 ---------                     -------
- 72809096                     390 files
+ 72825152                     390 files
 == nova-tv/android/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk ==
         6  1981-01-01 01:01   META-INF/androidx.vectordrawable_vectordrawable.version
         6  1981-01-01 01:01   META-INF/androidx.versionedparcelable_versionedparcelable.version
@@ -101,4 +101,4 @@
       218  1981-01-01 01:01   okhttp3/internal/publicsuffix/NOTICE
     41394  1981-01-01 01:01   okhttp3/internal/publicsuffix/publicsuffixes.gz
 ---------                     -------
- 73498424                     390 files
+ 73514448                     390 files
