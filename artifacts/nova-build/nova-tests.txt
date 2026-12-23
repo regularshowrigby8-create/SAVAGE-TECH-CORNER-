@@ -43,28 +43,7 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
+> Task :app:testTvDebugUnitTest
 
-> Task :app:testTvDebugUnitTest FAILED
-
-SourceEngineTierTest > shownStreams caps a long server tier but keeps secondaries reachable FAILED
-    java.lang.AssertionError at SourceEngineTierTest.kt:48
-
-SourceEngineTierTest > shownStreams without working probes shows the tiered cap FAILED
-    java.lang.AssertionError at SourceEngineTierTest.kt:56
-
-SeekEngineTest > backward skip beyond buffer on unseekable host explains FAILED
-    java.lang.AssertionError at SeekEngineTest.kt:74
-
-149 tests completed, 3 failed
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:testTvDebugUnitTest'.
-> There were failing tests. See the report at: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build/reports/tests/testTvDebugUnitTest/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 47s
+BUILD SUCCESSFUL in 48s
 26 actionable tasks: 11 executed, 15 from cache
