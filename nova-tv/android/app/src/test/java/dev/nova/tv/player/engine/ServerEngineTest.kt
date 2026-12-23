@@ -3,14 +3,23 @@ package dev.nova.tv.player.engine
 import dev.nova.tv.data.model.ProxyHeaders
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.model.StreamHints
+import dev.nova.tv.player.HostHealth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 /** ServerEngine decision rules: decayed request health, lock, stall blame, seekability. */
 class ServerEngineTest {
+
+    // ServerEngine now also reads/writes the process-wide HostHealth seek
+    // memory; reset it per test so host verdicts never leak between cases.
+    @Before
+    fun resetHostHealth() {
+        HostHealth.reset()
+    }
 
     private val t0 = 1_000_000L
     private val half = ServerEngine.HALF_LIFE_MS
