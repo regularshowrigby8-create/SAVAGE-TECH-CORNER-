@@ -33,9 +33,13 @@ data class NativeProvider(
  * The canonical native server list. URL formats verified against each
  * provider's own embed docs/code (Dec 2026): VidFast (MediaFlow Proxy
  * extractor), VidLink, VidSrc (+ VidSrc.cc v2), 2Embed, MultiEmbed /
- * SuperEmbed, SmashyStream, PStream, MovieSrc, Embed.su. Order is the
- * trial order in the Title-finder import leg: known-extractable first.
- * Health/removal state lives in LibraryStore (see NativeServerHealth).
+ * SuperEmbed, SmashyStream, PStream, MovieSrc, Embed.su - plus the
+ * second wave verified against the tmdb-embed-providers registry and
+ * vidfun's provider table: VidSrc.pm/.to/Me mirrors, 2Embed.skin,
+ * Videasy, VidCore, VidFast.vc, Nontongo, AutoEmbed.co/.cc, MoviesAPI,
+ * Frembed. The import leg tries them in PARALLEL, so list order is
+ * presentation order only. Health/removal state lives in LibraryStore
+ * (see NativeServerHealth).
  */
 object NativeServers {
 
@@ -89,6 +93,66 @@ object NativeServers {
             id = "vidsrc-cc", name = "VidSrc.cc", homeUrl = "https://vidsrc.cc",
             movieUrl = { id -> "https://vidsrc.cc/v2/embed/movie/$id" },
             tvUrl = { id, s, e -> "https://vidsrc.cc/v2/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-pm", name = "VidSrc.pm", homeUrl = "https://vidsrc.pm",
+            movieUrl = { id -> "https://vidsrc.pm/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.pm/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-to", name = "VidSrc.to", homeUrl = "https://vidsrc.to",
+            movieUrl = { id -> "https://vidsrc.to/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.to/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "2embed-skin", name = "2Embed.skin", homeUrl = "https://www.2embed.skin",
+            movieUrl = { id -> "https://www.2embed.skin/embed/$id" },
+            tvUrl = { id, s, e -> "https://www.2embed.skin/embedtv/$id&s=$s&e=$e" }
+        ),
+        NativeProvider(
+            id = "videasy", name = "Videasy", homeUrl = "https://player.videasy.net",
+            movieUrl = { id -> "https://player.videasy.net/movie/$id" },
+            tvUrl = { id, s, e -> "https://player.videasy.net/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidcore", name = "VidCore", homeUrl = "https://vidcore.org",
+            movieUrl = { id -> "https://vidcore.org/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidcore.org/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrcme", name = "VidSrcMe", homeUrl = "https://vidsrcme.ru",
+            movieUrl = { id -> "https://vidsrcme.ru/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrcme.ru/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidfast-vc", name = "VidFast.vc", homeUrl = "https://vidfast.vc",
+            movieUrl = { id -> "https://player.vidfast.vc/movie/$id" },
+            tvUrl = { id, s, e -> "https://player.vidfast.vc/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "nontongo", name = "Nontongo", homeUrl = "https://www.nontongo.win",
+            movieUrl = { id -> "https://www.nontongo.win/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://www.nontongo.win/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "autoembed-co", name = "AutoEmbed.co", homeUrl = "https://autoembed.co",
+            movieUrl = { id -> "https://autoembed.co/movie/tmdb/$id" },
+            tvUrl = { id, s, e -> "https://autoembed.co/tv/tmdb/$id-$s-$e" }
+        ),
+        NativeProvider(
+            id = "moviesapi", name = "MoviesAPI", homeUrl = "https://moviesapi.to",
+            movieUrl = { id -> "https://moviesapi.to/movie/$id" },
+            tvUrl = { id, s, e -> "https://moviesapi.to/tv/$id-$s-$e" }
+        ),
+        NativeProvider(
+            id = "frembed", name = "Frembed", homeUrl = "https://frembed.icu",
+            movieUrl = { id -> "https://frembed.icu/api/film.php?id=$id" },
+            tvUrl = { id, s, e -> "https://frembed.icu/api/serie.php?id=$id&sa=$s&epi=$e" }
+        ),
+        NativeProvider(
+            id = "autoembed-cc", name = "AutoEmbed.cc", homeUrl = "https://player.autoembed.cc",
+            movieUrl = { id -> "https://player.autoembed.cc/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://player.autoembed.cc/embed/tv/$id/$s/$e" }
         )
     )
 }

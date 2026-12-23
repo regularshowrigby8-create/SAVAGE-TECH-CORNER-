@@ -1071,3 +1071,37 @@ publish in <1s, so the sheet spent its first seconds looking like
   When a sweep finishes with zero servers, an honest note says so
   ("No server sources for this title - addons only...") instead of
   silence that reads as hiding.
+
+## 31. Callable servers: parallel import, cap removed, 22 providers (Dec 2026)
+
+Clarification the user keeps (rightly) pushing on: the 265-domain
+ServerRegistry entries are embed FILE HOSTS (VOE, Streamtape, ...).
+A file host cannot be "called" for a title - its files have opaque
+upload IDs, no TMDB lookup exists. The registry is the routing table
+the extractor uses when a page points at one of those hosts. The
+servers that CAN be called per title are the TMDB-id-addressable
+embed providers whose URL is synthesized from the TMDB id.
+
+Two real defects kept that callable set small in practice:
+- importNativeProviders ran SEQUENTIALLY with a 4-success cap: one
+  slow provider (20s WebView-sniff fallback) burned the 30s budget
+  before later providers were even tried; titles often ended with
+  0-1 native servers.
+- The provider list had only the original 10.
+
+Fixes:
+- Parallel import: all offered providers extract concurrently
+  (Semaphore(4) permits; WebView-sniff fallbacks bounded), results
+  consumed from a Channel in COMPLETION order and handed out via
+  onImported as they land. Success cap removed - every provider
+  that answers becomes a source. Narrator summary unchanged.
+- 12 more verified TMDB-id providers (formats from the
+  tmdb-embed-providers registry + vidfun provider table, Dec 2026):
+  VidSrc.pm, VidSrc.to, 2Embed.skin, Videasy, VidCore, VidSrcMe,
+  VidFast.vc, Nontongo, AutoEmbed.co, MoviesAPI, Frembed,
+  AutoEmbed.cc. NativeServers.ALL is now 22; the existing health
+  sweep (homepage GET; any HTTP response incl. 403 counts alive;
+  two dead sweeps remove) disposes of any that die.
+- Per-title server ceiling is now bounded by how many of the 22
+  actually answer + extract (plus website/findings tier), not by a
+  hardcoded 4.

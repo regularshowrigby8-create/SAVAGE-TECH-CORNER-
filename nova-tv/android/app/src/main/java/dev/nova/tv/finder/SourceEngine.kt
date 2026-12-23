@@ -19,6 +19,7 @@ import dev.nova.tv.player.HostHealth
 import dev.nova.tv.player.ProbeResult
 import dev.nova.tv.player.StreamProbe
 import dev.nova.tv.player.StreamRanker
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -230,8 +232,9 @@ class SourceEngine(
      * hardcoded native server (VidFast, VidLink, VidSrc, ...), synthesize
      * its embed URL from the locked TMDB id, extract the m3u8s behind it,
      * and persist them as direct sources for exactly this
-     * title/episode. Stops after [MAX_PROVIDER_SUCCESSES] working
-     * providers. Returns how many were newly imported. Never throws.
+     * title/episode. Providers run in parallel (bounded): every
+     * provider that answers is imported, handed out via [onImported]
+     * in completion order. Returns how many were newly imported.
      */
     suspend fun importNativeProviders(
         request: TitleRequest,
@@ -242,35 +245,58 @@ class SourceEngine(
             ?: return 0
         val key = library.directKey(request.meta, request.season, request.episode)
         narrate(FinderNarrator.nativeStart(request.meta.name))
+        val providers = library.effectiveNativeProviders()
+        if (providers.isEmpty()) return 0
         var imported = 0
         var successes = 0
-        var tried = 0
-        for (provider in library.effectiveNativeProviders()) {
-            if (successes >= MAX_PROVIDER_SUCCESSES) break
-            tried++
-            val url = if (request.meta.isSeries) {
-                provider.tvUrl(
-                    tmdb,
-                    request.season.coerceAtLeast(1),
-                    request.episode.coerceAtLeast(1)
-                )
-            } else {
-                provider.movieUrl(tmdb)
+        val tried = java.util.concurrent.atomic.AtomicInteger(0)
+        val gate = Semaphore(NATIVE_PARALLEL)
+        val landed = Channel<Pair<NativeProvider, List<Pair<String, String>>>>(Channel.UNLIMITED)
+        coroutineScope {
+            val jobs = providers.map { provider ->
+                async {
+                    gate.withPermit {
+                        tried.incrementAndGet()
+                        val url = if (request.meta.isSeries) {
+                            provider.tvUrl(
+                                tmdb,
+                                request.season.coerceAtLeast(1),
+                                request.episode.coerceAtLeast(1)
+                            )
+                        } else {
+                            provider.movieUrl(tmdb)
+                        }
+                        val found = try {
+                            extractNativeUrl(url)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            emptyList()
+                        }
+                        landed.send(provider to found)
+                    }
+                }
             }
-            val found = extractNativeUrl(url)
-            if (found.isEmpty()) continue
-            successes++
-            narrate(FinderNarrator.nativeHit(provider.name, found.size))
-            val directs = found.map { (streamUrl, referer) ->
-                DirectSource(key, streamUrl, provider.name, referer)
+            // Consume in completion order: the first provider to answer
+            // reaches the sheet immediately; slow ones trail behind
+            // instead of blocking the fast ones (the old sequential
+            // loop + 4-success cap is why titles showed few servers).
+            var received = 0
+            while (received < providers.size) {
+                val (provider, found) = landed.receive()
+                received++
+                if (found.isEmpty()) continue
+                successes++
+                narrate(FinderNarrator.nativeHit(provider.name, found.size))
+                val directs = found.map { (streamUrl, referer) ->
+                    DirectSource(key, streamUrl, provider.name, referer)
+                }
+                imported += library.addDirectSources(key, directs)
+                onImported?.invoke(directs)
             }
-            imported += library.addDirectSources(key, directs)
-            // Hand each provider's servers out the moment they land, so
-            // the sheet shows servers in seconds instead of waiting for
-            // the slowest producer to finish (see auto-import below).
-            onImported?.invoke(directs)
+            jobs.forEach { it.await() }
         }
-        if (tried > 0) narrate(FinderNarrator.nativeSummary(imported, successes, tried))
+        if (tried.get() > 0) narrate(FinderNarrator.nativeSummary(imported, successes, tried.get()))
         return imported
     }
 
@@ -753,7 +779,7 @@ class SourceEngine(
         private const val POOL_RETRY_PAUSE_MS = 4_000L
         private const val VERIFY_CONCURRENCY = 16
         const val POOL_BATCH = 150
-        private const val MAX_PROVIDER_SUCCESSES = 4
+        private const val NATIVE_PARALLEL = 4
         private const val NATIVE_AUTO_IMPORT_BUDGET_MS = 30_000L
         private const val WEBSITE_SEARCH_CAP = 12
         private const val WEBSITE_SEARCH_BUDGET_MS = 12_000L
