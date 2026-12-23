@@ -131,3 +131,13 @@ Kotlin against Nova's guarded HTTP client.
   full text: `licenses/MediaFlowProxy-LICENSE-MIT.txt`). The TurboVidPlay,
   GUpload, Vidoza, VidFast and VixCloud handshakes, plus the Fastream and
   Supervideo packed-page hosts, follow its extractors.
+
+## FMHY video directory (link-list reference)
+
+The native provider list in `finder/website/NativeServers.kt` was
+compiled from the FMHY (FreeMediaHeckYeah) video directory,
+https://fmhy.net/video (markdown source: github.com/fmhy/edit,
+docs/video.md). Only provider names and embed URL formats \u2014 factual
+link targets \u2014 are reproduced; no FMHY prose or code is included.
+The providers themselves are independent third-party services that the
+app contacts at runtime on the viewer's network.

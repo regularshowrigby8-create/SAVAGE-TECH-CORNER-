@@ -157,6 +157,27 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 }
             }
 
+            item { SectionLabel("Native servers") }
+            items(state.nativeProviders, key = { "n:" + it.id }) { provider ->
+                FocusableRow(onClick = { viewModel.removeNativeProvider(provider.id) }, trailing = { Text("Remove", style = NovaType.meta) }) {
+                    Column {
+                        Text(provider.name, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(provider.homeUrl, style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+            if (state.directSources.isNotEmpty()) {
+                item { SectionLabel("Imported servers") }
+                items(state.directSources, key = { "d:" + it.titleKey + "|" + it.url }) { src ->
+                    FocusableRow(onClick = { viewModel.removeDirectSource(src.titleKey, src.url) }, trailing = { Text("Remove", style = NovaType.meta) }) {
+                        Column {
+                            Text(src.label, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(src.url, style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+
             item { SectionLabel("Paste a link") }
             item {
                 Column {

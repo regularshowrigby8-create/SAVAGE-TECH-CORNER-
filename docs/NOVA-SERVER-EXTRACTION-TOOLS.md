@@ -738,3 +738,47 @@ Fixes:
   dual-audio addon lanes. Playback order was already tiered via
   `serverFirstTier`; presentation now matches.
 
+## 18. Native servers hardcoded (not the 694 sites) + health sweep + removable listings (2026-12-23)
+
+FMHY's video page (fmhy.net/video) is a directory of links to streaming
+*sites* \u2014 694 unique hosts across its streaming sections, most of them
+mirrors/front-ends funneling into the same underlying embed servers.
+Hardcoding the sites would be redundant (and search-hostile: every
+title would crawl hundreds of front-ends). Instead, Nova hardcodes the
+**servers**: the canonical TMDB-id-addressable embed providers those
+sites run on, verified against each provider's own embed docs:
+
+| Provider | Movie | TV |
+|---|---|---|
+| VidFast | vidfast.pro/movie/{tmdb} | /tv/{tmdb}/{s}/{e} |
+| VidLink | vidlink.pro/movie/{tmdb} | /tv/{tmdb}/{s}/{e} |
+| VidSrc | vidsrc.xyz/embed/movie?tmdb= | /embed/tv?tmdb=&season=&episode= |
+| MultiEmbed | multiembed.mov/?video_id=&tmdb=1 | &s=&e= |
+| SmashyStream | embed.smashystream.com/playere.php?tmdb= | &season=&episode= |
+| 2Embed | 2embed.cc/embed/{tmdb} | /embedtv/{tmdb}&s=&e= |
+| PStream | iframe.pstream.org/embed/tmdb-movie- | tmdb-tv-/{s}/{e} |
+| MovieSrc | movie-src.xyz/v1/embed/movie/ | /v1/embed/tv/{id}/{s}/{e} |
+| Embed.su | embed.su/embed/movie/{id}/1/1 | /embed/tv/{id}/{s}/{e} |
+| VidSrc.cc | vidsrc.cc/v2/embed/movie/ | /v2/embed/tv/{id}/{s}/{e} |
+
+Wiring ([NativeServers.kt](../nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/NativeServers.kt)):
+
+- `SourceEngine.importNativeProviders` (Details Title finder leg,
+  generalized from the VidFast-only import): per provider, synthesize
+  the embed URL from the locked TMDB id and extract m3u8s \u2014 host
+  extractors first, then provider protocols, then the full website
+  chain under a 20s timeout. Stops after 4 working providers; results
+  persist as per-title `DirectSource` records (primary tier).
+- **Health sweep** (`NativeServerHealth`, launched from
+  NovaApplication): every 3 days each listed provider's home gets one
+  guarded GET (any HTTP response = alive). Two consecutive dead sweeps
+  auto-remove the provider; one alive answer resurrects it. State
+  (tombstones, dead set, strikes, last sweep) persists in LibraryStore.
+- **Removable listings** (TV + mobile Sources): "Native servers" rows
+  (remove = tombstone by id, like addons) and "Imported servers" rows
+  for per-title direct imports (remove = delete record). User websites
+  listing unchanged.
+
+Provider discovery credit: FMHY video directory (fmhy.net/video,
+markdown in github.com/fmhy/edit) \u2014 link targets only, no prose/code.
+

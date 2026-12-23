@@ -17,7 +17,10 @@ import dev.nova.tv.finder.SourceEngine
 import dev.nova.tv.finder.SourceFinder
 import dev.nova.tv.finder.StremioFinder
 import dev.nova.tv.finder.servers.ServerFinder
+import dev.nova.tv.finder.website.ExtractorBundle
 import dev.nova.tv.finder.website.HosterExtractors
+import dev.nova.tv.finder.website.NativeServerHealth
+import dev.nova.tv.finder.website.ProviderExtractors
 import dev.nova.tv.finder.website.WebEmbedSniffer
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.player.StreamProbe
@@ -55,6 +58,11 @@ class NovaApplication : Application(), ImageLoaderFactory {
         HosterExtractors(http) { extractorBundle.current?.hostKinds ?: emptyMap() }
     }
 
+    /** Shared tier-2 provider protocols (website chain + native-server imports). */
+    val providerExtractors: ProviderExtractors by lazy {
+        ProviderExtractors(http) { extractorBundle.current ?: ExtractorBundle.builtIn() }
+    }
+
     val websiteFinder: WebsiteFinder by lazy {
         // Last-resort stage of the extraction chain: hidden WebView sniffing
         // for JS-player sites (see WebEmbedSniffer). Static stages run first.
@@ -68,7 +76,8 @@ class NovaApplication : Application(), ImageLoaderFactory {
                     stopOnFirstMedia = !collectAll
                 )
             },
-            bundle = extractorBundle
+            bundle = extractorBundle,
+            providers = providerExtractors
         )
     }
     val probe: StreamProbe by lazy { StreamProbe(http.okHttp) }
@@ -111,7 +120,7 @@ class NovaApplication : Application(), ImageLoaderFactory {
     val engine: SourceEngine by lazy {
         SourceEngine(
             repository, zeroPlayFinder, stremioFinder, websiteFinder, zeroPlayFinder, library, probe,
-            pool = serverPool, harvester = ServerHarvester(http), siteFinder = ServerFinder(this), hostExtractors = hostExtractors
+            pool = serverPool, harvester = ServerHarvester(http), siteFinder = ServerFinder(this), hostExtractors = hostExtractors, providers = providerExtractors
         )
     }
 
@@ -132,6 +141,9 @@ class NovaApplication : Application(), ImageLoaderFactory {
         // Refresh the remote extractor bundle (rotating keys/host aliases);
         // failures keep the last good or built-in copy.
         appScope.launch { runCatching { extractorBundle.refresh() } }
+        // Every few days, probe the hardcoded native servers and auto-remove
+        // the ones that stay dead (see NativeServerHealth).
+        appScope.launch { runCatching { NativeServerHealth.sweepIfDue(http, library) } }
         // Mobile-data download pauses resume by themselves back on
         // unmetered Wi-Fi (and once at launch if already on it).
         runCatching {

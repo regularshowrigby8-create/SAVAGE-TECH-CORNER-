@@ -9,6 +9,7 @@ import dev.nova.tv.data.repo.DirectSource
 import dev.nova.tv.data.repo.LibraryStore
 import dev.nova.tv.finder.servers.ServerFinder
 import dev.nova.tv.finder.website.HosterExtractors
+import dev.nova.tv.finder.website.ProviderExtractors
 import dev.nova.tv.finder.website.SavedWebsite
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.finder.website.WebsiteRules
@@ -104,7 +105,9 @@ class SourceEngine(
     /** Site-discovery crawler (finder/servers); null in tests. */
     private val siteFinder: ServerFinder? = null,
     /** Embed-host extractors for the Title finder's direct-m3u8 import leg; null in tests. */
-    private val hostExtractors: HosterExtractors? = null
+    private val hostExtractors: HosterExtractors? = null,
+    /** Tier-2 provider protocols for native-server imports; null in tests. */
+    private val providers: ProviderExtractors? = null
 ) {
     /** At most [PARALLELISM] network calls at once, across every finder. */
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
@@ -206,29 +209,62 @@ class SourceEngine(
     fun revertPool(): Boolean = pool?.revert() ?: false
 
     /**
-     * Title-finder import leg (Details): synthesize the VidFast embed URL
-     * from the locked TMDB id, run the VidFast extractor, and persist the
-     * resulting m3u8s as direct sources for exactly this title/episode.
-     * Returns how many were newly imported. Never throws.
+     * Native-provider import leg (Details Title finder): for each
+     * hardcoded native server (VidFast, VidLink, VidSrc, ...), synthesize
+     * its embed URL from the locked TMDB id, extract the m3u8s behind it,
+     * and persist them as direct sources for exactly this
+     * title/episode. Stops after [MAX_PROVIDER_SUCCESSES] working
+     * providers. Returns how many were newly imported. Never throws.
      */
-    suspend fun importVidFast(request: TitleRequest): Int {
-        val extractors = hostExtractors ?: return 0
+    suspend fun importNativeProviders(request: TitleRequest): Int {
         val tmdb = request.meta.moviedbId
             ?: request.meta.id.removePrefix("tmdb:").toLongOrNull()
             ?: return 0
-        val url = if (request.meta.isSeries) {
-            "https://vidfast.pro/tv/$tmdb/${request.season.coerceAtLeast(1)}/${request.episode.coerceAtLeast(1)}"
-        } else {
-            "https://vidfast.pro/movie/$tmdb"
-        }
-        if (!extractors.supports(url)) return 0
-        val found = runCatching { extractors.extract(url) }.getOrDefault(emptyList())
-        if (found.isEmpty()) return 0
         val key = library.directKey(request.meta, request.season, request.episode)
-        return library.addDirectSources(
-            key,
-            found.map { DirectSource(key, it.url, it.host.ifBlank { "VidFast" }, it.referer) }
-        )
+        var imported = 0
+        var successes = 0
+        for (provider in library.effectiveNativeProviders()) {
+            if (successes >= MAX_PROVIDER_SUCCESSES) break
+            val url = if (request.meta.isSeries) {
+                provider.tvUrl(
+                    tmdb,
+                    request.season.coerceAtLeast(1),
+                    request.episode.coerceAtLeast(1)
+                )
+            } else {
+                provider.movieUrl(tmdb)
+            }
+            val found = extractNativeUrl(url)
+            if (found.isEmpty()) continue
+            successes++
+            imported += library.addDirectSources(
+                key,
+                found.map { (streamUrl, referer) -> DirectSource(key, streamUrl, provider.name, referer) }
+            )
+        }
+        return imported
+    }
+
+    /**
+     * m3u8s behind one native-provider embed URL: embed-host extractors
+     * first, then provider protocols, then the full website resolution
+     * chain (static stages, then the WebView sniffer) under a timeout.
+     */
+    private suspend fun extractNativeUrl(url: String): List<Pair<String, String>> {
+        hostExtractors?.takeIf { it.supports(url) }?.let { ex ->
+            val found = runCatching { ex.extract(url) }.getOrDefault(emptyList())
+                .map { it.url to it.referer }
+            if (found.isNotEmpty()) return found
+        }
+        providers?.takeIf { it.supports(url) }?.let { pv ->
+            val found = runCatching { pv.extract(url) }.getOrDefault(emptyList())
+                .map { it.url to it.referer }
+            if (found.isNotEmpty()) return found
+        }
+        return withTimeoutOrNull(NATIVE_EXTRACT_TIMEOUT_MS) {
+            runCatching { websites.resolveMedia(url) }.getOrDefault(emptyList())
+                .map { it.url to it.referer }
+        }.orEmpty()
     }
 
     /** An imported direct source as a primary-tier [Stream] (mirrors WebsiteFinder.toStream). */
@@ -587,6 +623,8 @@ class SourceEngine(
         private const val POOL_RETRY_PAUSE_MS = 4_000L
         private const val VERIFY_CONCURRENCY = 16
         const val POOL_BATCH = 150
+        private const val MAX_PROVIDER_SUCCESSES = 4
+        private const val NATIVE_EXTRACT_TIMEOUT_MS = 20_000L
         const val SCRAMBLE_LABEL = "New servers"
         private const val MAX_VERIFY = 60
         private const val RANKED_IMPORT_LIMIT = 10

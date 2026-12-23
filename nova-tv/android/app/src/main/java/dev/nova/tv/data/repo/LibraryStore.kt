@@ -2,6 +2,8 @@ package dev.nova.tv.data.repo
 
 import android.content.SharedPreferences
 import dev.nova.tv.data.model.MetaPreview
+import dev.nova.tv.finder.website.NativeProvider
+import dev.nova.tv.finder.website.NativeServers
 import dev.nova.tv.finder.website.SavedWebsite
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -56,6 +58,12 @@ data class DirectSource(
 )
 
 @Serializable
+private data class IdRecord(val id: String)
+
+@Serializable
+private data class NativeHealthRecord(val id: String, val strikes: Int, val lastCheckedMs: Long)
+
+@Serializable
 private data class WebsiteRecord(val url: String, val name: String, val templates: List<String> = emptyList())
 
 /**
@@ -80,6 +88,17 @@ class LibraryStore(private val prefs: SharedPreferences) {
 
     private val _directSources = MutableStateFlow(read(KEY_DIRECT, DirectSource.serializer()))
     val directSources: StateFlow<List<DirectSource>> = _directSources.asStateFlow()
+
+    // Native servers (hardcoded providers): removals tombstone by id and
+    // the health sweep auto-removes ids that stay dead (see NativeServerHealth).
+    private val _removedNative = MutableStateFlow(
+        read(KEY_NATIVE_REMOVED, IdRecord.serializer()).map { it.id }.toSet()
+    )
+    private val _deadNative = MutableStateFlow(
+        read(KEY_NATIVE_DEAD, IdRecord.serializer()).map { it.id }.toSet()
+    )
+    private val nativeHealth = read(KEY_NATIVE_HEALTH, NativeHealthRecord.serializer())
+        .associateBy { it.id }.toMutableMap()
 
     private val lastSources = read(KEY_LAST, LastSource.serializer()).associateBy { it.titleId }.toMutableMap()
 
@@ -181,9 +200,50 @@ class LibraryStore(private val prefs: SharedPreferences) {
         write(KEY_DIRECT, DirectSource.serializer(), _directSources.value)
     }
 
+    // -- native servers (hardcoded providers) -----------------------------
+
+    /** Providers currently offered: not user-removed, not auto-dead. */
+    fun effectiveNativeProviders(): List<NativeProvider> =
+        NativeServers.ALL.filter { it.id !in _removedNative.value && it.id !in _deadNative.value }
+
+    /** Providers the health sweep should probe (all but user-removed). */
+    fun nativeSweepTargets(): List<NativeProvider> =
+        NativeServers.ALL.filter { it.id !in _removedNative.value }
+
+    fun removeNativeProvider(id: String) {
+        _removedNative.value = _removedNative.value + id
+        persistNativeState()
+    }
+
+    fun lastNativeSweepMs(): Long = prefs.getLong(KEY_NATIVE_SWEEP, 0L)
+
+    /**
+     * Records one health sweep: alive clears strikes (and any dead mark);
+     * two consecutive dead sweeps auto-remove the provider.
+     */
+    fun recordNativeSweep(alive: Map<String, Boolean>, nowMs: Long) {
+        val dead = _deadNative.value.toMutableSet()
+        for ((id, ok) in alive) {
+            val strikes = if (ok) 0 else (nativeHealth[id]?.strikes ?: 0) + 1
+            nativeHealth[id] = NativeHealthRecord(id, strikes, nowMs)
+            if (ok) dead -= id else if (strikes >= 2) dead += id
+        }
+        _deadNative.value = dead
+        prefs.edit().putLong(KEY_NATIVE_SWEEP, nowMs).apply()
+        persistNativeState()
+    }
+
+    private fun persistNativeState() {
+        write(KEY_NATIVE_REMOVED, IdRecord.serializer(), _removedNative.value.map { IdRecord(it) })
+        write(KEY_NATIVE_DEAD, IdRecord.serializer(), _deadNative.value.map { IdRecord(it) })
+        write(KEY_NATIVE_HEALTH, NativeHealthRecord.serializer(), nativeHealth.values.toList())
+    }
+
     fun clear() {
-        prefs.edit().remove(KEY_PROGRESS).remove(KEY_LIST).remove(KEY_LAST).remove(KEY_SITES).remove(KEY_DIRECT).apply()
+        prefs.edit().remove(KEY_PROGRESS).remove(KEY_LIST).remove(KEY_LAST).remove(KEY_SITES).remove(KEY_DIRECT)
+            .remove(KEY_NATIVE_REMOVED).remove(KEY_NATIVE_DEAD).remove(KEY_NATIVE_HEALTH).remove(KEY_NATIVE_SWEEP).apply()
         _progress.value = emptyList(); _myList.value = emptyList(); _websites.value = emptyList(); _directSources.value = emptyList(); lastSources.clear()
+        _removedNative.value = emptySet(); _deadNative.value = emptySet(); nativeHealth.clear()
     }
 
     private fun <T> read(key: String, serializer: kotlinx.serialization.KSerializer<T>): List<T> =
@@ -199,6 +259,10 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val KEY_LAST = "library_last_source"
         private const val KEY_SITES = "library_websites"
         private const val KEY_DIRECT = "library_direct_sources"
+        private const val KEY_NATIVE_REMOVED = "library_native_removed"
+        private const val KEY_NATIVE_DEAD = "library_native_dead"
+        private const val KEY_NATIVE_HEALTH = "library_native_health"
+        private const val KEY_NATIVE_SWEEP = "library_native_sweep"
 
         private const val MAX_PROGRESS = 60
         private const val MAX_DIRECT = 200

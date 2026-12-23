@@ -163,6 +163,17 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 ItemRow(site.name, site.url) { viewModel.removeWebsite(site.url) }
             }
 
+            item { Section("Native servers") }
+            items(state.nativeProviders, key = { "n:" + it.id }) { provider ->
+                ItemRow(provider.name, provider.homeUrl) { viewModel.removeNativeProvider(provider.id) }
+            }
+            if (state.directSources.isNotEmpty()) {
+                item { Section("Imported servers") }
+                items(state.directSources, key = { "d:" + it.titleKey + "|" + it.url }) { src ->
+                    ItemRow(src.label, src.url) { viewModel.removeDirectSource(src.titleKey, src.url) }
+                }
+            }
+
             item { Section("Paste a link") }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
