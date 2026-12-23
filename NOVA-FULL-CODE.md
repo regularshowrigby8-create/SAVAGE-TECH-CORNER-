@@ -1,18 +1,22 @@
 # Nova — full source code, both flavours (TV + Mobile)
 
-Snapshot of `regularshowrigby8-create/SAVAGE-TECH-CORNER-` at commit `7e110a3` (2026-12-22). One file per code block; paths are relative to `nova-tv/android/`.
+Snapshot of `regularshowrigby8-create/SAVAGE-TECH-CORNER-` at commit `933631c` (2026-12-22). One file per code block; paths are relative to `nova-tv/android/`.
 
 **Includes every modification applied in this session**, notably:
 
-- **ServerEngine** player engine (`player/engine/ServerEngine.kt`) + NovaPlayer wiring, stall keep-or-change cards, seek ladder, 8s startup
+- **ServerEngine** player engine + NovaPlayer wiring, stall keep-or-change cards, seek ladder, 8s startup
 - **Downloads hardening** (persisted range decision, stall retry, metered pause, finish-size verification)
 - **Audio lanes** in both source sheets; **subtitle axes** (font/colour/border, 175%) in both panels
-- **Quality**: video tracks published + selectable, Auto/1080p/4k ceiling, Quality panels + settings rows (both flavours)
+- **Quality**: video tracks published + selectable, Auto/1080p/4k ceiling, Quality panels + settings rows
 - **Home**: cross-shelf dedupe, "Because you watched" shelf, long-press Continue Watching removal
 - **Search**: TMDB direct search (key-gated); **Verifier** known-bad host skip; **dead-addon prune**
 - **TV Downloads screen**; UI-wiring audit fixes (PasteLinkSheet, Server badges, TV Download button)
+- **Audit-rerun fixes** (verified against repo): missing imports (pow, WebEmbedSniffer, VideoTrackItem, LaunchedEffect, height), HosterExtractors 12 Host entries + JSON helpers, StringArrayDeobfuscator mapNotNull, AddonClient resources as objects, unused tv.foundation/media3.ffmpeg deps dropped
+- **Paste persistence**: a pasted link that yields servers saves the site (LibraryStore) until the user deletes it in Sources
+- **CI compile fixes**: ProviderProtocols key type, safe-call in WebEmbedSniffer, tracked playback rate + setMaxVideoSize (Media3 1.9), material-icons-extended, public VM companion; Streamtape token URL; BingeBox ?s=&e= addressing; PackerUnpackerTest payload typo
+- **Round-2 micro-fixes**: ServerEngine bounded LRU maps (256), ExoPlayerEngine idle poll relaxation, VM openTitle job cancels
 
-**124 files · 21,038 lines**
+**125 files · 21,222 lines · builds green in GitHub Actions (tests + TV/Mobile debug+release)**
 
 ## Contents
 
@@ -128,6 +132,7 @@ Snapshot of `regularshowrigby8-create/SAVAGE-TECH-CORNER-` at commit `7e110a3` (
 - [`settings.gradle.kts`](#settings-gradle-kts)
 - [`app/build.gradle.kts`](#app-build-gradle-kts)
 - [`gradle.properties`](#gradle-properties)
+- [`gradle/libs.versions.toml`](#gradle-libs-versions-toml)
 
 ### 5 · Unit tests — `src/test`
 
@@ -178,6 +183,7 @@ import dev.nova.tv.data.repo.SettingsStore
 import dev.nova.tv.finder.SourceEngine
 import dev.nova.tv.finder.SourceFinder
 import dev.nova.tv.finder.StremioFinder
+import dev.nova.tv.finder.website.WebEmbedSniffer
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.player.StreamProbe
 import dev.nova.tv.finder.website.RemoteExtractorBundle
@@ -624,16 +630,19 @@ class AddonClient(private val http: HttpClient) {
         val element = json.parseToJsonElement(raw)
         val obj = element.jsonObject
         // `resources` is either ["catalog","stream"] or [{"name":"stream"}].
-        val resources: List<String> = (obj["resources"] as? JsonArray ?: JsonArray(emptyList()))
+        // Manifest.resources is List<ResourceDef>, so normalise every entry to
+        // an object: keep object entries as-is, wrap bare strings as {"name": it}.
+        val resources = (obj["resources"] as? JsonArray ?: JsonArray(emptyList()))
             .mapNotNull { entry ->
-                runCatching { entry.jsonObject["name"]?.toString()?.trim('"') }.getOrNull()
-                    ?: runCatching { entry.toString().trim('"') }.getOrNull()
+                when {
+                    entry is JsonObject -> entry
+                    entry is kotlinx.serialization.json.JsonPrimitive && entry.isString ->
+                        JsonObject(mapOf("name" to entry))
+                    else -> null
+                }
             }
         val withResources = obj.toMutableMap().apply {
-            put(
-                "resources",
-                JsonArray(resources.map { kotlinx.serialization.json.JsonPrimitive(it) })
-            )
+            put("resources", JsonArray(resources))
         }
         return json.decodeFromJsonElement(Manifest.serializer(), JsonObject(withResources))
     }
@@ -5135,7 +5144,19 @@ class HosterExtractors(
         ),
         MP4UPLOAD("Mp4Upload", listOf("mp4upload")),
         VIDMOLY("Vidmoly", listOf("vidmoly")),
-        OKRU("ok.ru", listOf("ok.ru", "odnoklassniki"));
+        OKRU("ok.ru", listOf("ok.ru", "odnoklassniki")),
+        DOODSTREAM("Doodstream", listOf("doodstream", "dood.")),
+        STREAMTAPE("Streamtape", listOf("streamtape")),
+        ABYSS("Abyss", listOf("abyss")),
+        RPMSTREAM("RPMStream", listOf("rpmstream")),
+        FIRELOAD("Fireload", listOf("fireload")),
+        HEXLOAD("Hexload", listOf("hexload")),
+        MIXDROP("Mixdrop", listOf("mixdrop")),
+        UQLOAD("Uqload", listOf("uqload")),
+        SAVEFILES("Savefiles", listOf("savefiles")),
+        LULUSTREAM("Lulustream", listOf("lulustream")),
+        VIMEOS("Vimeos", listOf("vimeos")),
+        SENVID("Senvid", listOf("senvid"));
 
         fun matches(host: String): Boolean = domains.any { host.contains(it) }
     }
@@ -5662,6 +5683,13 @@ private object ByseProofOfWork {
         return total
     }
 }
+
+// JSON access helpers used by the hoster parsers above.
+private fun JsonObject.str(key: String): String? =
+    (this[key] as? JsonPrimitive)?.contentOrNull
+private fun JsonObject.int(key: String): Int? =
+    (this[key] as? JsonPrimitive)?.contentOrNull?.toIntOrNull()
+private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
 ```
 
 ### `app/src/main/java/dev/nova/tv/finder/website/PackerUnpacker.kt`
@@ -6016,7 +6044,10 @@ object PackedHosts {
         val token = Regex("""document\.getElementById\('robotlink'\)\.innerHTML\s*=\s*.*?token=([\w-]+)""")
             .find(html)?.groupValues?.get(1) ?: return emptyList()
         val url = "https:" + pUnescapeHtml(pre) + token
-        return listOf(url).filter { pIsMediaUrl(it) }
+        // Streamtape download links are extensionless token URLs (/dl/...?token=...),
+        // so the extension-based media check would always reject them; the two
+        // regexes above already constrain the shape, guardUrl still applies.
+        return if (WebsiteRules.guardUrl(url) != null && url.contains("token=")) listOf(url) else emptyList()
     }
 
     /**
@@ -6358,9 +6389,12 @@ class ProviderExtractors(
                 val cipherText = sourcesEl.contentOrNull ?: return emptyList()
                 val key = vidcloudKey ?: run {
                     val fetched = pGetText(http, bundle().vidcloudKeyUrl, limitBytes = 64_000).trim()
-                    fetched.takeIf { it.isNotEmpty() }?.also { vidcloudKey = it }
-                    if (fetched.isEmpty()) runCatching { android.util.Log.w("NovaFinder", "vidcloud key fetch returned empty") }
-                } ?: return emptyList()
+                    if (fetched.isEmpty()) {
+                        runCatching { android.util.Log.w("NovaFinder", "vidcloud key fetch returned empty") }
+                        return emptyList()
+                    }
+                    fetched.also { vidcloudKey = it }
+                }
                 val plain = ProtocolCrypto.cryptoJsDecrypt(cipherText, key) ?: return emptyList()
                 val parsed = protocolJson.parseToJsonElement(plain) as? JsonArray ?: return emptyList()
                 parsed.mapNotNull { it as? JsonObject }
@@ -6753,7 +6787,7 @@ object StringArrayDeobfuscator {
         val body = block.groupValues[1]
         val arrayArg = block.groupValues[2]
         val baseTable = arrays[arrayArg] ?: return null
-        val checksum = ROTATION_CHECKSUM.findAll(body).map { m ->
+        val checksum = ROTATION_CHECKSUM.findAll(body).mapNotNull { m ->
             Triple(m.groupValues[1], m.groupValues[2], parseJsNumber(m.groupValues[3]) ?: return@mapNotNull null)
         }.toList()
         if (checksum.isEmpty()) return null
@@ -7048,7 +7082,7 @@ return true;})()"""
                         if (hit.isNotEmpty() && WebsiteRules.guardUrl(hit) != null) {
                             if (MEDIA.containsMatchIn(hit)) {
                                 synchronized(found) { found += hit }
-                            } else if (request.isForMainFrame == false && EMBED_PATH.containsMatchIn(hit)) {
+                            } else if (request?.isForMainFrame == false && EMBED_PATH.containsMatchIn(hit)) {
                                 recordEmbed(hit)
                             }
                         }
@@ -7504,7 +7538,7 @@ object WebsiteRules {
         Regex("""/(login|register|signup|filter|search|genre|genres|tag|tags|category|categories|type|types|year|years|status|user|profile|dmca|terms|privacy|contact|about|home)(/|\?|$)""", I)
     private val NOISE = Regex("""facebook|twitter|sharethis|googletagmanager|google\.com/recaptcha|disqus|platform-cdn""", I)
     private val MEDIA = Regex("""\.(?:m3u8|mp4|mpd|webm)(?:\?|#|$)""", I)
-    private val EP_IN_URL = Regex("""(?:/(?:ep|episode)[-_/]\d+|-ep(?:isode)?-\d+|[?&](?:ep|episode|episode_id)=\d+)""", I)
+    private val EP_IN_URL = Regex("""(?:/(?:ep|episode)[-_/]\d+|-ep(?:isode)?-\d+|[?&](?:ep|episode|episode_id)=\d+|[?&]s=\d+&e=\d+|[?&]e=\d+&s=\d+)""", I)
 
     // -- url helpers ---------------------------------------------------------
 
@@ -7927,6 +7961,9 @@ object WebsiteRules {
     fun adjustEpisodeInUrl(url: String, season: Int, episode: Int): String {
         var out = url
         out = out.replace(Regex("""([?&](?:ep|episode|episode_id)=)\d+""", I), "$1$episode")
+        // BingeBox-style query addressing: ?s=<season>&e=<episode> (and ?season=).
+        out = out.replace(Regex("""([?&](?:s|season)=)\d+""", I), "$1$season")
+        out = out.replace(Regex("""([?&]e=)\d+""", I), "$1$episode")
         out = out.replace(Regex("""(/(?:ep|episode)[-_/])(\d+)(/?(?:[?#].*)?)$""", I), "$1$episode$3")
         out = out.replace(Regex("""(-ep(?:isode)?-)(\d+)(/?(?:[?#].*)?)$""", I), "$1$episode$3")
         out = out.replace(Regex("""(/season[-_/])(\d+)(/episode[-_/])(\d+)""", I), "$1$season$3$episode")
@@ -8309,6 +8346,7 @@ class NovaPlayer(
     private val stalls = StallTracker()
     private val serverEngine = ServerEngine()
     private var ffJob: Job? = null
+    private var currentRate = 1f
     private var ffPrevRate = 1f
     private var preloadRunning = false
     private var preloadPausedByBuffer = false
@@ -8902,7 +8940,7 @@ class NovaPlayer(
 
     /** Short forward hop at double speed on a source that cannot jump. */
     private fun fastForwardTo(targetMs: Long) {
-        ffPrevRate = exo.playbackSpeed
+        ffPrevRate = currentRate
         engine.setPlaybackSpeed(2f)
         ffJob = scope.launch {
             while (true) {
@@ -8937,7 +8975,10 @@ class NovaPlayer(
         }
     }
 
-    fun setRate(rate: Float) = engine.setPlaybackSpeed(rate.coerceIn(0.25f, 3f))
+    fun setRate(rate: Float) {
+        currentRate = rate.coerceIn(0.25f, 3f)
+        engine.setPlaybackSpeed(currentRate)
+    }
 
     /**
      * Global playback ceiling: auto allows 4K only when the measured
@@ -8957,8 +8998,7 @@ class NovaPlayer(
         }
         runCatching {
             exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
-                .setMaxVideoWidth(maxW)
-                .setMaxVideoHeight(maxH)
+                .setMaxVideoSize(maxW, maxH)
                 .build()
         }
     }
@@ -9993,6 +10033,7 @@ enum class PlayerEngineType(val displayName: String) {
 package dev.nova.tv.player.engine
 
 import dev.nova.tv.data.model.Stream
+import kotlin.math.pow
 
 /**
  * Server-related playback handling for one player: health memory keyed
@@ -10015,8 +10056,17 @@ class ServerEngine {
         var lastTouchMs: Long = 0L
     )
 
-    private val records = HashMap<PlaybackRequestIdentity, Record>()
-    private val seekableByHost = HashMap<String, Boolean>()
+    // Bounded LRU-style (access-order) so a marathon session cannot grow
+    // these without limit; the eldest entry is evicted past MAX_ENTRIES.
+    private val records = object : LinkedHashMap<PlaybackRequestIdentity, Record>(MAX_ENTRIES, 0.75f, true) {
+        override fun removeEldestEntry(
+            eldest: MutableMap.MutableEntry<PlaybackRequestIdentity, Record>
+        ): Boolean = size > MAX_ENTRIES
+    }
+    private val seekableByHost = object : LinkedHashMap<String, Boolean>(MAX_ENTRIES, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>): Boolean =
+            size > MAX_ENTRIES
+    }
 
     /** Identity of the source the viewer chose to keep for this title. */
     @Volatile private var lockedIdentity: PlaybackRequestIdentity? = null
@@ -10135,6 +10185,7 @@ class ServerEngine {
     companion object {
         const val HALF_LIFE_MS = 10 * 60_000L
         const val KNOWN_BAD_SCORE = -25
+        const val MAX_ENTRIES = 256
         const val STALL_BLAME_RATIO = 0.75
 
         const val REASON_NETWORK = "network"
@@ -10313,6 +10364,7 @@ import dev.nova.tv.player.engine.PlayerEngineState
 import dev.nova.tv.player.engine.PlayerEngineType
 import dev.nova.tv.player.engine.ResizeMode
 import dev.nova.tv.player.engine.SubtitleTrackItem
+import dev.nova.tv.player.engine.VideoTrackItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -10350,7 +10402,8 @@ class ExoPlayerEngine(
         pollJob?.cancel()
         pollJob = scope.launch {
             while (isActive) {
-                if (exoPlayer.isPlaying || exoPlayer.playbackState == Player.STATE_BUFFERING) {
+                val active = exoPlayer.isPlaying || exoPlayer.playbackState == Player.STATE_BUFFERING
+                if (active) {
                     _state.update { current ->
                         current.copy(
                             currentPositionMs = exoPlayer.currentPosition.coerceAtLeast(0L),
@@ -10362,7 +10415,10 @@ class ExoPlayerEngine(
                         )
                     }
                 }
-                delay(250)
+                // 250 ms while playing/buffering drives the seek bar; a
+                // paused player only needs a slow heartbeat (state is not
+                // pushed at all while paused, events cover transitions).
+                delay(if (active) 250 else 1_000)
             }
         }
     }
@@ -15927,6 +15983,8 @@ class NovaViewModel : ViewModel() {
     // -- detail -------------------------------------------------------------------
 
     fun openTitle(title: MetaPreview) {
+        resolveJob?.cancel()
+        autoPlayJob?.cancel()
         val resume = library.progress.value.firstOrNull { it.id == title.id }
         val season = if (title.isSeries) resume?.season?.takeIf { it > 0 } ?: 1 else 0
         val episode = if (title.isSeries) resume?.episode?.takeIf { it > 0 } ?: 1 else 0
@@ -16301,6 +16359,23 @@ class NovaViewModel : ViewModel() {
                     } else null
                 )
             }
+            if (results.isNotEmpty()) {
+                // A pasted link that yielded servers is kept: profile the site
+                // (host + search templates) and save it like a manually added
+                // website, so its servers stay available for every future
+                // title — across relaunches — until the viewer removes it in
+                // Sources. Only on success: a dead link must not clutter the list.
+                viewModelScope.launch {
+                    val site = runCatching { app.websiteFinder.profile(target) }.getOrNull()
+                        ?: SavedWebsite(
+                            url = target,
+                            name = runCatching { URL(target).host }.getOrDefault("").removePrefix("www."),
+                            templates = emptyList()
+                        )
+                    library.addWebsite(site)
+                    _state.update { it.copy(websites = library.websites.value) }
+                }
+            }
         }
     }
 
@@ -16482,7 +16557,7 @@ class NovaViewModel : ViewModel() {
         }
     }
 
-    private companion object {
+    companion object {
         const val SEARCH_DEBOUNCE_MS = 400L
         const val TOAST_MS = 2_600L
         const val INITIAL_SHELVES = 6
@@ -17753,6 +17828,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19291,6 +19367,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -19993,7 +20070,6 @@ dependencies {
 
     // Android TV — the form factor this app targets
     implementation(libs.tv.material)
-    implementation(libs.tv.foundation)
 
     // Activity + lifecycle (collectAsStateWithLifecycle, viewModelScope)
     implementation(libs.activity.compose)
@@ -20010,8 +20086,9 @@ dependencies {
     implementation(libs.media3.dash)
     // OkHttp data source: the only way addon request headers reach the server.
     implementation(libs.media3.okhttp)
-    // ARVIO's software fallback for audio codecs the TV cannot decode (DTS, TrueHD...).
-    implementation(libs.media3.ffmpeg)
+    // ARVIO's software fallback for audio codecs the TV cannot decode (DTS, TrueHD...)
+    // is NOT pulled in: nothing imports the FFmpeg decoder, so the dependency
+    // only added resolution risk and APK bulk.
 
     // Poster and backdrop artwork.
     implementation(libs.coil.compose)
@@ -20048,6 +20125,122 @@ android.nonFinalResIds=true
 
 # Set by CI to keep heap predictable on a 2-core runner.
 org.gradle.workers.max=2
+```
+
+### `gradle/libs.versions.toml`
+
+```text
+# Toolchain versions.
+#
+# Every version below was read out of a real, maintained repository and is
+# recorded with its source. None was guessed; where a value could not be
+# attested, that is noted rather than filled in.
+#
+# THE SET IS DELIBERATELY ERA-MATCHED, NOT BLEEDING EDGE.
+#
+# This repository already contains a CI-proven Android TV Gradle project at
+# `tv/android-tv` (workflow "ZeroPlay Android TV APK", runs green). Its toolchain
+# is Gradle 8.7 + AGP 8.5.0. Kotlin 2.0.21 supports AGP 8.5.2 and pairs with
+# Compose BOM 2024.12.01 in shipped projects. Taking that combination means the
+# only untested thing here is nova-tv's own code, not the build stack.
+#
+# Sources, each verified by API on 2026-11-17:
+#   agp 8.5.2 / kotlin 2.0.21 / composeBom 2024.12.01 / lifecycle 2.8.7
+#     gonzaroman/acornix, MIT  -> gradle/libs.versions.toml
+#   media3 1.5.1
+#     horsemail/yourtv, Gurupreet/ComposeCookBook -> libs.versions.toml
+#   tv-material 1.0.0
+#     android/compose-samples (Google's own) -> libs.versions.toml
+#   agp 8.5.0 / gradle 8.7
+#     this repository, tv/android-tv -> proven green in CI
+#
+# 2026-11-19: AGP raised 8.7.3 -> 8.13.0 (Gradle 8.13). tv-material 1.1.0 pulls
+# Compose 1.10.x, whose lint jars are compiled against a newer Kotlin Analysis
+# API than AGP 8.7's lint; RememberInComposition, FrequentlyChangingValue,
+# AutoboxingStateCreation and NullSafeMutableLiveData all crashed lint there.
+# On 8.13.0 every detector runs and app/lint.xml no longer exempts any.
+#
+# Rejected for licensing, not quality: damontecres/Wholphin is GPL-2.0 latest,
+# NuvioMedia/NuvioMobile could not be licence-checked, and the highest-starred
+# "vibe coded android app" repo (DeadWaveWave/demo2apk) ships no licence at all.
+
+[versions]
+agp = "8.13.0"
+kotlin = "2.0.21"
+compileSdk = "35"
+minSdk = "26"
+targetSdk = "35"
+
+# Compose
+composeBom = "2024.12.01"
+activityCompose = "1.9.3"
+lifecycle = "2.8.7"
+
+# AndroidX TV — nova-tv's target form factor
+tvMaterial = "1.1.0"
+tvFoundation = "1.0.0-alpha11"
+
+# Media3 / ExoPlayer
+# 1.9.0 + Jellyfin's FFmpeg decoder build are the exact pair ARVIO ships
+# (ProdigyV21/ARVIO app/build.gradle.kts), which is where the imported player
+# engine under player/engine was tuned. Both need compileSdk >= 35 (checked in
+# their aar-metadata), which this project already uses.
+media3 = "1.9.0"
+media3Ffmpeg = "1.9.0+1"
+
+# Artwork. Coil 2.x is the OkHttp 4 line, so it shares Nova's client.
+coil = "2.7.0"
+
+# Network + serialization
+okhttp = "4.12.0"
+kotlinxSerialization = "1.7.3"
+coroutines = "1.9.0"
+
+# Test
+junit = "4.13.2"
+
+[libraries]
+compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+compose-ui = { group = "androidx.compose.ui", name = "ui" }
+compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
+compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+compose-material-icons = { group = "androidx.compose.material", name = "material-icons-extended" }
+compose-animation = { group = "androidx.compose.animation", name = "animation" }
+compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
+
+tv-material = { group = "androidx.tv", name = "tv-material", version.ref = "tvMaterial" }
+tv-foundation = { group = "androidx.tv", name = "tv-foundation", version.ref = "tvFoundation" }
+
+activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
+lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+
+media3-common = { group = "androidx.media3", name = "media3-common", version.ref = "media3" }
+media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
+media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
+media3-hls = { group = "androidx.media3", name = "media3-exoplayer-hls", version.ref = "media3" }
+media3-dash = { group = "androidx.media3", name = "media3-exoplayer-dash", version.ref = "media3" }
+media3-okhttp = { group = "androidx.media3", name = "media3-datasource-okhttp", version.ref = "media3" }
+media3-ffmpeg = { group = "org.jellyfin.media3", name = "media3-ffmpeg-decoder", version.ref = "media3Ffmpeg" }
+coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+okhttp-doh = { group = "com.squareup.okhttp3", name = "okhttp-dnsoverhttps", version.ref = "okhttp" }
+media3-datasource = { group = "androidx.media3", name = "media3-datasource", version.ref = "media3" }
+media3-database = { group = "androidx.media3", name = "media3-database", version.ref = "media3" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ```
 
 ## 5 · Unit tests — `src/test`
@@ -20712,7 +20905,7 @@ class PackerUnpackerTest {
     // eval(function(p,a,c,k,e,d){...}('payload',62,21,'dict'.split('|'),0,{}))
     // Unpacks to: var cfg={file:"https://cdn.filemoon.example.test/hls2/xyz789/master.m3u8?t=tok123",...}
     private val packed =
-        """eval(function(p,a,c,k,e,d){while(c--){if(k[c]){p=p.replace(new RegExp('\\b'+c.toString(a)+'\\b','g'),k[c])}}return p}('0 1={2:"3://4.5-6.7/8/9/a.b?c=d",e:"f",g:"h%"};i("j").k(1);',62,21,'var|cfg|file|https|cdn|filemoon|example|test|hls2|xyz789|master|m3u8|t|tok123|type|hls|width|100|jwplayer|vplayer|setup'.split('|'),0,{}))"""
+        """eval(function(p,a,c,k,e,d){while(c--){if(k[c]){p=p.replace(new RegExp('\\b'+c.toString(a)+'\\b','g'),k[c])}}return p}('0 1={2:"3://4.5.6.7/8/9/a.b?c=d",e:"f",g:"h%"};i("j").k(1);',62,21,'var|cfg|file|https|cdn|filemoon|example|test|hls2|xyz789|master|m3u8|t|tok123|type|hls|width|100|jwplayer|vplayer|setup'.split('|'),0,{}))"""
 
     @Test
     fun `unpacks a packed player config back to readable script`() {
