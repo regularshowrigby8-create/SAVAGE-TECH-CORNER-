@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -60,6 +61,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -364,15 +366,28 @@ private fun SourcesSheet(
     // Presentation lanes (dual/multi first); ranking inside a lane and
     // failover order are unchanged — entries keep their ranked index.
     val grouped = remember(streams) { DualAudio.groupByLane(streams) }
-    // Servers first (PRIMARY tier), then presentation lanes for addons.
-    val sections = remember(grouped) {
+    // Category first: pick Servers or Addons, then see only that category.
+    // Default: servers when any exist (from Dual Audio: the addon lanes).
+    val serverCount = streams.count { it.isWebsiteServer }
+    val addonCount = streams.size - serverCount
+    var pickedCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    val wantedServers = when (pickedCategory) {
+        "servers" -> true
+        "addons" -> false
+        else -> !fromDualAudio && serverCount > 0
+    }
+    val showServers = if (wantedServers) serverCount > 0 else addonCount > 0
+    val sections = remember(grouped, showServers) {
         val servers = grouped.flatMap { (_, entries) -> entries }.filter { it.second.isWebsiteServer }
         val lanes = grouped
             .map { (lane, entries) -> lane to entries.filter { !it.second.isWebsiteServer } }
             .filter { it.second.isNotEmpty() }
         buildList {
-            if (servers.isNotEmpty()) add(null to servers)
-            addAll(lanes)
+            if (showServers) {
+                if (servers.isNotEmpty()) add(null to servers)
+            } else {
+                addAll(lanes)
+            }
         }
     }
     val listState = rememberLazyListState()
@@ -397,6 +412,17 @@ private fun SourcesSheet(
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Sources", style = MType.title, modifier = Modifier.weight(1f))
             if (resolving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = NovaPalette.accent)
+        }
+        if (serverCount > 0 && addonCount > 0) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (showServers) Button(onClick = { pickedCategory = "servers" }) { Text("Servers \u00b7 $serverCount", style = MType.label) }
+                else FilledTonalButton(onClick = { pickedCategory = "servers" }) { Text("Servers \u00b7 $serverCount", style = MType.label) }
+                if (!showServers) Button(onClick = { pickedCategory = "addons" }) { Text("Addons \u00b7 $addonCount", style = MType.label) }
+                else FilledTonalButton(onClick = { pickedCategory = "addons" }) { Text("Addons \u00b7 $addonCount", style = MType.label) }
+            }
         }
         if (streams.isEmpty()) {
             EmptyNote(if (resolving) "Searching" else "None found yet")

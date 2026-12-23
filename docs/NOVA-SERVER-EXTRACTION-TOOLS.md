@@ -886,3 +886,22 @@ servers to reach anything:
 - Title finder feedback: Details button shows the live phase line
   (`DetailState.findStatus`) while sweeping and the closing summary
   after \u2014 success/failure is visible without opening Sources.
+
+
+## 23. Sources sheet category chooser (correction, Dec 2026)
+
+Reported: the Details Sources sheet flooded with addon streams, burying
+the server (m3u8) sources. All four source lists now open with a
+**Servers \u00b7 n / Addons \u00b7 n** chooser and show only the picked category:
+
+- `NovaDetail.SourceSheet` (TV) and `MobileDetail.SourcesSheet`:
+  sections are built for the chosen category only (servers flat; addons
+  keep their DualAudio lanes). Default: Servers when any exist, Addons
+  when opened from Dual Audio. Entries keep global ranked indexes for
+  `play(i)`; the choice is `rememberSaveable` and survives re-snapshots.
+- Player panels (`PlayerSurface.Panel`, `MobilePlayer.Panel`): same
+  chooser above the options; default follows the currently playing
+  source's category; `selectSource(i)` indexes are unchanged.
+- The chooser renders only when both categories are non-empty; with a
+  single category the list simply shows it. Empty-category fallbacks
+  keep a stale pick from blanking the sheet.

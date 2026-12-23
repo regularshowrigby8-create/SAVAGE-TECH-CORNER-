@@ -60,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -611,8 +612,22 @@ private fun Panel(
 ) {
     val engine by player.engineState.collectAsStateWithLifecycle()
     val session by player.session.collectAsStateWithLifecycle()
+    // Sources panel category: Servers or Addons (default follows the
+    // playing source). Options keep their global index for selectSource.
+    var pickedCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    val serverCount = session.sources.count { it.isWebsiteServer }
+    val addonCount = session.sources.size - serverCount
+    val wantedServers = when (pickedCategory) {
+        "servers" -> true
+        "addons" -> false
+        else -> session.sources.getOrNull(session.index)?.isWebsiteServer == true || addonCount == 0
+    }
+    val showServers = if (wantedServers) serverCount > 0 else addonCount > 0
+
     val options: List<PanelOption> = when (panel) {
-        PlayerPanel.SOURCES -> session.sources.mapIndexed { i, stream ->
+        PlayerPanel.SOURCES -> session.sources.withIndex()
+            .filter { it.value.isWebsiteServer == showServers }
+            .map { (i, stream) ->
             val tried = i in session.tried && i != session.index
             PanelOption(
                 stream.label,
@@ -688,6 +703,17 @@ private fun Panel(
             .padding(vertical = 12.dp)
     ) {
         Text(panel.label, style = MType.title, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+        if (panel == PlayerPanel.SOURCES && serverCount > 0 && addonCount > 0) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (showServers) Button(onClick = { pickedCategory = "servers" }) { Text("Servers \u00b7 $serverCount", style = MType.label) }
+                else FilledTonalButton(onClick = { pickedCategory = "servers" }) { Text("Servers \u00b7 $serverCount", style = MType.label) }
+                if (!showServers) Button(onClick = { pickedCategory = "addons" }) { Text("Addons \u00b7 $addonCount", style = MType.label) }
+                else FilledTonalButton(onClick = { pickedCategory = "addons" }) { Text("Addons \u00b7 $addonCount", style = MType.label) }
+            }
+        }
         if (options.isEmpty()) {
             Text(if (panel == PlayerPanel.AUDIO) "One audio track" else "None available", style = MType.meta, modifier = Modifier.padding(20.dp))
         } else {

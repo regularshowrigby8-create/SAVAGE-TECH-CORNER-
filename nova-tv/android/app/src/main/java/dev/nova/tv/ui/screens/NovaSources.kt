@@ -76,16 +76,16 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
     // screen takes focus on its own when the route is clicked in the rail.
     val firstRow = remember { FocusRequester() }
     RegisterContentEntry(firstRow)
+    var activityOpen by rememberSaveable { mutableStateOf(true) }
+    var nativeOpen by rememberSaveable { mutableStateOf(true) }
+    var embedOpen by rememberSaveable { mutableStateOf(false) }
+    var embedShowAll by rememberSaveable { mutableStateOf(false) }
+    var addedOpen by rememberSaveable { mutableStateOf(true) }
+    var findersOpen by rememberSaveable { mutableStateOf(true) }
+    var poolOpen by rememberSaveable { mutableStateOf(false) }
+    var addonsOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        var activityOpen by rememberSaveable { mutableStateOf(true) }
-        var nativeOpen by rememberSaveable { mutableStateOf(true) }
-        var embedOpen by rememberSaveable { mutableStateOf(false) }
-        var embedShowAll by rememberSaveable { mutableStateOf(false) }
-        var addedOpen by rememberSaveable { mutableStateOf(true) }
-        var findersOpen by rememberSaveable { mutableStateOf(true) }
-        var poolOpen by rememberSaveable { mutableStateOf(false) }
-        var addonsOpen by rememberSaveable { mutableStateOf(false) }
         runCatching { firstRow.requestFocus() }
     }
     Box(Modifier.fillMaxSize()) {

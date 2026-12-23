@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.tv.material3.Text
 import dev.nova.tv.player.NovaPlayer
@@ -436,8 +437,22 @@ private fun Panel(
     val engine by player.engineState.collectAsStateWithLifecycle()
     val session by player.session.collectAsStateWithLifecycle()
 
+    // Sources panel category: Servers or Addons (default follows the
+    // playing source). Options keep their global index for selectSource.
+    var pickedCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    val serverCount = session.sources.count { it.isWebsiteServer }
+    val addonCount = session.sources.size - serverCount
+    val wantedServers = when (pickedCategory) {
+        "servers" -> true
+        "addons" -> false
+        else -> session.sources.getOrNull(session.index)?.isWebsiteServer == true || addonCount == 0
+    }
+    val showServers = if (wantedServers) serverCount > 0 else addonCount > 0
+
     val options: List<PanelOption> = when (panel) {
-        PlayerPanel.SOURCES -> session.sources.mapIndexed { i, stream ->
+        PlayerPanel.SOURCES -> session.sources.withIndex()
+            .filter { it.value.isWebsiteServer == showServers }
+            .map { (i, stream) ->
             val tried = i in session.tried && i != session.index
             PanelOption(
                 label = stream.label,
@@ -532,6 +547,14 @@ private fun Panel(
     ) {
         Text(panel.label, style = NovaType.sectionTitle)
         Spacer(Modifier.height(16.dp))
+        if (panel == PlayerPanel.SOURCES && serverCount > 0 && addonCount > 0) {
+            Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (showServers) PrimaryButton("Servers \u00b7 $serverCount", onClick = { pickedCategory = "servers" })
+                else SecondaryButton("Servers \u00b7 $serverCount", onClick = { pickedCategory = "servers" })
+                if (!showServers) PrimaryButton("Addons \u00b7 $addonCount", onClick = { pickedCategory = "addons" })
+                else SecondaryButton("Addons \u00b7 $addonCount", onClick = { pickedCategory = "addons" })
+            }
+        }
         if (options.isEmpty()) {
             Text(
                 text = when (panel) {

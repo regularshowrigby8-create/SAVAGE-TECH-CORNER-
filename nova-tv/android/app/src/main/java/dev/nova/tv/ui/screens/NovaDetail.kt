@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
@@ -293,17 +294,30 @@ private fun SourceSheet(
     // Presentation lanes (dual/multi first); ranking inside a lane and
     // failover order are unchanged — entries keep their ranked index.
     val grouped = remember(streams) { dev.nova.tv.finder.DualAudio.groupByLane(streams) }
-    // Servers first: website/direct m3u8 streams (PRIMARY tier) lead the
-    // sheet; presentation lanes order only the addon streams after them.
+    // Category first: the viewer picks Servers or Addons, then sees only
+    // that category — no more addon flood burying the server streams.
+    // Default: servers when any exist (from Dual Audio: the addon lanes).
     // Entries keep their ranked index into the full list for play().
-    val sections = remember(grouped) {
+    val serverCount = streams.count { it.isWebsiteServer }
+    val addonCount = streams.size - serverCount
+    var pickedCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    val wantedServers = when (pickedCategory) {
+        "servers" -> true
+        "addons" -> false
+        else -> !fromDualAudio && serverCount > 0
+    }
+    val showServers = if (wantedServers) serverCount > 0 else addonCount > 0
+    val sections = remember(grouped, showServers) {
         val servers = grouped.flatMap { (_, entries) -> entries }.filter { it.second.isWebsiteServer }
         val lanes = grouped
             .map { (lane, entries) -> lane to entries.filter { !it.second.isWebsiteServer } }
             .filter { it.second.isNotEmpty() }
         buildList {
-            if (servers.isNotEmpty()) add(null to servers)
-            addAll(lanes)
+            if (showServers) {
+                if (servers.isNotEmpty()) add(null to servers)
+            } else {
+                addAll(lanes)
+            }
         }
     }
     val listState = rememberLazyListState()
@@ -335,6 +349,14 @@ private fun SourceSheet(
         if (resolving) {
             Text("Finding sources" + dots(), style = NovaType.meta, color = NovaPalette.accent)
             Spacer(Modifier.height(10.dp))
+        }
+        if (serverCount > 0 && addonCount > 0) {
+            Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (showServers) PrimaryButton("Servers \u00b7 $serverCount", onClick = { pickedCategory = "servers" })
+                else SecondaryButton("Servers \u00b7 $serverCount", onClick = { pickedCategory = "servers" })
+                if (!showServers) PrimaryButton("Addons \u00b7 $addonCount", onClick = { pickedCategory = "addons" })
+                else SecondaryButton("Addons \u00b7 $addonCount", onClick = { pickedCategory = "addons" })
+            }
         }
         LazyColumn(
             state = listState,
