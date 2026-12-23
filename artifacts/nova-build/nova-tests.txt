@@ -10,38 +10,22 @@ For more details see https://docs.gradle.org/8.13/release-notes.html
 
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
-> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:preBuild UP-TO-DATE
-> Task :app:preTvDebugBuild UP-TO-DATE
-> Task :app:generateTvDebugBuildConfig
-> Task :app:checkTvDebugAarMetadata FAILED
-> Task :app:processTvDebugNavigationResources
+
+> Configure project :app
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build.gradle.kts:214:18: Unresolved reference: with
 
 FAILURE: Build failed with an exception.
 
+* Where:
+Build file '/home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build.gradle.kts' line: 214
+
 * What went wrong:
-Execution failed for task ':app:checkTvDebugAarMetadata'.
-> A failure occurred while executing com.android.build.gradle.internal.tasks.CheckAarMetadataWorkAction
-   > An issue was found when checking AAR metadata:
-     
-       1.  Dependency 'com.squareup.okhttp3:okhttp-android:5.5.0' requires libraries and applications that
-           depend on it to compile against version 37 or later of the
-           Android APIs.
-     
-           :app is currently compiled against android-35.
-     
-           Also, the maximum recommended compile SDK version for Android Gradle
-           plugin 8.13.0 is 36.
-     
-           Recommended action: Update this project's version of the Android Gradle
-           plugin to one that supports 37, then update this project to use
-           compileSdk of at least 37.
-     
-           Note that updating a library or application's compileSdk (which
-           allows newer APIs to be used) can be done separately from updating
-           targetSdk (which opts the app in to new runtime behavior) and
-           minSdk (which determines which devices the app can be installed
-           on).
+Script compilation error:
+
+  Line 214:                 .with(module("com.squareup.okhttp3:okhttp:4.12.0"))
+                             ^ Unresolved reference: with
+
+1 error
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
@@ -49,5 +33,4 @@ Execution failed for task ':app:checkTvDebugAarMetadata'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 34s
-3 actionable tasks: 3 executed
+BUILD FAILED in 13s
