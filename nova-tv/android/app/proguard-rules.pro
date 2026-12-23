@@ -53,3 +53,10 @@
 -keep class io.ktor.client.engine.okhttp.** { *; }
 -dontwarn com.ead.lib.moongetter.**
 -dontwarn io.ktor.**
+# MoonGetter pulls in Rhino (org.mozilla.javascript) for JS unpacking; its
+# Beans-introspection converter references desktop-only java.beans classes
+# that do not exist on Android (those paths are never taken there; the
+# engine stage also degrades gracefully if touched).
+-keep class org.mozilla.javascript.** { *; }
+-dontwarn java.beans.**
+-dontwarn org.mozilla.javascript.**
