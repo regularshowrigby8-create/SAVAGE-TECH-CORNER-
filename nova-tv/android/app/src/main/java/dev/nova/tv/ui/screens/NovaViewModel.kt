@@ -568,6 +568,8 @@ class NovaViewModel : ViewModel() {
     // -- detail -------------------------------------------------------------------
 
     fun openTitle(title: MetaPreview) {
+        resolveJob?.cancel()
+        autoPlayJob?.cancel()
         val resume = library.progress.value.firstOrNull { it.id == title.id }
         val season = if (title.isSeries) resume?.season?.takeIf { it > 0 } ?: 1 else 0
         val episode = if (title.isSeries) resume?.episode?.takeIf { it > 0 } ?: 1 else 0

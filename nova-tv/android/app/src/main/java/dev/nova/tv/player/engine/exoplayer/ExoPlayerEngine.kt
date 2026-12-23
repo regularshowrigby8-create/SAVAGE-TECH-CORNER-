@@ -56,7 +56,8 @@ class ExoPlayerEngine(
         pollJob?.cancel()
         pollJob = scope.launch {
             while (isActive) {
-                if (exoPlayer.isPlaying || exoPlayer.playbackState == Player.STATE_BUFFERING) {
+                val active = exoPlayer.isPlaying || exoPlayer.playbackState == Player.STATE_BUFFERING
+                if (active) {
                     _state.update { current ->
                         current.copy(
                             currentPositionMs = exoPlayer.currentPosition.coerceAtLeast(0L),
@@ -68,7 +69,10 @@ class ExoPlayerEngine(
                         )
                     }
                 }
-                delay(250)
+                // 250 ms while playing/buffering drives the seek bar; a
+                // paused player only needs a slow heartbeat (state is not
+                // pushed at all while paused, events cover transitions).
+                delay(if (active) 250 else 1_000)
             }
         }
     }

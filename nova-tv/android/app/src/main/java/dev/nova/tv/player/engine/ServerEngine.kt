@@ -39,8 +39,17 @@ class ServerEngine {
         var lastTouchMs: Long = 0L
     )
 
-    private val records = HashMap<PlaybackRequestIdentity, Record>()
-    private val seekableByHost = HashMap<String, Boolean>()
+    // Bounded LRU-style (access-order) so a marathon session cannot grow
+    // these without limit; the eldest entry is evicted past MAX_ENTRIES.
+    private val records = object : LinkedHashMap<PlaybackRequestIdentity, Record>(MAX_ENTRIES, 0.75f, true) {
+        override fun removeEldestEntry(
+            eldest: MutableMap.MutableEntry<PlaybackRequestIdentity, Record>
+        ): Boolean = size > MAX_ENTRIES
+    }
+    private val seekableByHost = object : LinkedHashMap<String, Boolean>(MAX_ENTRIES, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>): Boolean =
+            size > MAX_ENTRIES
+    }
 
     /** Identity of the source the viewer chose to keep for this title. */
     @Volatile private var lockedIdentity: PlaybackRequestIdentity? = null
@@ -159,6 +168,7 @@ class ServerEngine {
     companion object {
         const val HALF_LIFE_MS = 10 * 60_000L
         const val KNOWN_BAD_SCORE = -25
+        const val MAX_ENTRIES = 256
         const val STALL_BLAME_RATIO = 0.75
 
         const val REASON_NETWORK = "network"
