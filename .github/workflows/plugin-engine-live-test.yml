@@ -10,6 +10,16 @@
 name: Plugin Engine Live Test
 
 on:
+  # Runs on pushes that touch the engine/harness (the only way to run
+  # from a feature branch — workflow_dispatch requires the default
+  # branch), and manually once this file is on main.
+  push:
+    paths:
+      - "tools/plugin-engine-live/**"
+      - ".github/workflows/plugin-engine-live-test.yml"
+      - "nova-tv/android/app/src/main/java/dev/nova/tv/finder/**"
+      - "nova-tv/android/app/src/main/java/dev/nova/tv/data/**"
+      - "nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/SourceFailoverPolicy.kt"
   workflow_dispatch:
     inputs:
       title:
