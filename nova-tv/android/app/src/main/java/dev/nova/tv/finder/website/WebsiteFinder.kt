@@ -73,11 +73,12 @@ class WebsiteFinder(
     data class Document(val text: String, val finalUrl: String)
 
     /** extract.js fetchDocument: GET, guarded on every hop, body capped at 1.5 MB. */
-    suspend fun fetchDocument(url: String): Document = withContext(Dispatchers.IO) {
+    suspend fun fetchDocument(url: String, referer: String? = null): Document = withContext(Dispatchers.IO) {
         val safe = WebsiteRules.guardUrl(url) ?: throw IllegalArgumentException("Blocked URL")
         val request = Request.Builder().url(safe.toString())
             .header("User-Agent", WebsiteRules.BROWSER_UA)
             .header("Accept", "text/html,application/xhtml+xml,*/*")
+            .apply { if (!referer.isNullOrBlank()) header("Referer", referer) }
             .build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw HttpClient.HttpFailure("HTTP ${response.code}", response.code)
@@ -118,12 +119,6 @@ class WebsiteFinder(
         }.orEmpty()
 
     private suspend fun findOnSite(site: SavedWebsite, query: WebsiteRules.Query): List<Stream> {
-        val home = runCatching { fetchDocument(site.url) }.getOrNull()
-        val templates = LinkedHashSet<String>()
-        templates += site.templates
-        if (home != null) templates += WebsiteRules.searchTemplatesFromHtml(home.text, home.finalUrl)
-        templates += WebsiteRules.commonSearchTemplates(site.url)
-
         var best: Pair<Int, String>? = null
         fun consider(candidates: List<WebsiteRules.Candidate>) {
             for (c in candidates) {
@@ -134,29 +129,78 @@ class WebsiteFinder(
                 if (best == null || score > best!!.first || tie) best = score to c.url
             }
         }
-        if (home != null) consider(WebsiteRules.parseResultLinks(home.text, home.finalUrl))
-
-        // Search pages are fetched in parallel: the JS did them one by one,
-        // which is most of why a site lookup took ten seconds.
-        val variants = query.titles.filter { it.isNotBlank() }.distinct().take(3)
-        for (variant in variants) {
-            if ((best?.first ?: 0) >= 95) break
-            val urls = templates.take(8).map { WebsiteRules.buildSearchUrl(it, variant) }
-                .filter { WebsiteRules.guardUrl(it) != null && WebsiteRules.sameSite(it, site.url) }
+        val triedUrls = LinkedHashSet<String>()
+        suspend fun searchTemplates(templates: List<String>, variant: String) {
+            val urls = templates.map { WebsiteRules.buildSearchUrl(it, variant) }
+                .filter { WebsiteRules.guardUrl(it) != null && WebsiteRules.sameSite(it, site.url) && triedUrls.add(it) }
+            if (urls.isEmpty()) return
             val docs = coroutineScope {
                 urls.map { async { runCatching { fetchDocument(it) }.getOrNull() } }.awaitAll().filterNotNull()
             }
             for (doc in docs) {
                 consider(WebsiteRules.parseResultLinks(doc.text, doc.finalUrl))
                 if (!WebsiteRules.isBlockedPath(doc.finalUrl)) {
-                    val title = WebsiteRules.pageTitle(doc.text).replace(Regex("""\s+[-|–—].*$"""), "")
+                    val title = WebsiteRules.pageTitle(doc.text).replace(Regex("""\s+[-|].*$"""), "")
                     consider(listOf(WebsiteRules.Candidate(title, WebsiteRules.candidateSlugTitle(doc.finalUrl), doc.finalUrl)))
                 }
             }
         }
-        val match = best?.takeIf { it.first >= 80 }?.second ?: return emptyList()
+        val variants = query.titles.filter { it.isNotBlank() }.distinct().take(3)
+        // The homepage fetch runs in parallel with the first search wave:
+        // it only contributes extra templates and trending candidates, so
+        // it must not serialise the common-template searches behind it.
+        coroutineScope {
+            val homeDeferred = async { runCatching { fetchDocument(site.url) }.getOrNull() }
+            for (variant in variants) {
+                if ((best?.first ?: 0) >= 95) break
+                searchTemplates((site.templates + WebsiteRules.commonSearchTemplates(site.url)).take(8), variant)
+            }
+            val home = homeDeferred.await()
+            if (home != null) {
+                consider(WebsiteRules.parseResultLinks(home.text, home.finalUrl))
+                val htmlTemplates = WebsiteRules.searchTemplatesFromHtml(home.text, home.finalUrl)
+                for (variant in variants) {
+                    if ((best?.first ?: 0) >= 95) break
+                    searchTemplates(htmlTemplates.take(4), variant)
+                }
+            }
+        }
+        // Static search found nothing conclusive: many sites render their
+        // catalog (or gate it behind a bot wall) only for a real browser.
+        // One WebView visit to the most standard search URL surfaces the
+        // result links the static fetch could not see.
+        if ((best?.first ?: 0) < 80 && webSniff != null) {
+            val variant = variants.firstOrNull()
+            val commons = WebsiteRules.commonSearchTemplates(site.url)
+            val template = commons.firstOrNull { it.contains("?s=") }
+                ?: commons.firstOrNull { it.contains("/search?") }
+                ?: commons.firstOrNull()
+            val searchUrl = if (variant != null && template != null) WebsiteRules.buildSearchUrl(template, variant) else null
+            if (searchUrl != null && WebsiteRules.guardUrl(searchUrl) != null && WebsiteRules.sameSite(searchUrl, site.url)) {
+                runCatching { webSniff(searchUrl, true) }.getOrNull()?.links?.let { links ->
+                    consider(links.map { WebsiteRules.Candidate(WebsiteRules.candidateSlugTitle(it), WebsiteRules.candidateSlugTitle(it), it) })
+                }
+            }
+        }
+        val match = best?.takeIf { it.first >= 80 }?.second
+        if (match == null) {
+            runCatching { android.util.Log.w("NovaFinder", "no title match on ${site.url} (best=${best?.first ?: 0})") }
+            return emptyList()
+        }
         val watchUrl = resolveEpisode(match, query)
-        return resolveMedia(watchUrl).map { media -> toStream(site, media.url, media.referer, query) }
+        var media = resolveMedia(watchUrl)
+        // The episode hunt missed (JS-rendered episode lists): run the
+        // standard guessed episode URLs through extraction directly.
+        if (media.isEmpty() && query.isSeries) {
+            for (guess in WebsiteRules.episodeCandidateUrls(match, query.episode)) {
+                media = resolveMedia(guess)
+                if (media.isNotEmpty()) break
+            }
+        }
+        if (media.isEmpty()) {
+            runCatching { android.util.Log.w("NovaFinder", "no media from ${site.url} watch=$watchUrl") }
+        }
+        return media.map { m -> toStream(site, m.url, m.referer, query) }
     }
 
     /** extract.js resolveMatchedWatch, reduced to "which page is the episode". */
@@ -192,14 +236,14 @@ class WebsiteFinder(
         val maxPages = if (collectAll) MAX_PAGES_ALL else MAX_PAGES
         val embedsPerPage = if (collectAll) EMBEDS_PER_PAGE_ALL else 3
         val maxDirect = if (collectAll) MAX_DIRECT_ALL else MAX_DIRECT
-        val queue = ArrayDeque<Pair<String, Int>>()
+        val queue = ArrayDeque<Triple<String, Int, String>>()
         val visited = HashSet<String>()
         val seenKeys = HashSet<String>()
         val allEmbeds = LinkedHashSet<String>()
         val productive = HashSet<String>()
-        fun enqueue(u: String, depth: Int) {
+        fun enqueue(u: String, depth: Int, referer: String = "") {
             if (seenKeys.add(WebsiteRules.embedKey(u))) {
-                queue.addLast(u to depth)
+                queue.addLast(Triple(u, depth, referer))
                 if (depth > 0) allEmbeds += u
             }
         }
@@ -216,18 +260,33 @@ class WebsiteFinder(
                 .onFailure { runCatching { android.util.Log.w("NovaFinder", "watch-page sniff (collect-all) failed", it) } }
                 .getOrNull()?.let { sniffed ->
                 sniffed.media.forEach { add(it, pageUrl) }
-                sniffed.embeds.forEach { enqueue(it, 1) }
+                sniffed.embeds.forEach { enqueue(it, 1, pageUrl) }
                 sniffLinks += sniffed.links
             }
             if (out.size > beforeSniff) productive += pageUrl
         }
         var pages = 0
         while (queue.isNotEmpty() && pages < maxPages && (collectAll || out.isEmpty())) {
-            val (url, depth) = queue.removeFirst()
+            val (url, depth, referer) = queue.removeFirst()
             if (!visited.add(url)) continue
             pages++
             val before = out.size
-            val doc = runCatching { fetchDocument(url) }.getOrNull() ?: continue
+            // Extractor-first for embeds: embed hosts routinely 403 a bare
+            // page fetch, but their extractors fetch with the right
+            // Referer/headers themselves. Asking the extractor directly
+            // (the watch page as referer) cracks servers that a failed
+            // fetch would otherwise discard unheard.
+            if (depth > 0) {
+                if (extractors.supports(url)) {
+                    extractors.extract(url, referer).forEach { add(it.url, it.referer) }
+                }
+                if (out.isEmpty() && providers.supports(url)) {
+                    providers.extract(url, referer).forEach { add(it.url, it.referer) }
+                }
+                if (out.size > before) productive += url
+                if (out.isNotEmpty() && !collectAll) break
+            }
+            val doc = runCatching { fetchDocument(url, referer.ifBlank { null }) }.getOrNull() ?: continue
             if (WebsiteRules.isM3uText(doc.text)) {
                 add(doc.finalUrl, url)
                 if (!collectAll) break
@@ -253,7 +312,7 @@ class WebsiteFinder(
                 if (collectAll || out.isEmpty()) {
                     if (depth < MAX_FRAME_DEPTH) {
                         sweepEmbedUrls(doc.text, doc.finalUrl) { extractors.supports(it) }
-                            .forEach { enqueue(it, depth + 1) }
+                            .forEach { enqueue(it, depth + 1, doc.finalUrl) }
                     }
                 }
                 // Stage 2 — unpack p.a.c.k.e.r scripts, then host-config regexes.
@@ -281,7 +340,7 @@ class WebsiteFinder(
                     }
                 }
                 if (depth < MAX_FRAME_DEPTH) {
-                    watch.embeds.take(embedsPerPage).forEach { enqueue(it, depth + 1) }
+                    watch.embeds.take(embedsPerPage).forEach { enqueue(it, depth + 1, doc.finalUrl) }
                 }
             }
             if (out.size > before) productive += url
@@ -354,10 +413,13 @@ class WebsiteFinder(
     }
 
     companion object {
-        private const val DOC_TIMEOUT_MS = 8_000L
-        private const val SITE_BUDGET_MS = 25_000L
+        // Per-document fetch cap; failures bail fast so slow stages move on.
+        private const val DOC_TIMEOUT_MS = 6_000L
+        // Per-site total budget (search waves + episode hunt + extraction +
+        // sniff). 25s starved the later stages on slow-but-working sites.
+        private const val SITE_BUDGET_MS = 50_000L
         private const val MAX_FRAME_DEPTH = 2
-        private const val MAX_PAGES = 4
+        private const val MAX_PAGES = 8
         private const val MAX_DIRECT = 6
         // Collect-all (paste-a-link) budgets: wider page/embed sweep, more
         // results kept, and a cap on per-embed WebView visits.

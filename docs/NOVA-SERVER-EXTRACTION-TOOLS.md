@@ -1470,3 +1470,28 @@ providers, and user + FMHY built-in websites via BuiltinSiteEngine.
   versionCode 200, red launcher icons + TV banner.
 - Fork point: the pre-edition tree is commit 26ea5db (section 41); branch
   the full edition from there.
+
+## 43. Website-server audit: why servers never appeared (fix on the servers-only edition)
+
+Traced the full chain for the 678 built-in sites (screenshot evidence: one
+native server, zero website servers). Display/probe/health were innocent:
+shownStreams always lists the server tier, classifyStream passes
+extensionless CDN links, BuiltInHealth counts any HTTP answer as alive, and
+searchableWebsites really returns its slice. Servers died upstream in
+WebsiteFinder:
+
+1. Embed-extraction gate: an embed page was fetched first with no Referer;
+   a 403 discarded the embed without ever calling its extractor. Fix:
+   extractor-first for embeds with the watch page as referer, and
+   fetchDocument now sends Referer on embed fetches.
+2. Static-only search: bot-walled or JS-search sites never produced a
+   match; the WebView sniffer was wired only to watch pages. Fix: the
+   homepage fetch now runs in parallel with the common-template search
+   wave, and a sub-80 static result triggers one WebView visit to the
+   standard search URL whose rendered links are scored like static ones.
+3. Budget starvation: one 25s timeout wrapped search + episode hunt +
+   extraction + sniff, cancelling slow-but-working sites. Fix: 50s site
+   budget, 6s per-document timeout, up to 8 BFS pages.
+4. Episode landing: when the episode hunt missed, extraction ran on the
+   series page only. Fix: guessed episode URLs now go through extraction
+   directly as a fallback. Failure points now log to NovaFinder logcat.
