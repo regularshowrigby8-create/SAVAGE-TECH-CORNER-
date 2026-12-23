@@ -35,6 +35,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  * tier-1 host extractors, tier-2 provider protocols, then the full
  * website resolution chain — so coverage is the union, not either/or.
  *
+ * (The app pins OkHttp 4.12 app-wide: Ktor 3.6's OkHttp 5.5 demands
+ * compileSdk 37, past AGP 8.13; this stage catches Throwable so any
+ * API mismatch loses only stage 1, never the player.)
+ *
  * Contract: [resolve] returns the entry reshaped onto the resolved
  * media URL (checked tag, referer + UA headers), or null when no stage
  * found media (the server does not carry the title, or every stage
