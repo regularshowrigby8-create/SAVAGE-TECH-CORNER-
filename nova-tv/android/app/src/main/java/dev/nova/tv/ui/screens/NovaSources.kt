@@ -86,7 +86,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
         ) {
             item { Text("Sources", style = NovaType.display) }
             item { SectionLabel("Finders") }
-            items(FinderKind.entries, key = { it.name }) { kind ->
+            items(FinderKind.entries.filter { it != FinderKind.TITLE }, key = { it.name }) { kind ->
                 val on = kind in state.finders
                 val running = kind in state.finderRunning
                 val found = state.finderReports[kind]?.candidates?.size
@@ -110,7 +110,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 6.dp)) {
-                    FinderKind.entries.filter { it in state.finders }.forEach { kind ->
+                    FinderKind.entries.filter { it in state.finders && it != FinderKind.TITLE }.forEach { kind ->
                         SecondaryButton("Run ${kind.label.substringBefore(' ')}", icon = Icons.Filled.Refresh) { viewModel.runFinder(kind) }
                     }
                 }

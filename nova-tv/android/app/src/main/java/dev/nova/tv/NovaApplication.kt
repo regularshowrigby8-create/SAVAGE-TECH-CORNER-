@@ -17,6 +17,7 @@ import dev.nova.tv.finder.SourceEngine
 import dev.nova.tv.finder.SourceFinder
 import dev.nova.tv.finder.StremioFinder
 import dev.nova.tv.finder.servers.ServerFinder
+import dev.nova.tv.finder.website.HosterExtractors
 import dev.nova.tv.finder.website.WebEmbedSniffer
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.player.StreamProbe
@@ -49,11 +50,17 @@ class NovaApplication : Application(), ImageLoaderFactory {
     /** Rotating extractor knowledge (keys + host aliases), refreshed on launch. */
     val extractorBundle: RemoteExtractorBundle by lazy { RemoteExtractorBundle(http) }
 
+    /** Shared embed-host extractors (website chain + Title-finder import leg). */
+    val hostExtractors: HosterExtractors by lazy {
+        HosterExtractors(http) { extractorBundle.current?.hostKinds ?: emptyMap() }
+    }
+
     val websiteFinder: WebsiteFinder by lazy {
         // Last-resort stage of the extraction chain: hidden WebView sniffing
         // for JS-player sites (see WebEmbedSniffer). Static stages run first.
         WebsiteFinder(
             http,
+            extractors = hostExtractors,
             webSniff = { url, collectAll ->
                 WebEmbedSniffer.sniff(
                     applicationContext, url,
@@ -104,7 +111,7 @@ class NovaApplication : Application(), ImageLoaderFactory {
     val engine: SourceEngine by lazy {
         SourceEngine(
             repository, zeroPlayFinder, stremioFinder, websiteFinder, zeroPlayFinder, library, probe,
-            pool = serverPool, harvester = ServerHarvester(http), siteFinder = ServerFinder(this)
+            pool = serverPool, harvester = ServerHarvester(http), siteFinder = ServerFinder(this), hostExtractors = hostExtractors
         )
     }
 

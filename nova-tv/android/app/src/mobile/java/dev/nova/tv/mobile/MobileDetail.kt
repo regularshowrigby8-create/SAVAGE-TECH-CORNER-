@@ -231,6 +231,11 @@ private fun Actions(detail: DetailState, viewModel: NovaViewModel) {
                 onClick = viewModel::toggleSourcesSheet
             )
             ActionIcon(label = "Download", icon = Icons.Filled.KeyboardArrowDown, onClick = viewModel::downloadBest)
+            ActionIcon(
+                label = if (detail.titleFinding) "Finding\u2026" else "Find sources",
+                icon = Icons.Filled.Search,
+                onClick = viewModel::runTitleFinder
+            )
             ActionIcon(label = "Search again", icon = Icons.Filled.Refresh, onClick = viewModel::retrySources)
         }
     }
@@ -242,7 +247,7 @@ private fun ActionIcon(label: String, icon: androidx.compose.ui.graphics.vector.
         Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = NovaPalette.textPrimary)
         Spacer(Modifier.height(4.dp))
         Text(label, style = MType.label.copy(color = NovaPalette.textMuted))
     }

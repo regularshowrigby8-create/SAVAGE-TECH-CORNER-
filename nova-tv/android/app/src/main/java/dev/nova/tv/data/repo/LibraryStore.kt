@@ -41,6 +41,20 @@ data class SavedTitle(val id: String, val type: String, val name: String, val po
 @Serializable
 data class LastSource(val titleId: String, val bingeGroup: String? = null, val sourceBase: String = "")
 
+/**
+ * A direct-media source imported for one exact title/episode by the
+ * Details Title finder (e.g. an m3u8 resolved from the locked TMDB id).
+ * Persisted until the viewer removes it; resolves as a primary-tier
+ * server stream for that title (see SourceEngine).
+ */
+@Serializable
+data class DirectSource(
+    val titleKey: String,
+    val url: String,
+    val label: String,
+    val referer: String? = null
+)
+
 @Serializable
 private data class WebsiteRecord(val url: String, val name: String, val templates: List<String> = emptyList())
 
@@ -63,6 +77,9 @@ class LibraryStore(private val prefs: SharedPreferences) {
         read(KEY_SITES, WebsiteRecord.serializer()).map { SavedWebsite(it.url, it.name, it.templates) }
     )
     val websites: StateFlow<List<SavedWebsite>> = _websites.asStateFlow()
+
+    private val _directSources = MutableStateFlow(read(KEY_DIRECT, DirectSource.serializer()))
+    val directSources: StateFlow<List<DirectSource>> = _directSources.asStateFlow()
 
     private val lastSources = read(KEY_LAST, LastSource.serializer()).associateBy { it.titleId }.toMutableMap()
 
@@ -128,9 +145,45 @@ class LibraryStore(private val prefs: SharedPreferences) {
         java.net.URI(a).host.removePrefix("www.").equals(java.net.URI(b).host.removePrefix("www."), true)
     }.getOrDefault(false)
 
+    // -- imported direct sources (Details Title finder) --------------------
+
+    /**
+     * Stable key for one title/episode: the TMDB id when the meta carries
+     * one, else the meta id as-is. Series keys pin season+episode because
+     * imported URLs resolve one exact episode.
+     */
+    fun directKey(meta: MetaPreview, season: Int, episode: Int): String {
+        val base = meta.moviedbId?.toString() ?: meta.id
+        return if (meta.isSeries) {
+            "$base:s${season.coerceAtLeast(1)}e${episode.coerceAtLeast(1)}"
+        } else {
+            base
+        }
+    }
+
+    fun directSourcesFor(key: String): List<DirectSource> =
+        _directSources.value.filter { it.titleKey == key }
+
+    /** Imports [incoming] for [key] (deduped by URL); returns the new count. */
+    fun addDirectSources(key: String, incoming: List<DirectSource>): Int {
+        val existing = _directSources.value
+            .filter { it.titleKey == key }
+            .mapTo(HashSet()) { it.url }
+        val fresh = incoming.filter { it.url !in existing }.distinctBy { it.url }
+        if (fresh.isEmpty()) return 0
+        _directSources.value = (_directSources.value + fresh).takeLast(MAX_DIRECT)
+        write(KEY_DIRECT, DirectSource.serializer(), _directSources.value)
+        return fresh.size
+    }
+
+    fun removeDirectSource(key: String, url: String) {
+        _directSources.value = _directSources.value.filterNot { it.titleKey == key && it.url == url }
+        write(KEY_DIRECT, DirectSource.serializer(), _directSources.value)
+    }
+
     fun clear() {
-        prefs.edit().remove(KEY_PROGRESS).remove(KEY_LIST).remove(KEY_LAST).remove(KEY_SITES).apply()
-        _progress.value = emptyList(); _myList.value = emptyList(); _websites.value = emptyList(); lastSources.clear()
+        prefs.edit().remove(KEY_PROGRESS).remove(KEY_LIST).remove(KEY_LAST).remove(KEY_SITES).remove(KEY_DIRECT).apply()
+        _progress.value = emptyList(); _myList.value = emptyList(); _websites.value = emptyList(); _directSources.value = emptyList(); lastSources.clear()
     }
 
     private fun <T> read(key: String, serializer: kotlinx.serialization.KSerializer<T>): List<T> =
@@ -145,7 +198,10 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val KEY_LIST = "library_my_list"
         private const val KEY_LAST = "library_last_source"
         private const val KEY_SITES = "library_websites"
+        private const val KEY_DIRECT = "library_direct_sources"
+
         private const val MAX_PROGRESS = 60
+        private const val MAX_DIRECT = 200
         private const val MIN_POSITION_MS = 30_000L
     }
 }

@@ -648,3 +648,54 @@ WASM-KDF extractor if Re:ANIME playback is pursued (§11).
   MediaFlow Proxy pattern references in `THIRD_PARTY_NOTICES.md`. Patterns
   reimplemented in Kotlin; no third-party code copied.
 
+## 16. Stall no-auto-change + detail icon tints + Title finder relocated to Details (2026-12-23)
+
+### Stall: never auto-change source again
+
+The keep-or-change card used to count down (6s) and then switch sources
+on its own — including away from a slow source that was the only one
+available and might have loaded seconds later. Now: buffering past the
+cheap fixes (quality downshift) shows the card, and it stays until the
+viewer decides. Keep locks the source for the title; Change source
+resumes at the same spot. Nothing abandons a buffering source on a
+timer, at any countdown, ever. (TV + mobile cards; NovaPlayer docs
+updated to match.)
+
+### Detail-page icons
+
+ButtonContent rendered its icon with no tint, inheriting a dark content
+color on transparent secondary buttons (black icons on the black detail
+backdrop). Icons now carry explicit tints: primary button uses the
+background color on the accent fill; secondary uses textPrimary (accent
+when active). Mobile ActionIcon likewise tinted textPrimary.
+
+### Title finder: Sources UI -> Details, finder index + import protocol
+
+Complete-project research for a per-title stream finder index:
+
+| Project | Stars | License | Pattern taken |
+|---|---|---|---|
+| Viren070/AIOStreams | 3529 | AGPL-3.0 | Query every configured addon for the locked title, dedupe and merge into one ranked list. Patterns only (AGPL). |
+| mhdzumair/MediaFusion | 993 | MIT | Multi-provider aggregation/resolution behind one stream endpoint. |
+| iceblinker/comet, gpd114/Debritsu | 3 / 5 | GPL-3.0 | Small; reference only. |
+
+Nova implements the aggregation pattern on-device over its own indexes
+(no server code copied):
+
+- Sources screens (TV + mobile): Title finder row removed. ZeroPlay and
+  Stremio finders remain (they fill the 3000-slot pool).
+- Details (TV + mobile): "Find sources" button runs
+  `NovaViewModel.runTitleFinder()`, which locks the title name + TMDB id
+  + season/episode and sweeps: (1) installed addons, (2) the harvested
+  pool verified against this exact title (hits get installed via the
+  existing verifyInto), (3) user websites searched by the locked name.
+- NEW import protocol: a direct-m3u8 leg synthesizes the VidFast embed
+  URL from the TMDB id (`vidfast.pro/movie|tv/...`), runs the existing
+  VidFast extractor, and persists results as `DirectSource` records in
+  LibraryStore keyed by title/episode. `SourceEngine.resolve` merges
+  them as primary-tier streams (`website:direct:<key>` bingeGroup,
+  ahead of addons) on every later visit to that title. Addon hits from
+  the pool import via installation, as before. The site-discovery
+  crawler kick that used to ride the Sources Title run now rides this
+  Details action instead.
+

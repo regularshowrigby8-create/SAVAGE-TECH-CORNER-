@@ -3,8 +3,12 @@ package dev.nova.tv.finder
 import dev.nova.tv.data.model.MetaPreview
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.repo.CatalogRepository
+import dev.nova.tv.data.model.ProxyHeaders
+import dev.nova.tv.data.model.StreamHints
+import dev.nova.tv.data.repo.DirectSource
 import dev.nova.tv.data.repo.LibraryStore
 import dev.nova.tv.finder.servers.ServerFinder
+import dev.nova.tv.finder.website.HosterExtractors
 import dev.nova.tv.finder.website.SavedWebsite
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.finder.website.WebsiteRules
@@ -98,7 +102,9 @@ class SourceEngine(
     val pool: ServerPool? = null,
     private val harvester: ServerHarvester? = null,
     /** Site-discovery crawler (finder/servers); null in tests. */
-    private val siteFinder: ServerFinder? = null
+    private val siteFinder: ServerFinder? = null,
+    /** Embed-host extractors for the Title finder's direct-m3u8 import leg; null in tests. */
+    private val hostExtractors: HosterExtractors? = null
 ) {
     /** At most [PARALLELISM] network calls at once, across every finder. */
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
@@ -198,6 +204,55 @@ class SourceEngine(
 
     /** Back to the previous pool. */
     fun revertPool(): Boolean = pool?.revert() ?: false
+
+    /**
+     * Title-finder import leg (Details): synthesize the VidFast embed URL
+     * from the locked TMDB id, run the VidFast extractor, and persist the
+     * resulting m3u8s as direct sources for exactly this title/episode.
+     * Returns how many were newly imported. Never throws.
+     */
+    suspend fun importVidFast(request: TitleRequest): Int {
+        val extractors = hostExtractors ?: return 0
+        val tmdb = request.meta.moviedbId
+            ?: request.meta.id.removePrefix("tmdb:").toLongOrNull()
+            ?: return 0
+        val url = if (request.meta.isSeries) {
+            "https://vidfast.pro/tv/$tmdb/${request.season.coerceAtLeast(1)}/${request.episode.coerceAtLeast(1)}"
+        } else {
+            "https://vidfast.pro/movie/$tmdb"
+        }
+        if (!extractors.supports(url)) return 0
+        val found = runCatching { extractors.extract(url) }.getOrDefault(emptyList())
+        if (found.isEmpty()) return 0
+        val key = library.directKey(request.meta, request.season, request.episode)
+        return library.addDirectSources(
+            key,
+            found.map { DirectSource(key, it.url, it.host.ifBlank { "VidFast" }, it.referer) }
+        )
+    }
+
+    /** An imported direct source as a primary-tier [Stream] (mirrors WebsiteFinder.toStream). */
+    private fun directStream(d: DirectSource, request: TitleRequest): Stream {
+        val title = request.meta.name +
+            if (request.meta.isSeries) " S${request.season.coerceAtLeast(1)}E${request.episode.coerceAtLeast(1)}" else ""
+        val s = Stream(
+            url = d.url,
+            name = d.label,
+            title = title,
+            behaviorHints = StreamHints(
+                proxyHeaders = ProxyHeaders(
+                    request = mapOf(
+                        "Referer" to (d.referer ?: ""),
+                        "User-Agent" to WebsiteRules.BROWSER_UA
+                    )
+                ),
+                bingeGroup = "website:direct:${d.titleKey}"
+            ),
+            sourceName = d.label,
+            sourceBase = d.referer.orEmpty()
+        )
+        return if (FinderRules.classifyStream(s) is FinderRules.Verdict.Rejected) s.copy(url = null) else s
+    }
 
     /**
      * One budgeted round of the site-discovery crawler ([siteFinder]): every
@@ -315,6 +370,22 @@ class SourceEngine(
                         publish(state)
                     }
                 }
+            }
+        }
+        // Imported direct sources (Details Title finder): m3u8s imported
+        // for exactly this title/episode. Primary tier, like websites.
+        val directKey = library.directKey(request.meta, request.season, request.episode)
+        val importedDirects = library.directSourcesFor(directKey)
+        if (importedDirects.isNotEmpty()) {
+            launch {
+                state.track("Imported sources") {
+                    state.add(
+                        importedDirects
+                            .map { directStream(it, request) }
+                            .filter { it.url != null }
+                    )
+                }
+                publish(state)
             }
         }
         // Nothing anywhere: scramble the pool once and try the new servers.

@@ -89,7 +89,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
         ScreenHeader("Sources", onBack = onBack)
         LazyColumn(contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item { Section("Finders") }
-            items(FinderKind.entries, key = { it.name }) { kind ->
+            items(FinderKind.entries.filter { it != FinderKind.TITLE }, key = { it.name }) { kind ->
                 val running = kind in state.finderRunning
                 val found = state.finderReports[kind]?.candidates?.size
                 SettingRow(kind.label, onClick = { viewModel.toggleFinder(kind) }) {
@@ -103,7 +103,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
             }
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FinderKind.entries.filter { it in state.finders }.forEach { kind ->
+                    FinderKind.entries.filter { it in state.finders && it != FinderKind.TITLE }.forEach { kind ->
                         FilledTonalButton(onClick = { viewModel.runFinder(kind) }) {
                             Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))

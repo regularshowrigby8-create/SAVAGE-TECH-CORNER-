@@ -100,6 +100,8 @@ data class DetailState(
     val inList: Boolean = false,
     val resume: WatchProgress? = null,
     val showSources: Boolean = false,
+    /** Details Title-finder sweep running (see runTitleFinder). */
+    val titleFinding: Boolean = false,
     /** Opened from the Dual Audio row: the source sheet starts at that lane. */
     val fromDualAudio: Boolean = false
 ) {
@@ -646,13 +648,13 @@ class NovaViewModel : ViewModel() {
     }
 
     /** Start (or restart) the source engine for whatever the detail shows. */
-    private fun resolve() {
+    private fun resolve(forceTitle: Boolean = false) {
         val d = _state.value.detail ?: return
         resolveJob?.cancel()
         val st = _state.value
         val dual = st.preferEnglishAudio && (st.route == Route.DUAL_AUDIO || DualAudio.isInternational(d.title))
         val request = TitleRequest(
-            d.title, d.season, d.episode, st.finders,
+            d.title, d.season, d.episode, if (forceTitle) st.finders + FinderKind.TITLE else st.finders,
             preferDualAudio = dual, preferredQuality = st.preferredQuality
         )
         val id = d.streamId
@@ -742,6 +744,48 @@ class NovaViewModel : ViewModel() {
     }
 
     fun retrySources() = resolve()
+
+    /**
+     * Details Title finder: lock in this title (name + TMDB id + episode)
+     * and sweep every finder index for it \u2014 installed addons, the harvested
+     * pool (verified per title; hits get installed), and the user's
+     * websites searched by the locked name \u2014 plus a direct-m3u8 import
+     * synthesized from the TMDB id (VidFast), persisted as a direct source
+     * for exactly this title/episode. Also kicks the site-discovery
+     * crawler in the background (previously the Sources Title-run's
+     * second job). Imported m3u8s resolve as primary-tier sources.
+     */
+    fun runTitleFinder() {
+        val d0 = _state.value.detail ?: return
+        if (d0.titleFinding) return
+        _state.update { it.copy(detail = it.detail?.copy(titleFinding = true)) }
+        viewModelScope.launch {
+            val request = TitleRequest(
+                meta = d0.title, season = d0.season, episode = d0.episode,
+                finders = _state.value.finders + FinderKind.TITLE
+            )
+            launch {
+                runCatching { engine.discoverSites() }.onSuccess { n ->
+                    if (n > 0) _state.update { it.copy(websites = library.websites.value) }
+                }
+            }
+            val imported = runCatching { engine.importVidFast(request) }.getOrDefault(0)
+            val before = _state.value.detail?.sources?.streams?.size ?: 0
+            resolve(forceTitle = true)
+            resolveJob?.join()
+            val after = _state.value.detail?.sources?.streams?.size ?: 0
+            _state.update { it.copy(detail = it.detail?.copy(titleFinding = false)) }
+            toast(
+                when {
+                    imported > 0 && after > before -> "Imported $imported direct source(s) \u00b7 ${after} sources now"
+                    imported > 0 -> "Imported $imported direct source(s) for this title"
+                    after > before -> "Found ${after - before} more source(s)"
+                    after > 0 -> "Sources up to date ($after)"
+                    else -> "No new sources found for this title"
+                }
+            )
+        }
+    }
 
     /** The next episode after the one playing, from the meta episode list. */
     fun nextEpisode(): UpNext? {
@@ -843,12 +887,10 @@ class NovaViewModel : ViewModel() {
         if (kind in _state.value.finderRunning) return
         _state.update { it.copy(finderRunning = it.finderRunning + kind) }
         viewModelScope.launch {
-            val report = if (kind == FinderKind.TITLE) null else runCatching { engine.discover(kind, force = true) }.getOrNull()
+            val report = runCatching { engine.discover(kind, force = true) }.getOrNull()
             val probe = _state.value.shelves.firstOrNull { it.type == "movie" && it.style == ShelfStyle.POSTER }?.items?.firstOrNull()
             var installed = 0
             var found = 0
-            var noServers = false
-            var sitesFound = 0
             if (probe != null) {
                 val candidates = report?.candidates ?: engine.cachedCandidates()
                 val snap = engine.resolve(TitleRequest(probe, finders = setOf(kind))).let { flow ->
@@ -858,16 +900,6 @@ class NovaViewModel : ViewModel() {
                 }
                 installed = snap.installed.size
                 found = snap.streams.size
-                if (candidates.isEmpty() && (engine.pool?.state?.value?.size ?: 0) == 0 && kind == FinderKind.TITLE) noServers = true
-            }
-            if (kind == FinderKind.TITLE) {
-                // The Title finder also runs the site-discovery crawler:
-                // verified streaming sites are saved as websites, i.e.
-                // primary-tier servers ahead of every addon from now on.
-                sitesFound = runCatching { engine.discoverSites() }.getOrDefault(0)
-                if (sitesFound > 0) {
-                    _state.update { it.copy(websites = library.websites.value) }
-                }
             }
             _state.update {
                 it.copy(
@@ -878,10 +910,7 @@ class NovaViewModel : ViewModel() {
             }
             toast(
                 when {
-                    installed > 0 && sitesFound > 0 -> "Added $installed sources + saved $sitesFound new sites"
                     installed > 0 -> "Added $installed new source${if (installed == 1) "" else "s"}"
-                    sitesFound > 0 -> "Saved $sitesFound new streaming sites — primary sources now"
-                    noServers -> "No servers yet: run any finder" 
                     probe == null -> "Catalogue not loaded yet"
                     found > 0 -> "${kind.label}: sources ready"
                     else -> "${kind.label}: nothing new found"
