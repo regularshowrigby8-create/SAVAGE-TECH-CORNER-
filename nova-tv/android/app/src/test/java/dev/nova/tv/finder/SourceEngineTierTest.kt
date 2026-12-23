@@ -41,21 +41,21 @@ class SourceEngineTierTest {
 
     @Test
     fun `shownStreams caps a long server tier but keeps secondaries reachable`() {
-        // Cap is 48 (raised from 24 with continuous probing): 60 servers
-        // fill it, and the best 2 secondaries stay reachable behind it.
-        val servers = (0 until 60).map { stream("https://cdn$it.example/master.m3u8", "website:site.com") }
+        // Cap is 144 (raised from 48 when the FMHY built-ins landed): 200
+        // servers fill it, and the best 2 secondaries stay reachable behind it.
+        val servers = (0 until 200).map { stream("https://cdn$it.example/master.m3u8", "website:site.com") }
         val addons = (0 until 3).map { stream("https://addon$it.example/movie.mp4", "addon-$it") }
         val tiered = servers + addons
         val shown = SourceEngine.shownStreams(tiered, tiered)
-        assertEquals(50, shown.size)
-        assertEquals(servers.take(48), shown.take(48))
-        assertEquals(addons.take(2), shown.drop(48))
+        assertEquals(146, shown.size)
+        assertEquals(servers.take(144), shown.take(144))
+        assertEquals(addons.take(2), shown.drop(144))
     }
 
     @Test
     fun `shownStreams without working probes shows the tiered cap`() {
-        val tiered = (0 until 60).map { stream("https://cdn$it.example/master.m3u8", "website:site.com") }
-        assertEquals(tiered.take(48), SourceEngine.shownStreams(tiered, emptyList()))
+        val tiered = (0 until 200).map { stream("https://cdn$it.example/master.m3u8", "website:site.com") }
+        assertEquals(tiered.take(144), SourceEngine.shownStreams(tiered, emptyList()))
     }
 
     @Test
