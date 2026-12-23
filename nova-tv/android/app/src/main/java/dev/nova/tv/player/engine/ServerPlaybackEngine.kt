@@ -18,6 +18,11 @@ import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.finder.website.WebsiteRules
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -51,7 +56,31 @@ class ServerPlaybackEngine(
 ) {
     private val moonStarted = AtomicBoolean(false)
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /**
+     * One extraction per embed URL at a time (§52): the background
+     * warm-up and a user pick of the same server join the same
+     * in-flight work instead of racing two extraction chains.
+     */
+    private val inFlight = java.util.concurrent.ConcurrentHashMap<String, Deferred<Stream?>>()
+
     suspend fun resolve(entry: Stream): Stream? {
+        val embed = entry.url?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val mine = scope.async { resolveNow(entry) }
+        val prior = inFlight.putIfAbsent(embed, mine)
+        if (prior != null) {
+            mine.cancel()
+            return prior.await()
+        }
+        return try {
+            mine.await()
+        } finally {
+            inFlight.remove(embed, mine)
+        }
+    }
+
+    private suspend fun resolveNow(entry: Stream): Stream? {
         val embed = entry.url?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val found = try {
             withTimeoutOrNull(OVERALL_TIMEOUT_MS) {

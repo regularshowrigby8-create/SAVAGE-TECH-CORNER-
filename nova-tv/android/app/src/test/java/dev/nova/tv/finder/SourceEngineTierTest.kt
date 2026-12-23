@@ -68,6 +68,20 @@ class SourceEngineTierTest {
     }
 
     @Test
+    fun `shownStreams demotes probe-failed addons instead of hiding them`() {
+        // §52 probe demotion: servers lead, then working addons, then
+        // unprobed, then probe-failed — everything stays listed.
+        val srv = stream("https://cdn.example/master.m3u8", "website:site.com")
+        val ok = stream("https://ok.example/movie.mp4", "addon-ok")
+        val unprobed = stream("https://slow.example/movie.mp4", "addon-slow")
+        val failed = stream("https://dead.example/movie.mp4", "addon-dead")
+        val tiered = listOf(srv, failed, unprobed, ok)
+        val probes = mapOf(failed.url!! to dev.nova.tv.player.ProbeResult(ok = false))
+        val shown = SourceEngine.shownStreams(tiered, listOf(ok), probes)
+        assertEquals(listOf(srv, ok, unprobed, failed), shown)
+    }
+
+    @Test
     fun `shownStreams under the cap returns the working list untouched`() {
         val working = listOf(stream("https://a.example/1.mp4", "addon-a"))
         assertEquals(working, SourceEngine.shownStreams(working, working))

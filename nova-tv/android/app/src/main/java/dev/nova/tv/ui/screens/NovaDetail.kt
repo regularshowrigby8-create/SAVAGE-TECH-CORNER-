@@ -162,7 +162,7 @@ fun DetailScreen(state: NovaState, viewModel: NovaViewModel) {
             exit = if (reduced) fadeOut(tween(0)) else slideOutHorizontally(tween(200)) { it } + fadeOut(),
             modifier = Modifier.align(Alignment.CenterEnd)
         ) {
-            SourceSheet(detail.sources.streams, detail.resolving, detail.fromDualAudio, detail.streamId, viewModel)
+            SourceSheet(detail.sources.streams, detail.resolving, detail.fromDualAudio, detail.streamId, viewModel, detail.sources.entries)
         }
     }
 }
@@ -217,7 +217,14 @@ private fun Actions(detail: DetailState, viewModel: NovaViewModel, primary: Focu
             icon = if (detail.inList) Icons.Filled.Check else Icons.Filled.Add,
             onClick = viewModel::toggleMyList
         )
-        if (streams.size > 1) SecondaryButton("Sources  ${streams.size}", onClick = viewModel::toggleSourcesSheet)
+        if (streams.size > 1 || detail.sources.entries.size > 1) SecondaryButton(
+            if (detail.sources.entries.isNotEmpty()) {
+                "Sources  ${detail.sources.readyCount} ready \u00b7 ${detail.sources.entries.size}"
+            } else {
+                "Sources  ${streams.size}"
+            },
+            onClick = viewModel::toggleSourcesSheet
+        )
         SecondaryButton(
             if (detail.titleFinding) detail.findStatus.ifBlank { "Finding sources\u2026" } else "Find sources",
             icon = Icons.Filled.Search,
@@ -285,7 +292,8 @@ private fun SourceSheet(
     resolving: Boolean,
     fromDualAudio: Boolean,
     streamId: String,
-    viewModel: NovaViewModel
+    viewModel: NovaViewModel,
+    entries: List<dev.nova.tv.finder.SourceEntry> = emptyList()
 ) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -295,6 +303,10 @@ private fun SourceSheet(
     // Presentation lanes (dual/multi first); ranking inside a lane and
     // failover order are unchanged — entries keep their ranked index.
     val grouped = remember(streams) { dev.nova.tv.finder.DualAudio.groupByLane(streams) }
+    // §52 state captions (Listed/Checking/Failed) keyed by media URL.
+    val entryByUrl = remember(entries) {
+        entries.mapNotNull { e -> e.stream?.url?.let { it to e } }.toMap()
+    }
     // Servers-only edition: every source is a server - one list, no categories.
     // Entries keep their ranked index into the full list for play().
     val sections = remember(grouped) {
@@ -330,7 +342,7 @@ private fun SourceSheet(
             if (!resolving) SecondaryButton("Sweep servers") { viewModel.sweepServers() }
         }
         Spacer(Modifier.height(14.dp))
-        if (resolving) {
+        if (resolving && streams.isEmpty()) {
             Text("Finding sources" + dots(), style = NovaType.meta, color = NovaPalette.accent)
             Spacer(Modifier.height(10.dp))
         }
@@ -373,8 +385,32 @@ private fun SourceSheet(
                         Text(stream.sourceName.ifBlank { stream.name ?: "Source ${i + 1}" }, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val size = stream.sizeBytes.takeIf { it > 0 }?.let { dev.nova.tv.finder.FinderRules.formatSize(it) }
                         if (size != null) Text(size, style = NovaType.meta)
+                        stream.url?.let { entryByUrl[it] }
+                            ?.let { dev.nova.tv.finder.stateCaption(it) }
+                            ?.let { Text(it, style = NovaType.meta, color = NovaPalette.textMuted) }
                     }
                 }
+                }
+                // §52 outcome rows: servers that answered without media
+                // (the contract caveat) — visible, explained, retry via sweep.
+                val infoEntries = entries.filter { it.stream == null }
+                if (infoEntries.isNotEmpty()) {
+                    item(key = "lane:outcomes") {
+                        Text(
+                            "Unavailable / failed",
+                            style = NovaType.meta,
+                            color = NovaPalette.accent,
+                            modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)
+                        )
+                    }
+                    items(infoEntries, key = { "x:" + it.refId }) { e ->
+                        FocusableRow(onClick = { viewModel.sweepServers() }) {
+                            Column {
+                                Text(e.label, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(dev.nova.tv.finder.stateCaption(e) ?: e.state.name, style = NovaType.meta)
+                            }
+                        }
+                    }
                 }
             }
         }

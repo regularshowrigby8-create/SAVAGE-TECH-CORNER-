@@ -79,6 +79,8 @@ import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.model.Video
 import dev.nova.tv.finder.DualAudio
 import dev.nova.tv.finder.FinderRules
+import dev.nova.tv.finder.SourceEntry
+import dev.nova.tv.finder.stateCaption
 import dev.nova.tv.ui.screens.DetailState
 import dev.nova.tv.ui.screens.NovaState
 import dev.nova.tv.ui.screens.NovaViewModel
@@ -155,7 +157,7 @@ fun MobileDetail(state: NovaState, viewModel: NovaViewModel) {
         }
 
         if (detail.showSources) {
-            SourcesSheet(detail.sources.streams, detail.resolving, detail.fromDualAudio, detail.streamId, viewModel)
+            SourcesSheet(detail.sources.streams, detail.resolving, detail.fromDualAudio, detail.streamId, viewModel, detail.sources.entries)
         }
     }
 }
@@ -229,7 +231,13 @@ private fun Actions(detail: DetailState, viewModel: NovaViewModel) {
                 onClick = viewModel::toggleMyList
             )
             ActionIcon(
-                label = if (streams.isEmpty()) "Sources" else "Sources  ${streams.size}",
+                label = if (detail.sources.entries.isNotEmpty()) {
+                    "Sources  ${detail.sources.readyCount} ready \u00b7 ${detail.sources.entries.size}"
+                } else if (streams.isEmpty()) {
+                    "Sources"
+                } else {
+                    "Sources  ${streams.size}"
+                },
                 icon = Icons.AutoMirrored.Filled.List,
                 onClick = viewModel::toggleSourcesSheet
             )
@@ -362,11 +370,16 @@ private fun SourcesSheet(
     resolving: Boolean,
     fromDualAudio: Boolean,
     streamId: String,
-    viewModel: NovaViewModel
+    viewModel: NovaViewModel,
+    entries: List<SourceEntry> = emptyList()
 ) {
     // Presentation lanes (dual/multi first); ranking inside a lane and
     // failover order are unchanged — entries keep their ranked index.
     val grouped = remember(streams) { DualAudio.groupByLane(streams) }
+    // §52 state captions (Listed/Checking/Failed) keyed by media URL.
+    val entryByUrl = remember(entries) {
+        entries.mapNotNull { e -> e.stream?.url?.let { it to e } }.toMap()
+    }
     // Servers-only edition: every source is a server - one list, no categories.
     // Entries keep their ranked index into the full list for play().
     val sections = remember(grouped) {
@@ -435,6 +448,8 @@ private fun SourcesSheet(
                                 overflow = TextOverflow.Ellipsis
                             )
                             stream.sizeBytes.takeIf { it > 0 }?.let { Text(FinderRules.formatSize(it), style = MType.meta) }
+                            stream.url?.let { entryByUrl[it] }?.let { stateCaption(it) }
+                                ?.let { Text(it, style = MType.meta) }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (i == 0) Badge("Best", accent = true)
@@ -444,6 +459,31 @@ private fun SourcesSheet(
                         }
                     }
                     if (i < streams.lastIndex) HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = Color.White.copy(alpha = 0.06f))
+                    }
+                }
+                // §52 outcome rows: servers that answered without media
+                // (the contract caveat) — visible, explained, retry via sweep.
+                val infoEntries = entries.filter { it.stream == null }
+                if (infoEntries.isNotEmpty()) {
+                    item(key = "lane:outcomes") {
+                        Text(
+                            "Unavailable / failed",
+                            style = MType.meta.copy(color = NovaPalette.accent),
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                        )
+                    }
+                    items(infoEntries, key = { "x:" + it.refId }) { e ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { viewModel.sweepServers() }
+                                .padding(horizontal = 20.dp, vertical = 12.dp)
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(e.label, style = MType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stateCaption(e) ?: e.state.name, style = MType.meta)
+                            }
+                        }
                     }
                 }
             }

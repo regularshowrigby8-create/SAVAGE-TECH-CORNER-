@@ -643,6 +643,13 @@ class NovaViewModel : ViewModel() {
             it.copy(
                 detail = DetailState(
                     meta = title, season = season, episode = episode,
+                    // §52: seed server rows synchronously from local
+                    // state (linked directs READY, natives LISTED,
+                    // saved pages) — visible on the first frame, before
+                    // any network producer answers.
+                    sources = engine.seedSnapshot(
+                        TitleRequest(title, season, episode, autoImportNative = true)
+                    ),
                     inList = library.inList(title.id),
                     fromDualAudio = it.route == Route.DUAL_AUDIO,
                     resume = resume?.takeIf { r -> !r.finished && r.season == season && r.episode == episode }

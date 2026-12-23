@@ -27,6 +27,7 @@ import dev.nova.tv.finder.website.BuiltInWebsites
 import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.finder.website.WebsiteRules
 import dev.nova.tv.finder.pool.ServerHarvester
+import dev.nova.tv.player.engine.ServerPlaybackEngine
 import dev.nova.tv.finder.pool.ServerPool
 import dev.nova.tv.player.HostHealth
 import dev.nova.tv.player.ProbeResult
@@ -112,14 +113,20 @@ data class ServerDiagnostics(
     val outcomes: Map<String, Int> = emptyMap(),
     val boundServerCount: Int = 0,
     val linkedDirectCount: Int = 0,
-    val exactPageHits: Int = 0
+    val exactPageHits: Int = 0,
+    /** Entry-state tallies (§52), filled from the snapshot's entries. */
+    val listedCount: Int = 0,
+    val readyCount: Int = 0,
+    val unavailableCount: Int = 0,
+    val failedCount: Int = 0
 ) {
     val line: String
         get() {
             val o = outcomes.entries.joinToString(", ") { "${it.key}=${it.value}" }
             return "identity=$identityKey native=$triedNativeCount/$eligibleNativeCount " +
                 "sites=$triedSiteCount/$eligibleSiteCount playable=$playableCount " +
-                "bound=$boundServerCount linked=$linkedDirectCount exact=$exactPageHits" +
+                "bound=$boundServerCount linked=$linkedDirectCount exact=$exactPageHits " +
+                "entries=$listedCount ready=$readyCount unavail=$unavailableCount failed=$failedCount" +
                 if (o.isNotBlank()) " outcomes=$o" else ""
         }
 }
@@ -132,8 +139,19 @@ data class SourceSnapshot(
     val installed: List<String> = emptyList(),
     val done: Boolean = false,
     /** Server-resolution diagnostics (§51), present in every snapshot. */
-    val serverDiagnostics: ServerDiagnostics = ServerDiagnostics()
+    val serverDiagnostics: ServerDiagnostics = ServerDiagnostics(),
+    /**
+     * Instant server refs (§52): every listed server row with its state,
+     * including FAILED/UNAVAILABLE outcome rows that carry no stream.
+     * Stream rows are 1:1 with [streams] (same order); outcome rows
+     * append after. UI renders entries; legacy code reads [streams].
+     */
+    val entries: List<SourceEntry> = emptyList(),
+    /** Monotonic per-snapshot revision so the UI can diff row upgrades. */
+    val revision: Long = 0L
 ) {
+    val readyCount: Int get() = entries.count { it.isReady }
+    val listedCount: Int get() = entries.size
     /** bits/s to seed the player with, from the top source's probe. */
     val bandwidthEstimate: Long get() = StreamRanker.bandwidthEstimate(streams.firstOrNull()?.url?.let { probes[it] })
 }
@@ -164,7 +182,14 @@ class SourceEngine(
     /** Embed-host extractors for native-server imports; null in tests. */
     private val hostExtractors: HosterExtractors? = null,
     /** Tier-2 provider protocols for native-server imports; null in tests. */
-    private val providers: ProviderExtractors? = null
+    private val providers: ProviderExtractors? = null,
+    /**
+     * Shared check-on-click engine (§52): the single resolve path for
+     * native servers. Warm-up extraction and a user pick of the same
+     * server join one in-flight resolve (deduped by embed URL inside
+     * the engine) instead of racing two extraction chains. Null in tests.
+     */
+    private val serverEngine: ServerPlaybackEngine? = null
 ) {
     /** At most [PARALLELISM] network calls at once, across every finder. */
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
@@ -202,7 +227,9 @@ class SourceEngine(
         onImported: (suspend (List<DirectSource>) -> Unit)? = null,
         onRetracted: (suspend (List<DirectSource>) -> Unit)? = null,
         /** Every provider answer including empties (§51 diagnostics). */
-        onResult: (suspend (PluginHit) -> Unit)? = null
+        onResult: (suspend (PluginHit) -> Unit)? = null,
+        /** Restrict to these providers (§52 warm-up lane); null = the whole fleet. */
+        onlyProviderIds: Set<String>? = null
     ): Int {
         val identity = request.identity
         val tmdb = identity.tmdbId
@@ -223,6 +250,7 @@ class SourceEngine(
         val deadIds = library.deadNativeIds()
         val providers = library.nativeSweepTargets()
             .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
+            .filter { onlyProviderIds == null || it.id in onlyProviderIds }
             .sortedBy { it.id in deadIds }
         if (providers.isEmpty()) return 0
         val imported = java.util.concurrent.atomic.AtomicInteger(0)
@@ -325,6 +353,18 @@ class SourceEngine(
      * chain (static stages, then the WebView sniffer) under a timeout.
      */
     private suspend fun extractNativeUrl(url: String): List<Pair<String, String>> {
+        // §52: with the shared engine wired, it IS the resolve path (the
+        // union chain: MoonGetter, host extractors, provider protocols,
+        // website chain) — warm-up and player picks dedupe inside it.
+        serverEngine?.let { eng ->
+            val shaped = eng.resolve(Stream(url = url))
+            return shaped?.url?.let { resolved ->
+                listOf(
+                    resolved to (shaped.requestHeaders["Referer"]
+                        ?.takeIf { it.isNotBlank() } ?: url)
+                )
+            }.orEmpty()
+        }
         hostExtractors?.takeIf { it.supports(url) }?.let { ex ->
             val found = runCatching { ex.extract(url) }.getOrDefault(emptyList())
                 .map { it.url to it.referer }
@@ -441,6 +481,62 @@ class SourceEngine(
         )
     }
 
+    /**
+     * Instant seed (§52): every server row the title opens with, built
+     * ONLY from already-loaded local state — persisted direct links
+     * (READY), the native fleet (LISTED unchecked), positive site
+     * bindings (LISTED saved title pages). No network, no probing.
+     * Background work upgrades these same rows in place (stable ref
+     * ids), so servers are visible on the first detail frame.
+     */
+    fun seedEntries(request: TitleRequest): List<SourceEntry> {
+        val identity = request.identity
+        val out = mutableListOf<SourceEntry>()
+        library.linkedDirectSources(identity).forEach { d ->
+            directStream(d, request).takeIf { it.url != null }
+                ?.let { out += it.toSourceEntry(SourceEntryState.READY) }
+        }
+        val tmdb = identity.tmdbId
+        if (request.autoImportNative && tmdb != null) {
+            library.nativeSweepTargets()
+                .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
+                .forEach { provider ->
+                    out += nativeServerEntry(provider, request, tmdb)
+                        .toSourceEntry(SourceEntryState.LISTED)
+                }
+        }
+        library.positiveBindings(identity).forEach { b ->
+            val page = b.pageUrl ?: return@forEach
+            if (!b.serverKey.startsWith("site:")) return@forEach
+            out += SourceEntry(
+                refId = "sitepage:${b.serverKey}:${page.hashCode().toUInt().toString(16)}",
+                kind = SourceEntryKind.SITE,
+                label = b.serverKey.removePrefix("site:"),
+                state = SourceEntryState.LISTED,
+                pageUrl = page,
+                detail = "Saved title page"
+            )
+        }
+        return out
+    }
+
+    /** First-frame snapshot for a freshly opened title (§52). */
+    fun seedSnapshot(request: TitleRequest): SourceSnapshot {
+        val entries = seedEntries(request)
+        return SourceSnapshot(
+            streams = entries.mapNotNull { it.stream },
+            entries = entries,
+            revision = 1L,
+            serverDiagnostics = ServerDiagnostics(
+                identityKey = request.identity.canonicalKey,
+                linkedDirectCount = entries.count { it.kind == SourceEntryKind.DIRECT },
+                eligibleNativeCount = entries.count { it.kind == SourceEntryKind.NATIVE },
+                listedCount = entries.size,
+                readyCount = entries.count { it.isReady }
+            )
+        )
+    }
+
     suspend fun discoverSites(budgetMs: Long = 180_000L): Int {
         val finder = siteFinder ?: return 0
         narrate(FinderNarrator.discoverStart())
@@ -552,6 +648,13 @@ class SourceEngine(
             preferDualAudio = request.preferDualAudio,
             preferredQuality = request.preferredQuality
         )
+
+        // §52 seed: local-state rows publish BEFORE any producer starts,
+        // so the sheet is populated from the first emission. (The
+        // ViewModel seeds the same snapshot synchronously on open.)
+        val seeded = seedEntries(request)
+        state.add(seeded.mapNotNull { it.stream })
+        send(state.snapshot(done = false))
 
         coroutineScope {
             // 0. Already-linked servers: directs persisted for exactly
@@ -687,6 +790,26 @@ class SourceEngine(
                             }
                             recordYield(host, result.outcome, playable)
                             val serverKey = "site:$host"
+                            // §52: outcome-only servers keep a visible row
+                            // (the contract caveat) instead of vanishing.
+                            val outcomeRowState = when (result.outcome) {
+                                PluginOutcome.NO_MATCH, PluginOutcome.EMPTY ->
+                                    SourceEntryState.UNAVAILABLE
+                                PluginOutcome.TIMEOUT, PluginOutcome.FAILED ->
+                                    SourceEntryState.FAILED
+                                else -> null
+                            }
+                            if (outcomeRowState != null) {
+                                state.noteOutcome(
+                                    SourceEntry(
+                                        refId = serverKey,
+                                        kind = SourceEntryKind.SITE,
+                                        label = hit.plugin.name,
+                                        state = outcomeRowState,
+                                        detail = result.outcome.name.lowercase()
+                                    )
+                                )
+                            }
                             when (result.outcome) {
                                 PluginOutcome.STREAMS -> {
                                     result.pageUrl?.let { page ->
@@ -738,6 +861,7 @@ class SourceEngine(
                                     onResult = { hit -> recordSiteResult(hit) }
                                 )
                             }
+                            publish(state)
                             val playableServerStreams = { state.streamCount() }
                             for ((index, wave) in waves.withIndex()) {
                                 if (index > 0 &&
@@ -767,6 +891,7 @@ class SourceEngine(
                                     },
                                     onResult = { hit -> recordSiteResult(hit) }
                                 )
+                                publish(state)
                                 if (request.serverDepth == ServerDepth.FAST &&
                                     index >= 1
                                 ) break
@@ -819,13 +944,67 @@ class SourceEngine(
                     val staleLinks = existing.isEmpty() ||
                         existing.all { it.createdAt < System.currentTimeMillis() - LINK_REFRESH_MS }
                     if (request.refreshNative || staleLinks) {
+                        // §52 warm-up lane: on a plain open only the top
+                        // WARM_UP_COUNT unchecked natives resolve in the
+                        // background (fresh failures sit out their 10-min
+                        // negative cache); the rest resolve on pick. A
+                        // sweep (refreshNative) checks the whole fleet.
+                        val warmProviders = if (request.refreshNative) {
+                            emptyList()
+                        } else {
+                            val freshFailed = library.freshMissServerKeys(identity)
+                            val dead = library.deadNativeIds()
+                            library.nativeSweepTargets()
+                                .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
+                                .filter { "native:" + it.id !in freshFailed }
+                                .sortedBy { it.id in dead }
+                                .take(WARM_UP_COUNT)
+                        }
+                        val warmIds = if (request.refreshNative) {
+                            null
+                        } else {
+                            warmProviders.map { it.id }.toSet()
+                        }
                         withTimeoutOrNull(NATIVE_AUTO_IMPORT_BUDGET_MS) {
                             runCatching {
+                                warmProviders.forEach {
+                                    state.markNativeResolving(it.name, true)
+                                }
                                 importNativeProviders(
                                     request,
+                                    onlyProviderIds = warmIds,
                                     onResult = { hit ->
                                         outcomeCount(hit.result.outcome.name.lowercase())
                                         opTriedNative++
+                                        state.markNativeResolving(hit.plugin.name, false)
+                                        val pid = hit.plugin.id.removePrefix("native:")
+                                        // §52 contract caveat: a server that
+                                        // cannot resolve this title FAILS
+                                        // visibly (row + reason), never silently.
+                                        val badState = when (hit.result.outcome) {
+                                            PluginOutcome.EMPTY ->
+                                                SourceEntryState.UNAVAILABLE
+                                            PluginOutcome.TIMEOUT,
+                                            PluginOutcome.FAILED ->
+                                                SourceEntryState.FAILED
+                                            else -> null
+                                        }
+                                        if (badState != null) {
+                                            state.noteOutcome(
+                                                SourceEntry(
+                                                    refId = "website:native:$pid",
+                                                    kind = SourceEntryKind.NATIVE,
+                                                    label = hit.plugin.name,
+                                                    state = badState,
+                                                    detail = hit.result.outcome.name.lowercase()
+                                                )
+                                            )
+                                            durableBinding(
+                                                "native:$pid", "failed",
+                                                ttlMs = NATIVE_NEGATIVE_TTL_MS
+                                            )
+                                        }
+                                        publish(state)
                                     },
                                     onImported = { directs ->
                                         state.track("Native servers") {
@@ -892,6 +1071,11 @@ class SourceEngine(
         private val everShown = HashSet<String>()
         private val running = LinkedHashSet<String>()
         private val claimed = HashSet<String>()
+        /** Outcome rows (no stream) from servers that answered (§52). */
+        private val outcomeEntries = LinkedHashMap<String, SourceEntry>()
+        /** Native server names with a resolve currently in flight (§52). */
+        private val resolvingNativeNames = HashSet<String>()
+        private var revisionCounter = 0L
         private val installed = mutableListOf<String>()
         private var installs = 0
         @Volatile var ctx = StreamRanker.Context()
@@ -906,6 +1090,15 @@ class SourceEngine(
         }
 
         fun noteInstalled(name: String) = synchronized(lock) { installed += name }
+
+        /** Record a server's verdict row (§52): same ref id upgrades in place. */
+        fun noteOutcome(entry: SourceEntry) = synchronized(lock) {
+            outcomeEntries[entry.refId] = entry
+        }
+
+        fun markNativeResolving(name: String, resolving: Boolean) = synchronized(lock) {
+            if (resolving) resolvingNativeNames += name else resolvingNativeNames -= name
+        }
 
         /** Pull sources back out (a just-emitted link the title check condemned). */
         fun retract(urls: Set<String>) = synchronized(lock) {
@@ -982,19 +1175,57 @@ class SourceEngine(
             // Tier order is preserved, so if every server failed its probe
             // but an addon passes, only secondaries remain — the fallback.
             val working = tieredNow.filter { val u = it.url; u != null && (p[u]?.ok == true || u in everShown) }
-            val shown = shownStreams(tieredNow, working)
+            val shown = shownStreams(tieredNow, working, p)
             // Latch shown membership: an addon vanishing merely because its
             // probe landed badly made the counts jump around mid-resolve.
             // Once listed, a source stays listed for this resolve; the
             // viewer's pick (and playback failover) sorts out the dead.
             everShown.addAll(shown.mapNotNull { it.url })
+            // §52 entries: stream rows 1:1 with `shown` (state from the
+            // probe map / in-flight set), then outcome-only rows for
+            // servers that answered without media. Probe failure is a
+            // state, never a disappearance (probe demotion).
+            val shownRefIds = HashSet<String>()
+            val streamEntries = shown.map { s ->
+                val e = s.toSourceEntry(SourceEntryState.READY)
+                shownRefIds += e.refId
+                val u = s.url
+                val oc = outcomeEntries[e.refId]
+                when {
+                    s.isNativeServerEntry && s.sourceName in resolvingNativeNames ->
+                        e.copy(state = SourceEntryState.RESOLVING)
+                    // §52: a checked-and-empty native keeps its row but
+                    // flips to the verdict state (tapping re-checks it).
+                    s.isNativeServerEntry && oc != null ->
+                        e.copy(state = oc.state, detail = oc.detail)
+                    s.isNativeServerEntry -> e.copy(state = SourceEntryState.LISTED)
+                    u != null && p[u]?.ok == false && e.kind != SourceEntryKind.PAGE ->
+                        e.copy(state = SourceEntryState.FAILED, detail = "link dead")
+                    else -> e
+                }
+            }
+            val allEntries = streamEntries +
+                outcomeEntries.values.filter { it.refId !in shownRefIds }
+            val baseDiagnostics = runCatching { diagnosticsProvider() }
+                .getOrDefault(ServerDiagnostics())
             SourceSnapshot(
                 streams = shown,
                 probes = p,
                 running = running.toSet(),
                 installed = installed.toList(),
                 done = done,
-                serverDiagnostics = runCatching { diagnosticsProvider() }.getOrDefault(ServerDiagnostics())
+                serverDiagnostics = baseDiagnostics.copy(
+                    listedCount = allEntries.size,
+                    readyCount = allEntries.count { it.isReady },
+                    unavailableCount = allEntries.count {
+                        it.state == SourceEntryState.UNAVAILABLE
+                    },
+                    failedCount = allEntries.count {
+                        it.state == SourceEntryState.FAILED
+                    }
+                ),
+                entries = allEntries,
+                revision = ++revisionCounter
             )
         }
     }
@@ -1021,22 +1252,38 @@ class SourceEngine(
          * server tier fills the cap, the best secondaries are still kept
          * reachable behind it as [MAX_FALLBACK_TAIL] extra entries.
          */
-        internal fun shownStreams(tiered: List<Stream>, working: List<Stream>): List<Stream> {
-            if (working.isEmpty()) return tiered.take(MAX_SHOWN)
+        internal fun shownStreams(
+            tiered: List<Stream>,
+            working: List<Stream>,
+            probes: Map<String, ProbeResult> = emptyMap()
+        ): List<Stream> {
             val workingUrls = working.mapNotNull { it.url }.toSet()
-            // Servers are ALWAYS an option: every server-tier stream is
-            // listed whether or not its probe answered (the probe ranks;
-            // the viewer picks). Working addons fill the remaining room;
-            // probe-failed addons stay hidden — addons are the fallback
-            // tier, and dead ones are just noise.
+            // §52 probe demotion: probing ranks, it never hides. Servers
+            // always lead; addons follow in working -> unprobed -> failed
+            // order inside the same cap, so a dead addon stays listed
+            // (state FAILED on its entry) instead of vanishing, and an
+            // unprobed one is never punished for the probe's slowness.
             val servers = tiered.filter { it.isWebsiteServer }
-            val shown = (servers + working.filter { !it.isWebsiteServer }).take(MAX_SHOWN).toMutableList()
+            val addons = tiered.filter { !it.isWebsiteServer }
+            val workingAddons = addons.filter { it.url != null && it.url in workingUrls }
+            val unprobedAddons = addons.filter {
+                it.url !in workingUrls && (it.url == null || it.url !in probes)
+            }
+            val failedAddons = addons.filter {
+                it.url !in workingUrls && it.url != null && it.url in probes
+            }
+            val ordered = servers + workingAddons + unprobedAddons + failedAddons
+            val shown = ordered.take(MAX_SHOWN).toMutableList()
             if (shown.size >= MAX_SHOWN) {
                 val known = shown.mapNotNull { it.url }.toSet()
-                shown += tiered.filter {
-                    val u = it.url
-                    !it.isWebsiteServer && !u.isNullOrBlank() && u !in known && u in workingUrls
-                }.take(MAX_FALLBACK_TAIL)
+                // Keep the best remaining failover candidates reachable
+                // behind a full server tier: working addons first.
+                shown += (workingAddons + unprobedAddons + failedAddons + servers)
+                    .filter {
+                        val u = it.url
+                        !u.isNullOrBlank() && u !in known
+                    }
+                    .take(MAX_FALLBACK_TAIL)
             }
             return shown
         }
@@ -1074,5 +1321,8 @@ class SourceEngine(
         private const val PAGE_NO_MEDIA_TTL_MS = 24 * 60 * 60_000L
         private const val MISS_TTL_MS = 7L * 24 * 60 * 60 * 1000
         private const val SHORT_TTL_MS = 6 * 60 * 60_000L
+        // §52 warm-up lane + native negative cache.
+        private const val WARM_UP_COUNT = 3
+        private const val NATIVE_NEGATIVE_TTL_MS = 10 * 60_000L
     }
 }
