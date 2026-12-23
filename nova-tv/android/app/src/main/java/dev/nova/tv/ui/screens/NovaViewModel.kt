@@ -935,34 +935,60 @@ class NovaViewModel : ViewModel() {
             val results = withTimeoutOrNull(90_000L) {
                 runCatching { app.websiteFinder.resolveMedia(target, collectAll = true) }.getOrDefault(emptyList())
             }.orEmpty()
-            _state.update {
-                it.copy(
-                    pasting = false,
-                    pastedResults = results,
-                    pasteError = if (results.isEmpty()) {
-                        "No servers found in that link. Try the watch page or the embed URL."
-                    } else null
-                )
-            }
             if (results.isNotEmpty()) {
-                // A pasted link that yielded servers is kept: profile the site
-                // (host + search templates) and save it like a manually added
-                // website, so its servers stay available for every future
-                // title — across relaunches — until the viewer removes it in
-                // Sources. Only on success: a dead link must not clutter the list.
-                viewModelScope.launch {
-                    val site = runCatching { app.websiteFinder.profile(target) }.getOrNull()
-                        ?: SavedWebsite(
-                            url = target,
-                            name = runCatching { URL(target).host }.getOrDefault("").removePrefix("www."),
-                            templates = emptyList()
+                _state.update {
+                    it.copy(pasting = false, pastedResults = results, pasteError = null)
+                }
+                // A pasted link that yielded servers is kept (see savePastedSite).
+                savePastedSite(target, allowBareFallback = true)
+            } else {
+                // No servers on the page itself — e.g. a site's home page,
+                // which has catalogue links but no embeds to extract. Saving
+                // the site profile still honours the paste: from now on its
+                // servers are pulled per title, until the viewer removes the
+                // site in Sources. Only a successfully profiled site counts;
+                // an unreachable address keeps the error.
+                val site = savePastedSite(target, allowBareFallback = false)
+                if (site != null) {
+                    _state.update {
+                        it.copy(pasting = false, pastedResults = emptyList(), pasteError = null, showPaste = false)
+                    }
+                    toast("Saved ${site.name.ifBlank { hostOfLabel(target) }} — open any title and Nova will find its servers there")
+                } else {
+                    _state.update {
+                        it.copy(
+                            pasting = false,
+                            pastedResults = emptyList(),
+                            pasteError = "No servers found in that link. Try the watch page or the embed URL."
                         )
-                    library.addWebsite(site)
-                    _state.update { it.copy(websites = library.websites.value) }
+                    }
                 }
             }
         }
     }
+
+    /**
+     * Profile [target]'s site and save it (host + search templates) like a
+     * manually added website, so its servers stay available for every future
+     * title — across relaunches — until the viewer removes it in Sources.
+     * With [allowBareFallback] a bare host entry is saved even when profiling
+     * fails (used only after extraction already proved the site answers);
+     * without it, only a successfully profiled site is saved.
+     */
+    private suspend fun savePastedSite(target: String, allowBareFallback: Boolean): SavedWebsite? {
+        val site = runCatching { app.websiteFinder.profile(target) }.getOrNull()
+            ?: if (allowBareFallback && hostOfLabel(target).isNotBlank()) {
+                SavedWebsite(url = target, name = hostOfLabel(target), templates = emptyList())
+            } else {
+                return null
+            }
+        library.addWebsite(site)
+        _state.update { it.copy(websites = library.websites.value) }
+        return site
+    }
+
+    private fun hostOfLabel(url: String): String =
+        runCatching { URL(url).host }.getOrDefault("").removePrefix("www.")
 
     /** Play a pasted-link result; the rest stay as failover sources. */
     fun playPasted(index: Int) {
