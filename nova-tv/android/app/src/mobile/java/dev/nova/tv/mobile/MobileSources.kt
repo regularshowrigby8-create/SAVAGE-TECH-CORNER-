@@ -100,6 +100,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
     val clipboard = LocalClipboardManager.current
     LaunchedEffect(Unit) { viewModel.refreshCrashes() }
     var activityOpen by rememberSaveable { mutableStateOf(true) }
+    var reposOpen by rememberSaveable { mutableStateOf(true) }
     var nativeOpen by rememberSaveable { mutableStateOf(true) }
     var builtinOpen by rememberSaveable { mutableStateOf(false) }
     var builtinShowAll by rememberSaveable { mutableStateOf(false) }
@@ -195,6 +196,50 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 }
             }
 
+            item { SectionHeader("Direct repo manifests (JS providers)", state.directRegistries.size, reposOpen) { reposOpen = !reposOpen } }
+            if (reposOpen) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "Pool: ${state.poolSize} direct entries · NO addons, NO torrents. " +
+                                "Copy an HTTPS manifest.json / repo.json URL and tap Paste manifest URL.",
+                            style = MType.meta,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                val pasted = clipboard.getText()?.text.orEmpty().trim()
+                                if (pasted.isBlank()) {
+                                    viewModel.toast("Copy an HTTPS manifest.json URL to clipboard first.")
+                                } else {
+                                    viewModel.addDirectRegistry(pasted)
+                                }
+                            }) {
+                                Text("Paste manifest URL", style = MType.label)
+                            }
+                            Button(onClick = viewModel::refreshDirectRegistries) {
+                                Text("Refresh repos", style = MType.label)
+                            }
+                        }
+                    }
+                }
+                if (state.directRegistries.isEmpty()) {
+                    item {
+                        Text(
+                            "No external direct repos added yet — paste a manifest.json URL or tap Refresh repos.",
+                            style = MType.meta,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+                itemsIndexed(state.directRegistries, key = { idx, reg -> "reg:$idx:${reg.id}" }) { _, reg ->
+                    ItemRow(
+                        "${reg.label} · ${reg.entryCount} entries",
+                        if (reg.lastError.isNotBlank()) "Error: ${reg.lastError}" else reg.url
+                    ) { viewModel.removeDirectRegistry(reg.id) }
+                }
+            }
+
             item { SectionHeader("Native servers", state.nativeProviders.size, nativeOpen) { nativeOpen = !nativeOpen } }
             if (state.deadNativeCount > 0) {
                 item {
@@ -230,7 +275,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                     item { Text("No built-in sites bundled — add a site under Added by you.", style = MType.meta) }
                 }
                 val builtinShown = if (builtinShowAll) state.builtinWebsites else state.builtinWebsites.take(25)
-                items(builtinShown, key = { "b:" + it.url }) { site ->
+                itemsIndexed(builtinShown, key = { idx, site -> "b:$idx:${site.url}" }) { _, site ->
                     ItemRow(site.name, site.url) { viewModel.removeBuiltinWebsite(site.url) }
                 }
                 if (state.builtinWebsites.size > 25) {
@@ -261,12 +306,12 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                         )
                     }
                 }
-                items(state.websites, key = { "w:" + it.url }) { site ->
+                itemsIndexed(state.websites, key = { idx, site -> "w:$idx:${site.url}" }) { _, site ->
                     ItemRow(site.name, site.url) { viewModel.removeWebsite(site.url) }
                 }
                 if (state.directSources.isNotEmpty()) {
                     item { Section("Imported for titles") }
-                    items(state.directSources, key = { "d:" + it.titleKey + "|" + it.url }) { src ->
+                    itemsIndexed(state.directSources, key = { idx, src -> "d:$idx:${src.titleKey}|${src.url}" }) { _, src ->
                         ItemRow(src.label, src.url) { viewModel.removeDirectSource(src.titleKey, src.url) }
                     }
                 }

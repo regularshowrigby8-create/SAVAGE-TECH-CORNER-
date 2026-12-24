@@ -208,7 +208,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                         )
                     }
                 }
-                items(state.directRegistries, key = { "reg:" + it.id }) { reg ->
+                itemsIndexed(state.directRegistries, key = { idx, reg -> "reg:$idx:${reg.id}" }) { _, reg ->
                     FocusableRow(
                         onClick = { viewModel.removeDirectRegistry(reg.id) },
                         trailing = { Text("Remove", style = NovaType.meta) }
@@ -270,7 +270,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                     item { Text("No built-in sites bundled — add a site under Added by you.", style = NovaType.meta) }
                 }
                 val builtinShown = if (builtinShowAll) state.builtinWebsites else state.builtinWebsites.take(25)
-                items(builtinShown, key = { "b:" + it.url }) { site ->
+                itemsIndexed(builtinShown, key = { idx, site -> "b:$idx:${site.url}" }) { _, site ->
                     FocusableRow(onClick = { viewModel.removeBuiltinWebsite(site.url) }, trailing = { Text("Remove", style = NovaType.meta) }) {
                         Column {
                             Text(site.name, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -294,7 +294,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 if (state.websites.isEmpty()) {
                     item { Text("Nothing added yet — paste a link above or add a site Nova should pull servers from.", style = NovaType.meta) }
                 }
-                items(state.websites, key = { it.url }) { site ->
+                itemsIndexed(state.websites, key = { idx, site -> "w:$idx:${site.url}" }) { _, site ->
                     FocusableRow(onClick = { viewModel.removeWebsite(site.url) }, trailing = { Text("Remove", style = NovaType.meta) }) {
                         Column {
                             Text(site.name, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -304,7 +304,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 }
                 if (state.directSources.isNotEmpty()) {
                     item { SectionLabel("Imported for titles") }
-                    items(state.directSources, key = { "d:" + it.titleKey + "|" + it.url }) { src ->
+                    itemsIndexed(state.directSources, key = { idx, src -> "d:$idx:${src.titleKey}|${src.url}" }) { _, src ->
                         FocusableRow(onClick = { viewModel.removeDirectSource(src.titleKey, src.url) }, trailing = { Text("Remove", style = NovaType.meta) }) {
                             Column {
                                 Text(src.label, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)

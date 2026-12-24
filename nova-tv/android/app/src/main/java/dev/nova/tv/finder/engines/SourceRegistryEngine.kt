@@ -239,12 +239,19 @@ class SourceRegistryEngine(
             "Accept" to "application/vnd.github+json",
             "User-Agent" to "NovaTV/2.5"
         )
-        for (query in GITHUB_DISCOVERY_QUERIES) {
-            val url = "https://api.github.com/search/repositories?q=$query&sort=updated&order=desc&per_page=${maxReposPerQuery.coerceIn(10, 100)}"
-            val body = runCatching {
+        for (rawQuery in GITHUB_DISCOVERY_QUERIES) {
+            val q = java.net.URLEncoder.encode(rawQuery, "UTF-8")
+            val url = "https://api.github.com/search/repositories?q=$q&sort=updated&order=desc&per_page=${maxReposPerQuery.coerceIn(10, 100)}"
+            val body = try {
                 client.get(url, headers = headers, attempts = 1, limitBytes = MAX_SEARCH_BYTES)
-            }.getOrNull() ?: continue
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                DiagTrace.log("REGISTRY", "github discovery failed query='$rawQuery' err=${e.message ?: e.javaClass.simpleName}")
+                continue
+            }
             val candidates = parseGitHubDiscoveryResponse(body)
+            DiagTrace.log("REGISTRY", "github query='$rawQuery' candidates=${candidates.size}")
             for ((manifestUrl, label) in candidates) {
                 val existed = synchronized(lock) { records.containsKey(registryIdFor(manifestUrl)) }
                 if (!existed && addRegistry(manifestUrl, label) != null) {
@@ -306,7 +313,12 @@ class SourceRegistryEngine(
             val explicitUrl = MANIFEST_URL_REGEX.find("$homepage $desc")?.value
             val manifestUrl = when {
                 explicitUrl != null && isAllowedRegistryUrl(explicitUrl) -> explicitUrl
-                fullName.contains("nuvio", ignoreCase = true) && fullName.contains("provider", ignoreCase = true) ->
+                fullName.contains("nuvio", ignoreCase = true) &&
+                    (fullName.contains("provider", ignoreCase = true) ||
+                        fullName.contains("plugin", ignoreCase = true) ||
+                        fullName.contains("repo", ignoreCase = true) ||
+                        fullName.contains("aio", ignoreCase = true) ||
+                        fullName.contains("all-in-one", ignoreCase = true)) ->
                     "https://raw.githubusercontent.com/$fullName/$branch/manifest.json"
                 fullName.contains("cloudstream", ignoreCase = true) &&
                     (fullName.contains("ext", ignoreCase = true) || fullName.contains("repo", ignoreCase = true) || fullName.contains("plugin", ignoreCase = true)) ->
@@ -426,8 +438,9 @@ class SourceRegistryEngine(
 
         // Direct-server provider discovery queries only — NEVER addons or torrents.
         private val GITHUB_DISCOVERY_QUERIES = listOf(
-            "nuvio-providers+in:name,description+-torrent+-stremio+-addon",
-            "cloudstream+extensions+in:name,description+-torrent+-stremio+-addon"
+            "nuvio providers in:name,description",
+            "nuvio manifest.json in:name,description",
+            "cloudstream extensions in:name,description"
         )
 
         private val MANIFEST_URL_REGEX = Regex(

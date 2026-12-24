@@ -512,7 +512,7 @@ private fun SourcesSheet(
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                         )
                     }
-                    itemsIndexed(entries, key = { _, e -> e.second.url ?: "s${e.first}" }) { _, entry ->
+                    itemsIndexed(entries, key = { idx, e -> "s${e.first}:$idx:${e.second.url.orEmpty()}" }) { _, entry ->
                         val i = entry.first
                         val stream = entry.second
                         val metaEntry = stream.url?.let { entryByUrl[it] }
@@ -578,7 +578,7 @@ private fun SourcesSheet(
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                         )
                     }
-                    items(infoEntries, key = { "x:" + it.refId }) { e ->
+                    itemsIndexed(infoEntries, key = { idx, e -> "x:$idx:${e.refId}" }) { _, e ->
                         Row(
                             Modifier
                                 .fillMaxWidth()

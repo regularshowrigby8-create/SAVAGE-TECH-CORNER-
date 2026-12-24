@@ -515,7 +515,7 @@ private fun SourceSheet(
                             modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)
                         )
                     }
-                    items(infoEntries, key = { "x:" + it.refId }) { e ->
+                    itemsIndexed(infoEntries, key = { idx, e -> "x:$idx:${e.refId}" }) { _, e ->
                         FocusableRow(onClick = { viewModel.sweepServers() }) {
                             Column {
                                 Text(e.label, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
