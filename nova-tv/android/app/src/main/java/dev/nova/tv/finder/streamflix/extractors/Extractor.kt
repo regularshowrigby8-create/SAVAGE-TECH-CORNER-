@@ -57,7 +57,7 @@ abstract class Extractor(
  * extractor (upstream only wires it through its FR provider).
  */
 class ExtractorRegistry(
-    http: HttpClient,
+    private val http: HttpClient,
     webSniff: (suspend (String) -> List<Pair<String, String>>)? = null
 ) {
     val extractors: List<Extractor> = listOf(

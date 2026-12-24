@@ -2,6 +2,7 @@ package dev.nova.tv.finder.streamflix.extractors
 
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.finder.streamflix.models.Video
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * Nova addition (§57 protocol, §58 registry): MultiEmbed packs its
@@ -15,7 +16,7 @@ class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = "https://multiembed.mov"
 
     override suspend fun extract(link: String): Video {
-        val origin = okhttp3.HttpUrl.Companion.toHttpUrlOrNull(link)?.let {
+        val origin = link.toHttpUrlOrNull()?.let {
             "${it.scheme}://${it.host}"
         } ?: link
         val referer = "$origin/"

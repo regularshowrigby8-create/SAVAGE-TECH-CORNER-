@@ -10,6 +10,7 @@ import org.json.JSONObject
  * with it -> videoSource. Cookie harvest via SfResponse headers.
  */
 open class LoadXExtractor(http: HttpClient) : Extractor(http) {
+    override val name = "LoadX"
     override val mainUrl = "https://loadx.ws/"
 
     override suspend fun extract(link: String): Video {

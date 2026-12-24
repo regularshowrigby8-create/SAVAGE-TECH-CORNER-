@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONObject
 
 /**
@@ -117,7 +118,7 @@ class FrembedExtractor(http: HttpClient, var newUrl: String = "") : Extractor(ht
                 initialServers.map { server ->
                     async(Dispatchers.IO) {
                         try {
-                            val referer = okhttp3.HttpUrl.Companion.toHttpUrlOrNull(server.src)?.let {
+                            val referer = server.src.toHttpUrlOrNull()?.let {
                                 "${it.scheme}://${it.host}/"
                             } ?: "$mainUrl/"
                             val fullRedirect = sf.getMeta(server.src, mapOf("Referer" to referer, "User-Agent" to USER_AGENT)).finalUrl

@@ -16,6 +16,7 @@ import dev.nova.tv.finder.website.ProviderExtractors
 import dev.nova.tv.finder.website.SavedWebsite
 import dev.nova.tv.finder.plugin.DirectLinkPlugin
 import dev.nova.tv.finder.plugin.NativeStreamPlugin
+import dev.nova.tv.finder.plugin.NativeHit
 import dev.nova.tv.finder.plugin.PluginEngine
 import dev.nova.tv.finder.plugin.PluginHit
 import dev.nova.tv.finder.plugin.PluginOutcome

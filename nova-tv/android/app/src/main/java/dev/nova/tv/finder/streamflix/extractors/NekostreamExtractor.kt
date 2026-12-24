@@ -38,7 +38,7 @@ class NekostreamExtractor(http: HttpClient) : Extractor(http) {
                 ?.getOrNull(1)
             ?: throw Exception("Nekostream player file id not found")
 
-        val streamType = Regex("""type:\s*['"]([^'"]+)"")
+        val streamType = Regex("""type:\s*['"]([^'"]+)""")
             .find(pageBody)
             ?.groupValues
             ?.getOrNull(1)

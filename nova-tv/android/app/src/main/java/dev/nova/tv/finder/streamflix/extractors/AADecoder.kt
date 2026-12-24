@@ -108,7 +108,7 @@ object AADecoder {
         var txtResult = txtResultIn
         var sumBase = ""
         var m3 = false
-        val pattern: Pattern
+        var pattern: Pattern
         var matcher: java.util.regex.Matcher
 
         if (txtResult.contains(".toString(")) {

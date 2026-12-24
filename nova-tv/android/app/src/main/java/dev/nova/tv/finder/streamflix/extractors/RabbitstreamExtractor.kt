@@ -203,7 +203,7 @@ open class RabbitstreamExtractor(http: HttpClient) : Extractor(http) {
         return if (root.opt("sources") is JSONArray) {
             Sources.parse(root)
         } else {
-            Sources.Encrypted.parse(root)
+            parseEncrypted(root)
         }
     }
 
@@ -223,7 +223,7 @@ open class RabbitstreamExtractor(http: HttpClient) : Extractor(http) {
         return if (root.opt("sources") is JSONArray) {
             Sources.parse(root)
         } else {
-            Sources.Encrypted.parse(root)
+            parseEncrypted(root)
         }
     }
 
@@ -349,8 +349,7 @@ open class RabbitstreamExtractor(http: HttpClient) : Extractor(http) {
         }
     }
 
-    // Encrypted.parse lives on the nested class for call-site symmetry.
-    private fun Sources.Encrypted.Companion.parse(root: JSONObject): Sources.Encrypted =
+    private fun parseEncrypted(root: JSONObject): Sources.Encrypted =
         Sources.Encrypted(
             sources = root.optString("sources"),
             sourcesBackup = root.optString("sourcesBackup").takeIf { !root.isNull("sourcesBackup") },
