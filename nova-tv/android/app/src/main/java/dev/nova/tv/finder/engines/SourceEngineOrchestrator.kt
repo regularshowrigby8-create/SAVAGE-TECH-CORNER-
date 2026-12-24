@@ -28,10 +28,11 @@ class SourceEngineOrchestrator(
     val validator: StreamValidatorEngine? = null,
     val racer: ParallelRaceEngine = ParallelRaceEngine(
         tier1Concurrency = 10,
-        tier2Concurrency = 3,
+        tier2Concurrency = 4,
         tier1ItemTimeoutMs = 8_000L,
-        tier2ItemTimeoutMs = 16_000L,
-        waveHardCapMs = 14_000L
+        tier2ItemTimeoutMs = 20_000L,
+        waveHardCapMs = 15_000L,
+        wave2HardCapMs = 40_000L
     ),
     val recipes: RecipePackEngine = RecipePackEngine(),
     val titleCache: TitleStreamCacheEngine = TitleStreamCacheEngine(),
@@ -294,10 +295,11 @@ class SourceEngineOrchestrator(
                 validator = validator,
                 racer = ParallelRaceEngine(
                     tier1Concurrency = 10,
-                    tier2Concurrency = 3,
+                    tier2Concurrency = 4,
                     tier1ItemTimeoutMs = 8_000L,
-                    tier2ItemTimeoutMs = 16_000L,
-                    waveHardCapMs = 14_000L
+                    tier2ItemTimeoutMs = 20_000L,
+                    waveHardCapMs = 15_000L,
+                    wave2HardCapMs = 40_000L
                 ),
                 recipes = recipes,
                 titleCache = titleCache,

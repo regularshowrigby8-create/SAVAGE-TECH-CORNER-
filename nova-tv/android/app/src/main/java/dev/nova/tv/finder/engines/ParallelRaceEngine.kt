@@ -17,10 +17,11 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 class ParallelRaceEngine(
     private val tier1Concurrency: Int = 12,
-    private val tier2Concurrency: Int = 3,
+    private val tier2Concurrency: Int = 4,
     private val tier1ItemTimeoutMs: Long = 8_000L,
-    private val tier2ItemTimeoutMs: Long = 18_000L,
-    private val waveHardCapMs: Long = 20_000L
+    private val tier2ItemTimeoutMs: Long = 20_000L,
+    private val waveHardCapMs: Long = 15_000L,
+    private val wave2HardCapMs: Long = 40_000L
 ) {
     data class Task<T>(
         val id: String,
@@ -58,15 +59,15 @@ class ParallelRaceEngine(
             onProgress(c, total, f)
         }
 
-        val wave1 = runWave(tier1, tier1Concurrency, tier1ItemTimeoutMs, wrappedOnResult)
+        val wave1 = runWave(tier1, tier1Concurrency, tier1ItemTimeoutMs, waveHardCapMs, wrappedOnResult)
         collected.addAll(wave1)
         val workingAfterWave1 = wave1.count { it.value != null }
 
         // In continuousMode, ALWAYS keep scanning Wave 2+ calmly in the
-        // background so newly verified servers stream into the list live
-        // even after the first winners start playing.
+        // background using its own full cap (wave2HardCapMs) so slow WebView
+        // providers never get cut off right after Wave 1 finishes.
         if ((continuousMode || workingAfterWave1 < minWorking) && tier2.isNotEmpty()) {
-            val wave2 = runWave(tier2, tier2Concurrency, tier2ItemTimeoutMs, wrappedOnResult)
+            val wave2 = runWave(tier2, tier2Concurrency, tier2ItemTimeoutMs, wave2HardCapMs, wrappedOnResult)
             collected.addAll(wave2)
         }
         return collected
@@ -76,11 +77,13 @@ class ParallelRaceEngine(
         tasks: List<Task<T>>,
         concurrency: Int,
         itemTimeoutMs: Long,
+        hardCapMs: Long,
         onResult: suspend (Outcome<T>) -> Unit
     ): List<Outcome<T>> {
         if (tasks.isEmpty()) return emptyList()
         val sem = Semaphore(concurrency.coerceAtLeast(1))
-        val results = withTimeoutOrNull(waveHardCapMs) {
+        val done = java.util.Collections.synchronizedList(ArrayList<Outcome<T>>(tasks.size))
+        withTimeoutOrNull(hardCapMs) {
             coroutineScope {
                 tasks.map { task ->
                     async {
@@ -106,6 +109,7 @@ class ParallelRaceEngine(
                             }
                             val ms = ((System.nanoTime() - startNs) / 1_000_000L).coerceAtLeast(1L)
                             val outcome = Outcome(task.id, value, ms, timedOut, err)
+                            done.add(outcome)
                             onResult(outcome)
                             outcome
                         }
@@ -113,6 +117,8 @@ class ParallelRaceEngine(
                 }.awaitAll()
             }
         }
-        return results.orEmpty()
+        // Always return every outcome that finished before hardCapMs (never
+        // discard Wave 2 winners just because one tail provider timed out).
+        return synchronized(done) { done.toList() }
     }
 }

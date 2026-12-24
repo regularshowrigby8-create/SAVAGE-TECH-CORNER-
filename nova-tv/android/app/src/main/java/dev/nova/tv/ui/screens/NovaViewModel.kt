@@ -818,9 +818,19 @@ class NovaViewModel : ViewModel() {
         }
     }
 
-    /** Re-check every callable server for this title right now. */
+    /** Re-check every callable server AND refresh/discover direct-server repos (no addons, no torrents). */
     fun sweepServers() {
-        AssistantMemory.record("RESOLVE", "Manual server sweep requested.")
+        AssistantMemory.record("RESOLVE", "Manual server sweep + direct-server repo refresh requested.")
+        viewModelScope.launch(Dispatchers.IO) {
+            val summary = runCatching { app.sourceOrchestrator.registries.refreshAndDiscover() }.getOrNull()
+            if (summary != null) {
+                narrate(
+                    "Refreshed direct repos: ${summary.reposSynced} synced" +
+                        (if (summary.reposDiscovered > 0) " (+${summary.reposDiscovered} new)" else "") +
+                        " · +${summary.newlyAdded} servers (pool ${summary.poolTotal})"
+                )
+            }
+        }
         resolve(refreshNative = true, serverDepth = ServerDepth.DEEP)
     }
 

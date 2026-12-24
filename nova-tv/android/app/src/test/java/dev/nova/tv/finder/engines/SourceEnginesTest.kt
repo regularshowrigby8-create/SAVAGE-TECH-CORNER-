@@ -550,4 +550,94 @@ class SourceEnginesTest {
         val extras = orch.poolCandidates(tmdbId = 438631L, isSeries = false, season = 0, episode = 0, excludeIds = setOf("b1"))
         assertTrue("excluded built-in and open-circuit entry must be skipped", extras.isEmpty())
     }
+
+    @Test
+    fun `direct-server registry parses Nuvio scrapers and CloudStream meta-repo and blocks addons and torrents`() {
+        val pool = ServerPoolEngine(capacity = 500)
+        val reg = SourceRegistryEngine(http = null, pool = pool)
+
+        // Addon & torrent URLs are strictly rejected at registration time.
+        assertNull(reg.addRegistry("https://torrentio.strem.fun/manifest.json", "Torrentio"))
+        assertNull(reg.addRegistry("https://example.org/stremio-addon/manifest.json", "Addon"))
+        assertNull(reg.addRegistry("https://example.org/debrid/providers.json", "Debrid"))
+
+        // Nuvio `scrapers` format resolves relative `filename` against raw manifest base URL.
+        val nuvio = """
+            {"name":"Sample","scrapers":[
+              {"id":"alpha","name":"Alpha Direct","filename":"providers/alpha.js","enabled":true},
+              {"id":"torr","name":"Torrent Mirror","filename":"providers/torrent.js","enabled":true},
+              {"id":"rd","name":"RealDebrid Source","url":"https://rd.example/api","enabled":true}
+            ]}
+        """.trimIndent()
+        val parsedNuvio = reg.parseEntries(
+            nuvio,
+            registryId = "sample",
+            sourceUrl = "https://raw.githubusercontent.com/org/sample/main/manifest.json"
+        )
+        assertEquals(1, parsedNuvio.size)
+        assertEquals("alpha", parsedNuvio[0].id)
+        assertEquals("https://raw.githubusercontent.com/org/sample/main/providers/alpha.js", parsedNuvio[0].homeUrl)
+
+        // CloudStream `repo.json` meta-repo `pluginLists` parsing excludes addon/torrent lists.
+        val metaRepo = """
+            {"name":"Meta","pluginLists":[
+              "https://raw.githubusercontent.com/org/ext/builds/plugins.json",
+              "https://raw.githubusercontent.com/org/torrent-ext/builds/plugins.json",
+              "http://insecure.example/plugins.json"
+            ]}
+        """.trimIndent()
+        assertEquals(
+            listOf("https://raw.githubusercontent.com/org/ext/builds/plugins.json"),
+            reg.parsePluginLists(metaRepo)
+        )
+
+        // CloudStream flat `plugins.json` array extracts `internalName` + `url`.
+        val pluginsJson = """
+            [
+              {"internalName":"DirectHub","name":"Direct Hub","url":"https://example.org/DirectHub.cs3"},
+              {"internalName":"MagnetBox","name":"Magnet Box","url":"https://example.org/MagnetBox.cs3"}
+            ]
+        """.trimIndent()
+        val parsedPlugins = reg.parseEntries(pluginsJson, registryId = "cs")
+        assertEquals(1, parsedPlugins.size)
+        assertEquals("directhub", parsedPlugins[0].id)
+    }
+
+    @Test
+    fun `github discovery accepts direct-server provider repos and rejects addon or torrent repos`() {
+        val pool = ServerPoolEngine(capacity = 500)
+        val reg = SourceRegistryEngine(http = null, pool = pool)
+        val searchPayload = """
+            {"items":[
+              {"full_name":"alice/nuvio-providers","description":"Direct HLS scrapers","homepage":"","default_branch":"main","archived":false},
+              {"full_name":"bob/cloudstream-extensions","description":"Direct extensions","homepage":"https://raw.githubusercontent.com/bob/ext/builds/repo.json","default_branch":"master","archived":false},
+              {"full_name":"eve/stremio-torrent-addon","description":"Stremio addon","homepage":"","default_branch":"main","archived":false},
+              {"full_name":"old/nuvio-providers","description":"Old repo","homepage":"","default_branch":"main","archived":true}
+            ]}
+        """.trimIndent()
+        val discovered = reg.parseGitHubDiscoveryResponse(searchPayload)
+        assertEquals(2, discovered.size)
+        assertTrue(discovered.any { it.first == "https://raw.githubusercontent.com/alice/nuvio-providers/main/manifest.json" })
+        assertTrue(discovered.any { it.first == "https://raw.githubusercontent.com/bob/ext/builds/repo.json" })
+    }
+
+    @Test
+    fun `parallel race preserves completed Wave 2 outcomes and uses independent wave2HardCapMs`() = runBlocking {
+        val racer = ParallelRaceEngine(
+            tier1Concurrency = 2,
+            tier2Concurrency = 2,
+            tier1ItemTimeoutMs = 500L,
+            tier2ItemTimeoutMs = 500L,
+            waveHardCapMs = 120L,
+            wave2HardCapMs = 450L
+        )
+        val tasks = listOf(
+            ParallelRaceEngine.Task("fast", tier = 1) { kotlinx.coroutines.delay(90L); "w1" },
+            ParallelRaceEngine.Task("w2-ok", tier = 2) { kotlinx.coroutines.delay(150L); "w2-ok" },
+            ParallelRaceEngine.Task("w2-slow", tier = 2) { kotlinx.coroutines.delay(1_000L); "w2-slow" }
+        )
+        val outcomes = racer.race(tasks, minWorking = 1, continuousMode = true)
+        assertTrue("Wave 2 fast winner must survive even when tail task hits wave2HardCapMs", outcomes.any { it.id == "w2-ok" && it.value == "w2-ok" })
+        assertTrue("Wave 1 winner must be present", outcomes.any { it.id == "fast" && it.value == "w1" })
+    }
 }

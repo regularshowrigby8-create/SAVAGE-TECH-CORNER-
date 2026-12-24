@@ -68,6 +68,9 @@ class VidSparkExtractor(
                 return fallbackSniff(link, origin, e)
             }
         } catch (e: Exception) {
+            if (e is java.net.UnknownHostException || e.cause is java.net.UnknownHostException) {
+                throw e
+            }
             return fallbackSniff(link, origin, e)
         }
 
