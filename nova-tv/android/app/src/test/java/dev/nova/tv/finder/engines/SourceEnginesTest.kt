@@ -557,9 +557,9 @@ class SourceEnginesTest {
         val reg = SourceRegistryEngine(http = null, pool = pool)
 
         // Addon & torrent URLs are strictly rejected at registration time.
-        assertNull(reg.addRegistry("https://torrentio.strem.fun/manifest.json", "Torrentio"))
-        assertNull(reg.addRegistry("https://example.org/stremio-addon/manifest.json", "Addon"))
-        assertNull(reg.addRegistry("https://example.org/debrid/providers.json", "Debrid"))
+        assertTrue(reg.addRegistry("https://torrentio.strem.fun/manifest.json", "Torrentio") == null)
+        assertTrue(reg.addRegistry("https://example.org/stremio-addon/manifest.json", "Addon") == null)
+        assertTrue(reg.addRegistry("https://example.org/debrid/providers.json", "Debrid") == null)
 
         // Nuvio `scrapers` format resolves relative `filename` against raw manifest base URL.
         val nuvio = """
@@ -632,9 +632,9 @@ class SourceEnginesTest {
             wave2HardCapMs = 450L
         )
         val tasks = listOf(
-            ParallelRaceEngine.Task("fast", tier = 1) { kotlinx.coroutines.delay(90L); "w1" },
-            ParallelRaceEngine.Task("w2-ok", tier = 2) { kotlinx.coroutines.delay(150L); "w2-ok" },
-            ParallelRaceEngine.Task("w2-slow", tier = 2) { kotlinx.coroutines.delay(1_000L); "w2-slow" }
+            ParallelRaceEngine.Task("fast", isTier1Direct = true) { kotlinx.coroutines.delay(90L); "w1" },
+            ParallelRaceEngine.Task("w2-ok", isTier1Direct = false) { kotlinx.coroutines.delay(150L); "w2-ok" },
+            ParallelRaceEngine.Task("w2-slow", isTier1Direct = false) { kotlinx.coroutines.delay(1_000L); "w2-slow" }
         )
         val outcomes = racer.race(tasks, minWorking = 1, continuousMode = true)
         assertTrue("Wave 2 fast winner must survive even when tail task hits wave2HardCapMs", outcomes.any { it.id == "w2-ok" && it.value == "w2-ok" })
