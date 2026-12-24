@@ -157,6 +157,22 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                         Text("${older.summary} \u00b7 ${CrashLog.timeLabel(older.atMs)}", style = NovaType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
+                item {
+                    Column {
+                        Text("Resolve trace · " + state.traceLines.size + " lines", style = NovaType.body)
+                        if (state.traceLines.isEmpty()) {
+                            Text("No trace yet — open any title and play a source, then refresh.", style = NovaType.meta)
+                        } else {
+                            Text(state.traceLines.takeLast(40).joinToString("\n"), style = NovaType.meta, maxLines = 24, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(8.dp))
+                            SecondaryButton("Copy trace log") {
+                                clipboard.setText(AnnotatedString(state.traceLines.joinToString("\n")))
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            SecondaryButton("Refresh trace") { viewModel.refreshTrace() }
+                        }
+                    }
+                }
             }
 
             item { SectionHeader("Native servers", state.nativeProviders.size, nativeOpen) { nativeOpen = !nativeOpen } }

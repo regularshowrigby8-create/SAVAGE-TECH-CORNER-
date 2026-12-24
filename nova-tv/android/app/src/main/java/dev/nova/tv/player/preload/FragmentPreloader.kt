@@ -2,6 +2,8 @@
 
 package dev.nova.tv.player.preload
 
+import dev.nova.tv.data.repo.DiagTrace
+
 import android.content.Context
 import android.net.Uri
 import android.os.StatFs
@@ -326,7 +328,9 @@ class FragmentPreloader(
                 if (response.code != 206) return@use null
                 parseContentRangeTotal(response.header("Content-Range")) ?: 0L
             }
-        }.getOrNull()
+        }.getOrNull().also { total ->
+            DiagTrace.log("PRELOAD", "rangeTotal " + DiagTrace.urlPreview(url) + " -> " + (total?.toString() ?: "null"))
+        }
         }
     }
 

@@ -276,6 +276,7 @@ class HttpClient(
             source.request(limitBytes + 1)
             if (source.buffer.size > limitBytes) throw HttpFailure("response too large after read")
             val text = source.buffer.readUtf8()
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", (if (requestBody == null) "GET " else "POST ") + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> " + response.code + " " + text.length + "b")
             return text
         }
     }

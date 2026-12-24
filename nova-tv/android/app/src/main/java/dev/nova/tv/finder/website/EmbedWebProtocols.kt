@@ -1,6 +1,7 @@
 package dev.nova.tv.finder.website
 
 import android.content.Context
+import dev.nova.tv.data.repo.DiagTrace
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
@@ -62,6 +63,7 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
     }
 
     override suspend fun extract(url: String): List<ResolvedMedia> {
+        DiagTrace.log("SNIFF", "webview extract " + DiagTrace.urlPreview(url))
         val host = runCatching { java.net.URL(url).host.lowercase() }.getOrNull().orEmpty()
         return when (host) {
             "vidlink.pro" -> vidlink(url)

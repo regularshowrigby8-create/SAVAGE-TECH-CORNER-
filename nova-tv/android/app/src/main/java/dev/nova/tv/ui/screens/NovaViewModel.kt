@@ -186,6 +186,9 @@ data class NovaState(
     val finderLog: List<String> = emptyList(),
     /** Captured crashes (newest first), shown in Sources -> Diagnostics. */
     val crashes: List<CrashReport> = emptyList(),
+
+    /** DiagTrace ring snapshot, shown in Sources -> Diagnostics. */
+    val traceLines: List<String> = emptyList(),
     /** A crash happened since the user last acknowledged it: show the banner. */
     val crashBanner: Boolean = false,
     /** Sources should auto-expand Diagnostics (set by banner/Settings jumps). */
@@ -789,7 +792,10 @@ class NovaViewModel : ViewModel() {
                     if (cur.streamId != id) return@update s
                     s.copy(detail = cur.copy(sources = snap, resolving = !snap.done))
                 }
-                if (snap.installed.isNotEmpty()) _state.update { it.copy(addons = repository.addons.value) }
+                if (snap.installed.isNotEmpty()) {
+                    DiagTrace.log("RESOLVE", "addon streams installed=" + snap.installed.size)
+                    _state.update { it.copy(addons = repository.addons.value) }
+                }
             }
         }
     }
@@ -847,6 +853,7 @@ class NovaViewModel : ViewModel() {
             val seenAt = diagPrefs.getLong("crash_seen_at", 0L)
             val unseen = reports.firstOrNull()?.let { it.atMs > seenAt } == true
             _state.update { it.copy(crashes = reports, crashBanner = unseen) }
+            _state.update { it.copy(traceLines = DiagTrace.lines()) }
         }
     }
 
@@ -866,6 +873,11 @@ class NovaViewModel : ViewModel() {
     fun openDiagnosticsFromBanner() {
         dismissCrashBanner()
         showDiagnostics()
+    }
+
+    /** Reload the diag trace snapshot for the Diagnostics section. */
+    fun refreshTrace() {
+        _state.update { it.copy(traceLines = DiagTrace.lines()) }
     }
 
     fun consumeDiagnosticsFocus() {
@@ -939,6 +951,9 @@ class NovaViewModel : ViewModel() {
         if (streams.isEmpty()) return
         val label = if (d.isSeries) "${d.title.name}  ·  S${d.season} E${d.episode}" else d.title.name
         AssistantMemory.record("PLAY", "Playing $label from source ${index + 1} of ${streams.size}.")
+        streams.getOrNull(index)?.let { picked ->
+            DiagTrace.log("PLAY", "pick index=" + index + " of " + streams.size + " name=" + (picked.name ?: "-") + " nativeEntry=" + picked.isNativeServerEntry + " url=" + DiagTrace.urlPreview(picked.url) + " group=" + picked.behaviorHints?.bingeGroup)
+        }
         val resumeAt = if (fromStart) 0L else d.resume?.positionMs ?: 0L
         _state.update {
             it.copy(

@@ -56,6 +56,7 @@ class ServerPlaybackEngine(
         val mine = scope.async { resolveNow(entry) }
         val prior = inFlight.putIfAbsent(embed, mine)
         if (prior != null) {
+            DiagTrace.log("CHECK", "resolve joined in-flight entry=" + (entry.name ?: "-"))
             mine.cancel()
             return prior.await()
         }

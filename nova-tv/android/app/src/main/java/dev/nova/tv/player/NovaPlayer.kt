@@ -167,6 +167,7 @@ class NovaPlayer(
                         stallJob?.cancel()
                         endBuffering()
                         val firstStart = !_session.value.started
+                        DiagTrace.log("PLAY", "STATE_READY firstStart=" + firstStart + " pos=" + exo.currentPosition)
                         // Recovery dismisses the keep-or-change prompt silently.
                         _session.update { it.copy(started = true, stallPrompt = false) }
                         if (firstStart) {
@@ -494,6 +495,7 @@ class NovaPlayer(
             // this title) or change (resumes at the same spot). Nothing
             // changes on its own if the viewer does nothing.
             AssistantMemory.record("STALL", "Playback stalled on source ${current.index + 1} of ${current.sources.size}; waiting for your keep/change choice.")
+            DiagTrace.log("PLAY", "stall prompt shown pos=" + exo.currentPosition)
             _session.update { it.copy(stallPrompt = true) }
             return
         }
@@ -619,6 +621,7 @@ class NovaPlayer(
 
         bundle.setRequestHeaders(stream.requestHeaders.safePlaybackHeaders())
         val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
+        DiagTrace.log("PLAY", "prepare kind=" + kind + " url=" + DiagTrace.urlPreview(url) + " headers=" + stream.requestHeaders.keys.joinToString(","))
         val item = MediaItem.Builder()
             .setUri(url)
             .apply {

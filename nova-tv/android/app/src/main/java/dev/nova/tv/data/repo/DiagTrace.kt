@@ -1,6 +1,5 @@
 package dev.nova.tv.data.repo
 
-import dev.nova.tv.finder.AssistantMemory
 import java.io.File
 import java.io.FileWriter
 import java.text.SimpleDateFormat
@@ -14,11 +13,10 @@ import java.util.Locale
  * failover — timestamped into one ordered stream.
  *
  * Two sinks, both written under one lock: an in-memory ring (read back
- * via [lines]) and a rolling file at filesDir/traces/resolve-trace.log
- * (2 MB, one predecessor kept). Every line is also mirrored into
- * [AssistantMemory] under the TRACE tag so the recent-activity tail in
- * the assistant sheet shows the same story. Logging never throws:
- * diagnostics must not break the resolve it observes.
+ * via [lines], shown in Sources -> Diagnostics) and a rolling file at
+ * filesDir/traces/resolve-trace.log (2 MB, one predecessor kept).
+ * Logging never throws: diagnostics must not break the resolve it
+ * observes.
  */
 object DiagTrace {
 
@@ -91,7 +89,6 @@ object DiagTrace {
                 if (bytesWritten > MAX_BYTES) rotateLocked()
             }
         }
-        runCatching { AssistantMemory.record("TRACE", "$tag $message") }
     }
 
     /** Everything currently in the ring, oldest first. */

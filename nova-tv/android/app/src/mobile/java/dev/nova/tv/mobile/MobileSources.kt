@@ -163,6 +163,20 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                         Text("${older.summary} \u00b7 ${CrashLog.timeLabel(older.atMs)}", style = MType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
                     }
                 }
+                item {
+                    Column(Modifier.padding(horizontal = 4.dp)) {
+                        Text("Resolve trace · " + state.traceLines.size + " lines", style = MType.body)
+                        if (state.traceLines.isEmpty()) {
+                            Text("No trace yet — open any title and play a source, then refresh.", style = MType.meta)
+                        } else {
+                            Text(state.traceLines.takeLast(40).joinToString("\n"), style = MType.meta, maxLines = 24, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(8.dp))
+                            Button(onClick = { clipboard.setText(AnnotatedString(state.traceLines.joinToString("\n"))) }) { Text("Copy trace log") }
+                            Spacer(Modifier.height(6.dp))
+                            Button(onClick = { viewModel.refreshTrace() }) { Text("Refresh trace") }
+                        }
+                    }
+                }
             }
 
             item { Section("Paste a link") }

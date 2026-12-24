@@ -817,6 +817,7 @@ class SourceEngine(
         // so the sheet is populated from the first emission. (The
         // ViewModel seeds the same snapshot synchronously on open.)
         val seeded = seedEntries(request)
+        DiagTrace.log("RESOLVE", "seeded=" + seeded.size)
         state.add(seeded.mapNotNull { it.stream })
         send(state.snapshot(done = false))
 
