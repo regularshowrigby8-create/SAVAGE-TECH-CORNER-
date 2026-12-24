@@ -137,9 +137,10 @@ fun main(args: Array<String>) = runBlocking {
     // -- 2. §49 automatic-failover budget ---------------------------------
     println()
     println("=== automatic failover (§49) ===")
-    check("automatic budget is 22 server options (§50)",
-        MAX_AUTO_FAILOVER_OPTIONS == 22 && autoFailoverAllowed(0) && autoFailoverAllowed(21) &&
-            !autoFailoverAllowed(22),
+    // §55: budget raised 22 -> 40 to cover the 38-server roster.
+    check("automatic budget is 40 server options (§55)",
+        MAX_AUTO_FAILOVER_OPTIONS == 40 && autoFailoverAllowed(0) && autoFailoverAllowed(39) &&
+            !autoFailoverAllowed(40),
         "budget=$MAX_AUTO_FAILOVER_OPTIONS")
 
     // -- 3. Live site leg (SourceEngine wiring, verbatim shape) ----------
