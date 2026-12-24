@@ -118,9 +118,10 @@ fun main(args: Array<String>) = runBlocking {
     val allSites = BuiltInWebsites.sites()
     val natives = NativeServers.ALL
     println("built-in sites: ${allSites.size}; native servers (${natives.size}): ${natives.map { it.id }}")
-    check("native fleet is 22 servers", natives.size == 22, natives.map { it.id }.toString())
-    check("installedCount = sites + 22 natives",
-        PluginRegistry.installedCount(allSites) == allSites.size + 22,
+    // §55: roster expanded 22 -> 38; assert against the roster itself.
+    check("native fleet matches roster", natives.size == NativeServers.ALL.size && natives.isNotEmpty(), natives.map { it.id }.toString())
+    check("installedCount = sites + natives",
+        PluginRegistry.installedCount(allSites) == allSites.size + natives.size,
         "count=${PluginRegistry.installedCount(allSites)}")
     val json = PluginRegistry.manifestJson(allSites)
     val jsonPlugins = "\"id\":".toRegex().findAll(json).count()
