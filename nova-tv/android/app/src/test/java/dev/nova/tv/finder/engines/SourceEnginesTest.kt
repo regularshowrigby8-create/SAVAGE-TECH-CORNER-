@@ -169,7 +169,11 @@ class SourceEnginesTest {
     @Test
     fun `recipe pack engine parses bundled pack and runs declarative JSON recipe`() = runBlocking {
         val http = mockHttp { url ->
-            assertTrue("must call vidzee core tv endpoint: $url", url.contains("/streams/tv/97546/1/1") && url.contains("s=v6%3AEnglish"))
+            assertTrue(
+                "must call vidzee core tv endpoint: $url",
+                url.contains("/streams/tv/97546/1/1") &&
+                    (url.contains("s=v6:English") || url.contains("s=v6%3AEnglish"))
+            )
             Triple(200, "application/json", """{"url":"https://img1.hscow.com/ted/master.m3u8"}""")
         }
         val engine = RecipePackEngine(http)
