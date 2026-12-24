@@ -113,9 +113,13 @@ class NovaApplication : Application(), ImageLoaderFactory {
         )
     }
 
-    /** Server playback engine (§50): check-on-click resolution for the 22 native servers. */
+    /** Server playback engine (§50): check-on-click resolution for the 38 native servers. */
     val serverPlaybackEngine: ServerPlaybackEngine by lazy {
-        ServerPlaybackEngine(websiteFinder, hostExtractors, providerExtractors)
+        ServerPlaybackEngine(
+            websiteFinder, hostExtractors, providerExtractors,
+            embedServices = dev.nova.tv.finder.website.EmbedServices(http, hostExtractors),
+            embedWeb = dev.nova.tv.finder.website.EmbedWebProtocols(this)
+        )
     }
 
     /**

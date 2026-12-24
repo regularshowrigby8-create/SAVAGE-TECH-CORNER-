@@ -12,6 +12,8 @@ import dev.nova.tv.data.model.ProxyHeaders
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.model.StreamHints
 import dev.nova.tv.finder.FinderRules
+import dev.nova.tv.finder.website.EmbedServices
+import dev.nova.tv.finder.website.EmbedWebExtractor
 import dev.nova.tv.finder.website.HosterExtractors
 import dev.nova.tv.finder.website.ProviderExtractors
 import dev.nova.tv.finder.website.WebsiteFinder
@@ -52,7 +54,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 class ServerPlaybackEngine(
     private val websites: WebsiteFinder,
     private val hostExtractors: HosterExtractors? = null,
-    private val providers: ProviderExtractors? = null
+    private val providers: ProviderExtractors? = null,
+    // §55: per-service embed protocols (Playerjs, 2Embed hops, VidRock
+    // APIs, ...) run BEFORE MoonGetter for hosts they cover — MoonGetter
+    // only speaks file-host protocols and was burning the whole resolve
+    // budget against embed-service pages it cannot parse.
+    private val embedServices: EmbedServices? = null,
+    private val embedWeb: EmbedWebExtractor? = null
 ) {
     private val moonStarted = AtomicBoolean(false)
 
@@ -84,7 +92,9 @@ class ServerPlaybackEngine(
         val embed = entry.url?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val found = try {
             withTimeoutOrNull(OVERALL_TIMEOUT_MS) {
-                moonGetterStage(embed)
+                embedServiceStage(embed)
+                    ?: webEmbedStage(embed)
+                    ?: moonGetterStage(embed)
                     ?: hosterStage(embed)
                     ?: providerStage(embed)
                     ?: websiteStage(embed)
@@ -112,8 +122,54 @@ class ServerPlaybackEngine(
         return shaped.takeUnless { FinderRules.classifyStream(it) is FinderRules.Verdict.Rejected }
     }
 
+    /**
+     * §55 stage 0: per-service embed protocols. Candidates that still
+     * classify as pages get exactly one file-host/provider hop (the
+     * 2Embed -> uqloads shape) before being accepted or dropped.
+     */
+    private suspend fun embedServiceStage(embed: String): Pair<String, String>? {
+        val svc = embedServices?.takeIf { it.supports(embed) } ?: return null
+        val candidates = runCatching { svc.extract(embed) }.getOrDefault(emptyList())
+        for (candidate in candidates) {
+            if (FinderRules.classifyStream(Stream(url = candidate.url)) is FinderRules.Verdict.Playable) {
+                return candidate.url to candidate.referer
+            }
+            hopOnce(candidate.url, candidate.referer)?.let { return it }
+        }
+        return null
+    }
+
+    /** §55 stage 0b: WebView-only services (VidLink, VidSrc.ru). */
+    private suspend fun webEmbedStage(embed: String): Pair<String, String>? {
+        val web = embedWeb?.takeIf { it.supports(embed) } ?: return null
+        val candidates = runCatching { web.extract(embed) }.getOrDefault(emptyList())
+        for (candidate in candidates) {
+            if (FinderRules.classifyStream(Stream(url = candidate.url)) is FinderRules.Verdict.Playable) {
+                return candidate.url to candidate.referer
+            }
+            hopOnce(candidate.url, candidate.referer)?.let { return it }
+        }
+        return null
+    }
+
+    /** One extra hop for an intermediate embed page a protocol handed back. */
+    private suspend fun hopOnce(url: String, referer: String): Pair<String, String>? {
+        hostExtractors?.takeIf { it.supports(url) }?.let { ex ->
+            runCatching { ex.extract(url, referer) }.getOrDefault(emptyList())
+                .firstOrNull()?.let { return it.url to it.referer }
+        }
+        providers?.takeIf { it.supports(url) }?.let { pv ->
+            runCatching { pv.extract(url, referer) }.getOrDefault(emptyList())
+                .firstOrNull()?.let { return it.url to it.referer }
+        }
+        return null
+    }
+
     /** Stage 1: the imported MoonGetter engine (33 host modules). */
     private suspend fun moonGetterStage(embed: String): Pair<String, String>? {
+        // Embed-service hosts are answered by stage 0; MoonGetter cannot
+        // parse their pages and only eats the overall budget there.
+        if (embedServices?.supports(embed) == true) return null
         startMoonGetter()
         return try {
             withTimeoutOrNull(MOON_TIMEOUT_MS) {
@@ -188,7 +244,10 @@ class ServerPlaybackEngine(
     companion object {
         /** Whole check budget: a click should answer in seconds, not minutes. */
         const val OVERALL_TIMEOUT_MS = 30_000L
-        const val MOON_TIMEOUT_MS = 25_000L
+        // §55: MoonGetter was allowed 25s of the 30s overall budget, so
+        // a slow/unsupported host starved every later stage. 8s is ample
+        // for the file hosts it actually supports.
+        const val MOON_TIMEOUT_MS = 8_000L
         const val WEBSITE_STAGE_TIMEOUT_MS = 20_000L
         /** Resolved server streams join the primary tier like imports do. */
         const val CHECKED_GROUP = "website:direct:checked"
