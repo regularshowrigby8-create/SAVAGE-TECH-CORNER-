@@ -189,7 +189,7 @@ class LibraryStore(private val prefs: SharedPreferences) {
             val start = if (titleKey == null || rest.isEmpty()) 0 else Math.floorMod(titleKey.hashCode(), rest.size)
             head + (0 until want).map { rest[(start + it) % rest.size] }
         }
-        return _userWebsites.value + picked
+        return (_userWebsites.value + picked).distinctBy { it.url }
     }
 
     // -- title-to-server bindings + site yield (§51) -------------------------

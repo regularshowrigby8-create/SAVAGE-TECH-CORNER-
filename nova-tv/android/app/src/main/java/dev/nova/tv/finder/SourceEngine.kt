@@ -12,6 +12,7 @@ import dev.nova.tv.data.repo.LibraryStore
 import dev.nova.tv.finder.servers.ServerFinder
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.SavedWebsite
+import dev.nova.tv.finder.website.SiteHost
 import dev.nova.tv.finder.plugin.NativeStreamPlugin
 import dev.nova.tv.finder.plugin.NativeHit
 import dev.nova.tv.finder.plugin.PluginEngine
@@ -406,6 +407,66 @@ class SourceEngine(
         return out.distinctBy { it.url }
     }
 
+    /** One searched site's outcome: registry hits behind its best title page. */
+    private data class SitePageHits(val hits: List<NativeHit>, val pageUrl: String, val score: Int)
+
+    /**
+     * Search one saved site for [query] (§58 Stage C): its search templates
+     * (stored, else the common shapes) -> best-scoring title page (>=
+     * [minScore]) -> that page's embeds cracked by the registry, plus any
+     * direct media found on the page. Series hub pages fall through to
+     * their episode page. Never throws (cancellation propagates).
+     */
+    private suspend fun searchSiteForHits(
+        site: SavedWebsite,
+        query: WebsiteRules.Query,
+        searchText: String,
+        minScore: Int = 80
+    ): SitePageHits? {
+        val client = http ?: return null
+        val ua = mapOf("User-Agent" to WebsiteRules.BROWSER_UA)
+        val templates = site.templates.ifEmpty { WebsiteRules.commonSearchTemplates(site.url) }.take(4)
+        var best: Pair<WebsiteRules.Candidate, Int>? = null
+        for (template in templates) {
+            val searchUrl = runCatching { WebsiteRules.buildSearchUrl(template, searchText) }.getOrNull() ?: continue
+            val html = runCatching { client.get(searchUrl, headers = ua) }.getOrNull() ?: continue
+            val cands = runCatching { WebsiteRules.parseResultLinks(html, searchUrl) }.getOrDefault(emptyList())
+            for (cand in cands) {
+                val score = runCatching { WebsiteRules.titleScore(cand, query) }.getOrDefault(0)
+                if (score >= minScore && (best == null || score > best.second)) best = cand to score
+            }
+            if (best != null) break
+        }
+        val (candidate, score) = best ?: return null
+        suspend fun watchHits(pageUrl: String): List<NativeHit> {
+            val html = runCatching { client.get(pageUrl, headers = ua) }.getOrNull() ?: return emptyList()
+            val watch = runCatching { WebsiteRules.parseWatch(html, pageUrl) }.getOrNull() ?: return emptyList()
+            val out = mutableListOf<NativeHit>()
+            for (embed in watch.embeds.take(3)) {
+                out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
+            }
+            for (direct in watch.direct.take(2)) {
+                out += NativeHit(url = direct, referer = pageUrl)
+            }
+            return out.distinctBy { it.url }
+        }
+        var pageUrl = candidate.url
+        var hits = watchHits(pageUrl)
+        if (hits.isEmpty() && query.isSeries) {
+            val hubHtml = runCatching { client.get(candidate.url, headers = ua) }.getOrNull()
+            val epUrl = hubHtml?.let {
+                runCatching { WebsiteRules.findEpisodeUrl(it, candidate.url, query.season, query.episode) }.getOrNull()
+            } ?: runCatching {
+                WebsiteRules.adjustEpisodeInUrl(candidate.url, query.season, query.episode)
+            }.getOrNull()
+            if (!epUrl.isNullOrBlank() && epUrl != candidate.url) {
+                pageUrl = epUrl
+                hits = watchHits(epUrl)
+            }
+        }
+        return SitePageHits(hits, pageUrl, score)
+    }
+
     /** The installed plugin fleet (every active site + native server)
      *  as a CloudStream-style repo manifest, for export/debug (§48). */
     fun pluginManifestJson(): String = PluginRegistry.manifestJson(library.websites.value)
@@ -418,10 +479,54 @@ class SourceEngine(
      * never throws.
      */
     suspend fun searchWebsites(text: String, capSites: Int = WEBSITE_SEARCH_CAP): List<Stream> {
-        // §58: the saved-site tier is cut this run (Streamflix wholesale);
-        // catalogue search rides addons only. Re-added with the site tier.
-        narrate("Saved-site search is parked in this build - servers come from the native fleet and your addons.")
-        return emptyList()
+        // §58 Stage C: restored on the registry — the viewer's saved sites
+        // are searched by their templates and the best page's embeds are
+        // cracked like any native embed. Bounded fan-out; never throws.
+        if (http == null) return emptyList()
+        val sites = library.websites.value
+            .filter { !library.isPluginDisabled(PluginRegistry.sitePluginId(it.url)) }
+            .take(capSites)
+        if (sites.isEmpty()) return emptyList()
+        val query = WebsiteRules.Query(titles = listOf(text))
+        val out = java.util.Collections.synchronizedList(mutableListOf<Stream>())
+        coroutineScope {
+            sites.chunked(SITE_CONCURRENCY).forEach { batch ->
+                batch.map { site ->
+                    async {
+                        val found = try {
+                            searchSiteForHits(site, query, text, minScore = 60)
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            null
+                        } ?: return@async
+                        val label = site.name.ifBlank { SiteHost.hostKey(site.url) }
+                        for (hit in found.hits) {
+                            out += Stream(
+                                url = hit.url,
+                                name = label,
+                                title = text,
+                                behaviorHints = StreamHints(
+                                    proxyHeaders = ProxyHeaders(
+                                        request = hit.headers.ifEmpty {
+                                            mapOf(
+                                                "Referer" to hit.referer,
+                                                "User-Agent" to WebsiteRules.BROWSER_UA
+                                            )
+                                        }
+                                    ),
+                                    bingeGroup = "website:site:" + SiteHost.hostKey(site.url)
+                                ),
+                                sourceName = label,
+                                sourceBase = hit.referer,
+                                videoSubtitles = hit.subtitles
+                            )
+                        }
+                    }
+                }.awaitAll()
+            }
+        }
+        return out.distinctBy { it.url }
     }
 
     /** An imported direct source as a primary-tier [Stream] (mirrors WebsiteFinder.toStream). */
@@ -834,6 +939,92 @@ class SourceEngine(
                     }
                 }
             }
+            // §58 Stage C: saved-site tier restored on the registry. Each
+            // searchable site is searched once (fresh misses sit out their
+            // TTL unless this is a sweep); a matched page's embeds are
+            // cracked by the Streamflix registry and imported as directs —
+            // primary tier, exactly like the native fleet above.
+            if (request.autoImportNative && http != null) {
+                launch {
+                    val sites = library.searchableWebsites(identity.canonicalKey)
+                        .distinctBy { it.url }
+                        .filter { !library.isPluginDisabled(PluginRegistry.sitePluginId(it.url)) }
+                    opEligibleSites = sites.size
+                    val freshMisses = if (request.refreshNative) emptySet()
+                        else library.freshMissServerKeys(identity)
+                    val capped = when (request.serverDepth) {
+                        ServerDepth.DEEP -> sites
+                        ServerDepth.FAST -> sites.take(SITE_FAST_CAP)
+                    }
+                    val targets = capped.filter { PluginRegistry.sitePluginId(it.url) !in freshMisses }
+                    if (targets.isNotEmpty()) {
+                        val query = WebsiteRules.Query(
+                            titles = listOf(request.meta.name),
+                            type = if (request.meta.isSeries) "series" else "movie",
+                            year = identity.year.take(4),
+                            season = request.season.coerceAtLeast(1),
+                            episode = request.episode.coerceAtLeast(1)
+                        )
+                        val key = identity.canonicalKey
+                        withTimeoutOrNull(WEBSITE_LEG_BUDGET_MS) {
+                            targets.chunked(SITE_CONCURRENCY).forEach { batch ->
+                                coroutineScope {
+                                    batch.map { site ->
+                                        async {
+                                            opTriedSites++
+                                            val host = SiteHost.hostKey(site.url)
+                                            val label = site.name.ifBlank { host }
+                                            val found = try {
+                                                searchSiteForHits(site, query, request.meta.name)
+                                            } catch (e: CancellationException) {
+                                                throw e
+                                            } catch (e: Exception) {
+                                                null
+                                            }
+                                            if (found == null) {
+                                                recordYield(host, PluginOutcome.EMPTY, 0)
+                                                durableBinding("site:$host", "miss", ttlMs = MISS_TTL_MS)
+                                                outcomeCount("empty")
+                                            } else {
+                                                val pairs = found.hits
+                                                    .map { hit ->
+                                                        DirectSource(
+                                                            key, hit.url, label, hit.referer,
+                                                            headers = hit.headers, subtitles = hit.subtitles
+                                                        )
+                                                    }
+                                                    .map { d -> d to directStream(d, request) }
+                                                    .filter { it.second.url != null }
+                                                if (pairs.isNotEmpty()) {
+                                                    library.addDirectSources(key, pairs.map { it.first })
+                                                    state.track("Saved sites") {
+                                                        state.add(pairs.map { it.second })
+                                                    }
+                                                    opMatchedPages += found.pageUrl
+                                                    recordYield(host, PluginOutcome.STREAMS, pairs.size)
+                                                    durableBinding("site:$host", "bound", found.pageUrl, found.score)
+                                                    outcomeCount(PluginOutcome.STREAMS.name.lowercase())
+                                                } else {
+                                                    recordYield(host, PluginOutcome.MATCH_NO_MEDIA, 0)
+                                                    durableBinding(
+                                                        "site:$host", "page_no_media",
+                                                        found.pageUrl, found.score, ttlMs = PAGE_NO_MEDIA_TTL_MS
+                                                    )
+                                                    outcomeCount(PluginOutcome.MATCH_NO_MEDIA.name.lowercase())
+                                                }
+                                            }
+                                            publish(state)
+                                        }
+                                    }.awaitAll()
+                                }
+                            }
+                        }
+                        if (opTriedSites > 0) {
+                            narrate("Saved sites: searched $opTriedSites of ${targets.size} targeted - streams appear above as they land")
+                        }
+                    }
+                }
+            }
         }
         // (Imported directs are emitted at step 0 inside the scope now -
         // instant on revisit - plus per-provider via onImported during
@@ -1110,6 +1301,9 @@ class SourceEngine(
         private const val NATIVE_AUTO_IMPORT_BUDGET_MS = 45_000L
         private const val WEBSITE_SEARCH_CAP = 12
         private const val WEBSITE_SEARCH_BUDGET_MS = 12_000L
+        private const val SITE_CONCURRENCY = 6
+        /** FAST depth searches at most this many saved sites (DEEP walks all). */
+        private const val SITE_FAST_CAP = 24
         /** Hard cap on the whole websites leg: late sites are dropped, partial results stay. */
         private const val WEBSITE_LEG_BUDGET_MS = 45_000L // §51: wave budget; site budget 35s, site plugin timeout 40s
         /** Web-search discovery allowance inside the leg budget. */
