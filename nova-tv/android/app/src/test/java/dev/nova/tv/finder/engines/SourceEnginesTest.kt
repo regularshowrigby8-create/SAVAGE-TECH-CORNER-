@@ -316,4 +316,79 @@ class SourceEnginesTest {
         assertEquals(2, winners.size)
         assertEquals("winners must be cached for instant reopen", 2, cache.getValidStreams("tmdb:84958:1:1").size)
     }
+
+    @Test
+    fun `health engine does not lock out providers on 404 or brief timeout streaks`() {
+        var now = 5_000_000L
+        val health = ProviderHealthEngine(clock = { now })
+
+        // Per-title 404s never open the global circuit breaker.
+        repeat(6) {
+            health.recordFailure("vidzee", ProviderHealthEngine.FailureType.HTTP_NOT_FOUND, "404")
+        }
+        assertFalse("404s must not open circuit globally", health.isOpen("vidzee"))
+
+        // Up to 3 consecutive timeouts leave provider eligible.
+        repeat(3) {
+            health.recordFailure("vidrock", ProviderHealthEngine.FailureType.TIMEOUT, "timeout")
+        }
+        assertFalse("3 timeouts must not lock out vidrock", health.isOpen("vidrock"))
+
+        // 4th consecutive timeout opens a short 60s cooldown, then half-opens.
+        health.recordFailure("vidrock", ProviderHealthEngine.FailureType.TIMEOUT, "timeout")
+        assertTrue("4th timeout should open short cooldown", health.isOpen("vidrock"))
+        now += ProviderHealthEngine.SHORT_COOLDOWN_MS + 1_000L
+        assertFalse("vidrock should half-open after 60s", health.isOpen("vidrock"))
+    }
+
+    @Test
+    fun `extensionless HLS tag classifies as HLS and garbage octet-stream is rejected`() = runBlocking {
+        val tagged = Stream(
+            url = "https://upcloud2.2embed.stream/cdn/abc123",
+            behaviorHints = StreamHints(bingeGroup = "website:direct:hls")
+        )
+        assertEquals(
+            FinderRules.Verdict.Playable(FinderRules.StreamKind.HLS),
+            FinderRules.classifyStream(tagged)
+        )
+
+        val http = mockHttp { url ->
+            when {
+                url.endsWith("/garbage") -> Triple(200, "application/octet-stream", "NOT_A_REAL_CONTAINER_HEADER_DATA")
+                else -> Triple(200, "application/vnd.apple.mpegurl", "#EXTM3U\n#EXTINF:6.0,\nseg0.ts\n")
+            }
+        }
+        val validator = StreamValidatorEngine(http, probeHlsSegment = false)
+        val bad = validator.validate(Stream(url = "https://upcloud2.2embed.stream/cdn/garbage"))
+        assertTrue("extensionless non-media blob must be rejected", bad is StreamValidatorEngine.Result.Invalid)
+        val ok = validator.validate(Stream(url = "https://upcloud2.2embed.stream/cdn/real-hls"))
+        assertTrue("extensionless #EXTM3U must pass as HLS", ok is StreamValidatorEngine.Result.Valid && ok.kind == FinderRules.StreamKind.HLS)
+    }
+
+    @Test
+    fun `stream validator keeps valid HLS playlist when follow-up segment peek times out`() = runBlocking {
+        val http = HttpClient(
+            userAgent = SF_BROWSER_UA,
+            maxBytes = 2L * 1024 * 1024,
+            urlGuard = { true },
+            dns = Dns.SYSTEM,
+            mockInterceptor = Interceptor { chain ->
+                val req = chain.request()
+                val url = req.url.toString()
+                if (url.endsWith("slow_seg.ts")) {
+                    throw java.net.SocketTimeoutException("read timed out")
+                }
+                Response.Builder()
+                    .request(req)
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(200)
+                    .message("OK")
+                    .body("#EXTM3U\n#EXTINF:6.0,\nslow_seg.ts\n".toResponseBody("application/vnd.apple.mpegurl".toMediaType()))
+                    .build()
+            }
+        )
+        val validator = StreamValidatorEngine(http, probeHlsSegment = true)
+        val res = validator.validate(Stream(url = "https://cdn.vidzee.wtf/live.m3u8"))
+        assertTrue("valid 200 #EXTM3U must survive slow segment peek timeout", res is StreamValidatorEngine.Result.Valid)
+    }
 }

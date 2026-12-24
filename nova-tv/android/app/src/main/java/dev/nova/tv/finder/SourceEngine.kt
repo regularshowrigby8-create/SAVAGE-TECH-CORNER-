@@ -874,7 +874,10 @@ class SourceEngine(
                                 val winners = orchestrator.raceAndValidate(
                                     entries = nativeCandidates,
                                     titleKey = identity.canonicalKey,
-                                    minWorking = 2,
+                                    // Normal open targets 4 unique verified servers; manual
+                                    // sweep runs both waves cleanly without launching the
+                                    // legacy 26-way parallel sweep in contention.
+                                    minWorking = if (request.refreshNative) 8 else 4,
                                     resolveOne = { entry ->
                                         val res = serverEngine.resolveRaw(entry)
                                         if (res == null) {
@@ -966,7 +969,7 @@ class SourceEngine(
                     // on open with zero speculative extracts; resolve the
                     // selected server on Play tap. Only an explicit sweep
                     // (request.refreshNative) extracts across the fleet.
-                    if (request.refreshNative) {
+                    if (request.refreshNative && orchestrator == null) {
                         withTimeoutOrNull(NATIVE_AUTO_IMPORT_BUDGET_MS) {
                             runCatching {
                                 importNativeProviders(

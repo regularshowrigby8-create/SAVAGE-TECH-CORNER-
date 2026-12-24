@@ -255,6 +255,10 @@ object FinderRules {
         if (stream.behaviorHints?.bingeGroup?.startsWith("website:native:") == true) {
             return Verdict.Playable(StreamKind.DIRECT)
         }
+        // Confirmed extensionless HLS playlists tagged by StreamValidatorEngine.
+        if (stream.behaviorHints?.bingeGroup == "website:direct:hls") {
+            return Verdict.Playable(StreamKind.HLS)
+        }
         val path = url.substringBefore('?').substringBefore('#').lowercase()
         return when {
             Regex("""\.m3u8?$""").containsMatchIn(path) -> Verdict.Playable(StreamKind.HLS)

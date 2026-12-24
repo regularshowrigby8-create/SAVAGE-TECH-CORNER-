@@ -223,15 +223,20 @@ class ServerPlaybackEngine(
     private fun recordFailure(embed: String, entry: Stream, info: FailureInfo) {
         failures[embed] = info
         SourceEngineOrchestrator.providerIdOf(entry)?.let { pid ->
+            // Do not poison global provider health on per-title 404s or
+            // transient cancellation/timeout noise when switching titles.
             val mapped = when (info.kind) {
+                FailureKind.TITLE_ABSENT -> ProviderHealthEngine.FailureType.HTTP_NOT_FOUND
                 FailureKind.TIMEOUT -> ProviderHealthEngine.FailureType.TIMEOUT
                 FailureKind.BOT_WALL -> ProviderHealthEngine.FailureType.HTTP_FORBIDDEN
-                FailureKind.TITLE_ABSENT -> ProviderHealthEngine.FailureType.HTTP_NOT_FOUND
                 FailureKind.REJECTED_PAGE -> ProviderHealthEngine.FailureType.INVALID_MEDIA
                 else -> orchestrator?.health?.classifyError(Exception(info.message), info.httpStatus)
                     ?: ProviderHealthEngine.FailureType.OTHER
             }
-            orchestrator?.health?.recordFailure(pid, mapped, info.message)
+            val isCancelled = "cancel" in info.message.lowercase()
+            if (!isCancelled) {
+                orchestrator?.health?.recordFailure(pid, mapped, info.message)
+            }
         }
         val label = entry.name?.takeIf { it.isNotBlank() } ?: hostOf(embed)
         DiagTrace.log("CHECK", "resolve -> null entry=$label kind=${info.kind} strikeable=${info.strikeable} reason=${info.message}")

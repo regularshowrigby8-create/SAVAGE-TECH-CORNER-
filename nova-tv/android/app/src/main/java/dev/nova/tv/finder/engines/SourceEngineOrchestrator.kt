@@ -27,11 +27,11 @@ class SourceEngineOrchestrator(
     val health: ProviderHealthEngine = ProviderHealthEngine(),
     val validator: StreamValidatorEngine? = null,
     val racer: ParallelRaceEngine = ParallelRaceEngine(
-        tier1Concurrency = 12,
+        tier1Concurrency = 10,
         tier2Concurrency = 3,
-        tier1ItemTimeoutMs = 6_000L,
-        tier2ItemTimeoutMs = 12_000L,
-        waveHardCapMs = 10_000L
+        tier1ItemTimeoutMs = 8_000L,
+        tier2ItemTimeoutMs = 16_000L,
+        waveHardCapMs = 14_000L
     ),
     val recipes: RecipePackEngine = RecipePackEngine(),
     val titleCache: TitleStreamCacheEngine = TitleStreamCacheEngine(),
@@ -68,7 +68,7 @@ class SourceEngineOrchestrator(
     suspend fun raceAndValidate(
         entries: List<Stream>,
         titleKey: String = "",
-        minWorking: Int = 2,
+        minWorking: Int = 4,
         resolveOne: suspend (Stream) -> Stream?,
         onValid: suspend (StreamDedupeRankEngine.RankedStream) -> Unit = {}
     ): List<StreamDedupeRankEngine.RankedStream> {
@@ -103,19 +103,31 @@ class SourceEngineOrchestrator(
                         }
                         is StreamValidatorEngine.Result.Valid -> {
                             health.recordSuccess(pid, check.latencyMs)
+                            // Tag confirmed HLS streams (including extensionless CDN URLs)
+                            // so ExoPlayer always selects APPLICATION_M3U8.
+                            val taggedStream = if (check.kind == FinderRules.StreamKind.HLS &&
+                                resolved.behaviorHints?.bingeGroup != "website:direct:hls" &&
+                                resolved.url?.substringBefore('?')?.endsWith(".m3u8", ignoreCase = true) != true &&
+                                resolved.url?.startsWith("data:", ignoreCase = true) != true
+                            ) {
+                                resolved.copy(
+                                    behaviorHints = (resolved.behaviorHints ?: StreamHints())
+                                        .copy(bingeGroup = "website:direct:hls")
+                                )
+                            } else resolved
                             val cand = StreamDedupeRankEngine.Candidate(
                                 providerId = pid,
-                                stream = resolved,
+                                stream = taggedStream,
                                 kind = check.kind,
                                 latencyMs = check.latencyMs,
                                 resolutionHint = check.resolutionHint,
                                 healthScore = health.score(pid),
                                 isDirectApi = pid in tier1DirectIds
                             )
-                            val canon = StreamDedupeRankEngine.canonicalKey(resolved.url.orEmpty(), pid)
+                            val canon = StreamDedupeRankEngine.canonicalKey(taggedStream.url.orEmpty(), pid)
                             val ranked = StreamDedupeRankEngine.RankedStream(
                                 providerId = pid,
-                                stream = resolved,
+                                stream = taggedStream,
                                 kind = check.kind,
                                 score = StreamDedupeRankEngine.score(cand),
                                 latencyMs = check.latencyMs,
@@ -240,11 +252,11 @@ class SourceEngineOrchestrator(
                 health = health,
                 validator = validator,
                 racer = ParallelRaceEngine(
-                    tier1Concurrency = 12,
+                    tier1Concurrency = 10,
                     tier2Concurrency = 3,
-                    tier1ItemTimeoutMs = 6_000L,
-                    tier2ItemTimeoutMs = 12_000L,
-                    waveHardCapMs = 10_000L
+                    tier1ItemTimeoutMs = 8_000L,
+                    tier2ItemTimeoutMs = 16_000L,
+                    waveHardCapMs = 14_000L
                 ),
                 recipes = recipes,
                 titleCache = titleCache

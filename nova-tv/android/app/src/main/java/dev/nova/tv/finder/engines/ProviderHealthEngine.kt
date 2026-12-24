@@ -157,14 +157,19 @@ class ProviderHealthEngine(
             val p = prev ?: Record(providerId)
             val streak = p.consecutiveFailures + 1
             val cooldownMs = when (type) {
-                // DNS-dead domains (vidspark.to, net27.cc) should stop stalling immediately.
+                // Only DNS-dead domains (vidspark.to, net27.cc) open immediately.
                 FailureType.DNS_DEAD -> DNS_COOLDOWN_MS
-                FailureType.HTTP_NOT_FOUND -> if (streak >= 2) DEAD_COOLDOWN_MS else SHORT_COOLDOWN_MS
-                FailureType.INVALID_MEDIA -> if (streak >= 2) DEFAULT_COOLDOWN_MS else SHORT_COOLDOWN_MS
-                FailureType.HTTP_FORBIDDEN -> if (streak >= 2) DEFAULT_COOLDOWN_MS else 0L
-                FailureType.TIMEOUT, FailureType.HTTP_SERVER_ERROR ->
-                    if (streak >= 2) DEFAULT_COOLDOWN_MS else SHORT_COOLDOWN_MS
-                FailureType.OTHER -> if (streak >= 3) DEFAULT_COOLDOWN_MS else 0L
+                // A 404 is title-specific (handled per-title by TitleStreamCacheEngine),
+                // never kill a working provider globally for missing one show.
+                FailureType.HTTP_NOT_FOUND -> 0L
+                // A 403 may be a single bad CDN token (e.g. VidLink); only back off
+                // briefly after a long streak.
+                FailureType.HTTP_FORBIDDEN -> if (streak >= 5) SHORT_COOLDOWN_MS else 0L
+                // Transient mobile timeouts / 5xx / bad responses require 4 consecutive
+                // failures before a short 60s backoff so healthy providers stay live.
+                FailureType.TIMEOUT, FailureType.HTTP_SERVER_ERROR, FailureType.INVALID_MEDIA ->
+                    if (streak >= 4) SHORT_COOLDOWN_MS else 0L
+                FailureType.OTHER -> if (streak >= 5) SHORT_COOLDOWN_MS else 0L
             }
             val openUntil = if (cooldownMs > 0L) now + cooldownMs else p.openUntilMs
             p.copy(
@@ -210,8 +215,8 @@ class ProviderHealthEngine(
     }
 
     companion object {
-        const val SHORT_COOLDOWN_MS = 2L * 60 * 1000L
-        const val DEFAULT_COOLDOWN_MS = 5L * 60 * 1000L
+        const val SHORT_COOLDOWN_MS = 60L * 1000L
+        const val DEFAULT_COOLDOWN_MS = 2L * 60 * 1000L
         const val DNS_COOLDOWN_MS = 15L * 60 * 1000L
         const val DEAD_COOLDOWN_MS = 30L * 60 * 1000L
         private const val PERSIST_THROTTLE_MS = 2_000L

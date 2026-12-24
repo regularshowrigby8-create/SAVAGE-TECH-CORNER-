@@ -451,7 +451,7 @@ private fun SourceSheet(
                         modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)
                     )
                 }
-                itemsIndexed(entries, key = { _, e -> e.second.url ?: "s${e.first}" }) { _, entry ->
+                itemsIndexed(entries, key = { _, e -> "s${e.first}:${e.second.url.orEmpty()}" }) { _, entry ->
                     val i = entry.first
                     val stream = entry.second
                     val metaEntry = stream.url?.let { entryByUrl[it] }

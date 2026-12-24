@@ -25,8 +25,11 @@ class ChqExtractor(http: HttpClient) : Extractor(http) {
         private val DOWNLOAD_ONLY_TOKENS = listOf(
             "10gbps",
             "pixeldrain",
+            "hubcloud.",
+            "hubcloud.mov",
             "hubcloud.ist",
             "pixel.hubcloud",
+            "gdflix.",
             "fsl.",
             "gofile",
             "1fichier",

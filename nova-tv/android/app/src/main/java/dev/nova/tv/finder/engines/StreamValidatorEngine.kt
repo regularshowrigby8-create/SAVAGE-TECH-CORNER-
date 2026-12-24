@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit
  */
 class StreamValidatorEngine(
     private val http: HttpClient,
-    private val timeoutMs: Long = 3_500L,
+    private val timeoutMs: Long = 7_000L,
     private val probeHlsSegment: Boolean = true
 ) {
     sealed class Result {
@@ -168,6 +168,16 @@ class StreamValidatorEngine(
                         failureType = ProviderHealthEngine.FailureType.INVALID_MEDIA
                     )
                 }
+                // For extensionless CDN URLs (e.g. upcloud2.2embed.stream/cdn/...),
+                // verify a real container signature (MP4 ftyp / MKV-WebM EBML / FLV / TS)
+                // so unreadable blobs don't crash ExoPlayer with NoDeclaredBrand.
+                if (!hasKnownMediaExt && read >= 12 && !hasKnownContainerMagic(buf, read)) {
+                    return@withContext Result.Invalid(
+                        reason = "extensionless stream has unrecognized container header",
+                        statusCode = code,
+                        failureType = ProviderHealthEngine.FailureType.INVALID_MEDIA
+                    )
+                }
 
                 Result.Valid(
                     kind = FinderRules.StreamKind.DIRECT,
@@ -226,13 +236,34 @@ class StreamValidatorEngine(
             }
         } catch (e: Exception) {
             val cls = e.javaClass.simpleName
+            // A slow follow-up segment peek should NOT kill a playlist that
+            // already answered HTTP 200 with a valid #EXTM3U header on mobile.
+            if ("Timeout" in cls || "InterruptedIO" in cls) {
+                return null
+            }
             val type = when {
                 "UnknownHost" in cls -> ProviderHealthEngine.FailureType.DNS_DEAD
-                "Timeout" in cls -> ProviderHealthEngine.FailureType.TIMEOUT
                 else -> ProviderHealthEngine.FailureType.OTHER
             }
             Result.Invalid("HLS segment failed ($cls: ${e.message})", failureType = type)
         }
+    }
+
+    private fun hasKnownContainerMagic(buf: ByteArray, len: Int): Boolean {
+        if (len >= 8 && buf[4] == 'f'.code.toByte() && buf[5] == 't'.code.toByte() &&
+            buf[6] == 'y'.code.toByte() && buf[7] == 'p'.code.toByte()
+        ) return true // MP4 / M4V / MOV
+        if (len >= 4 && buf[0] == 0x1A.toByte() && buf[1] == 0x45.toByte() &&
+            buf[2] == 0xDF.toByte() && buf[3] == 0xA3.toByte()
+        ) return true // Matroska / WebM
+        if (len >= 3 && buf[0] == 'F'.code.toByte() && buf[1] == 'L'.code.toByte() &&
+            buf[2] == 'V'.code.toByte()
+        ) return true // FLV
+        if (len >= 1 && buf[0] == 0x47.toByte()) return true // MPEG-TS sync byte
+        if (len >= 4 && buf[0] == 'R'.code.toByte() && buf[1] == 'I'.code.toByte() &&
+            buf[2] == 'F'.code.toByte() && buf[3] == 'F'.code.toByte()
+        ) return true // AVI
+        return false
     }
 
     private fun checkHttpStatus(code: Int): Result.Invalid? = when {
