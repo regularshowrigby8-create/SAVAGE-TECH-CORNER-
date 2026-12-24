@@ -27,24 +27,32 @@ Daemon will be stopped at the end of the build
 > Task :app:parseTvDebugLocalResources
 > Task :app:processTvDebugMainManifest
 > Task :app:processTvDebugManifest
-> Task :app:processTvDebugManifestForPackage
 > Task :app:javaPreCompileTvDebug
+> Task :app:processTvDebugManifestForPackage
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
 > Task :app:processTvDebugResources
+
 > Task :app:compileTvDebugKotlin
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:98:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/NovaApplication.kt:121:51 Unresolved reference 'EmbedWebProtocols'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/EmbedWebProtocols.kt:161:1 Syntax error: Unclosed comment.
 
-> Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToRuntimeJar
-> Task :app:bundleTvDebugClassesToCompileJar
-> Task :app:processTvDebugJavaRes
-> Task :app:compileTvDebugUnitTestKotlin
-> Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
-> Task :app:processTvDebugUnitTestJavaRes
-> Task :app:testTvDebugUnitTest
+> Task :app:compileTvDebugKotlin FAILED
 
-BUILD SUCCESSFUL in 1m 26s
-26 actionable tasks: 25 executed, 1 from cache
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileTvDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 3s
+19 actionable tasks: 18 executed, 1 from cache
