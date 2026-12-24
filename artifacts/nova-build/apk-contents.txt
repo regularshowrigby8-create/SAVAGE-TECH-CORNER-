@@ -1,0 +1,16 @@
+== nova-tv/android/app/build/outputs/apk/tv/release/*.apk ==
+unzip:  cannot find or open nova-tv/android/app/build/outputs/apk/tv/release/*.apk, nova-tv/android/app/build/outputs/apk/tv/release/*.apk.zip or nova-tv/android/app/build/outputs/apk/tv/release/*.apk.ZIP.
+
+No zipfiles found.
+== nova-tv/android/app/build/outputs/apk/mobile/release/*.apk ==
+unzip:  cannot find or open nova-tv/android/app/build/outputs/apk/mobile/release/*.apk, nova-tv/android/app/build/outputs/apk/mobile/release/*.apk.zip or nova-tv/android/app/build/outputs/apk/mobile/release/*.apk.ZIP.
+
+No zipfiles found.
+== nova-tv/android/app/build/outputs/apk/tv/debug/*.apk ==
+unzip:  cannot find or open nova-tv/android/app/build/outputs/apk/tv/debug/*.apk, nova-tv/android/app/build/outputs/apk/tv/debug/*.apk.zip or nova-tv/android/app/build/outputs/apk/tv/debug/*.apk.ZIP.
+
+No zipfiles found.
+== nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk ==
+unzip:  cannot find or open nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk, nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk.zip or nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk.ZIP.
+
+No zipfiles found.
