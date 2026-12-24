@@ -183,7 +183,9 @@ class SourceEngine(
      * of the same server join one in-flight resolve (deduped by embed URL
      * inside the engine) instead of racing two extractions. Null in tests.
      */
-    private val serverEngine: ServerPlaybackEngine? = null
+    private val serverEngine: ServerPlaybackEngine? = null,
+    /** Raw HTTP for the saved-site search leg + paste-resolve (§58 Stage C). */
+    private val http: dev.nova.tv.data.remote.HttpClient? = null
 ) {
     /** At most [PARALLELISM] network calls at once, across every finder. */
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
@@ -371,6 +373,37 @@ class SourceEngine(
                 subtitles = shaped.videoSubtitles
             )
         )
+    }
+
+    /**
+     * Paste-a-link resolution (§58 Stage C): the pasted URL itself first
+     * (embed pages the registry understands), then the page's embeds and
+     * direct media, parsed by [WebsiteRules] and cracked by the registry.
+     * Never throws; empty when nothing playable is behind the link.
+     */
+    suspend fun resolvePastedUrl(rawUrl: String): List<NativeHit> {
+        val url = WebsiteRules.guardUrl(dev.nova.tv.finder.website.WebsiteInput.normaliseInput(rawUrl))?.toString()
+            ?: return emptyList()
+        val out = mutableListOf<NativeHit>()
+        out += runCatching { extractNativeUrl(url) }.getOrDefault(emptyList())
+        val client = http
+        if (out.isEmpty() && client != null) {
+            val html = runCatching {
+                client.get(url, headers = mapOf("User-Agent" to WebsiteRules.BROWSER_UA))
+            }.getOrNull()
+            if (!html.isNullOrBlank()) {
+                val watch = runCatching { WebsiteRules.parseWatch(html, url) }.getOrNull()
+                if (watch != null) {
+                    for (embed in watch.embeds.take(6)) {
+                        out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
+                    }
+                    for (direct in watch.direct.take(3)) {
+                        out += NativeHit(url = direct, referer = url)
+                    }
+                }
+            }
+        }
+        return out.distinctBy { it.url }
     }
 
     /** The installed plugin fleet (every active site + native server)

@@ -88,7 +88,7 @@ class NovaApplication : Application(), ImageLoaderFactory {
     val engine: SourceEngine by lazy {
         SourceEngine(
             library, probe,
-            siteFinder = ServerFinder(this), serverEngine = serverPlaybackEngine
+            siteFinder = ServerFinder(this), serverEngine = serverPlaybackEngine, http = http
         )
     }
 

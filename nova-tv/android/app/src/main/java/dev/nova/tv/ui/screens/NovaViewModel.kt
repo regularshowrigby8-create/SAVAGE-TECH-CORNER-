@@ -1220,7 +1220,10 @@ class NovaViewModel : ViewModel() {
         narrate(FinderNarrator.pasteStart())
         viewModelScope.launch {
             val target = WebsiteInput.normaliseInput(draft)
-            val results: List<ResolvedMedia> = emptyList() // §58: paste-resolve dropped with the website fleet
+            val results = withTimeoutOrNull(90_000L) {
+                runCatching { engine.resolvePastedUrl(target) }.getOrDefault(emptyList())
+                    .map { ResolvedMedia(it.url, it.referer) }
+            }.orEmpty()
             narrate(FinderNarrator.pasteSummary(results.size))
             if (results.isNotEmpty()) {
                 _state.update {
