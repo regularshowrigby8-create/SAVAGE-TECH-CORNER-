@@ -3,8 +3,12 @@ package dev.nova.tv.finder.streamflix.extractors
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.data.remote.SF_BROWSER_UA
 import dev.nova.tv.finder.streamflix.models.Video
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
@@ -13,13 +17,6 @@ import javax.crypto.spec.SecretKeySpec
  * VidRock extractor updated to the 2026-09+ plaintext-path API with
  * AES-256-GCM lane URL decryption (retired the old encrypted-ID URL path
  * that returned HTTP 404).
- *
- * Flow:
- *   1. GET https://vidrock.net/api/{movie/{tmdbId}|tv/{tmdbId}/{s}/{e}}
- *   2. Each entry `{ "url": "<base64url(12-byte IV || ciphertext+tag)>", "type": "hls"|"mp4" }`
- *      is decrypted with VidRock's public frontend AES-256-GCM key.
- *   3. If the decrypted URL serves a JSON quality array `[{resolution, url}]`,
- *      pick the highest resolution; otherwise return the decrypted stream URL.
  */
 class VidrockExtractor(http: HttpClient) : Extractor(http) {
 
@@ -68,16 +65,14 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
                 "Accept" to "application/json,*/*"
             )
         )
-        val root = runCatching { JSONObject(body) }.getOrNull()
+        val root = runCatching { Json.parseToJsonElement(body) as? JsonObject }.getOrNull()
             ?: throw Exception("VidRock: invalid JSON response")
 
         val orderedNames = mutableListOf<String>()
-        if (preferredServer != null && root.has(preferredServer)) {
+        if (preferredServer != null && root.containsKey(preferredServer)) {
             orderedNames.add(preferredServer)
         }
-        val it = root.keys()
-        while (it.hasNext()) {
-            val name = it.next()
+        for (name in root.keys) {
             if (name !in orderedNames) orderedNames.add(name)
         }
 
@@ -89,8 +84,8 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
         )
 
         for (serverName in orderedNames) {
-            val entry = root.optJSONObject(serverName) ?: continue
-            val enc = entry.optString("url").trim()
+            val entry = root[serverName] as? JsonObject ?: continue
+            val enc = runCatching { entry["url"]?.jsonPrimitive?.contentOrNull }.getOrNull()?.trim().orEmpty()
             if (enc.isEmpty()) continue
             val plain = try {
                 if (enc.startsWith("http://") || enc.startsWith("https://")) enc else decryptUrl(enc)
@@ -100,8 +95,7 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
             }
             if (!plain.startsWith("http://") && !plain.startsWith("https://")) continue
 
-            val kind = entry.optString("type").lowercase()
-            // Probe for JSON quality list [{resolution, url}] when non-playlist or Atlas.
+            val kind = runCatching { entry["type"]?.jsonPrimitive?.contentOrNull }.getOrNull()?.lowercase().orEmpty()
             if (serverName.equals("Atlas", ignoreCase = true) ||
                 (!plain.contains(".m3u8") && !plain.contains(".mp4") && !plain.contains(".mpd"))
             ) {
@@ -130,11 +124,12 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
     }
 
     private fun parseQualityArray(jsonArrayText: String): String? {
-        val arr = runCatching { JSONArray(jsonArrayText) }.getOrNull() ?: return null
-        return (0 until arr.length()).mapNotNull { i ->
-            val obj = arr.optJSONObject(i) ?: return@mapNotNull null
-            val url = obj.optString("url").takeIf { it.startsWith("http") } ?: return@mapNotNull null
-            val res = obj.optInt("resolution", 0)
+        val arr = runCatching { Json.parseToJsonElement(jsonArrayText) as? JsonArray }.getOrNull() ?: return null
+        return arr.mapNotNull { el ->
+            val obj = el as? JsonObject ?: return@mapNotNull null
+            val url = runCatching { obj["url"]?.jsonPrimitive?.contentOrNull }.getOrNull()
+                ?.takeIf { it.startsWith("http") } ?: return@mapNotNull null
+            val res = runCatching { obj["resolution"]?.jsonPrimitive?.intOrNull }.getOrNull() ?: 0
             res to url
         }.maxByOrNull { it.first }?.second
     }

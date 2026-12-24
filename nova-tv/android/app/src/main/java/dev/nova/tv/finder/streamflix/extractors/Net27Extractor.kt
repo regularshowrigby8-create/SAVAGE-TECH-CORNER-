@@ -3,8 +3,12 @@ package dev.nova.tv.finder.streamflix.extractors
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.data.remote.SF_BROWSER_UA
 import dev.nova.tv.finder.streamflix.models.Video
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Net27 / MovieBox TMDB REST API extractor (2026 verified via NetMirror).
@@ -12,10 +16,6 @@ import org.json.JSONObject
  * Endpoint:
  *   Movie: GET https://net27.cc/api/embed-tmdb/{tmdbId}
  *   TV:    GET https://net27.cc/api/embed-tmdb/{tmdbId}?type=tv&s={s}&e={e}
- *
- * Streams served on `bcdnxw.hakunaymatata.com` / MovieBox CDN expect
- * `Referer: https://videodownloader.site/` (falls back cleanly via
- * NovaPlayer's header-strip retry if a specific edge rejects it).
  */
 class Net27Extractor(http: HttpClient) : Extractor(http) {
 
@@ -56,46 +56,50 @@ class Net27Extractor(http: HttpClient) : Extractor(http) {
         )
     }
 
+    private fun JsonObject.str(key: String): String =
+        runCatching { this[key]?.jsonPrimitive?.contentOrNull }.getOrNull().orEmpty()
+
     private fun extractBestUrl(body: String): String? {
         val trimmed = body.trim()
         if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
             return trimmed.lineSequence().firstOrNull()?.trim()
         }
         val candidates = mutableListOf<Pair<Int, String>>()
-        fun collect(url: String?, scoreHint: String = "") {
-            val u = url?.trim().orEmpty()
+        fun collect(url: String, scoreHint: String = "") {
+            val u = url.trim()
             if (!u.startsWith("http://") && !u.startsWith("https://")) return
             val score = Regex("""(\d{3,4})""").find(scoreHint)?.groupValues?.get(1)?.toIntOrNull()
                 ?: Regex("""(\d{3,4})p""").find(u)?.groupValues?.get(1)?.toIntOrNull()
                 ?: 0
             candidates.add(score to u)
         }
-        fun walkArray(arr: JSONArray?) {
-            if (arr == null) return
-            for (i in 0 until arr.length()) {
-                val obj = arr.optJSONObject(i) ?: continue
-                collect(
-                    obj.optString("url").ifBlank { obj.optString("file") }.ifBlank { obj.optString("src") },
-                    obj.optString("quality").ifBlank { obj.optString("resolution") }.ifBlank { obj.optString("label") }
-                )
+        fun walkArray(el: JsonElement?) {
+            val arr = el as? JsonArray ?: return
+            for (item in arr) {
+                val obj = item as? JsonObject ?: continue
+                val u = obj.str("url").ifBlank { obj.str("file") }.ifBlank { obj.str("src") }
+                val q = obj.str("quality").ifBlank { obj.str("resolution") }.ifBlank { obj.str("label") }
+                collect(u, q)
             }
         }
-        val root = runCatching { JSONObject(trimmed) }.getOrNull()
-        if (root != null) {
-            collect(root.optString("url").ifBlank { root.optString("stream") }.ifBlank { root.optString("file") })
-            walkArray(root.optJSONArray("sources"))
-            walkArray(root.optJSONArray("streams"))
-            walkArray(root.optJSONArray("qualities"))
-            walkArray(root.optJSONArray("downloads"))
-            root.optJSONObject("data")?.let { data ->
-                collect(data.optString("url").ifBlank { data.optString("stream") })
-                walkArray(data.optJSONArray("sources"))
-                walkArray(data.optJSONArray("streams"))
-                walkArray(data.optJSONArray("qualities"))
-                walkArray(data.optJSONArray("downloads"))
+        val parsed = runCatching { Json.parseToJsonElement(trimmed) }.getOrNull() ?: return null
+        when (parsed) {
+            is JsonObject -> {
+                collect(parsed.str("url").ifBlank { parsed.str("stream") }.ifBlank { parsed.str("file") })
+                walkArray(parsed["sources"])
+                walkArray(parsed["streams"])
+                walkArray(parsed["qualities"])
+                walkArray(parsed["downloads"])
+                (parsed["data"] as? JsonObject)?.let { data ->
+                    collect(data.str("url").ifBlank { data.str("stream") })
+                    walkArray(data["sources"])
+                    walkArray(data["streams"])
+                    walkArray(data["qualities"])
+                    walkArray(data["downloads"])
+                }
             }
-        } else if (trimmed.startsWith("[")) {
-            walkArray(runCatching { JSONArray(trimmed) }.getOrNull())
+            is JsonArray -> walkArray(parsed)
+            else -> Unit
         }
         return candidates.maxByOrNull { it.first }?.second
     }

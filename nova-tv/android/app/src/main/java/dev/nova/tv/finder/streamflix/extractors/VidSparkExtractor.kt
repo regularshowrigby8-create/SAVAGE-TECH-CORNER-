@@ -3,7 +3,12 @@ package dev.nova.tv.finder.streamflix.extractors
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.data.remote.SF_BROWSER_UA
 import dev.nova.tv.finder.streamflix.models.Video
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * VidSpark direct HLS JSON API extractor (2026 verified via `x8rr/movies` &
@@ -66,15 +71,17 @@ class VidSparkExtractor(
             return fallbackSniff(link, origin, e)
         }
 
-        val json = runCatching { JSONObject(body) }.getOrNull()
+        val json = runCatching { Json.parseToJsonElement(body) as? JsonObject }.getOrNull()
             ?: return fallbackSniff(link, origin, Exception("VidSpark: invalid JSON"))
-        if (json.has("result") && !json.optBoolean("result", true)) {
+        val okFlag = runCatching { json["result"]?.jsonPrimitive?.booleanOrNull }.getOrNull()
+        if (okFlag == false) {
             throw Exception("VidSpark: title not available")
         }
-        val sources = json.optJSONArray("sources")
+        val sources = json["sources"] as? JsonArray
             ?: return fallbackSniff(link, origin, Exception("VidSpark: missing sources"))
-        val streamUrl = (0 until sources.length()).firstNotNullOfOrNull { i ->
-            sources.optJSONObject(i)?.optString("url")
+        val streamUrl = sources.firstNotNullOfOrNull { el ->
+            val obj = el as? JsonObject ?: return@firstNotNullOfOrNull null
+            runCatching { obj["url"]?.jsonPrimitive?.contentOrNull }.getOrNull()
                 ?.trim()
                 ?.takeIf { it.startsWith("http://") || it.startsWith("https://") }
         } ?: return fallbackSniff(link, origin, Exception("VidSpark: empty sources"))

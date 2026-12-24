@@ -3,7 +3,11 @@ package dev.nova.tv.finder.streamflix.extractors
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.data.remote.SF_BROWSER_UA
 import dev.nova.tv.finder.streamflix.models.Video
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * VidZee extractor updated to the 2026-08+ plaintext streams API.
@@ -76,18 +80,18 @@ class VidzeeExtractor(
                 "Accept" to "application/json,*/*"
             )
         )
-        val json = runCatching { JSONObject(body) }.getOrNull()
+        val json = runCatching { Json.parseToJsonElement(body).jsonObject }.getOrNull()
             ?: throw Exception("Vidzee: invalid JSON response")
-        if (json.has("c") && json.optString("url").isBlank()) {
+        val streamUrl = json["url"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+        if (json.containsKey("c") && streamUrl.isBlank()) {
             throw Exception("Vidzee: received encrypted blob instead of e=0 plaintext")
         }
-        val streamUrl = json.optString("url").trim()
         if (!streamUrl.startsWith("http://") && !streamUrl.startsWith("https://")) {
             throw Exception("Vidzee: no stream URL in response")
         }
 
-        val replyHeaders = json.optJSONObject("headers")
-        val replyReferer = replyHeaders?.optString("Referer")?.takeIf { it.isNotBlank() }
+        val replyHeaders = json["headers"] as? JsonObject
+        val replyReferer = replyHeaders?.get("Referer")?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
         val headers = buildMap {
             put("User-Agent", SF_BROWSER_UA)
             if (replyReferer != null) {
@@ -97,11 +101,9 @@ class VidzeeExtractor(
                 put("Origin", mainUrl)
             }
             if (replyHeaders != null) {
-                val keys = replyHeaders.keys()
-                while (keys.hasNext()) {
-                    val k = keys.next()
-                    val v = replyHeaders.optString(k)
-                    if (v.isNotBlank() && !k.equals("Referer", ignoreCase = true) && !k.equals("User-Agent", ignoreCase = true)) {
+                for ((k, elem) in replyHeaders) {
+                    val v = runCatching { elem.jsonPrimitive.contentOrNull }.getOrNull()
+                    if (!v.isNullOrBlank() && !k.equals("Referer", ignoreCase = true) && !k.equals("User-Agent", ignoreCase = true)) {
                         put(k, v)
                     }
                 }

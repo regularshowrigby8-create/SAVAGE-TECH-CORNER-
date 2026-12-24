@@ -3,7 +3,11 @@ package dev.nova.tv.finder.streamflix.extractors
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.data.remote.SF_BROWSER_UA
 import dev.nova.tv.finder.streamflix.models.Video
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * CHQ direct JSON API extractor (zero scraping, zero auth, zero WebView).
@@ -11,9 +15,6 @@ import org.json.JSONObject
  * Endpoint:
  *   Movie: GET https://chq-api.ddns.me/api/streams/{tmdbId}
  *   TV:    GET https://chq-api.ddns.me/api/streams/{tmdbId}/{s}/{e}
- *
- * Response shape: `{ "streams": [ { "url": "...", "provider": "...", "title": "..." } ] }`
- * Download-only file hosts that stall ExoPlayer are filtered out.
  */
 class ChqExtractor(http: HttpClient) : Extractor(http) {
 
@@ -58,17 +59,17 @@ class ChqExtractor(http: HttpClient) : Extractor(http) {
                 "Accept" to "application/json,*/*"
             )
         )
-        val root = runCatching { JSONObject(body) }.getOrNull()
+        val root = runCatching { Json.parseToJsonElement(body) as? JsonObject }.getOrNull()
             ?: throw Exception("CHQ: invalid JSON response")
-        val arr = root.optJSONArray("streams")
+        val arr = root["streams"] as? JsonArray
             ?: throw Exception("CHQ: missing streams array")
 
-        val best = (0 until arr.length()).mapNotNull { i ->
-            val obj = arr.optJSONObject(i) ?: return@mapNotNull null
-            val url = obj.optString("url").trim()
+        val best = arr.mapNotNull { el ->
+            val obj = el as? JsonObject ?: return@mapNotNull null
+            val url = runCatching { obj["url"]?.jsonPrimitive?.contentOrNull }.getOrNull()?.trim().orEmpty()
             if (!url.startsWith("http://") && !url.startsWith("https://")) return@mapNotNull null
             if (isDownloadOnly(url)) return@mapNotNull null
-            val title = obj.optString("title", "")
+            val title = runCatching { obj["title"]?.jsonPrimitive?.contentOrNull }.getOrNull().orEmpty()
             val isHls = url.contains(".m3u8", ignoreCase = true)
             Triple(url, qualityScore(title) + (if (isHls) 10 else 0), isHls)
         }.maxByOrNull { it.second }
