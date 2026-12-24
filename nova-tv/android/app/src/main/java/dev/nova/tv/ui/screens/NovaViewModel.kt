@@ -1158,14 +1158,12 @@ class NovaViewModel : ViewModel() {
         if (draft.length < 4) return
         _state.update { it.copy(addingWebsite = false) }
         viewModelScope.launch {
-            val site = runCatching { app.websiteFinder.profile(draft) }.getOrNull()
-            if (site == null) {
-                toast("Couldn't open that website")
-            } else {
-                library.addWebsite(site)
-                _state.update { it.copy(websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
-                toast("Added ${site.name}")
-            }
+            // §58: no live site profiler — save a bare entry from the draft.
+            val target = WebsiteInput.normaliseInput(draft)
+            val site = SavedWebsite(url = target, name = hostOfLabel(target).ifBlank { target }, templates = emptyList())
+            library.addWebsite(site)
+            _state.update { it.copy(websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
+            toast("Added ${site.name}")
         }
     }
 
@@ -1222,9 +1220,7 @@ class NovaViewModel : ViewModel() {
         narrate(FinderNarrator.pasteStart())
         viewModelScope.launch {
             val target = WebsiteInput.normaliseInput(draft)
-            val results = withTimeoutOrNull(90_000L) {
-                runCatching { app.websiteFinder.resolveMedia(target, collectAll = true) }.getOrDefault(emptyList())
-            }.orEmpty()
+            val results: List<ResolvedMedia> = emptyList() // §58: paste-resolve dropped with the website fleet
             narrate(FinderNarrator.pasteSummary(results.size))
             if (results.isNotEmpty()) {
                 _state.update {
@@ -1267,12 +1263,11 @@ class NovaViewModel : ViewModel() {
      * without it, only a successfully profiled site is saved.
      */
     private suspend fun savePastedSite(target: String, allowBareFallback: Boolean): SavedWebsite? {
-        val site = runCatching { app.websiteFinder.profile(target) }.getOrNull()
-            ?: if (allowBareFallback && hostOfLabel(target).isNotBlank()) {
-                SavedWebsite(url = target, name = hostOfLabel(target), templates = emptyList())
-            } else {
-                return null
-            }
+        val site = if (allowBareFallback && hostOfLabel(target).isNotBlank()) {
+            SavedWebsite(url = target, name = hostOfLabel(target), templates = emptyList())
+        } else {
+            return null
+        }
         library.addWebsite(site)
         _state.update { it.copy(websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
         return site

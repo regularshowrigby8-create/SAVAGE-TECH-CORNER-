@@ -265,12 +265,6 @@ dependencies {
     implementation(libs.rhino)
     // §50 server playback engine (MoonGetter, MIT): embed-host extraction
     // for native-server sources, wired through ServerPlaybackEngine.
-    implementation(libs.moongetter.core)
-    implementation(libs.moongetter.server.bundle)
-    implementation(libs.moongetter.client.ktor)
-    implementation(libs.moongetter.client.cookie.managment)
-    implementation(libs.moongetter.client.trustmanager)
-    implementation(libs.ktor.client.okhttp)
     implementation(libs.media3.datasource)
     implementation(libs.media3.database)
     implementation(libs.kotlinx.serialization.json)

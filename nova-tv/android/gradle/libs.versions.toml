@@ -102,12 +102,6 @@ media3-ffmpeg = { group = "org.jellyfin.media3", name = "media3-ffmpeg-decoder",
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
-moongetter-core = { group = "io.github.darkryh.moongetter", name = "moongetter-core", version.ref = "moonGetter" }
-moongetter-server-bundle = { group = "io.github.darkryh.moongetter", name = "moongetter-server-bundle", version.ref = "moonGetter" }
-moongetter-client-ktor = { group = "io.github.darkryh.moongetter", name = "moongetter-client-ktor", version.ref = "moonGetter" }
-moongetter-client-cookie-managment = { group = "io.github.darkryh.moongetter", name = "moongetter-client-cookie-managment", version.ref = "moonGetter" }
-moongetter-client-trustmanager = { group = "io.github.darkryh.moongetter", name = "moongetter-client-trustmanager", version.ref = "moonGetter" }
-ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
 okhttp-doh = { group = "com.squareup.okhttp3", name = "okhttp-dnsoverhttps", version.ref = "okhttp" }
 jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 rhino = { group = "org.mozilla", name = "rhino", version.ref = "rhino" }

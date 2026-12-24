@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copies the REAL app sources (verbatim) into this JVM harness so the
-# live test exercises the exact PluginEngine/WebsiteFinder code that
+# live test exercises the exact PluginEngine/registry code that
 # ships in the APK — no reimplementation, no drift. Copied files land
 # in src/main/kotlin/dev/... which is gitignored (see .gitignore);
 # the committed harness files are Main.kt + the Android stubs.
@@ -16,14 +16,12 @@ copy() {
 }
 
 copy "finder/plugin/PluginEngine.kt"
-for f in WebsiteFinder WebsiteRules BuiltInWebsites NativeServers \
-         HosterExtractors ProviderProtocols PackerUnpacker \
-         StringArrayDeobfuscator ServerRegistry RemoteExtractorBundle; do
+# §58 Stage B: the website fleet (WebsiteFinder/BuiltInWebsites/ServerRegistry/
+# HosterExtractors/ProviderProtocols/Embed*) is deleted; the registry path,
+# NativeServers, WebsiteRules and the moved SiteTypes are what remain.
+for f in WebsiteRules NativeServers PackerUnpacker SiteTypes; do
     copy "finder/website/$f.kt"
 done
-copy "finder/website/ServerRegistry.kt"
-copy "finder/website/EmbedServices.kt"
-copy "finder/website/EmbedExtractors.kt"
 # §58: the Streamflix extractor corpus (registry dispatch path).
 copy "finder/streamflix/models/Video.kt"
 for f in "$SRC/finder/streamflix/extractors"/*.kt; do

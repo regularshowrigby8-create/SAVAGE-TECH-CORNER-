@@ -33,3 +33,6 @@ object SiteHost {
     fun hostKey(url: String): String = url.trim().lowercase()
         .substringAfter("://").substringBefore('/').substringBefore('?').trimEnd('/')
 }
+
+/** One known embed-server host (§58: type kept, fleet dropped with ServerRegistry). */
+data class ServerEntry(val domain: String, val family: String)

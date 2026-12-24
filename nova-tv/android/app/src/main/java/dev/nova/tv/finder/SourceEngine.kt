@@ -20,7 +20,6 @@ import dev.nova.tv.finder.plugin.PluginOutcome
 import dev.nova.tv.finder.plugin.PluginResult
 import dev.nova.tv.finder.plugin.PluginRegistry
 import dev.nova.tv.finder.plugin.PluginRequest
-import dev.nova.tv.finder.plugin.SitePlugin
 import dev.nova.tv.finder.website.WebsiteRules
 import dev.nova.tv.finder.pool.ServerHarvester
 import dev.nova.tv.player.engine.ServerPlaybackEngine

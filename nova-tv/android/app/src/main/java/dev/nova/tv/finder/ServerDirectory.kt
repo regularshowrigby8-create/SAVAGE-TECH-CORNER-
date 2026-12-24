@@ -1,7 +1,7 @@
 package dev.nova.tv.finder
 
 import dev.nova.tv.finder.plugin.ServerCapability
-import dev.nova.tv.finder.website.BuiltInWebsites
+import dev.nova.tv.finder.website.SiteHost
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.SavedWebsite
 import dev.nova.tv.finder.website.ServerEntry
@@ -87,8 +87,8 @@ object ServerDirectoryBuilder {
         }
         (userSites.map { it to 100 } + builtinSites.map { it to 50 }).forEach { (site, priority) ->
             out += ServerDirectoryEntry(
-                id = "site:" + BuiltInWebsites.hostKey(site.url),
-                name = site.name.ifBlank { BuiltInWebsites.hostKey(site.url) },
+                id = "site:" + SiteHost.hostKey(site.url),
+                name = site.name.ifBlank { SiteHost.hostKey(site.url) },
                 kind = DirectoryKind.SITE,
                 locator = site.url,
                 priority = priority,

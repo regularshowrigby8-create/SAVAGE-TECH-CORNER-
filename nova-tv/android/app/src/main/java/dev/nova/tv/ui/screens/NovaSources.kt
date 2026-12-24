@@ -43,7 +43,6 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import dev.nova.tv.BuildConfig
 import dev.nova.tv.finder.FinderKind
-import dev.nova.tv.finder.website.ServerRegistry
 import dev.nova.tv.ui.components.AssistantCard
 import dev.nova.tv.ui.components.FocusableRow
 import dev.nova.tv.ui.components.PrimaryButton
@@ -85,8 +84,6 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
     var nativeOpen by rememberSaveable { mutableStateOf(true) }
     var builtinOpen by rememberSaveable { mutableStateOf(false) }
     var builtinShowAll by rememberSaveable { mutableStateOf(false) }
-    var embedOpen by rememberSaveable { mutableStateOf(false) }
-    var embedShowAll by rememberSaveable { mutableStateOf(false) }
     var addedOpen by rememberSaveable { mutableStateOf(true) }
     var diagOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.focusDiagnostics) {
@@ -197,30 +194,6 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                     item {
                         FocusableRow(onClick = { builtinShowAll = !builtinShowAll }, trailing = { Text(if (builtinShowAll) "Show less" else "Show all ${state.builtinWebsites.size}", style = NovaType.meta) }) {
                             Text(if (builtinShowAll) "Show fewer sites" else "Show all sites", style = NovaType.body)
-                        }
-                    }
-                }
-            }
-
-            item { SectionHeader("Embed servers", state.embedServers.size, embedOpen) { embedOpen = !embedOpen } }
-            if (embedOpen) {
-                item { Text("Embed hosts are extractors, not title sources: they resolve the media behind pages and embeds other servers yield. Removing one stops Nova routing that host to its extractor.", style = NovaType.meta) }
-                if (state.embedServers.isEmpty()) {
-                    item { Text("No embed hosts active.", style = NovaType.meta) }
-                }
-                val embedShown = if (embedShowAll) state.embedServers else state.embedServers.take(25)
-                items(embedShown, key = { "e:" + it.domain }) { host ->
-                    FocusableRow(onClick = { viewModel.removeEmbedServer(host.domain) }, trailing = { Text("Remove", style = NovaType.meta) }) {
-                        Column {
-                            Text(host.domain, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(host.family, style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                }
-                if (state.embedServers.size > 25) {
-                    item {
-                        FocusableRow(onClick = { embedShowAll = !embedShowAll }, trailing = { Text(if (embedShowAll) "Show less" else "Show all ${state.embedServers.size}", style = NovaType.meta) }) {
-                            Text(if (embedShowAll) "Show fewer hosts" else "Show all hosts", style = NovaType.body)
                         }
                     }
                 }

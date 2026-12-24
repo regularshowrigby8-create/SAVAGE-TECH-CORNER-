@@ -18,16 +18,8 @@ import dev.nova.tv.finder.streamflix.extractors.ExtractorRegistry
 import dev.nova.tv.finder.SourceFinder
 import dev.nova.tv.finder.StremioFinder
 import dev.nova.tv.finder.servers.ServerFinder
-import dev.nova.tv.finder.website.ExtractorBundle
-import dev.nova.tv.finder.website.HosterExtractors
-import dev.nova.tv.finder.website.ServerHealth
-import dev.nova.tv.finder.website.BuiltInHealth
 import dev.nova.tv.finder.website.NativeServerHealth
-import dev.nova.tv.finder.website.ProviderExtractors
-import dev.nova.tv.finder.website.WebEmbedSniffer
-import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.player.StreamProbe
-import dev.nova.tv.finder.website.RemoteExtractorBundle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -53,36 +45,6 @@ class NovaApplication : Application(), ImageLoaderFactory {
     val repository: CatalogRepository by lazy { CatalogRepository(addonClient, settings) }
     val zeroPlayFinder: SourceFinder by lazy { SourceFinder(http, addonClient) }
     val stremioFinder: StremioFinder by lazy { StremioFinder(http) }
-    /** Rotating extractor knowledge (keys + host aliases), refreshed on launch. */
-    val extractorBundle: RemoteExtractorBundle by lazy { RemoteExtractorBundle(http) }
-
-    /** Shared embed-host extractors (website chain + Title-finder import leg). */
-    val hostExtractors: HosterExtractors by lazy {
-        HosterExtractors(http) { extractorBundle.current?.hostKinds ?: emptyMap() }
-    }
-
-    /** Shared tier-2 provider protocols (website chain + native-server imports). */
-    val providerExtractors: ProviderExtractors by lazy {
-        ProviderExtractors(http) { extractorBundle.current ?: ExtractorBundle.builtIn() }
-    }
-
-    val websiteFinder: WebsiteFinder by lazy {
-        // Last-resort stage of the extraction chain: hidden WebView sniffing
-        // for JS-player sites (see WebEmbedSniffer). Static stages run first.
-        WebsiteFinder(
-            http,
-            extractors = hostExtractors,
-            webSniff = { url, collectAll ->
-                WebEmbedSniffer.sniff(
-                    applicationContext, url,
-                    timeoutMs = if (collectAll) 20_000L else WebEmbedSniffer.DEFAULT_TIMEOUT_MS,
-                    stopOnFirstMedia = !collectAll
-                )
-            },
-            bundle = extractorBundle,
-            providers = providerExtractors
-        )
-    }
     val probe: StreamProbe by lazy { StreamProbe(http.okHttp) }
 
     /**
@@ -158,14 +120,9 @@ class NovaApplication : Application(), ImageLoaderFactory {
         }
         instance = this
         NovaDns.provider = settings.settings.value.dns
-        // Refresh the remote extractor bundle (rotating keys/host aliases);
-        // failures keep the last good or built-in copy.
-        appScope.launch { runCatching { extractorBundle.refresh() } }
         // Every few days, probe the hardcoded native servers and auto-remove
         // the ones that stay dead (see NativeServerHealth).
         appScope.launch { runCatching { NativeServerHealth.sweepIfDue(http, library) } }
-        appScope.launch { runCatching { ServerHealth.sweepIfDue(http, library) } }
-        appScope.launch { runCatching { BuiltInHealth.sweepIfDue(http, library) } }
         // Mobile-data download pauses resume by themselves back on
         // unmetered Wi-Fi (and once at launch if already on it).
         runCatching {

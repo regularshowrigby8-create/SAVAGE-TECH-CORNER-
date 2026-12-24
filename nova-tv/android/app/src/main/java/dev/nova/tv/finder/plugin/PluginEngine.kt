@@ -366,7 +366,15 @@ object PluginRegistry {
     )
 
     fun manifests(sites: List<SavedWebsite>): List<PluginManifest> =
-        sites.map { siteManifest(it) } + NativeServers.ALL.map { nativeManifest(it) }
+        sites.map { site ->
+            PluginManifest(
+                id = sitePluginId(site.url),
+                name = site.name.ifBlank { SiteHost.hostKey(site.url) },
+                kind = PluginKind.SITE_SEARCH,
+                homeUrl = site.url,
+                timeoutMs = PluginEngine.SITE_TIMEOUT_MS
+            )
+        } + NativeServers.ALL.map { nativeManifest(it) }
 
     /** Fleet size as installed: [sites] site plugins + all native servers. */
     fun installedCount(sites: List<SavedWebsite>): Int = sites.size + NativeServers.ALL.size

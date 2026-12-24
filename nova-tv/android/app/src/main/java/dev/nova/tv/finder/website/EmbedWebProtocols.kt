@@ -30,6 +30,12 @@ import kotlin.coroutines.resumeWithException
  * the VidLink blob are not carried — ResolvedMedia has no subtitle
  * slot). Deliberately NOT copied into the JVM harness (android.webkit).
  */
+/** WebView-backed extraction contract (§58: moved here from the deleted EmbedServices). */
+interface EmbedWebExtractor {
+    fun supports(url: String): Boolean
+    suspend fun extract(url: String): List<ResolvedMedia>
+}
+
 class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
 
     private val appContext: Context = context.applicationContext
