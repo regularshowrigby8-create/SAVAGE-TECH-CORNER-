@@ -16,19 +16,28 @@ class FmhySourcesTest {
     private val registry = ExtractorRegistry(HttpClient())
 
     @Test
-    fun `no non-english sources remain in native roster or extractors`() {
-        val forbidden = listOf("viet", "hindi", "bengali", "tamil", "telugu", "malayalam", "killjoy", "frembed")
+    fun `no non-english or dead pruned sources remain in native roster`() {
+        val forbiddenNonEn = listOf("viet", "hindi", "bengali", "tamil", "telugu", "malayalam", "killjoy", "frembed")
+        val removedDeadIds = setOf(
+            "vidflix", "vidora", "videasy", "videasy-yoru", "videasy-cypher",
+            "videasy-sage", "videasy-breach", "videasy-vyse", "primesrc",
+            "2embed", "vidsrc-ru", "vidfast", "smashy", "smashystream",
+            "moviesrc", "vidsrc-to", "vidnest", "hexa", "vidcore",
+            "autoembed", "embed-su", "cineby", "embedmaster", "vidpro",
+            "moviesapi-club", "vidsrc-net"
+        )
         for (provider in NativeServers.ALL) {
             val idLow = provider.id.lowercase()
             val nameLow = provider.name.lowercase()
-            for (token in forbidden) {
+            for (token in forbiddenNonEn) {
                 assertFalse("unexpected non-English provider id=${provider.id}", token in idLow)
                 assertFalse("unexpected non-English provider name=${provider.name}", token in nameLow)
             }
+            assertFalse("removed dead provider still present: ${provider.id}", idLow in removedDeadIds)
         }
         val movie = Video.Type.Movie(id = "550", title = "Fight Club", releaseDate = "1999-10-15", imdbId = "tt0137523")
         val vidzeeNames = VidzeeExtractor(HttpClient()).servers(movie).map { it.name.lowercase() }
-        for (token in forbidden) {
+        for (token in forbiddenNonEn) {
             assertFalse("unexpected non-English Vidzee server matching $token", vidzeeNames.any { token in it })
         }
         assertTrue(VideasyExtractor(HttpClient()).servers(movie, "de").isEmpty())
@@ -40,6 +49,7 @@ class FmhySourcesTest {
     fun `every native server has unique id and matches a registered extractor`() {
         val ids = NativeServers.ALL.map { it.id }
         assertEquals("duplicate ids in NativeServers.ALL", ids.size, ids.toSet().size)
+        assertTrue("expected lean roster (<30), got ${ids.size}", ids.size in 15..30)
 
         for (provider in NativeServers.ALL) {
             val movieUrl = provider.movieUrl(550L)
@@ -59,7 +69,8 @@ class FmhySourcesTest {
         assertTrue(FmhySniffHosts.supportsHost("www.vidking.net"))
         assertTrue(FmhySniffHosts.supportsHost("cinemaos.live"))
         assertTrue(FmhySniffHosts.supportsHost("vidsrc.pm"))
-        assertTrue(FmhySniffHosts.supportsHost("player.autoembed.cc"))
+        assertTrue(FmhySniffHosts.supportsHost("vidsrc.sh"))
+        assertTrue(FmhySniffHosts.supportsHost("vidspark.to"))
         assertFalse(FmhySniffHosts.supportsHost("evil-example.com"))
     }
 }

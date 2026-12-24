@@ -155,7 +155,10 @@ class ExtractorRegistry(
         PDrainExtractor(http),
         MaxstreamExtractor(http),
         VidxGoExtractor(http),
-        // Nova additions (§57 + FMHY English embed roster).
+        // Nova additions (§57 + verified 2026 direct APIs + FMHY English embed roster).
+        VidSparkExtractor(http, webSniff),
+        ChqExtractor(http),
+        Net27Extractor(http),
         VidFastExtractor(http, webSniff),
         MultiEmbedExtractor(http),
         SmashyExtractor(http, webSniff),

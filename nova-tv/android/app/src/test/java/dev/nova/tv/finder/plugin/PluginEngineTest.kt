@@ -133,7 +133,7 @@ class PluginEngineTest {
         assertEquals(sites.size + NativeServers.ALL.size, PluginRegistry.installedCount(sites))
         val json = PluginRegistry.manifestJson(sites)
         assertTrue(json.contains("\"site:example.com\""))
-        assertTrue(json.contains("\"native:vidfast\""))
+        assertTrue(json.contains("\"native:vixsrc\""))
         assertTrue(json.contains("\"kind\":\"SITE_SEARCH\""))
         assertTrue(json.contains("BingeBox \\\"HD\\\""))
     }

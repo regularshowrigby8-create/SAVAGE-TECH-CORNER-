@@ -34,7 +34,8 @@ class NovaExoPlayerBundle internal constructor(
     val dataSource: OkHttpDataSource.Factory,
     /** Measured throughput, used by NovaPlayer's quality-downshift fallback. */
     val bandwidthMeter: BandwidthMeter,
-    private val mediaSources: DefaultMediaSourceFactory
+    private val mediaSources: DefaultMediaSourceFactory,
+    private val defaultUserAgent: String
 ) {
     /**
      * Build the source for one stream with its own retry policy. ARVIO fails
@@ -47,8 +48,12 @@ class NovaExoPlayerBundle internal constructor(
             .setLoadErrorHandlingPolicy(VodLoadErrorHandlingPolicy(progressive))
             .createMediaSource(item)
 
-    /** Per-stream headers (Referer, User-Agent...) for the next prepare. */
-    fun setRequestHeaders(headers: Map<String, String>) {
+    /** Per-stream headers (Referer, User-Agent...) for the next prepare.
+     *  When [bare] is true, clears the factory default browser User-Agent too
+     *  so CDNs that 403 on Referer/Origin/browser-UA (e.g. hakunaymatata.com)
+     *  receive clean OkHttp requests. */
+    fun setRequestHeaders(headers: Map<String, String>, bare: Boolean = false) {
+        dataSource.setUserAgent(if (bare) null else defaultUserAgent)
         dataSource.setDefaultRequestProperties(headers)
     }
 }
@@ -166,6 +171,6 @@ object NovaExoPlayerFactory {
                 setSeekParameters(SeekParameters.CLOSEST_SYNC)
             }
 
-        return NovaExoPlayerBundle(player, renderers, http, bandwidthMeter, mediaSourceFactory)
+        return NovaExoPlayerBundle(player, renderers, http, bandwidthMeter, mediaSourceFactory, userAgent)
     }
 }

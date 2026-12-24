@@ -17,57 +17,26 @@ object FmhySniffHosts {
 
     val DOMAINS: List<String> = listOf(
         "vidking.net",
-        "vidcore.org",
-        "vidapi.xyz",
-        "vidbinge.com",
-        "vidspark.to",
-        "moviesapi.to",
-        "autoembed.cc",
-        "embed.su",
         "cinemaos.live",
         "cinemaos.tech",
         "rivestream.app",
         "flixer.gd",
         "flixer.su",
-        "hexa.su",
         "vidbox.wtf",
         "catflix.mov",
         "mapple.fun",
-        "cineby.app",
-        "111movies.com",
-        "embdmstrplayer.com",
-        "vidpro.top"
+        "111movies.com"
     )
 
     /** Additional hosts whose primary HTTP extractors fall back to WebView sniff. */
     val FALLBACK_DOMAINS: List<String> = listOf(
+        "vidspark.to",
         "vidsrc.net",
-        "vidsrc.me",
-        "vidsrcme.ru",
-        "vidsrc.in",
-        "vidsrc.io",
         "vidsrc.pm",
-        "vsembed.ru",
-        "vidsrc-embed.ru",
-        "vidsrc.win",
-        "vidsrc.rip",
-        "vidsrc.nl",
-        "vidsrc.bz",
-        "vidsrc.work",
-        "vidsrc.su",
-        "vidsrc.mov",
         "vidsrc.sh",
-        "vidsrc.cc",
-        "vid-src.top",
-        "vidfast.pro",
-        "vidfast.vc",
-        "vidfast.in",
-        "vidnest.io",
+        "vsembed.ru",
         "vidnest.fun",
-        "smashystream.com",
-        "smashystream.xyz",
-        "pstream.org",
-        "movie-src.xyz"
+        "pstream.org"
     )
 
     private val ALL_MATCH_DOMAINS: List<String> = DOMAINS + FALLBACK_DOMAINS
@@ -103,11 +72,7 @@ class FmhyEmbedSniffExtractor(
     override val mainUrl = "https://www.vidking.net"
     override val aliasUrls: List<String> = FmhySniffHosts.DOMAINS
         .filter { it != "vidking.net" }
-        .map { "https://$it" } +
-        listOf(
-            "https://player.autoembed.cc",
-            "https://player.vidpro.top"
-        )
+        .map { "https://$it" }
 
     override suspend fun extract(link: String): Video {
         val sniff = webSniff ?: throw Exception("FMHY Embed: no WebView sniff available")

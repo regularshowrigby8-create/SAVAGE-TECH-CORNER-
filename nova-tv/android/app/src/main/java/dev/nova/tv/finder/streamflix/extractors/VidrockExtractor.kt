@@ -1,20 +1,25 @@
 package dev.nova.tv.finder.streamflix.extractors
 
 import dev.nova.tv.data.remote.HttpClient
+import dev.nova.tv.data.remote.SF_BROWSER_UA
 import dev.nova.tv.finder.streamflix.models.Video
+import org.json.JSONArray
 import org.json.JSONObject
 import javax.crypto.Cipher
-import javax.crypto.spec.IvParameterSpec
+import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
-// https://github.com/yogesh-hacker/MediaVanced/blob/main/sites/vidrock.py
 /**
- * Port of Streamflix `VidrockExtractor` (§58): the TMDB id (or
- * id_season_episode) is AES-CBC encrypted with a static passphrase
- * into the /api/{movie|tv}/ path; the reply maps backend name ->
- * {url}; Atlas backends list qualities separately. The chosen
- * backend rides the link as a #fragment. Gson Map -> org.json;
- * android.util.Base64 URL_SAFE|NO_PADDING -> [sfB64Encode].
+ * VidRock extractor updated to the 2026-09+ plaintext-path API with
+ * AES-256-GCM lane URL decryption (retired the old encrypted-ID URL path
+ * that returned HTTP 404).
+ *
+ * Flow:
+ *   1. GET https://vidrock.net/api/{movie/{tmdbId}|tv/{tmdbId}/{s}/{e}}
+ *   2. Each entry `{ "url": "<base64url(12-byte IV || ciphertext+tag)>", "type": "hls"|"mp4" }`
+ *      is decrypted with VidRock's public frontend AES-256-GCM key.
+ *   3. If the decrypted URL serves a JSON quality array `[{resolution, url}]`,
+ *      pick the highest resolution; otherwise return the decrypted stream URL.
  */
 class VidrockExtractor(http: HttpClient) : Extractor(http) {
 
@@ -22,129 +27,115 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = "https://vidrock.net"
 
     companion object {
-        private const val PASSPHRASE = "x7k9mPqT2rWvY8zA5bC3nF6hJ2lK4mN9"
+        // Public frontend key shipped in VidRock's browser player bundle (AES-256-GCM).
+        private const val KEY_HEX =
+            "7f3e9c2a8b5d1f4e6a9c3b7d2e5f8a1c4b6d9e2f5a8c1b4d7e9f2a5c8b1d4e7f"
 
-        /** Deterministic id encryption, shared with the NativeServers
-         *  roster templates (§58) so the two encoders cannot drift. */
-        fun encodeId(data: String): String {
-            val key = PASSPHRASE.toByteArray(Charsets.UTF_8)
-            val iv = key.copyOfRange(0, 16)
-            val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-            cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), IvParameterSpec(iv))
-            val encrypted = cipher.doFinal(data.toByteArray(Charsets.UTF_8))
-            return sfB64Encode(encrypted, urlSafe = true, noPad = true)
-        }
-    }
-
-    private val passphrase = PASSPHRASE
-
-    suspend fun servers(videoType: Video.Type): List<Video.Server> {
-        val encoded = when (videoType) {
-            is Video.Type.Movie -> encryptAndEncode(videoType.id)
-            is Video.Type.Episode -> encryptAndEncode("${videoType.tvShow.id}_${videoType.season.number}_${videoType.number}")
-        }
-
-        val apiUrl = when (videoType) {
-            is Video.Type.Episode -> "$mainUrl/api/tv/$encoded"
-            is Video.Type.Movie -> "$mainUrl/api/movie/$encoded"
-        }
-
-        return try {
-            val response = getStreams(apiUrl)
-
-            response.mapNotNull { (serverName, data) ->
-                val videoUrl = data["url"] ?: return@mapNotNull null
-                if (videoUrl.isEmpty()) return@mapNotNull null
-
-                Video.Server(
-                    id = "$serverName-$videoUrl (Vidrock)",
-                    name = "$serverName (Vidrock)",
-                    src = "$apiUrl#$serverName"
-                )
+        private val keyBytes: ByteArray by lazy {
+            ByteArray(KEY_HEX.length / 2) { i ->
+                KEY_HEX.substring(i * 2, i * 2 + 2).toInt(16).toByte()
             }
-        } catch (e: Exception) {
-            emptyList()
         }
-    }
 
-    suspend fun server(videoType: Video.Type): Video.Server? {
-        return servers(videoType).firstOrNull()
+        internal fun decryptUrl(enc: String): String {
+            val raw = sfB64Decode(enc)
+            if (raw.size < 28) throw IllegalArgumentException("VidRock ciphertext too short (${raw.size}b)")
+            val iv = raw.copyOfRange(0, 12)
+            val ct = raw.copyOfRange(12, raw.size)
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(keyBytes, "AES"), GCMParameterSpec(128, iv))
+            return String(cipher.doFinal(ct), Charsets.UTF_8)
+        }
+
+        internal fun encryptUrlForTest(plain: String, iv: ByteArray = ByteArray(12) { (it + 1).toByte() }): String {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(keyBytes, "AES"), GCMParameterSpec(128, iv))
+            val ct = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
+            return sfB64Encode(iv + ct, urlSafe = true, noPad = true)
+        }
     }
 
     override suspend fun extract(link: String): Video {
-        val serverName = link.substringAfter("#", "").takeIf { it != link }
-        val apiLink = link.substringBefore("#")
+        val preferredServer = link.substringAfter("#", "").takeIf { it.isNotEmpty() && it != link }
+        val apiUrl = link.substringBefore("#")
 
-        val response = getStreams(apiLink)
-
-        val serverEntry = if (!serverName.isNullOrEmpty()) {
-            response.entries.find { it.key.equals(serverName, ignoreCase = true) }
-        } else {
-            response.entries.find { it.value["url"]?.isNotEmpty() == true }
-        } ?: error("No video sources found")
-
-        val actualServerName = serverEntry.key
-        var videoUrl = serverEntry.value["url"]!!
-        var type = "application/vnd.apple.mpegurl"
-
-        if (actualServerName.equals("Atlas", ignoreCase = true)) {
-            val qualities = try {
-                getAtlasQualities(videoUrl)
-            } catch (e: Exception) {
-                emptyList()
-            }
-            val highest = qualities.maxByOrNull { it.resolution }
-            if (highest != null) {
-                videoUrl = highest.url
-                type = "video/mp4"
-            }
-        }
-
-        return Video(
-            source = videoUrl,
-            headers = mapOf(
+        val body = http.get(
+            apiUrl,
+            mapOf(
+                "User-Agent" to SF_BROWSER_UA,
                 "Referer" to "$mainUrl/",
-                "Origin" to mainUrl
-            ),
-            type = type
-        )
-    }
-
-    private suspend fun getStreams(url: String): Map<String, Map<String, String>> {
-        val body = http.get(url)
-        val root = JSONObject(body)
-        val result = mutableMapOf<String, Map<String, String>>()
-        val keys = root.keys()
-        while (keys.hasNext()) {
-            val serverName = keys.next()
-            val entry = root.optJSONObject(serverName) ?: continue
-            val fields = mutableMapOf<String, String>()
-            val innerKeys = entry.keys()
-            while (innerKeys.hasNext()) {
-                val field = innerKeys.next()
-                fields[field] = entry.optString(field)
-            }
-            result[serverName] = fields
-        }
-        return result
-    }
-
-    private suspend fun getAtlasQualities(url: String): List<AtlasQuality> {
-        val body = http.get(url)
-        val arr = org.json.JSONArray(body)
-        return (0 until arr.length()).mapNotNull { i ->
-            val item = arr.optJSONObject(i) ?: return@mapNotNull null
-            AtlasQuality(
-                resolution = item.optInt("resolution"),
-                url = item.optString("url")
+                "Origin" to mainUrl,
+                "Accept" to "application/json,*/*"
             )
+        )
+        val root = runCatching { JSONObject(body) }.getOrNull()
+            ?: throw Exception("VidRock: invalid JSON response")
+
+        val orderedNames = mutableListOf<String>()
+        if (preferredServer != null && root.has(preferredServer)) {
+            orderedNames.add(preferredServer)
         }
+        val it = root.keys()
+        while (it.hasNext()) {
+            val name = it.next()
+            if (name !in orderedNames) orderedNames.add(name)
+        }
+
+        var lastError: String? = null
+        val playHeaders = mapOf(
+            "User-Agent" to SF_BROWSER_UA,
+            "Referer" to "$mainUrl/",
+            "Origin" to mainUrl
+        )
+
+        for (serverName in orderedNames) {
+            val entry = root.optJSONObject(serverName) ?: continue
+            val enc = entry.optString("url").trim()
+            if (enc.isEmpty()) continue
+            val plain = runCatching {
+                if (enc.startsWith("http://") || enc.startsWith("https://")) enc else decryptUrl(enc)
+            }.getOrElse { e ->
+                lastError = "$serverName decrypt: ${e.message}"
+                continue
+            }
+            if (!plain.startsWith("http://") && !plain.startsWith("https://")) continue
+
+            val kind = entry.optString("type").lowercase()
+            // Probe for JSON quality list [{resolution, url}] when non-playlist or Atlas.
+            if (serverName.equals("Atlas", ignoreCase = true) ||
+                (!plain.contains(".m3u8") && !plain.contains(".mp4") && !plain.contains(".mpd"))
+            ) {
+                val probe = runCatching { http.get(plain, playHeaders) }.getOrNull()
+                if (probe != null && probe.trimStart().startsWith("[")) {
+                    val best = parseQualityArray(probe)
+                    if (best != null) {
+                        return Video(
+                            source = best,
+                            headers = playHeaders,
+                            type = if (best.contains(".m3u8")) "application/vnd.apple.mpegurl" else "video/mp4"
+                        )
+                    }
+                }
+            }
+
+            val mime = when {
+                kind == "hls" || plain.contains(".m3u8") -> "application/vnd.apple.mpegurl"
+                kind == "mp4" || plain.contains(".mp4") -> "video/mp4"
+                else -> "application/vnd.apple.mpegurl"
+            }
+            return Video(source = plain, headers = playHeaders, type = mime)
+        }
+
+        throw Exception("VidRock: no usable lane (${lastError ?: "empty response"})")
     }
 
-    private fun encryptAndEncode(data: String): String = encodeId(data)
-
-    data class AtlasQuality(
-        val resolution: Int,
-        val url: String
-    )
+    private fun parseQualityArray(jsonArrayText: String): String? {
+        val arr = runCatching { JSONArray(jsonArrayText) }.getOrNull() ?: return null
+        return (0 until arr.length()).mapNotNull { i ->
+            val obj = arr.optJSONObject(i) ?: return@mapNotNull null
+            val url = obj.optString("url").takeIf { it.startsWith("http") } ?: return@mapNotNull null
+            val res = obj.optInt("resolution", 0)
+            res to url
+        }.maxByOrNull { it.first }?.second
+    }
 }

@@ -150,13 +150,19 @@ class ServerPlaybackEngine(
             recordFailure(embed, entry, FailureInfo(FailureKind.TITLE_ABSENT, "empty source returned"))
             return null
         }
-        val headers = buildMap {
-            putAll(video.headers.orEmpty())
-            if (keys.none { it.equals("Referer", ignoreCase = true) }) {
-                put("Referer", originOf(embed))
-            }
-            if (keys.none { it.equals("User-Agent", ignoreCase = true) }) {
-                put("User-Agent", WebsiteRules.BROWSER_UA)
+        val headers = if (video.bareHeaders) {
+            // Respect bare-header CDNs (e.g. hakunaymatata.com) that HTTP 403
+            // when a Referer, Origin, or spoofed browser User-Agent is added.
+            video.headers.orEmpty()
+        } else {
+            buildMap {
+                putAll(video.headers.orEmpty())
+                if (keys.none { it.equals("Referer", ignoreCase = true) }) {
+                    put("Referer", originOf(embed))
+                }
+                if (keys.none { it.equals("User-Agent", ignoreCase = true) }) {
+                    put("User-Agent", WebsiteRules.BROWSER_UA)
+                }
             }
         }
         val shaped = entry.copy(

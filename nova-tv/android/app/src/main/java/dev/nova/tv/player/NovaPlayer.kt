@@ -680,13 +680,15 @@ class NovaPlayer(
         _failure.value = null
         _session.update { it.copy(failure = null, started = false, ended = false) }
 
-        bundle.setRequestHeaders(stream.requestHeaders.safePlaybackHeaders())
+        val safeHeaders = stream.requestHeaders.safePlaybackHeaders()
+        val bareForCdn = safeHeaders.isEmpty() && rawUrl.lowercase().contains("hakunaymatata.com")
+        bundle.setRequestHeaders(safeHeaders, bare = bareForCdn)
         val kind = if (isInlineHls) {
             FinderRules.StreamKind.HLS
         } else {
             (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
         }
-        DiagTrace.log("PLAY", "prepare kind=" + kind + " url=" + DiagTrace.urlPreview(rawUrl) + " uriScheme=" + playbackUri.scheme + " headers=" + stream.requestHeaders.keys.joinToString(","))
+        DiagTrace.log("PLAY", "prepare kind=" + kind + " url=" + DiagTrace.urlPreview(rawUrl) + " uriScheme=" + playbackUri.scheme + " bare=" + bareForCdn + " headers=" + safeHeaders.keys.joinToString(","))
         val item = MediaItem.Builder()
             .setUri(playbackUri)
             .apply {
@@ -765,31 +767,58 @@ class NovaPlayer(
         val curUrl = curStream?.url
         val resumeAt = if (current.started) exo.currentPosition.coerceAtLeast(0L) else 0L
         // One-shot retry for header-caused 403/bad-http before blaming the
-        // host or burning an automatic failover: ensure browser UA and a
-        // matching Referer are applied to the data source.
-        if (problem.reason == "bad-http" && !curUrl.isNullOrBlank() && recoveredOnce.add("hdr:$curUrl")) {
-            val baseHeaders = curStream.requestHeaders.safePlaybackHeaders().toMutableMap()
-            if (baseHeaders.keys.none { it.equals("User-Agent", ignoreCase = true) }) {
-                baseHeaders["User-Agent"] = playbackUserAgent
+        // host or burning an automatic failover:
+        //   - if the failing request already carried Referer/Origin, retry
+        //     with those stripped (CDNs like hakunaymatata.com 403 on foreign
+        //     Referer or spoofed browser User-Agent);
+        //   - otherwise, retry with browser UA and matching origin Referer.
+        if (problem.reason == "bad-http" && !curUrl.isNullOrBlank()) {
+            val currentHeaders = curStream.requestHeaders.safePlaybackHeaders()
+            val hasRefOrOrigin = currentHeaders.keys.any {
+                it.equals("Referer", ignoreCase = true) || it.equals("Origin", ignoreCase = true)
             }
-            if (baseHeaders.keys.none { it.equals("Referer", ignoreCase = true) }) {
-                val origin = runCatching {
-                    val u = java.net.URI(curUrl)
-                    if (u.scheme != null && u.host != null) "${u.scheme}://${u.host}/" else null
-                }.getOrNull()
-                if (origin != null) baseHeaders["Referer"] = origin
-            }
-            DiagTrace.log("PLAY", "bad-http one-shot retry with browser headers url=" + DiagTrace.urlPreview(curUrl))
-            val updatedStream = curStream.copy(
-                behaviorHints = (curStream.behaviorHints ?: dev.nova.tv.data.model.StreamHints()).copy(
-                    proxyHeaders = dev.nova.tv.data.model.ProxyHeaders(request = baseHeaders.safePlaybackHeaders())
+            if (hasRefOrOrigin && recoveredOnce.add("hdr-strip:$curUrl")) {
+                val stripped = currentHeaders.filterKeys { k ->
+                    !k.equals("Referer", ignoreCase = true) &&
+                        !k.equals("Origin", ignoreCase = true) &&
+                        !k.equals("User-Agent", ignoreCase = true)
+                }
+                DiagTrace.log("PLAY", "bad-http one-shot retry with stripped headers url=" + DiagTrace.urlPreview(curUrl))
+                val updatedStream = curStream.copy(
+                    behaviorHints = (curStream.behaviorHints ?: dev.nova.tv.data.model.StreamHints()).copy(
+                        proxyHeaders = dev.nova.tv.data.model.ProxyHeaders(request = stripped)
+                    )
                 )
-            )
-            _session.update { s ->
-                s.copy(sources = s.sources.mapIndexed { idx, st -> if (idx == s.index) updatedStream else st })
+                _session.update { s ->
+                    s.copy(sources = s.sources.mapIndexed { idx, st -> if (idx == s.index) updatedStream else st })
+                }
+                prepareCurrent(resumeAt)
+                return
             }
-            prepareCurrent(resumeAt)
-            return
+            if (!hasRefOrOrigin && recoveredOnce.add("hdr-add:$curUrl")) {
+                val baseHeaders = currentHeaders.toMutableMap()
+                if (baseHeaders.keys.none { it.equals("User-Agent", ignoreCase = true) }) {
+                    baseHeaders["User-Agent"] = playbackUserAgent
+                }
+                if (baseHeaders.keys.none { it.equals("Referer", ignoreCase = true) }) {
+                    val origin = runCatching {
+                        val u = java.net.URI(curUrl)
+                        if (u.scheme != null && u.host != null) "${u.scheme}://${u.host}/" else null
+                    }.getOrNull()
+                    if (origin != null) baseHeaders["Referer"] = origin
+                }
+                DiagTrace.log("PLAY", "bad-http one-shot retry with browser headers url=" + DiagTrace.urlPreview(curUrl))
+                val updatedStream = curStream.copy(
+                    behaviorHints = (curStream.behaviorHints ?: dev.nova.tv.data.model.StreamHints()).copy(
+                        proxyHeaders = dev.nova.tv.data.model.ProxyHeaders(request = baseHeaders.safePlaybackHeaders())
+                    )
+                )
+                _session.update { s ->
+                    s.copy(sources = s.sources.mapIndexed { idx, st -> if (idx == s.index) updatedStream else st })
+                }
+                prepareCurrent(resumeAt)
+                return
+            }
         }
         DiagTrace.log("PLAY", "fail reason=" + problem.reason + " index=" + current.index + " source=" + (curStream?.name ?: "-") + " url=" + DiagTrace.urlPreview(curUrl))
         val updatedReasons = current.triedReasons + (current.index to problem.reason)

@@ -1,0 +1,83 @@
+package dev.nova.tv.finder.streamflix.extractors
+
+import dev.nova.tv.data.remote.HttpClient
+import dev.nova.tv.data.remote.SF_BROWSER_UA
+import dev.nova.tv.finder.streamflix.models.Video
+import org.json.JSONObject
+
+/**
+ * CHQ direct JSON API extractor (zero scraping, zero auth, zero WebView).
+ *
+ * Endpoint:
+ *   Movie: GET https://chq-api.ddns.me/api/streams/{tmdbId}
+ *   TV:    GET https://chq-api.ddns.me/api/streams/{tmdbId}/{s}/{e}
+ *
+ * Response shape: `{ "streams": [ { "url": "...", "provider": "...", "title": "..." } ] }`
+ * Download-only file hosts that stall ExoPlayer are filtered out.
+ */
+class ChqExtractor(http: HttpClient) : Extractor(http) {
+
+    override val name = "CHQ"
+    override val mainUrl = "https://chq-api.ddns.me"
+
+    companion object {
+        private val DOWNLOAD_ONLY_TOKENS = listOf(
+            "10gbps",
+            "pixeldrain",
+            "hubcloud.ist",
+            "pixel.hubcloud",
+            "fsl.",
+            "gofile",
+            "1fichier",
+            "buzzheavier"
+        )
+
+        internal fun isDownloadOnly(url: String): Boolean {
+            val low = url.lowercase()
+            return DOWNLOAD_ONLY_TOKENS.any { it in low }
+        }
+
+        private fun qualityScore(title: String): Int {
+            val t = title.lowercase()
+            return when {
+                "2160" in t || "4k" in t || "uhd" in t -> 2160
+                "1080" in t || "fhd" in t -> 1080
+                "720" in t || " hd" in t -> 720
+                "480" in t || "sd" in t -> 480
+                "360" in t -> 360
+                else -> 0
+            }
+        }
+    }
+
+    override suspend fun extract(link: String): Video {
+        val body = http.get(
+            link,
+            mapOf(
+                "User-Agent" to SF_BROWSER_UA,
+                "Accept" to "application/json,*/*"
+            )
+        )
+        val root = runCatching { JSONObject(body) }.getOrNull()
+            ?: throw Exception("CHQ: invalid JSON response")
+        val arr = root.optJSONArray("streams")
+            ?: throw Exception("CHQ: missing streams array")
+
+        val best = (0 until arr.length()).mapNotNull { i ->
+            val obj = arr.optJSONObject(i) ?: return@mapNotNull null
+            val url = obj.optString("url").trim()
+            if (!url.startsWith("http://") && !url.startsWith("https://")) return@mapNotNull null
+            if (isDownloadOnly(url)) return@mapNotNull null
+            val title = obj.optString("title", "")
+            val isHls = url.contains(".m3u8", ignoreCase = true)
+            Triple(url, qualityScore(title) + (if (isHls) 10 else 0), isHls)
+        }.maxByOrNull { it.second }
+            ?: throw Exception("CHQ: no direct playable streams")
+
+        return Video(
+            source = best.first,
+            headers = mapOf("User-Agent" to SF_BROWSER_UA),
+            type = if (best.third) "application/vnd.apple.mpegurl" else null
+        )
+    }
+}

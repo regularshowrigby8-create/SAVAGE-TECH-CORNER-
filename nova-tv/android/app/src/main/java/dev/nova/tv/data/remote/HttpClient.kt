@@ -79,7 +79,8 @@ class HttpClient internal constructor(
     private val userAgent: String,
     private val maxBytes: Long,
     private val urlGuard: (String) -> Boolean,
-    private val dns: okhttp3.Dns
+    private val dns: okhttp3.Dns,
+    private val mockInterceptor: okhttp3.Interceptor? = null
 ) {
     constructor(
         userAgent: String = SF_BROWSER_UA,
@@ -110,6 +111,7 @@ class HttpClient internal constructor(
         .dispatcher(Dispatcher().apply { maxRequests = 256; maxRequestsPerHost = 20 })
         .dns(dns)
         .retryOnConnectionFailure(true)
+        .apply { if (mockInterceptor != null) addInterceptor(mockInterceptor) }
         .addNetworkInterceptor { chain ->
             val url = chain.request().url.toString()
             if (!urlGuard(url)) throw HttpFailure("refused unsafe redirect: $url")

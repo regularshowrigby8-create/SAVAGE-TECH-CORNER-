@@ -1,27 +1,65 @@
 package dev.nova.tv.finder.streamflix.extractors
 
 import dev.nova.tv.data.remote.HttpClient
+import dev.nova.tv.data.remote.SF_BROWSER_UA
 import dev.nova.tv.finder.streamflix.models.Video
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
- * Nova addition (§57 protocol, §58 registry): MultiEmbed packs its
- * player config with the Hunter obfuscator
- * (eval(function(h,u,n,t,e,r)...)). Hunter-decode, then read
- * `file: "...m3u8..."`; raw-HTML regexes as fallback. Protocol from
- * Nova's EmbedExtractors port, unchanged onto [HttpClient].
+ * MultiEmbed extractor updated to the 2026 `getsuperembed.link` flow.
+ *
+ * `getsuperembed.link/?video_id={id}&tmdb=1[&s={s}&e={e}]` resolves the
+ * upstream token server-side and returns the playback URL directly as a
+ * plain-text HTTP body (no HTML wrapper), or quoted inside HTML/JSON on
+ * older variants. Legacy Hunter-packed `multiembed.mov` fallback is kept.
  */
 class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
     override val name = "MultiEmbed"
-    override val mainUrl = "https://multiembed.mov"
-    override val aliasUrls = listOf("https://www.superembed.stream", "https://superembed.stream")
+    override val mainUrl = "https://getsuperembed.link"
+    override val aliasUrls = listOf(
+        "https://streamingnow.mov",
+        "https://multiembed.mov",
+        "https://superembed.stream"
+    )
 
     override suspend fun extract(link: String): Video {
-        val origin = link.toHttpUrlOrNull()?.let {
-            "${it.scheme}://${it.host}"
-        } ?: link
-        val referer = "$origin/"
-        val page = http.get(link, mapOf("Referer" to referer))
+        val origin = link.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host}" } ?: mainUrl
+        val reqReferer = if (origin.contains("getsuperembed")) "https://multiembed.mov/" else "$origin/"
+        val page = http.get(
+            link,
+            mapOf(
+                "User-Agent" to SF_BROWSER_UA,
+                "Referer" to reqReferer,
+                "Accept" to "*/*"
+            )
+        )
+        val trimmed = page.trim()
+
+        // Current shape: plain-text playback URL body.
+        if (trimmed.startsWith("http") && '\n' !in trimmed && trimmed.length < 2048) {
+            return Video(
+                source = trimmed.replace("\\/", "/"),
+                headers = mapOf(
+                    "User-Agent" to SF_BROWSER_UA,
+                    "Referer" to "https://streamingnow.mov/"
+                )
+            )
+        }
+
+        // Quoted streamingnow.mov / getsuperembed.link URL inside HTML/JSON.
+        val quoted = Regex("""["'](https?://(?:streamingnow\.mov|getsuperembed\.link)[^"']+)["']""")
+            .find(page)?.groupValues?.get(1)?.replace("\\/", "/")
+        if (!quoted.isNullOrBlank()) {
+            return Video(
+                source = quoted,
+                headers = mapOf(
+                    "User-Agent" to SF_BROWSER_UA,
+                    "Referer" to "https://streamingnow.mov/"
+                )
+            )
+        }
+
+        // Legacy Hunter-packed JS decoder fallback.
         val hunter = Regex(
             """eval\(function\(h,u,n,t,e,r\).*?\}\('(.+?)',\s*(\d+),\s*'(.+?)',\s*(\d+),\s*(\d+),\s*(\d+)\)""",
             RegexOption.DOT_MATCHES_ALL
@@ -33,17 +71,31 @@ class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
                 charset = hunter.groupValues[3],
                 offset = hunter.groupValues[4].toIntOrNull() ?: 0,
                 base1 = hunter.groupValues[5].toIntOrNull() ?: 1
-                // group 6 (base2) is unused by the reference decoder
             )
             val file = Regex("""file:\s*['"]([^'"]+\.m3u8[^'"]*)['"]""")
                 .find(decoded)?.groupValues?.get(1)
-            if (!file.isNullOrBlank()) return Video(source = file, headers = mapOf("Referer" to referer))
+            if (!file.isNullOrBlank()) {
+                return Video(
+                    source = file,
+                    headers = mapOf(
+                        "User-Agent" to SF_BROWSER_UA,
+                        "Referer" to reqReferer
+                    )
+                )
+            }
         }
+
         val raw = Regex("""(?:source|file|src):\s*['"]([^'"]+\.m3u8[^'"]*)['"]""")
             .find(page)?.groupValues?.get(1)
             ?: Regex("""["']([^"']*\.m3u8[^"']*)["']""").find(page)?.groupValues?.get(1)
-            ?: throw Exception("MultiEmbed: no m3u8 in page or Hunter blob")
-        return Video(source = raw, headers = mapOf("Referer" to referer))
+            ?: throw Exception("MultiEmbed: no stream URL in response")
+        return Video(
+            source = raw,
+            headers = mapOf(
+                "User-Agent" to SF_BROWSER_UA,
+                "Referer" to reqReferer
+            )
+        )
     }
 }
 

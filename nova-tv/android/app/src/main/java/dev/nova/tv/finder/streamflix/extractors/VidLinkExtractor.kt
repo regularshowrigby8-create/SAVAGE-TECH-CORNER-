@@ -44,16 +44,35 @@ class VidLinkExtractor(
         } catch (e: Exception) {
             val sniffed = webSniff?.invoke(link).orEmpty()
             if (sniffed.isNotEmpty()) {
-                return Video(
-                    source = sniffed.first().first,
-                    headers = mapOf(
-                        "Referer" to "$mainUrl/",
-                        "Origin" to mainUrl,
-                        "User-Agent" to dev.nova.tv.data.remote.SF_BROWSER_UA
-                    )
-                )
+                val url = sniffed.first().first
+                return buildVideo(url, emptyList())
             }
             throw e
+        }
+    }
+
+    private fun buildVideo(url: String, subtitles: List<Video.Subtitle>): Video {
+        // VidLink's hakunaymatata.com CDN rejects Referer, Origin, and spoofed
+        // browser User-Agent headers with HTTP 403. Emit bareHeaders = true so
+        // ServerPlaybackEngine and NovaPlayer send clean requests.
+        val bare = url.lowercase().contains("hakunaymatata.com")
+        return if (bare) {
+            Video(
+                source = url,
+                subtitles = subtitles,
+                headers = emptyMap(),
+                bareHeaders = true
+            )
+        } else {
+            Video(
+                source = url,
+                subtitles = subtitles,
+                headers = mapOf(
+                    "Referer" to "$mainUrl/",
+                    "Origin" to mainUrl,
+                    "User-Agent" to dev.nova.tv.data.remote.SF_BROWSER_UA
+                )
+            )
         }
     }
 
@@ -83,11 +102,7 @@ class VidLinkExtractor(
         )
         val parsed = vidlinkParseBody(body)
             ?: throw Exception("VidLink: no playlist in API reply")
-        return Video(
-            source = parsed.playlist,
-            subtitles = parsed.subtitles,
-            headers = mapOf("Referer" to "https://vidlink.pro/")
-        )
+        return buildVideo(parsed.playlist, parsed.subtitles)
     }
 
     private data class VidLinkParsed(

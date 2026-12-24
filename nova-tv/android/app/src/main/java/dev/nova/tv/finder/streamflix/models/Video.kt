@@ -17,7 +17,9 @@ data class Video(
     val type: String? = null,
     val extraBuffering: Boolean = false,
     val useServerSubtitleSetting: Boolean = false,
-    val maintainToken: Boolean = false
+    val maintainToken: Boolean = false,
+    /** True when the upstream CDN rejects Referer/Origin/browser UA headers (e.g. VidLink hakunaymatata). */
+    val bareHeaders: Boolean = false
 ) {
     sealed class Type {
         data class Movie(
