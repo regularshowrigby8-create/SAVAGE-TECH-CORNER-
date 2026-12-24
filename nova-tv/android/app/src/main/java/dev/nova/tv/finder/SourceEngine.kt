@@ -438,20 +438,8 @@ class SourceEngine(
             if (best != null) break
         }
         val (candidate, score) = best ?: return null
-        suspend fun watchHits(pageUrl: String): List<NativeHit> {
-            val html = runCatching { client.get(pageUrl, headers = ua) }.getOrNull() ?: return emptyList()
-            val watch = runCatching { WebsiteRules.parseWatch(html, pageUrl) }.getOrNull() ?: return emptyList()
-            val out = mutableListOf<NativeHit>()
-            for (embed in watch.embeds.take(3)) {
-                out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
-            }
-            for (direct in watch.direct.take(2)) {
-                out += NativeHit(url = direct, referer = pageUrl)
-            }
-            return out.distinctBy { it.url }
-        }
         var pageUrl = candidate.url
-        var hits = watchHits(pageUrl)
+        var hits = hitsFromWatchPage(pageUrl)
         if (hits.isEmpty() && query.isSeries) {
             val hubHtml = runCatching { client.get(candidate.url, headers = ua) }.getOrNull()
             val epUrl = hubHtml?.let {
@@ -461,10 +449,32 @@ class SourceEngine(
             }.getOrNull()
             if (!epUrl.isNullOrBlank() && epUrl != candidate.url) {
                 pageUrl = epUrl
-                hits = watchHits(epUrl)
+                hits = hitsFromWatchPage(epUrl)
             }
         }
         return SitePageHits(hits, pageUrl, score)
+    }
+
+
+    /**
+     * Registry hits behind one watch page: its embeds cracked by the
+     * registry (cap 3) plus direct media found on the page (cap 2).
+     * Shared by the site search and the binding fast-path (§58 Stage D).
+     */
+    private suspend fun hitsFromWatchPage(pageUrl: String): List<NativeHit> {
+        val client = http ?: return emptyList()
+        val html = runCatching {
+            client.get(pageUrl, headers = mapOf("User-Agent" to WebsiteRules.BROWSER_UA))
+        }.getOrNull() ?: return emptyList()
+        val watch = runCatching { WebsiteRules.parseWatch(html, pageUrl) }.getOrNull() ?: return emptyList()
+        val out = mutableListOf<NativeHit>()
+        for (embed in watch.embeds.take(3)) {
+            out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
+        }
+        for (direct in watch.direct.take(2)) {
+            out += NativeHit(url = direct, referer = pageUrl)
+        }
+        return out.distinctBy { it.url }
     }
 
     /** The installed plugin fleet (every active site + native server)
@@ -966,6 +976,9 @@ class SourceEngine(
                             episode = request.episode.coerceAtLeast(1)
                         )
                         val key = identity.canonicalKey
+                        // §58 Stage D: durable page bindings, checked first.
+                        val positiveByKey = library.positiveBindings(identity)
+                            .associateBy { it.serverKey }
                         withTimeoutOrNull(WEBSITE_LEG_BUDGET_MS) {
                             targets.chunked(SITE_CONCURRENCY).forEach { batch ->
                                 coroutineScope {
@@ -974,12 +987,43 @@ class SourceEngine(
                                             opTriedSites++
                                             val host = SiteHost.hostKey(site.url)
                                             val label = site.name.ifBlank { host }
-                                            val found = try {
-                                                searchSiteForHits(site, query, request.meta.name)
-                                            } catch (e: CancellationException) {
-                                                throw e
-                                            } catch (e: Exception) {
-                                                null
+                                            // §58 Stage D fast-path: a durable
+                                            // binding re-checks its known page
+                                            // (episode-adjusted for series)
+                                            // instead of re-searching the site.
+                                            var found: SitePageHits? = null
+                                            val bound = positiveByKey["site:$host"]
+                                            val boundUrl = bound?.pageUrl?.takeIf { it.isNotBlank() }
+                                            if (boundUrl != null) {
+                                                val pages = linkedSetOf<String>()
+                                                if (query.isSeries) {
+                                                    runCatching {
+                                                        WebsiteRules.adjustEpisodeInUrl(boundUrl, query.season, query.episode)
+                                                    }.getOrNull()?.let { pages += it }
+                                                }
+                                                pages += boundUrl
+                                                for (page in pages) {
+                                                    val hits = try {
+                                                        hitsFromWatchPage(page)
+                                                    } catch (e: CancellationException) {
+                                                        throw e
+                                                    } catch (e: Exception) {
+                                                        emptyList()
+                                                    }
+                                                    if (hits.isNotEmpty()) {
+                                                        found = SitePageHits(hits, page, bound?.score ?: 0)
+                                                        break
+                                                    }
+                                                }
+                                            }
+                                            if (found == null) {
+                                                found = try {
+                                                    searchSiteForHits(site, query, request.meta.name)
+                                                } catch (e: CancellationException) {
+                                                    throw e
+                                                } catch (e: Exception) {
+                                                    null
+                                                }
                                             }
                                             if (found == null) {
                                                 recordYield(host, PluginOutcome.EMPTY, 0)
