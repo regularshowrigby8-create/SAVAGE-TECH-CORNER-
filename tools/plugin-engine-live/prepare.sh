@@ -23,6 +23,7 @@ for f in WebsiteFinder WebsiteRules BuiltInWebsites NativeServers \
 done
 copy "finder/website/ServerRegistry.kt"
 copy "finder/website/EmbedServices.kt"
+copy "finder/website/EmbedExtractors.kt"
 copy "finder/FinderRules.kt"
 copy "finder/CatalogueIdentity.kt"
 copy "finder/ServerDirectory.kt"
