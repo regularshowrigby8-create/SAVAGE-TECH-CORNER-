@@ -71,3 +71,32 @@ autoembed.cc, moviesapi.club, vidsrc.icu, smashy.stream, embed.su)
 are the last independent evidence — and now Nova has protocols for
 vidlink, 2embed(.cc/.skin), vidsrc.to, and vidsrc.cc routes into
 the generic chain.
+
+## §56 parity restructure (byte-identical wiring shape)
+
+Source wiring was restructured to Streamflix's exact contracts; the
+player was not touched.
+
+| Streamflix | Nova (§56) |
+|---|---|
+| `Extractor` (name/mainUrl/aliasUrls/rotatingDomain/extract) | `EmbedExtractor` (same fields, same semantics) |
+| `Extractor` companion registry + 4-step dispatch (host prefix → domain stem → rotating regex → server name) + mysync bridge | `EmbedExtractorRegistry` — same steps, same order |
+| `TmdbProvider.getServers` delegates URL-building to extractors | `NativeServers` templates (38) + registry extractors per service |
+| `getVideo(server)` = `server.video ?: Extractor.extract(url, server)` | `ServerPlaybackEngine.resolve` = embed stage (registry) → WebView stage → existing ladders; resolved link persisted on the entry (§50) |
+| Extractor-to-extractor delegation (2Embed→StreamWish, Vidflix→Rpmvid, MoviesAPI→Vidora) | Same delegations inside the Nova extractors |
+| `Video(source, headers{Referer}, subtitles)` | `ResolvedMedia(url, referer)` → engine shapes Referer+UA headers (subtitles from embed services are not carried — Nova subtitles come from addons, §53) |
+
+Domain rotation parity: Streamflix extractors survive rotated TLDs
+via stem dispatch (step 3) — now replicated. The portal-URL cache
+(`ProviderConfigUrl.onChangeUrl`) in the mirror is used by the
+*site* providers Frembed/AfterDark (portal → first href → cached
+base URL in prefs), not by the tmdb embed extractors; Nova's Frembed
+entry uses the frembed.icu php templates, so no portal override is
+wired for it. Nova's extra sources beyond Streamflix: 266 embed
+hosts (tier-1 registry), 1166 FMHY sites (generic finder), 38
+native servers (vs their 11-service English roster).
+
+Remaining known gap: Videasy's API protocol
+(`api.videasy.net/sources-with-title` + enc-dec decrypt) needs
+title/year/IMDB the native entry doesn't carry; the
+player.videasy.net page entry relies on the generic chain.

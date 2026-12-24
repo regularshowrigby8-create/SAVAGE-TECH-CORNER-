@@ -92,7 +92,7 @@ class ServerPlaybackEngine(
         val embed = entry.url?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val found = try {
             withTimeoutOrNull(OVERALL_TIMEOUT_MS) {
-                embedServiceStage(embed)
+                embedServiceStage(embed, entry.name)
                     ?: webEmbedStage(embed)
                     ?: moonGetterStage(embed)
                     ?: hosterStage(embed)
@@ -127,9 +127,9 @@ class ServerPlaybackEngine(
      * classify as pages get exactly one file-host/provider hop (the
      * 2Embed -> uqloads shape) before being accepted or dropped.
      */
-    private suspend fun embedServiceStage(embed: String): Pair<String, String>? {
+    private suspend fun embedServiceStage(embed: String, serverName: String? = null): Pair<String, String>? {
         val svc = embedServices?.takeIf { it.supports(embed) } ?: return null
-        val candidates = runCatching { svc.extract(embed) }.getOrDefault(emptyList())
+        val candidates = runCatching { svc.extract(embed, serverName) }.getOrDefault(emptyList())
         for (candidate in candidates) {
             if (FinderRules.classifyStream(Stream(url = candidate.url)) is FinderRules.Verdict.Playable) {
                 return candidate.url to candidate.referer
