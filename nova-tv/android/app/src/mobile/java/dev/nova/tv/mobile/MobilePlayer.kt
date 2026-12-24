@@ -639,10 +639,16 @@ private fun Panel(
             .filter { it.value.isWebsiteServer == showServers }
             .map { (i, stream) ->
             val tried = i in session.tried && i != session.index
+            val failReason = session.triedReasons[i]
             PanelOption(
                 stream.label,
                 listOfNotNull(
-                    if (i == session.index) "Playing" else if (tried) "Failed" else null,
+                    when {
+                        i == session.index -> "Playing"
+                        tried && !failReason.isNullOrBlank() -> "Failed ($failReason)"
+                        tried -> "Failed"
+                        else -> null
+                    },
                     "Server".takeIf { stream.isWebsiteServer }
                 ).joinToString(" · ").ifBlank { null },
                 i == session.index

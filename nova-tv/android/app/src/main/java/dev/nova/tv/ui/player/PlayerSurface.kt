@@ -452,11 +452,13 @@ private fun Panel(
         PlayerPanel.SOURCES -> session.sources.withIndex()
             .map { (i, stream) ->
             val tried = i in session.tried && i != session.index
+            val failReason = session.triedReasons[i]
             PanelOption(
                 label = stream.label,
                 detail = listOfNotNull(
                     when {
                         i == session.index -> "Playing"
+                        tried && !failReason.isNullOrBlank() -> "Failed ($failReason)"
                         tried -> "Failed"
                         else -> null
                     },

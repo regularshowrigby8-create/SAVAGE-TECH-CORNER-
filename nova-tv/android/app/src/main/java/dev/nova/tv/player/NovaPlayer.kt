@@ -85,6 +85,7 @@ class NovaPlayer(
      */
     private val onServerOutcome: ((Stream, Boolean) -> Unit)? = null
 ) {
+    private val appContext: Context = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val cache = PreloadCache.get(context)
@@ -126,6 +127,8 @@ class NovaPlayer(
         val sources: List<Stream> = emptyList(),
         val index: Int = -1,
         val tried: Set<Int> = emptySet(),
+        /** Short failure reason per tried index so the Sources sheet shows why it failed. */
+        val triedReasons: Map<Int, String> = emptyMap(),
         val subtitles: List<SubtitleRef> = emptyList(),
         val failure: PlaybackFailure? = null,
         /** Keep-or-change card is showing (stall escalation, see ServerEngine). */
@@ -266,7 +269,9 @@ class NovaPlayer(
         if (current.sources.isEmpty()) {
             _failure.value = null
             _session.value = Session(sources = fresh, index = 0, tried = setOf(0), subtitles = current.subtitles)
-            prepareCurrent(0L)
+            val first = fresh[0]
+            if (first.isNativeServerEntry && serverResolver != null) resolveAndPlay(0, first, 0L)
+            else prepareCurrent(0L)
             return
         }
         // Server-first: website streams arriving late (the websites are
@@ -288,7 +293,10 @@ class NovaPlayer(
         val remappedTried = if (shift == 0) current.tried else current.tried.mapNotNull { i ->
             if (i > current.index) i + shift else i
         }.toSet()
-        _session.value = current.copy(sources = merged, tried = remappedTried)
+        val remappedReasons = if (shift == 0) current.triedReasons else current.triedReasons.mapKeys { (i, _) ->
+            if (i > current.index) i + shift else i
+        }
+        _session.value = current.copy(sources = merged, tried = remappedTried, triedReasons = remappedReasons)
         // Every source had failed; the first new one gets its turn.
         if (current.failure != null) {
             _failure.value = null
@@ -324,18 +332,26 @@ class NovaPlayer(
      * does not carry the title — the normal failure ladder takes over
      * (automatic options walk the remaining servers, §49/§50).
      */
-    private fun resolveAndPlay(index: Int, entry: Stream, resumeAt: Long) {
+    private fun resolveAndPlay(
+        index: Int,
+        entry: Stream,
+        resumeAt: Long,
+        autoFailover: Boolean = false,
+        notice: String? = null
+    ) {
         val resolver = serverResolver ?: return
         resolveJob?.cancel()
-        _session.value = _session.value.copy(
+        val prev = _session.value
+        _session.value = prev.copy(
             index = index,
-            tried = _session.value.tried + index,
+            tried = prev.tried + index,
             failure = null,
             stallPrompt = false,
-            notice = "Checking ${entry.name ?: "server"} - does it have this title?",
+            notice = notice ?: "Checking ${entry.name ?: "server"} - does it have this title?",
             ended = false,
-            autoFailovers = 0
+            autoFailovers = if (autoFailover) prev.autoFailovers + 1 else 0
         )
+        if (!autoFailover) autoFailoverStartedAt = System.currentTimeMillis()
         stalls.reset()
         beginBuffering()
         AssistantMemory.record("PLAY", "Checking server source ${index + 1} (${entry.name}) for this title.")
@@ -534,7 +550,13 @@ class NovaPlayer(
     private fun performSwitch(next: Int, resumeAt: Long, notice: String, autoFailover: Boolean = false) {
         DiagTrace.log("PLAY", "switch -> source " + (next + 1) + " auto=" + autoFailover + " notice=" + notice)
         val current = _session.value
+        val nextStream = current.sources.getOrNull(next) ?: return
         AssistantMemory.record("SWITCH", "Player switched to source ${next + 1} of ${current.sources.size} ($notice).")
+        if (nextStream.isNativeServerEntry && serverResolver != null) {
+            resetQualityForSourceChange()
+            resolveAndPlay(next, nextStream, resumeAt, autoFailover = autoFailover, notice = notice)
+            return
+        }
         stalls.reset()
         _session.value = current.copy(
             index = next,
@@ -621,7 +643,22 @@ class NovaPlayer(
 
     private fun prepareCurrent(startPositionMs: Long, keepPlaying: Boolean = true, restartPreload: Boolean = true) {
         val stream = _session.value.current ?: return
-        val url = stream.url ?: return
+        val rawUrl = stream.url ?: return
+        // Hard invariant: never feed an unresolved native-server embed/API URL
+        // directly to ExoPlayer (covers retry, late arrival, and any future path).
+        if (stream.isNativeServerEntry && serverResolver != null) {
+            resolveAndPlay(_session.value.index, stream, startPositionMs)
+            return
+        }
+        val isInlineHls = rawUrl.startsWith("data:application/vnd.apple.mpegurl", ignoreCase = true)
+        val playbackUri = if (isInlineHls) {
+            materializeInlineHls(rawUrl) ?: run {
+                fail(PlaybackFailure("container", "Inline HLS playlist could not be decoded.", retryable = false))
+                return
+            }
+        } else {
+            Uri.parse(rawUrl)
+        }
         // A new source restarts the preloader once it is READY.
         preloadTicker?.cancel()
         preloader.waiting(preloadMode)
@@ -629,10 +666,14 @@ class NovaPlayer(
         _session.update { it.copy(failure = null, started = false, ended = false) }
 
         bundle.setRequestHeaders(stream.requestHeaders.safePlaybackHeaders())
-        val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
-        DiagTrace.log("PLAY", "prepare kind=" + kind + " url=" + DiagTrace.urlPreview(url) + " headers=" + stream.requestHeaders.keys.joinToString(","))
+        val kind = if (isInlineHls) {
+            FinderRules.StreamKind.HLS
+        } else {
+            (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
+        }
+        DiagTrace.log("PLAY", "prepare kind=" + kind + " url=" + DiagTrace.urlPreview(rawUrl) + " uriScheme=" + playbackUri.scheme + " headers=" + stream.requestHeaders.keys.joinToString(","))
         val item = MediaItem.Builder()
-            .setUri(url)
+            .setUri(playbackUri)
             .apply {
                 when (kind) {
                     FinderRules.StreamKind.HLS -> setMimeType(MimeTypes.APPLICATION_M3U8)
@@ -657,9 +698,32 @@ class NovaPlayer(
         // hold the previous episode's 97% through a failover.
         endBuffering()
         beginBuffering()
-        if (restartPreload) restartPreload(startPositionMs)
+        if (restartPreload && !isInlineHls) restartPreload(startPositionMs)
         armStartupTimeout()
     }
+
+    /** Decode a base64/plain data:application/vnd.apple.mpegurl playlist to a local .m3u8 file. */
+    private fun materializeInlineHls(dataUri: String): Uri? = runCatching {
+        val comma = dataUri.indexOf(',')
+        if (comma < 0) return@runCatching null
+        val meta = dataUri.substring(0, comma)
+        val payload = dataUri.substring(comma + 1)
+        val bytes = if (meta.contains(";base64", ignoreCase = true)) {
+            android.util.Base64.decode(payload, android.util.Base64.DEFAULT)
+        } else {
+            java.net.URLDecoder.decode(payload, "UTF-8").toByteArray(Charsets.UTF_8)
+        }
+        val text = bytes.toString(Charsets.UTF_8)
+        if (!text.trimStart().startsWith("#EXTM3U")) {
+            DiagTrace.log("PLAY", "inline HLS did not start with #EXTM3U (len=${bytes.size})")
+            return@runCatching null
+        }
+        val out = java.io.File(appContext.cacheDir, "nova_inline_playlist.m3u8")
+        out.writeBytes(bytes)
+        Uri.fromFile(out)
+    }.onFailure {
+        DiagTrace.log("PLAY", "inline HLS decode failed: ${it.message}")
+    }.getOrNull()
 
     /**
      * A dead CDN link often never errors, it just never answers. ARVIO times
@@ -713,6 +777,10 @@ class NovaPlayer(
             return
         }
         DiagTrace.log("PLAY", "fail reason=" + problem.reason + " index=" + current.index + " source=" + (curStream?.name ?: "-") + " url=" + DiagTrace.urlPreview(curUrl))
+        val updatedReasons = current.triedReasons + (current.index to problem.reason)
+        if (current.index >= 0) {
+            _session.update { it.copy(triedReasons = it.triedReasons + (current.index to problem.reason)) }
+        }
         // Only genuine network problems count against a host; codec and
         // container failures say nothing about the server.
         if (serverEngine.isNetworkFailure(problem.reason)) {
@@ -733,13 +801,14 @@ class NovaPlayer(
         if (!locked && next >= 0 && autoFailoverAllowed(current.autoFailovers) && timeBudgetLeft) {
             performSwitch(
                 next, resumeAt,
-                "Source ${current.index + 1} doesn't have this title — trying source ${next + 1} of ${current.sources.size} (auto ${current.autoFailovers + 1}/$MAX_AUTO_FAILOVER_OPTIONS)",
+                "Source ${current.index + 1} failed (${problem.reason}) — trying source ${next + 1} of ${current.sources.size} (auto ${current.autoFailovers + 1}/$MAX_AUTO_FAILOVER_OPTIONS)",
                 autoFailover = true
             )
         } else {
             _failure.value = problem
             val exhausted = !locked && next >= 0
             _session.value = current.copy(
+                triedReasons = updatedReasons,
                 failure = problem,
                 stallPrompt = false,
                 notice = if (exhausted) {

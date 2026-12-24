@@ -240,7 +240,8 @@ object FinderRules {
         // base64 data:application/vnd.apple.mpegurl URI — Media3's
         // DataSource handles it, so it is playable inline.
         val isPatchedPlaylist = url.startsWith("data:application/vnd.apple.mpegurl", ignoreCase = true)
-        if (!isPatchedPlaylist && !url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) {
+        if (isPatchedPlaylist) return Verdict.Playable(StreamKind.HLS)
+        if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) {
             return Verdict.Rejected("unsupported-scheme")
         }
         // Intact web pages are playable - in the in-app WebView, which the

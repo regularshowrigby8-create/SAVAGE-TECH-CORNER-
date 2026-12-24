@@ -176,15 +176,21 @@ class ExtractorRegistry(
     init {
         extractors.forEach { it.dispatchRegistry = this }
         val built = ArrayList<HostEntry>(extractors.size * 2)
-        val seen = HashMap<String, String>()
+        val seen = HashMap<String, Extractor>()
         for (ext in extractors) {
             for (raw in listOf(ext.mainUrl) + ext.aliasUrls) {
                 val (h, p) = hostAndPath(raw)
                 if (h.isEmpty()) continue
                 val key = "$h|$p"
-                val prior = seen.putIfAbsent(key, ext.name)
-                if (prior != null && prior != ext.name) {
-                    DiagTrace.log("REG", "duplicate host mapping '$h$p' ($prior vs ${ext.name})")
+                val prior = seen.putIfAbsent(key, ext)
+                if (prior != null && prior.name != ext.name) {
+                    val sameFamily = prior.javaClass.isAssignableFrom(ext.javaClass) ||
+                        ext.javaClass.isAssignableFrom(prior.javaClass) ||
+                        (prior.javaClass.enclosingClass != null &&
+                            prior.javaClass.enclosingClass == ext.javaClass.enclosingClass)
+                    if (!sameFamily) {
+                        DiagTrace.log("REG", "duplicate host mapping '$h$p' (${prior.name} vs ${ext.name})")
+                    }
                 }
                 built.add(HostEntry(h, p, ext))
             }

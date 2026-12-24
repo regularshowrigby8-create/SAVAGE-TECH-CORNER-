@@ -156,4 +156,11 @@ class FinderRulesTest {
         assertTrue(!resolved.isNativeServerEntry)
         assertTrue(FinderRules.classifyStream(resolved) is FinderRules.Verdict.Playable)
     }
+
+    @Test
+    fun `inline patched HLS data URI classifies as HLS not DIRECT`() {
+        val vix = Stream(url = "data:application/vnd.apple.mpegurl;base64,I0VYVE0zVQ==")
+        val verdict = FinderRules.classifyStream(vix)
+        assertEquals(FinderRules.Verdict.Playable(FinderRules.StreamKind.HLS), verdict)
+    }
 }
