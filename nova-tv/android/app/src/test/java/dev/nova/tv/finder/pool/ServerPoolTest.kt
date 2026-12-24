@@ -50,9 +50,9 @@ class ServerPoolTest {
     }
 
     @Test
-    fun `holds 3000 and no more`() {
+    fun `holds capacity and no more`() {
         val pool = ServerPool(MemoryStore())
-        pool.add(many(3500))
+        pool.add(many(ServerPool.CAPACITY + 500))
         assertEquals(ServerPool.CAPACITY, pool.state.value.size)
     }
 
