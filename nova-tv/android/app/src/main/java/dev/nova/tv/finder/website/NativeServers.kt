@@ -40,14 +40,23 @@ data class NativeProvider(
  * Frembed. The import leg tries them in PARALLEL, so list order is
  * presentation order only. Health/removal state lives in LibraryStore
  * (see NativeServerHealth).
+ *
+ * §55 roster expansion (38 servers): union of the Streamflix TmdbProvider
+ * global roster (its per-service Extractor mainUrls/templates: VidsrcNet,
+ * VidsrcRu, Vidflix, VixSrc, VidRock, Vidzee, PrimeSrc, MoviesAPI.club),
+ * Astralchemist/tmdb-embed-providers (verified-alive core/extras), and
+ * moodmoviebot's provider table (Vidy, Vidora, Vidrift, VidNest, CineSrc,
+ * AnyEmbed, VidSrc.sh). Extraction protocols for the new families land
+ * with the §55 embed-service stage; until then §54 health demotion
+ * retires mirrors that don't answer.",
  */
 object NativeServers {
 
     val ALL: List<NativeProvider> = listOf(
         NativeProvider(
             id = "vidfast", name = "VidFast", homeUrl = "https://vidfast.pro",
-            movieUrl = { id -> "https://vidfast.pro/movie/$id" },
-            tvUrl = { id, s, e -> "https://vidfast.pro/tv/$id/$s/$e" }
+            movieUrl = { id -> "https://vidfast.pro/movie/$id?autoPlay=true" },
+            tvUrl = { id, s, e -> "https://vidfast.pro/tv/$id/$s/$e?autoPlay=true" }
         ),
         NativeProvider(
             id = "vidlink", name = "VidLink", homeUrl = "https://vidlink.pro",
@@ -126,8 +135,8 @@ object NativeServers {
         ),
         NativeProvider(
             id = "vidfast-vc", name = "VidFast.vc", homeUrl = "https://vidfast.vc",
-            movieUrl = { id -> "https://player.vidfast.vc/movie/$id" },
-            tvUrl = { id, s, e -> "https://player.vidfast.vc/tv/$id/$s/$e" }
+            movieUrl = { id -> "https://vidfast.vc/movie/$id?autoPlay=true" },
+            tvUrl = { id, s, e -> "https://vidfast.vc/tv/$id/$s/$e?autoPlay=true" }
         ),
         NativeProvider(
             id = "nontongo", name = "Nontongo", homeUrl = "https://www.nontongo.win",
@@ -153,8 +162,108 @@ object NativeServers {
             id = "autoembed-cc", name = "AutoEmbed.cc", homeUrl = "https://player.autoembed.cc",
             movieUrl = { id -> "https://player.autoembed.cc/embed/movie/$id" },
             tvUrl = { id, s, e -> "https://player.autoembed.cc/embed/tv/$id/$s/$e" }
+        ),
+        // -- §55 roster expansion (Streamflix/moodmoviebot templates) -
+        NativeProvider(
+            id = "vidsrc-net", name = "VidSrc.net", homeUrl = "https://vidsrc-embed.ru",
+            movieUrl = { id -> "https://vidsrc-embed.ru/embed/movie?tmdb=$id" },
+            tvUrl = { id, s, e -> "https://vidsrc-embed.ru/embed/tv?tmdb=$id&season=$s&episode=$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-ru", name = "VidSrc.ru", homeUrl = "https://vidsrc.ru",
+            movieUrl = { id -> "https://vidsrc.ru/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.ru/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-sh", name = "VidSrc.sh", homeUrl = "https://vidsrc.sh",
+            movieUrl = { id -> "https://vidsrc.sh/embed/movie?tmdb=$id&autoplay=1" },
+            tvUrl = { id, s, e -> "https://vidsrc.sh/embed/tv?tmdb=$id&season=$s&episode=$e&autoplay=1" }
+        ),
+        NativeProvider(
+            id = "vidflix", name = "Vidflix", homeUrl = "https://vidflix.club",
+            movieUrl = { id -> "https://vidflix.club/api/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidflix.club/api/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vixsrc", name = "VixSrc", homeUrl = "https://vixsrc.to",
+            movieUrl = { id -> "https://vixsrc.to/api/movie/$id" },
+            tvUrl = { id, s, e -> "https://vixsrc.to/api/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidrock", name = "VidRock", homeUrl = "https://vidrock.net",
+            movieUrl = { id -> "https://vidrock.net/api/movie/${vidrockEncode(id.toString())}" },
+            tvUrl = { id, s, e -> "https://vidrock.net/api/tv/${vidrockEncode("${id}_${s}_$e")}" }
+        ),
+        NativeProvider(
+            id = "vidzee", name = "Vidzee", homeUrl = "https://player.vidzee.wtf",
+            movieUrl = { id -> "https://player.vidzee.wtf/api/server?id=$id" },
+            tvUrl = { id, s, e -> "https://player.vidzee.wtf/api/server?id=$id&ss=$s&ep=$e" }
+        ),
+        NativeProvider(
+            id = "primesrc", name = "PrimeSrc", homeUrl = "https://primesrc.me",
+            movieUrl = { id -> "https://primesrc.me/api/v1/s?tmdb=$id&type=movie" },
+            tvUrl = { id, s, e -> "https://primesrc.me/api/v1/s?tmdb=$id&season=$s&episode=$e&type=tv" }
+        ),
+        NativeProvider(
+            // Streamflix MoviesapiExtractor is movie-only (TV delegates to
+            // Vidora); the tv template is the unverified mirror guess.
+            id = "moviesapi-club", name = "MoviesAPI.club", homeUrl = "https://moviesapi.club",
+            movieUrl = { id -> "https://moviesapi.club/movie/$id" },
+            tvUrl = { id, s, e -> "https://moviesapi.club/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "smashystream", name = "SmashyStream (player)", homeUrl = "https://player.smashystream.com",
+            movieUrl = { id -> "https://player.smashystream.com/playere.php?tmdb=$id" },
+            tvUrl = { id, s, e -> "https://player.smashystream.com/playere.php?tmdb=$id&season=$s&episode=$e" }
+        ),
+        NativeProvider(
+            id = "anyembed", name = "AnyEmbed", homeUrl = "https://player.smashystream.com",
+            movieUrl = { id -> "https://player.smashystream.com/movie/$id" },
+            tvUrl = { id, s, e -> "https://player.smashystream.com/tv/$id?s=$s&e=$e" }
+        ),
+        NativeProvider(
+            id = "vidy", name = "Vidy", homeUrl = "https://www.vidy.st",
+            movieUrl = { id -> "https://www.vidy.st/movie/$id?autoplay=true" },
+            tvUrl = { id, s, e -> "https://www.vidy.st/tv/$id/$s/$e?autoplay=true" }
+        ),
+        NativeProvider(
+            id = "vidora", name = "Vidora", homeUrl = "https://vidora.ac",
+            movieUrl = { id -> "https://vidora.ac/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidora.ac/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidrift", name = "Vidrift", homeUrl = "https://embed.vidrift.net",
+            movieUrl = { id -> "https://embed.vidrift.net/embed2/play#type=movie&id=$id&autonext=0" },
+            tvUrl = { id, s, e -> "https://embed.vidrift.net/embed2/play#type=tv&id=$id&season=$s&episode=$e&autonext=0" }
+        ),
+        NativeProvider(
+            id = "vidnest", name = "VidNest", homeUrl = "https://vidnest.fun",
+            movieUrl = { id -> "https://vidnest.fun/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidnest.fun/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "cinesrc", name = "CineSrc", homeUrl = "https://cinesrc.st",
+            movieUrl = { id -> "https://cinesrc.st/embed/movie/$id?autoPlay=true" },
+            tvUrl = { id, s, e -> "https://cinesrc.st/embed/tv/$id?s=$s&e=$e&autoPlay=true" }
         )
     )
+
+    /**
+     * VidRock path segment: AES/CBC (key = passphrase bytes, IV = first
+     * 16 key bytes), base64url without padding — the same encoding
+     * Streamflix's VidrockExtractor builds its /api/movie|tv/ URLs with.
+     */
+    private fun vidrockEncode(data: String): String {
+        val key = "x7k9mPqT2rWvY8zA5bC3nF6hJ2lK4mN9".toByteArray(Charsets.UTF_8)
+        val cipher = javax.crypto.Cipher.getInstance("AES/CBC/PKCS5Padding")
+        cipher.init(
+            javax.crypto.Cipher.ENCRYPT_MODE,
+            javax.crypto.spec.SecretKeySpec(key, "AES"),
+            javax.crypto.spec.IvParameterSpec(key.copyOfRange(0, 16))
+        )
+        return java.util.Base64.getUrlEncoder().withoutPadding()
+            .encodeToString(cipher.doFinal(data.toByteArray(Charsets.UTF_8)))
+    }
 }
 
 /**

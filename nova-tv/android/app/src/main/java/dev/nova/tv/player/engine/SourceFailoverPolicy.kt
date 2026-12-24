@@ -84,7 +84,9 @@ internal fun nextFailoverIndex(
  * abandoned automatically.
  * (§50: budget raised 12 -> 22 so the automatic walk covers the whole native fleet.)
  */
-internal const val MAX_AUTO_FAILOVER_OPTIONS = 22
+// §55: budget covers the expanded 38-server roster (was 22 for the old
+// roster); the walk still stops at the first playable option.
+internal const val MAX_AUTO_FAILOVER_OPTIONS = 40
 
 internal fun autoFailoverAllowed(autoFailoversDone: Int): Boolean =
     autoFailoversDone < MAX_AUTO_FAILOVER_OPTIONS

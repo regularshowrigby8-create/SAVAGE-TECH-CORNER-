@@ -122,3 +122,19 @@ Fixes shipped in §54:
   sandbox). Until then, demotion keeps the list honest instead of
   guaranteeing playback — a directory listing was never a stream
   guarantee.
+
+## §55 roster expansion (before the embed-service protocols)
+
+The native server roster grew 22 → **38** by union of extracted options:
+Streamflix's TmdbProvider global roster (VidsrcNet `vidsrc-embed.ru`,
+VidsrcRu, Vidflix, VixSrc, VidRock with its AES path encoding, Vidzee,
+PrimeSrc, MoviesAPI.club), Astralchemist/tmdb-embed-providers
+(verified-alive core/extras, cross-checking existing templates), and
+moodmoviebot's provider table (Vidy, Vidora, Vidrift, VidNest, CineSrc,
+AnyEmbed, VidSrc.sh). Existing ids kept (health keyed by id); template
+fixes: VidFast `?autoPlay=true`, VidFast.vc apex host. Auto-failover
+budget raised 22 → 40 to cover the roster. Per-service extraction
+protocols (Playerjs decrypt chain, VidLink WebView interception,
+2Embed hop, VidRock/Vidzee/PrimeSrc APIs…) are the §55 stage that
+follows — roster entries without a protocol rely on the generic chain
+and §54 demotion.
