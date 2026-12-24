@@ -29,8 +29,8 @@ Daemon will be stopped at the end of the build
 > Task :app:processTvDebugManifest
 > Task :app:javaPreCompileTvDebug FROM-CACHE
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
 > Task :app:processTvDebugManifestForPackage
+> Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
 > Task :app:processTvDebugResources
 > Task :app:compileTvDebugKotlin
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:127:29 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
@@ -47,7 +47,24 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
+
 > Task :app:testTvDebugUnitTest
 
-BUILD SUCCESSFUL in 1m 24s
+SourceEnginesTest > recipe pack engine parses bundled pack and runs declarative JSON recipe FAILED
+    java.lang.AssertionError at SourceEnginesTest.kt:170
+
+230 tests completed, 1 failed
+
+> Task :app:testTvDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testTvDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build/reports/tests/testTvDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 1m 9s
 26 actionable tasks: 16 executed, 10 from cache
