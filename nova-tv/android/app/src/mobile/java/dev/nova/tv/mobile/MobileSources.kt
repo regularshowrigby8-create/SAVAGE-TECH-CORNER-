@@ -59,7 +59,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.nova.tv.BuildConfig
 import dev.nova.tv.finder.FinderKind
-import dev.nova.tv.finder.website.ServerRegistry
 import dev.nova.tv.ui.screens.NovaState
 import dev.nova.tv.ui.screens.NovaViewModel
 import dev.nova.tv.ui.screens.Route
@@ -104,8 +103,6 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
     var nativeOpen by rememberSaveable { mutableStateOf(true) }
     var builtinOpen by rememberSaveable { mutableStateOf(false) }
     var builtinShowAll by rememberSaveable { mutableStateOf(false) }
-    var embedOpen by rememberSaveable { mutableStateOf(false) }
-    var embedShowAll by rememberSaveable { mutableStateOf(false) }
     var addedOpen by rememberSaveable { mutableStateOf(true) }
     var diagOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.focusDiagnostics) {
@@ -215,25 +212,6 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                     item {
                         SettingRow(if (builtinShowAll) "Show fewer sites" else "Show all ${state.builtinWebsites.size} sites", onClick = { builtinShowAll = !builtinShowAll }) {
                             Text(if (builtinShowAll) "Less" else "All", style = MType.meta)
-                        }
-                    }
-                }
-            }
-
-            item { SectionHeader("Embed servers", state.embedServers.size, embedOpen) { embedOpen = !embedOpen } }
-            if (embedOpen) {
-                item { Text("Embed hosts are extractors, not title sources: they resolve the media behind pages and embeds other servers yield. Removing one stops Nova routing that host to its extractor.", style = MType.meta) }
-                if (state.embedServers.isEmpty()) {
-                    item { Text("No embed hosts active.", style = MType.meta) }
-                }
-                val embedShown = if (embedShowAll) state.embedServers else state.embedServers.take(25)
-                items(embedShown, key = { "e:" + it.domain }) { host ->
-                    ItemRow(host.domain, host.family) { viewModel.removeEmbedServer(host.domain) }
-                }
-                if (state.embedServers.size > 25) {
-                    item {
-                        SettingRow(if (embedShowAll) "Show fewer hosts" else "Show all ${state.embedServers.size} hosts", onClick = { embedShowAll = !embedShowAll }) {
-                            Text(if (embedShowAll) "Less" else "All", style = MType.meta)
                         }
                     }
                 }
