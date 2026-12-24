@@ -41,30 +41,13 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:95:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToCompileJar
 > Task :app:bundleTvDebugClassesToRuntimeJar
+> Task :app:bundleTvDebugClassesToCompileJar
 > Task :app:processTvDebugJavaRes
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
-
 > Task :app:testTvDebugUnitTest
 
-PipelineHarnessTest > vidzee uses plaintext e=0 api with player referer and origin FAILED
-    java.lang.AssertionError at PipelineHarnessTest.kt:102
-
-223 tests completed, 1 failed
-
-> Task :app:testTvDebugUnitTest FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:testTvDebugUnitTest'.
-> There were failing tests. See the report at: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build/reports/tests/testTvDebugUnitTest/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 57s
+BUILD SUCCESSFUL in 1m 24s
 26 actionable tasks: 16 executed, 10 from cache
