@@ -61,21 +61,21 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:createMobileDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksMobileDebug
 > Task :app:processMobileDebugMainManifest
+> Task :app:processMobileDebugManifest
+> Task :app:processMobileDebugManifestForPackage
 > Task :app:packageTvDebug
 > Task :app:createTvDebugApkListingFileRedirect
 > Task :app:assembleTvDebug
-> Task :app:processMobileDebugManifest
 > Task :app:javaPreCompileMobileDebug FROM-CACHE
 > Task :app:mergeMobileDebugShaders
 > Task :app:compileMobileDebugShaders NO-SOURCE
 > Task :app:generateMobileDebugAssets UP-TO-DATE
 > Task :app:mergeMobileDebugAssets
-> Task :app:processMobileDebugManifestForPackage
 > Task :app:compressMobileDebugAssets FROM-CACHE
 > Task :app:checkMobileDebugDuplicateClasses
 > Task :app:desugarMobileDebugFileDependencies FROM-CACHE
-> Task :app:processMobileDebugResources
 > Task :app:mergeExtDexMobileDebug FROM-CACHE
+> Task :app:processMobileDebugResources
 > Task :app:mergeLibDexMobileDebug FROM-CACHE
 > Task :app:mergeMobileDebugJniLibFolders
 > Task :app:mergeMobileDebugNativeLibs
@@ -102,5 +102,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileDebugApkListingFileRedirect
 > Task :app:assembleMobileDebug
 
-BUILD SUCCESSFUL in 2m 24s
+BUILD SUCCESSFUL in 2m 15s
 78 actionable tasks: 50 executed, 8 from cache, 20 up-to-date
