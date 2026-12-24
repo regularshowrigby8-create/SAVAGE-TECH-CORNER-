@@ -73,7 +73,7 @@ class EmbedServiceContext(
 }
 
 /** Blank-safe string field read shared by the embed extractors. */
-internal fun JsonObject.str(key: String): String? =
+internal fun JsonObject.emStr(key: String): String? =
     (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 
 /**
@@ -283,7 +283,7 @@ class VidsrcToExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
         val out = mutableListOf<ResolvedMedia>()
         for (entryEl in sources.take(3)) {
             val entry = entryEl as? JsonObject ?: continue
-            val sourceId = entry.str("id") ?: continue
+            val sourceId = entry.emStr("id") ?: continue
             val detailText = runCatching {
                 ctx.getText(
                     "$origin/ajax/embed/source/$sourceId?token=${vidsrcToken(encKey, sourceId)}",
@@ -292,7 +292,7 @@ class VidsrcToExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
                 )
             }.getOrNull() ?: continue
             val wrapped = ctx.parseObj(detailText)?.let { root ->
-                root.str("url") ?: (root["result"] as? JsonObject)?.str("url")
+                root.emStr("url") ?: (root["result"] as? JsonObject)?.emStr("url")
             } ?: continue
             val decoded = runCatching {
                 val bytes = Base64.getUrlDecoder().decode(
@@ -362,7 +362,7 @@ class VixSrcExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
             apiPath += (if (apiPath.contains("?")) "&" else "?") + "lang=en"
         }
         val apiText = ctx.getText("$origin/$apiPath")
-        val embedPath = ctx.parseObj(apiText)?.str("src")?.trimStart('/') ?: return emptyList()
+        val embedPath = ctx.parseObj(apiText)?.emStr("src")?.trimStart('/') ?: return emptyList()
         val page = ctx.getText("$origin/$embedPath", referer = "$origin/$apiPath")
         fun grab(anchor: String, key: String): String =
             page.substringAfter(anchor, "").substringAfter("'$key': '", "")
@@ -396,7 +396,7 @@ class VidflixExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
     override suspend fun extract(link: String): List<ResolvedMedia> {
         val referer = link.replace("/api/", "/")
         val text = ctx.getText(link, referer = referer)
-        val videoUrl = ctx.parseObj(text)?.str("video_url") ?: return emptyList()
+        val videoUrl = ctx.parseObj(text)?.emStr("video_url") ?: return emptyList()
         return RpmvidExtractor(ctx).extract(videoUrl)
     }
 }
@@ -415,9 +415,9 @@ class RpmvidExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
         )
         val plain = decryptRpmHex(hex.trim()) ?: return emptyList()
         val root = ctx.parseObj(plain) ?: return emptyList()
-        val hls = root.str("hls")
-        val hlsTiktok = root.str("hlsVideoTiktok")
-        val cf = root.str("cf")
+        val hls = root.emStr("hls")
+        val hlsTiktok = root.emStr("hlsVideoTiktok")
+        val cf = root.emStr("cf")
         val stream = when {
             !hls.isNullOrBlank() -> mainLink + hls
             !hlsTiktok.isNullOrBlank() -> mainLink + hlsTiktok
@@ -428,18 +428,18 @@ class RpmvidExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
     }
 
     private fun cfWithParams(root: JsonObject, cfPath: String): String {
-        val cfgText = root.str("streamingConfig") ?: return cfPath
+        val cfgText = root.emStr("streamingConfig") ?: return cfPath
         val cfg = ctx.parseObj(cfgText) ?: return cfPath
         val adjust = cfg["adjust"] as? JsonObject ?: return cfPath
         val cloudflare = adjust["Cloudflare"] as? JsonObject ?: return cfPath
         val disabled = (cloudflare["disabled"] as? JsonPrimitive)?.contentOrNull?.toBooleanStrictOrNull() ?: true
         if (disabled) {
-            val expire = root.str("cfExpire") ?: return cfPath
+            val expire = root.emStr("cfExpire") ?: return cfPath
             val parts = expire.split("::")
             return if (parts.size >= 2) "$cfPath?t=${parts[0]}&e=${parts[1]}" else cfPath
         }
         val params = cloudflare["params"] as? JsonObject ?: return cfPath
-        val t = params.str("t"); val e = params.str("e")
+        val t = params.emStr("t"); val e = params.emStr("e")
         return if (!t.isNullOrBlank() && !e.isNullOrBlank()) "$cfPath?t=$t&e=$e" else cfPath
     }
 
@@ -478,7 +478,7 @@ class VidrockExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
         val out = mutableListOf<ResolvedMedia>()
         for ((serverName, value) in root) {
             val obj = value as? JsonObject ?: continue
-            var stream = obj.str("url") ?: continue
+            var stream = obj.emStr("url") ?: continue
             if (serverName.equals("Atlas", ignoreCase = true)) {
                 val qualitiesText = runCatching { ctx.getText(stream, referer = "https://vidrock.net/") }.getOrNull()
                 val qualities = qualitiesText?.let {
@@ -486,7 +486,7 @@ class VidrockExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
                 }
                 val best = qualities?.mapNotNull { it as? JsonObject }
                     ?.maxByOrNull { (it["resolution"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 0 }
-                if (best != null) stream = best.str("url") ?: stream
+                if (best != null) stream = best.emStr("url") ?: stream
             }
             out += ResolvedMedia(stream, "https://vidrock.net/")
             if (out.isNotEmpty()) break
@@ -514,7 +514,7 @@ class VidzeeExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
         val root = ctx.parseObj(text) ?: return emptyList()
         val urlArr = root["url"] as? JsonArray ?: return emptyList()
         val first = urlArr.firstOrNull() as? JsonObject ?: return emptyList()
-        val encrypted = first.str("link") ?: return emptyList()
+        val encrypted = first.emStr("link") ?: return emptyList()
         val stream = runCatching {
             val decodedRaw = String(Base64.getMimeDecoder().decode(encrypted), Charsets.UTF_8)
             val parts = decodedRaw.split(":")
@@ -570,11 +570,11 @@ class PrimeSrcExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
             val text = ctx.getText(link, referer = "$origin/")
             val servers = (ctx.parseObj(text)?.get("servers") as? JsonArray)
                 ?: return emptyList()
-            val key = (servers.firstOrNull() as? JsonObject)?.str("key") ?: return emptyList()
+            val key = (servers.firstOrNull() as? JsonObject)?.emStr("key") ?: return emptyList()
             "$origin/api/v1/l?key=$key"
         }
         val text = ctx.getText(linkUrl, referer = "$origin/")
-        val dest = ctx.parseObj(text)?.str("link") ?: return emptyList()
+        val dest = ctx.parseObj(text)?.emStr("link") ?: return emptyList()
         val hopped = ctx.hopToHost(dest, origin)
         return ctx.mediaOnly(hopped).ifEmpty { hopped }
     }
