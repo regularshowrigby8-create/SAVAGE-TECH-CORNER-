@@ -502,7 +502,13 @@ class SourceEngine(
         }
         val tmdb = identity.tmdbId
         if (request.autoImportNative && tmdb != null) {
+            // §54: health-dead providers are not seeded as offers any
+            // more (they were re-listed on every title forever). The
+            // DEEP sweep / Title-finder still tries the whole fleet
+            // and revives any that serves a stream again.
+            val deadIds = library.deadNativeIds()
             library.nativeSweepTargets()
+                .filter { it.id !in deadIds }
                 .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
                 .forEach { provider ->
                     out += nativeServerEntry(provider, request, tmdb)

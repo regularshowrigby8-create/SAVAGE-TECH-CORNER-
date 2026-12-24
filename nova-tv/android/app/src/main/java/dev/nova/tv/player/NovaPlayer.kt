@@ -73,7 +73,14 @@ class NovaPlayer(
     /** §50 check-on-click resolver for unchecked native-server entries. */
     private val serverResolver: (suspend (Stream) -> Stream?)? = null,
     /** Notified when a server entry resolved, so the link can persist. */
-    private val onServerResolved: ((Stream) -> Unit)? = null
+    private val onServerResolved: ((Stream) -> Unit)? = null,
+    /**
+     * §54: notified with the ORIGINAL server entry and whether its
+     * check-on-click resolved (true) or failed (false), so real-use
+     * outcomes feed provider health. The resolved stream's group is
+     * rewritten on success, so the provider id must come from here.
+     */
+    private val onServerOutcome: ((Stream, Boolean) -> Unit)? = null
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -326,6 +333,7 @@ class NovaPlayer(
             // Viewer moved on (or the session was replaced) while checking.
             if (s.index != index || s.sources.getOrNull(index) !== entry) return@launch
             if (resolved?.url != null) {
+                onServerOutcome?.invoke(entry, true)
                 onServerResolved?.invoke(resolved)
                 _session.value = s.copy(
                     sources = s.sources.mapIndexed { i, st -> if (i == index) resolved else st },
@@ -335,6 +343,7 @@ class NovaPlayer(
                 resetQualityForSourceChange()
                 prepareCurrent(resumeAt)
             } else {
+                onServerOutcome?.invoke(entry, false)
                 AssistantMemory.record("FAIL", "Server ${entry.name} doesn't carry this title.")
                 fail(PlaybackFailure("server-unavailable", "This server doesn't have the title.", retryable = true))
             }

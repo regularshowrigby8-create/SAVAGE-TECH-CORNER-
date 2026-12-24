@@ -644,6 +644,34 @@ class LibraryStore(private val prefs: SharedPreferences) {
     /** Provider ids currently marked dead by the health sweep. */
     fun deadNativeIds(): Set<String> = _deadNative.value
 
+    /**
+     * §54: a user pick of this server failed to resolve/play. Real-use
+     * ground truth (the 3-day homepage sweep alone let dead mirrors
+     * stay listed forever): three consecutive pick failures tombstone
+     * the provider so title sheets stop offering it. A sweep or a
+     * Title-finder run can still revive it by serving a stream.
+     */
+    fun noteNativeResolveFailure(id: String) {
+        if (id.isBlank() || id in _removedNative.value) return
+        val nowMs = System.currentTimeMillis()
+        val strikes = (nativeHealth[id]?.strikes ?: 0) + 1
+        nativeHealth[id] = NativeHealthRecord(id, strikes, nowMs)
+        if (strikes >= 3 && id !in _deadNative.value) {
+            _deadNative.value = _deadNative.value + id
+        }
+        persistNativeState()
+    }
+
+    /** §54: a user pick of this server resolved and played: clear strikes. */
+    fun noteNativeResolveSuccess(id: String) {
+        if (id.isBlank()) return
+        val had = nativeHealth[id]?.strikes ?: 0
+        if (had == 0 && id !in _deadNative.value) return
+        nativeHealth[id]?.let { nativeHealth[id] = it.copy(strikes = 0) }
+        if (id in _deadNative.value) _deadNative.value = _deadNative.value - id
+        persistNativeState()
+    }
+
     /** A provider just served a real stream for a title: clear its dead mark. */
     fun reviveNativeProvider(id: String) {
         if (id !in _deadNative.value) return

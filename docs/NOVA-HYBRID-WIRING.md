@@ -94,3 +94,31 @@ lifecycle semantics**, which are exactly the weaknesses diagnosed in
   different addons into one.
 - Open a title, press Play quickly: subtitles from the preload cache
   (no second fetch), artwork already warm.
+
+## §54 addendum — stale-server honesty (device report on the §53 build)
+
+Report: "lists the same 22 stale servers; none of them play anything."
+
+Diagnosis (verified in code):
+1. `seedEntries` offered **every** non-removed native as LISTED on
+   every title, ignoring health dead-marks — so the same 22 rows
+   appeared forever regardless of sweeps.
+2. The only health signal was the 3-day homepage sweep (2 strikes);
+   a failed pick/resolve in the player recorded nothing.
+3. The 22 native embed domains are hardcoded mirrors (Dec 2026)
+   with no rotation mechanism. Streamflix fetches live portal
+   domains (`onChangeUrl`); Nova has no equivalent, so dead mirrors
+   fail all four extraction stages.
+
+Fixes shipped in §54:
+- Seed excludes health-dead providers; DEEP sweep / Title-finder
+  still tries the whole fleet and revives any that serves again.
+- Check-on-click outcomes now feed health (`onServerOutcome` →
+  `noteNativeResolveFailure/Success`): 3 consecutive pick failures
+  tombstone a provider (also drops it from the §53 directory);
+  a successful pick clears strikes.
+- Still open: live domain rotation for natives (needs per-provider
+  portal/config endpoints; cannot be researched from the build
+  sandbox). Until then, demotion keeps the list honest instead of
+  guaranteeing playback — a directory listing was never a stream
+  guarantee.

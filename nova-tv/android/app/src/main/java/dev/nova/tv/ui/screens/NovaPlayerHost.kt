@@ -46,6 +46,18 @@ fun NovaPlayerHost(
             // server playback engine; a resolved link persists like a
             // background import so the server is instant next time.
             serverResolver = { entry -> app.serverPlaybackEngine.resolve(entry) },
+            // §54: real-use health for the native fleet — a picked
+            // server that resolves clears its strikes; one that fails
+            // three picks in a row stops being offered on titles.
+            onServerOutcome = { entry, ok ->
+                val pid = entry.behaviorHints?.bingeGroup
+                    ?.removePrefix("website:native:")
+                    ?.takeIf { it.isNotBlank() && ':' !in it }
+                if (pid != null) {
+                    if (ok) app.library.noteNativeResolveSuccess(pid)
+                    else app.library.noteNativeResolveFailure(pid)
+                }
+            },
             onServerResolved = { resolved ->
                 val url = resolved.url
                 if (!url.isNullOrBlank()) {
