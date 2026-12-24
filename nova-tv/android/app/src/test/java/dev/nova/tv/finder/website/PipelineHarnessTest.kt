@@ -51,7 +51,9 @@ class PipelineHarnessTest {
             dns = Dns.SYSTEM,
             mockInterceptor = Interceptor { chain ->
                 val req = chain.request()
-                val hdrs = req.headers.toMultimap().mapValues { it.value.firstOrNull().orEmpty() }
+                val hdrs = java.util.TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER).apply {
+                    for (name in req.headers.names()) put(name, req.header(name).orEmpty())
+                }
                 val rec = RecordedRequest(req.url.toString(), hdrs)
                 synchronized(requests) { requests.add(rec) }
                 val (code, body) = responder(rec)
