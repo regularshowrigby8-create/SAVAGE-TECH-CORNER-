@@ -460,10 +460,17 @@ class SourceEngine(
      * Background extraction still upgrades entries as servers answer.
      */
     private fun nativeServerEntry(provider: NativeProvider, request: TitleRequest, tmdb: Long): Stream {
+        val identity = request.identity
         val embed = if (request.meta.isSeries) {
-            provider.tvUrl(tmdb, request.season.coerceAtLeast(1), request.episode.coerceAtLeast(1))
+            val s = request.season.coerceAtLeast(1)
+            val e = request.episode.coerceAtLeast(1)
+            provider.tvMetaUrl?.invoke(
+                tmdb, s, e, identity.title, identity.year.take(4), identity.imdbId.orEmpty()
+            ) ?: provider.tvUrl(tmdb, s, e)
         } else {
-            provider.movieUrl(tmdb)
+            provider.movieMetaUrl?.invoke(
+                tmdb, identity.title, identity.year.take(4), identity.imdbId.orEmpty()
+            ) ?: provider.movieUrl(tmdb)
         }
         val title = request.meta.name +
             if (request.meta.isSeries) " S${request.season.coerceAtLeast(1)}E${request.episode.coerceAtLeast(1)}" else ""

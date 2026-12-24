@@ -61,6 +61,7 @@ class EmbedServicesTest {
         assertTrue(svc.supports("https://player.vidzee.wtf/api/server?id=1&sr=0"))
         assertTrue(svc.supports("https://primesrc.me/api/v1/s?tmdb=1&type=movie"))
         assertTrue(svc.supports("https://moviesapi.club/movie/1"))
+        assertTrue(svc.supports("https://api.videasy.net/mb-flix/sources-with-title?title=x&mediaType=movie&year=2024&tmdbId=1&imdbId=tt1"))
         assertTrue(svc.supports("https://vidora.stream/e/abc"))
         // WebView-only services stay out of the HTTP protocol set.
         assertFalse(svc.supports("https://vidlink.pro/movie/1"))

@@ -5,7 +5,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.put
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.security.MessageDigest
@@ -43,6 +45,20 @@ class EmbedServiceContext(
             putAll(extraHeaders)
         }
         return http.get(url, headers = headers, attempts = 1, limitBytes = 2_000_000L)
+    }
+
+    suspend fun postText(
+        url: String,
+        body: String,
+        extraHeaders: Map<String, String> = emptyMap()
+    ): String {
+        WebsiteRules.guardUrl(url) ?: throw IllegalArgumentException("Blocked URL")
+        val headers = buildMap {
+            put("User-Agent", WebsiteRules.BROWSER_UA)
+            put("Accept", "application/json")
+            putAll(extraHeaders)
+        }
+        return http.post(url, body, headers = headers, attempts = 1, limitBytes = 2_000_000L)
     }
 
     fun originOf(url: String): String {
@@ -113,7 +129,8 @@ object EmbedExtractorRegistry {
         VidzeeExtractor(ctx),
         PrimeSrcExtractor(ctx),
         VixSrcExtractor(ctx),
-        VidoraExtractor(ctx)
+        VidoraExtractor(ctx),
+        VideasyExtractor(ctx)
     )
 
     private val schemeWww = Regex("^(https?://)?(www\\.)?")
@@ -618,5 +635,38 @@ class VidoraExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
         val source = Regex("""file\s*:\s*["']([^"']+)["']""").find(unpacked)?.groupValues?.get(1)
             ?.takeIf { it.startsWith("http") } ?: return emptyList()
         return listOf(ResolvedMedia(source, origin))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Videasy: metadata API returns an encrypted payload; the enc-dec
+// service unwraps it with the tmdb id. Same round-trip as Streamflix's
+// VideasyExtractor (sources[0].url; subtitles ride along in Streamflix's
+// Video but Nova's ResolvedMedia has no subtitle slot).
+// ---------------------------------------------------------------------------
+
+class VideasyExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
+    override val name = "Videasy"
+    override val mainUrl = "https://api.videasy.net"
+
+    override suspend fun extract(link: String): List<ResolvedMedia> {
+        val ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+            "(KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+        val encData = ctx.getText(link, extraHeaders = mapOf("User-Agent" to ua))
+        val tmdbId = Regex("""[?&]tmdbId=([^&]*)""").find(link)?.groupValues?.get(1).orEmpty()
+        val payload = buildJsonObject {
+            put("text", encData)
+            put("id", tmdbId)
+        }.toString()
+        val decText = ctx.postText(
+            "https://enc-dec.app/api/dec-videasy", payload,
+            extraHeaders = mapOf("User-Agent" to ua)
+        )
+        val resultStr = ctx.parseObj(decText)?.emStr("result") ?: return emptyList()
+        val result = ctx.parseObj(resultStr) ?: return emptyList()
+        val sources = result["sources"] as? JsonArray ?: return emptyList()
+        val first = sources.firstOrNull() as? JsonObject ?: return emptyList()
+        val source = first.emStr("url")?.takeIf { it.startsWith("http") } ?: return emptyList()
+        return listOf(ResolvedMedia(source, "https://player.videasy.net/"))
     }
 }

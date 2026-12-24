@@ -136,3 +136,52 @@ claims them by exact host, as before — so the vidsrc stem can no
 longer steal vidsrc.ru into the token protocol. An invented
 vidora.ac alias was dropped; Streamflix's Vidora carries
 vidora.stream only.
+
+### §56 addendum 2: Videasy ported; two documented deviations
+
+Videasy was the last EN-roster service without its Streamflix
+protocol: Nova seeded the player.videasy.net page and left it to
+the generic chain. It now matches Streamflix end to end:
+
+- `NativeProvider` gained optional `movieMetaUrl`/`tvMetaUrl`
+  metadata builders (tmdbId + title/year/imdb). Seeding
+  (`nativeServerEntry`, full identity incl. imdb) and the sweep
+  (`NativeStreamPlugin`, PluginRequest has no imdb — passes empty,
+  which the API accepts just like Streamflix's `imdbId ?: ""`) use
+  them when present; the page templates stay as fallback.
+- The videasy entry builds the Neon endpoint URL
+  (`api.videasy.net/mb-flix/sources-with-title?...`), same shape as
+  Streamflix's `VideasyExtractor.servers()`.
+- `VideasyExtractor` (registry): GET the API URL (Chrome/137 UA) →
+  POST `{text, id: tmdbId}` to `enc-dec.app/api/dec-videasy` →
+  `sources[0].url` with Referer `player.videasy.net/`. Needs a
+  POST, so `HttpClient.post` was added mirroring `get`'s safety
+  rules and retry shape; `EmbedServiceContext.postText` is its
+  protocol-level wrapper.
+
+Deviation 1 — one Videasy endpoint, not six. Streamflix lists six
+sub-servers (Neon/Yoru/Cypher/Sage/Breach/Vyse). Nova seeds one
+entry per provider id (health, §54 strikes and §52 refIds are
+keyed by provider), so only the first endpoint (Neon) is wired;
+cross-provider failover covers an outage. Extending to all six is
+a roster-shape change, not a protocol change.
+
+Deviation 2 — VixSrc playlist rewrite not ported. Streamflix
+fetches the playlist, absolutizes URIs, flags DEFAULT/AUTOSELECT
+audio and forced subtitles by provider language, and returns a
+`data:` base64 playlist. Nova returns the raw playlist URL and
+lets ExoPlayer resolve relative URIs (standard HLS behavior);
+track defaulting is handled by Nova's own subtitle ranking and
+dual-audio selection (§53). Porting the rewrite would force a
+`data:` source through `FinderRules.classifyStream`, which
+rejects non-http(s) schemes — i.e. it would breach the "player
+untouched" rule for a presentation-layer concern Nova already
+solves better.
+
+Registry-order note: Streamflix's full registry interleaves ~50
+file-host extractors (Nova's tier-1 `HosterExtractors` covers that
+family in its own stage). For the embed-service subset the
+relative dispatch behavior is equivalent: exact-host pass runs
+over the whole list first, stems/names are unique per service,
+and the one real collision Nova adds (vidsrc.* stem shared by the
+Playerjs mirrors and Vidsrc.to) is resolved mirrors-first.

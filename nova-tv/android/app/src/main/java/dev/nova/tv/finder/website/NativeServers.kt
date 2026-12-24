@@ -26,7 +26,13 @@ data class NativeProvider(
     val name: String,
     val homeUrl: String,
     val movieUrl: (Long) -> String,
-    val tvUrl: (Long, Int, Int) -> String
+    val tvUrl: (Long, Int, Int) -> String,
+    /** §56 metadata-addressed API form (Videasy): when set, seeding and
+     *  the sweep build this URL from title/year/imdb instead of the
+     *  page templates above. Params: (tmdbId, title, year, imdbId). */
+    val movieMetaUrl: ((Long, String, String, String) -> String)? = null,
+    /** Params: (tmdbId, season, episode, title, year, imdbId). */
+    val tvMetaUrl: ((Long, Int, Int, String, String, String) -> String)? = null
 )
 
 /**
@@ -121,7 +127,20 @@ object NativeServers {
         NativeProvider(
             id = "videasy", name = "Videasy", homeUrl = "https://player.videasy.net",
             movieUrl = { id -> "https://player.videasy.net/movie/$id" },
-            tvUrl = { id, s, e -> "https://player.videasy.net/tv/$id/$s/$e" }
+            tvUrl = { id, s, e -> "https://player.videasy.net/tv/$id/$s/$e" },
+            // §56: Streamflix never opens the player page; it calls the
+            // metadata API (Neon endpoint) and unwraps with enc-dec.
+            // VideasyExtractor in the registry speaks that protocol.
+            movieMetaUrl = { id, title, year, imdb ->
+                "https://api.videasy.net/mb-flix/sources-with-title" +
+                    "?title=${qEncode(title)}&mediaType=movie&year=${qEncode(year)}" +
+                    "&tmdbId=$id&imdbId=${qEncode(imdb)}"
+            },
+            tvMetaUrl = { id, s, e, title, year, imdb ->
+                "https://api.videasy.net/mb-flix/sources-with-title" +
+                    "?title=${qEncode(title)}&mediaType=tv&year=${qEncode(year)}" +
+                    "&tmdbId=$id&imdbId=${qEncode(imdb)}&episodeId=$e&seasonId=$s"
+            }
         ),
         NativeProvider(
             id = "vidcore", name = "VidCore", homeUrl = "https://vidcore.org",
@@ -264,6 +283,10 @@ object NativeServers {
         return java.util.Base64.getUrlEncoder().withoutPadding()
             .encodeToString(cipher.doFinal(data.toByteArray(Charsets.UTF_8)))
     }
+
+    /** Query-value encoding for metadata-addressed API templates (§56). */
+    private fun qEncode(value: String): String =
+        java.net.URLEncoder.encode(value, "UTF-8")
 }
 
 /**

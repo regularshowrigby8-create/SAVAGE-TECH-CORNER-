@@ -6,6 +6,8 @@ import kotlinx.coroutines.withContext
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
@@ -89,8 +91,45 @@ class HttpClient(
             throw lastError ?: HttpFailure("request failed: $url")
         }
 
-    private fun execute(url: String, headers: Map<String, String>, limitBytes: Long): String {
+    /**
+     * POST a UTF-8 JSON body (the embed services' decrypt round-trips,
+     * e.g. Videasy). Same safety rules and retry shape as [get].
+     */
+    suspend fun post(
+        url: String,
+        body: String,
+        headers: Map<String, String> = emptyMap(),
+        attempts: Int = MAX_ATTEMPTS,
+        limitBytes: Long = maxBytes
+    ): String =
+        withContext(Dispatchers.IO) {
+            if (!isAllowedUrl(url)) throw HttpFailure("refused unsafe url: $url")
+            var lastError: IOException? = null
+            repeat(attempts.coerceIn(1, MAX_ATTEMPTS)) { attempt ->
+                try {
+                    return@withContext execute(
+                        url, headers, limitBytes,
+                        requestBody = body.toRequestBody("application/json".toMediaTypeOrNull())
+                    )
+                } catch (error: HttpFailure) {
+                    if (error.status != null && error.status in 400..499 && error.status != 429) throw error
+                    lastError = error
+                } catch (error: IOException) {
+                    lastError = error
+                }
+                if (attempt < attempts - 1) delay(backoffMillis(attempt))
+            }
+            throw lastError ?: HttpFailure("request failed: $url")
+        }
+
+    private fun execute(
+        url: String,
+        headers: Map<String, String>,
+        limitBytes: Long,
+        requestBody: okhttp3.RequestBody? = null
+    ): String {
         val builder = Request.Builder().url(url).header("User-Agent", userAgent)
+            .method(if (requestBody == null) "GET" else "POST", requestBody)
         headers.forEach { (key, value) -> builder.header(key, value) }
         client.newCall(builder.build()).execute().use { response ->
             if (!response.isSuccessful) throw HttpFailure("HTTP ${response.code} for $url", response.code)

@@ -338,13 +338,14 @@ class NativeStreamPlugin(
     override suspend fun getStreams(request: PluginRequest): List<Stream> {
         val tmdb = request.tmdbId ?: return emptyList()
         val url = if (request.isSeries) {
-            provider.tvUrl(
-                tmdb,
-                request.season.coerceAtLeast(1),
-                request.episode.coerceAtLeast(1)
-            )
+            val s = request.season.coerceAtLeast(1)
+            val e = request.episode.coerceAtLeast(1)
+            // PluginRequest carries no imdb id; the API accepts empty.
+            provider.tvMetaUrl?.invoke(tmdb, s, e, request.title, request.year, "")
+                ?: provider.tvUrl(tmdb, s, e)
         } else {
-            provider.movieUrl(tmdb)
+            provider.movieMetaUrl?.invoke(tmdb, request.title, request.year, "")
+                ?: provider.movieUrl(tmdb)
         }
         val pairs = try {
             extract(url)
