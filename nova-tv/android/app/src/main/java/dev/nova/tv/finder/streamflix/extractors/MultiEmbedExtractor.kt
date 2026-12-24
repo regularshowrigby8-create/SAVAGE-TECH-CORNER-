@@ -35,10 +35,14 @@ class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
         )
         val trimmed = page.trim()
 
-        // Current shape: plain-text playback URL body.
+        // Current shape: plain-text playback URL body (reject HTML ?play= shells).
         if (trimmed.startsWith("http") && '\n' !in trimmed && trimmed.length < 2048) {
+            val candidate = trimmed.replace("\\/", "/")
+            if (isHtmlPlayerShell(candidate)) {
+                throw Exception("MultiEmbed returned HTML player shell instead of media: $candidate")
+            }
             return Video(
-                source = trimmed.replace("\\/", "/"),
+                source = candidate,
                 headers = mapOf(
                     "User-Agent" to SF_BROWSER_UA,
                     "Referer" to "https://streamingnow.mov/"
@@ -50,6 +54,9 @@ class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
         val quoted = Regex("""["'](https?://(?:streamingnow\.mov|getsuperembed\.link)[^"']+)["']""")
             .find(page)?.groupValues?.get(1)?.replace("\\/", "/")
         if (!quoted.isNullOrBlank()) {
+            if (isHtmlPlayerShell(quoted)) {
+                throw Exception("MultiEmbed quoted URL is HTML player shell: $quoted")
+            }
             return Video(
                 source = quoted,
                 headers = mapOf(
@@ -96,6 +103,24 @@ class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
                 "Referer" to reqReferer
             )
         )
+    }
+
+    companion object {
+        /**
+         * Rejects HTML shell wrapper links such as
+         * `https://streamingnow.mov/?play=...` that have no media extension
+         * and previously misclassified as `DIRECT` before failing ExoPlayer.
+         */
+        fun isHtmlPlayerShell(url: String): Boolean {
+            val low = url.trim().lowercase()
+            val path = low.substringBefore('?').substringBefore('#')
+            val query = low.substringAfter('?', "")
+            val hasMediaExt = path.endsWith(".m3u8") || path.endsWith(".mpd") ||
+                path.endsWith(".mp4") || path.endsWith(".mkv") || path.endsWith(".webm")
+            if (hasMediaExt) return false
+            if ("play=" in query || "embed=" in query || "data=" in query) return true
+            return "streamingnow.mov" in low && (path.endsWith("/") || path.endsWith(".mov"))
+        }
     }
 }
 

@@ -25,6 +25,7 @@ import dev.nova.tv.finder.plugin.PluginRegistry
 import dev.nova.tv.finder.plugin.PluginRequest
 import dev.nova.tv.finder.website.WebsiteRules
 import dev.nova.tv.finder.pool.ServerHarvester
+import dev.nova.tv.finder.engines.SourceEngineOrchestrator
 import dev.nova.tv.player.engine.ServerPlaybackEngine
 import dev.nova.tv.finder.pool.ServerPool
 import dev.nova.tv.player.HostHealth
@@ -188,7 +189,9 @@ class SourceEngine(
      */
     private val serverEngine: ServerPlaybackEngine? = null,
     /** Raw HTTP for the saved-site search leg + paste-resolve (§58 Stage C). */
-    private val http: dev.nova.tv.data.remote.HttpClient? = null
+    private val http: dev.nova.tv.data.remote.HttpClient? = null,
+    /** Unified 5-engine orchestrator (health ranking + parallel racing + validation + dedupe). */
+    private val orchestrator: SourceEngineOrchestrator? = null
 ) {
     /** At most [PARALLELISM] network calls at once, across every finder. */
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
@@ -658,10 +661,11 @@ class SourceEngine(
             // DEEP sweep / Title-finder still tries the whole fleet
             // and revives any that serves a stream again.
             val deadIds = library.deadNativeIds()
-            library.nativeSweepTargets()
+            val candidates = library.nativeSweepTargets()
                 .filter { it.id !in deadIds }
                 .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
-                .forEach { provider ->
+            val ordered = orchestrator?.rankSeeded(candidates, skipOpen = true) ?: candidates
+            ordered.forEach { provider ->
                     val entry = nativeServerEntry(provider, request, tmdb)
                     // Movie-only providers mint a blank TV embed (§58
                     // MoviesAPI-club): no row beats a dead row.
@@ -831,6 +835,30 @@ class SourceEngine(
         send(state.snapshot(done = false))
 
         coroutineScope {
+            // 5-engine parallel race: race native providers in bounded waves,
+            // pre-validate each candidate stream (rejecting HTML shells / 403 /
+            // 500), deduplicate shared CDNs, update health circuit breakers, and
+            // publish winners straight into the live snapshot in ~1-2s.
+            if (orchestrator != null && serverEngine != null && request.autoImportNative) {
+                val nativeSeeds = seeded.mapNotNull { it.stream }
+                    .filter { SourceEngineOrchestrator.providerIdOf(it) != null }
+                if (nativeSeeds.isNotEmpty()) {
+                    launch(io) {
+                        runCatching {
+                            orchestrator.raceAndValidate(
+                                entries = nativeSeeds,
+                                minWorking = 3,
+                                resolveOne = { entry -> serverEngine.resolveRaw(entry) },
+                                onValid = { ranked ->
+                                    state.add(listOf(ranked.stream))
+                                    send(state.snapshot(done = false))
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
             // 0. Already-linked servers: directs persisted for exactly
             // this title/episode (catalogue TMDB id -> servers) publish
             // INSTANTLY, before any network producer answers. This is

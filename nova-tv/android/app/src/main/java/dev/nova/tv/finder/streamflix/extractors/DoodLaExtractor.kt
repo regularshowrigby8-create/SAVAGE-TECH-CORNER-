@@ -11,7 +11,6 @@ open class DoodLaExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = "https://dood.la"
     override val aliasUrls = listOf(
         "https://dsvplay.com",
-        "https://mikaylaarealike.com",
         "https://myvidplay.com",
         "https://playmogo.com",
         "https://do7go.com",

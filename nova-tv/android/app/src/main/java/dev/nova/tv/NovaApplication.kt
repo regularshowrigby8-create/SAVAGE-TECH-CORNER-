@@ -14,6 +14,8 @@ import dev.nova.tv.finder.AssistantMemory
 import dev.nova.tv.data.repo.LibraryStore
 import dev.nova.tv.data.repo.SettingsStore
 import dev.nova.tv.finder.SourceEngine
+import dev.nova.tv.finder.engines.ProviderHealthEngine
+import dev.nova.tv.finder.engines.SourceEngineOrchestrator
 import dev.nova.tv.finder.streamflix.extractors.ExtractorRegistry
 import dev.nova.tv.finder.SourceFinder
 import dev.nova.tv.finder.StremioFinder
@@ -84,18 +86,30 @@ class NovaApplication : Application(), ImageLoaderFactory {
         })
     }
 
+    /** Unified 5-engine orchestrator: health circuit breakers, parallel race,
+     *  pre-playback validator, canonical CDN dedupe/ranker, JSON recipe pack. */
+    val sourceOrchestrator: SourceEngineOrchestrator by lazy {
+        SourceEngineOrchestrator.create(
+            http = http,
+            healthStore = ProviderHealthEngine.FileHealthStore(File(filesDir, "provider_health.json"))
+        )
+    }
+
     /** One engine for the whole app so discovery and probes are cached across titles. */
     val engine: SourceEngine by lazy {
         SourceEngine(
             library, probe,
-            siteFinder = ServerFinder(this), serverEngine = serverPlaybackEngine, http = http
+            siteFinder = ServerFinder(this),
+            serverEngine = serverPlaybackEngine,
+            http = http,
+            orchestrator = sourceOrchestrator
         )
     }
 
     /** Server playback engine (§50, §58 registry-backed): check-on-click
-     *  resolution for the native servers. */
+     *  resolution for the native servers, backed by the 5-engine orchestrator. */
     val serverPlaybackEngine: ServerPlaybackEngine by lazy {
-        ServerPlaybackEngine(extractorRegistry)
+        ServerPlaybackEngine(extractorRegistry, orchestrator = sourceOrchestrator)
     }
 
     /**

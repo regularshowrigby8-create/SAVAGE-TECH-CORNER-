@@ -133,8 +133,19 @@ object SniffMediaFilter {
     }
 
     /**
-     * Keeps WebView navigation on the same site (or its subdomains) so popup
-     * scripts cannot redirect the hidden sniffer onto an ad landing page.
+     * Verified first-party mirror redirects discovered on device traces:
+     * `vidsrc.pm` redirects to `vidprime.top` and `vidbox.wtf` redirects to
+     * `vidbox.ac`. Popup/ad hosts remain blocked.
+     */
+    private val MIRROR_REDIRECTS: Map<String, Set<String>> = mapOf(
+        "vidsrc.pm" to setOf("vidprime.top"),
+        "vidbox.wtf" to setOf("vidbox.ac")
+    )
+
+    /**
+     * Keeps WebView navigation on the same site (or its subdomains / verified
+     * first-party mirror) so popup scripts cannot redirect the hidden sniffer
+     * onto an ad landing page.
      */
     fun isAllowedNavigation(allowedOriginUrl: String, targetUrl: String): Boolean {
         if (isBlockedAdOrTracker(targetUrl)) return false
@@ -143,7 +154,8 @@ object SniffMediaFilter {
         if (allowedHost.isEmpty() || targetHost.isEmpty()) return false
         val allowedBase = baseDomain(allowedHost)
         val targetBase = baseDomain(targetHost)
-        return allowedBase == targetBase
+        if (allowedBase == targetBase) return true
+        return MIRROR_REDIRECTS[allowedBase]?.contains(targetBase) == true
     }
 
     private fun baseDomain(host: String): String {

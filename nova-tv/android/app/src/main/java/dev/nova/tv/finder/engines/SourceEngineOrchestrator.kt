@@ -1,0 +1,201 @@
+package dev.nova.tv.finder.engines
+
+import dev.nova.tv.data.model.ProxyHeaders
+import dev.nova.tv.data.model.Stream
+import dev.nova.tv.data.model.StreamHints
+import dev.nova.tv.data.remote.HttpClient
+import dev.nova.tv.data.repo.DiagTrace
+import dev.nova.tv.finder.FinderRules
+import dev.nova.tv.finder.website.NativeProvider
+import dev.nova.tv.finder.website.WebsiteRules
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+
+/**
+ * Coordinates all 5 source-handling engines as one pipeline:
+ *
+ *   1. [ProviderHealthEngine]   — circuit breakers + EWMA latency + scores
+ *   2. [ParallelRaceEngine]     — bounded Tier-1 fast wave + conditional Tier-2 wave
+ *   3. [StreamValidatorEngine]  — pre-playback HTTP/HLS/DASH/HTML-shell verification
+ *   4. [StreamDedupeRankEngine] — canonical CDN dedupe + composite ranking
+ *   5. [RecipePackEngine]       — declarative JSON recipes + scalable server catalog
+ */
+class SourceEngineOrchestrator(
+    val health: ProviderHealthEngine = ProviderHealthEngine(),
+    val validator: StreamValidatorEngine? = null,
+    val racer: ParallelRaceEngine = ParallelRaceEngine(),
+    val recipes: RecipePackEngine = RecipePackEngine(),
+    private val tier1DirectIds: Set<String> = DEFAULT_TIER1_DIRECT_IDS
+) {
+    /**
+     * Dynamically orders providers by live [ProviderHealthEngine] score
+     * (healthy & fast first), skipping any provider whose circuit is OPEN
+     * when [skipOpen] is true.
+     */
+    fun rankSeeded(providers: List<NativeProvider>, skipOpen: Boolean = true): List<NativeProvider> {
+        val eligible = if (skipOpen) providers.filterNot { health.isOpen(it.id) } else providers
+        val base = if (eligible.isEmpty()) providers else eligible
+        return base.sortedByDescending { p ->
+            val h = health.score(p.id)
+            val tierBonus = if (p.id in tier1DirectIds) 20 else 0
+            h + tierBonus
+        }
+    }
+
+    /**
+     * Races [entries] in parallel waves, validates every resolved candidate
+     * stream (dropping HTML shells, 403s, 404s, 500s), deduplicates shared CDNs,
+     * and returns the surviving ranked list (emitting each valid stream early
+     * via [onValid] so the UI updates in ~1-2s instead of waiting for all 25).
+     */
+    suspend fun raceAndValidate(
+        entries: List<Stream>,
+        minWorking: Int = 3,
+        resolveOne: suspend (Stream) -> Stream?,
+        onValid: suspend (StreamDedupeRankEngine.RankedStream) -> Unit = {}
+    ): List<StreamDedupeRankEngine.RankedStream> {
+        val tasks = entries.mapNotNull { entry ->
+            val pid = providerIdOf(entry) ?: return@mapNotNull null
+            if (health.isOpen(pid)) {
+                DiagTrace.log("ENGINE", "skip open-circuit $pid")
+                return@mapNotNull null
+            }
+            ParallelRaceEngine.Task(
+                id = pid,
+                isTier1Direct = pid in tier1DirectIds,
+                run = runLabel@{
+                    val resolved = resolveOne(entry) ?: return@runLabel null
+                    val check = validator?.validate(resolved)
+                    when (check) {
+                        is StreamValidatorEngine.Result.Invalid -> {
+                            health.recordFailure(pid, check.failureType, check.reason)
+                            DiagTrace.log("ENGINE", "reject $pid reason=${check.reason} url=${DiagTrace.urlPreview(resolved.url)}")
+                            null
+                        }
+                        is StreamValidatorEngine.Result.Valid -> {
+                            health.recordSuccess(pid, check.latencyMs)
+                            val cand = StreamDedupeRankEngine.Candidate(
+                                providerId = pid,
+                                stream = resolved,
+                                kind = check.kind,
+                                latencyMs = check.latencyMs,
+                                resolutionHint = check.resolutionHint,
+                                healthScore = health.score(pid),
+                                isDirectApi = pid in tier1DirectIds
+                            )
+                            val ranked = StreamDedupeRankEngine.RankedStream(
+                                providerId = pid,
+                                stream = resolved,
+                                kind = check.kind,
+                                score = StreamDedupeRankEngine.score(cand),
+                                latencyMs = check.latencyMs,
+                                resolutionHint = check.resolutionHint,
+                                canonicalKey = StreamDedupeRankEngine.canonicalKey(resolved.url.orEmpty(), pid)
+                            )
+                            onValid(ranked)
+                            cand
+                        }
+                        null -> {
+                            val kind = (FinderRules.classifyStream(resolved) as? FinderRules.Verdict.Playable)?.kind
+                                ?: return@runLabel null
+                            health.recordSuccess(pid, 200L)
+                            val cand = StreamDedupeRankEngine.Candidate(
+                                providerId = pid,
+                                stream = resolved,
+                                kind = kind,
+                                latencyMs = 200L,
+                                resolutionHint = 0,
+                                healthScore = health.score(pid),
+                                isDirectApi = pid in tier1DirectIds
+                            )
+                            onValid(
+                                StreamDedupeRankEngine.RankedStream(
+                                    providerId = pid,
+                                    stream = resolved,
+                                    kind = kind,
+                                    score = StreamDedupeRankEngine.score(cand),
+                                    latencyMs = 200L,
+                                    resolutionHint = 0,
+                                    canonicalKey = StreamDedupeRankEngine.canonicalKey(resolved.url.orEmpty(), pid)
+                                )
+                            )
+                            cand
+                        }
+                    }
+                }
+            )
+        }
+
+        val outcomes = racer.race(tasks, minWorking = minWorking)
+        val valid = outcomes.mapNotNull { it.value }
+        val ranked = StreamDedupeRankEngine.dedupeAndRank(valid)
+        DiagTrace.log("ENGINE", "race done tasks=${tasks.size} valid=${valid.size} unique=${ranked.size}")
+        return ranked
+    }
+
+    /** Executes bundled JSON recipes concurrently for a title request. */
+    suspend fun runBundledRecipes(
+        tmdbId: Long,
+        isSeries: Boolean,
+        season: Int,
+        episode: Int
+    ): List<Stream> {
+        val pack = runCatching { recipes.parse(RecipePackEngine.BUNDLED_PACK_JSON) }.getOrNull()
+            ?: return emptyList()
+        val inputs = mapOf(
+            "type" to if (isSeries) "series" else "movie",
+            "tmdb" to tmdbId.toString(),
+            "season" to season.coerceAtLeast(1).toString(),
+            "episode" to episode.coerceAtLeast(1).toString()
+        )
+        return coroutineScope {
+            pack.recipes.filter { it.defaultEnabled && !health.isOpen("recipe:${it.id}") }
+                .map { recipe ->
+                    async {
+                        val emitted = runCatching { recipes.runRecipe(recipe, inputs) }.getOrDefault(emptyList())
+                        emitted.map { e ->
+                            Stream(
+                                url = e.url,
+                                name = e.title,
+                                title = e.title,
+                                behaviorHints = StreamHints(
+                                    proxyHeaders = ProxyHeaders(
+                                        request = e.headers.ifEmpty {
+                                            mapOf("User-Agent" to WebsiteRules.BROWSER_UA)
+                                        }
+                                    ),
+                                    bingeGroup = "website:recipe:${e.recipeId}"
+                                ),
+                                sourceName = e.title
+                            )
+                        }
+                    }
+                }.awaitAll().flatten()
+        }
+    }
+
+    companion object {
+        val DEFAULT_TIER1_DIRECT_IDS: Set<String> = setOf(
+            "vixsrc", "vidrock", "vidzee", "vidzee-v6-en", "vidzee-v4-en", "vidzee-tik",
+            "vidlink", "2embed-online", "multiembed"
+        )
+
+        fun providerIdOf(entry: Stream): String? =
+            entry.behaviorHints?.bingeGroup
+                ?.removePrefix("website:native:")
+                ?.takeIf { it.isNotBlank() && ':' !in it }
+
+        fun create(http: HttpClient, healthStore: ProviderHealthEngine.HealthStore): SourceEngineOrchestrator {
+            val health = ProviderHealthEngine(store = healthStore)
+            val validator = StreamValidatorEngine(http)
+            val recipes = RecipePackEngine(http)
+            return SourceEngineOrchestrator(
+                health = health,
+                validator = validator,
+                racer = ParallelRaceEngine(),
+                recipes = recipes
+            )
+        }
+    }
+}

@@ -33,9 +33,11 @@ object FmhySniffHosts {
         "vidspark.to",
         "vidsrc.net",
         "vidsrc.pm",
+        "vidprime.top",
         "vidsrc.sh",
         "vsembed.ru",
         "vidnest.fun",
+        "vidbox.ac",
         "pstream.org"
     )
 

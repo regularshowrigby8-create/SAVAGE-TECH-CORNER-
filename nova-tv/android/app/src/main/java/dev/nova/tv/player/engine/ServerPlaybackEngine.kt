@@ -7,6 +7,9 @@ import dev.nova.tv.data.model.SubtitleRef
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.data.repo.DiagTrace
 import dev.nova.tv.finder.FinderRules
+import dev.nova.tv.finder.engines.ProviderHealthEngine
+import dev.nova.tv.finder.engines.SourceEngineOrchestrator
+import dev.nova.tv.finder.engines.StreamValidatorEngine
 import dev.nova.tv.finder.streamflix.extractors.ExtractorRegistry
 import dev.nova.tv.finder.streamflix.models.Video
 import dev.nova.tv.finder.website.WebsiteRules
@@ -36,7 +39,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * single "extractor client rejected" diagnostic line is emitted.
  */
 class ServerPlaybackEngine(
-    private val registry: ExtractorRegistry
+    private val registry: ExtractorRegistry,
+    val orchestrator: SourceEngineOrchestrator? = null
 ) {
     enum class FailureKind {
         NO_EXTRACTOR,
@@ -104,6 +108,29 @@ class ServerPlaybackEngine(
     }
 
     suspend fun resolve(entry: Stream): Stream? {
+        val shaped = resolveRaw(entry) ?: return null
+        val validator = orchestrator?.validator ?: return shaped
+        val pid = SourceEngineOrchestrator.providerIdOf(entry)
+        val embed = entry.url?.trim().orEmpty()
+        return when (val check = validator.validate(shaped)) {
+            is StreamValidatorEngine.Result.Valid -> {
+                if (pid != null) orchestrator.health.recordSuccess(pid, check.latencyMs)
+                shaped
+            }
+            is StreamValidatorEngine.Result.Invalid -> {
+                if (pid != null) orchestrator.health.recordFailure(pid, check.failureType, check.reason)
+                recordFailure(embed, entry, FailureInfo(FailureKind.REJECTED_PAGE, "validator rejected: ${check.reason}", check.statusCode))
+                null
+            }
+        }
+    }
+
+    /**
+     * Resolves an embed/API entry to a shaped [Stream] without running the live
+     * pre-playback [StreamValidatorEngine] probe (used internally by
+     * [SourceEngineOrchestrator.raceAndValidate] so validation runs once).
+     */
+    suspend fun resolveRaw(entry: Stream): Stream? {
         val embed = entry.url?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val mine = scope.async { resolveNow(entry) }
         val prior = inFlight.putIfAbsent(embed, mine)
@@ -184,12 +211,28 @@ class ServerPlaybackEngine(
         }
         failures.remove(embed)
         successCount.incrementAndGet()
+        SourceEngineOrchestrator.providerIdOf(entry)?.let { pid ->
+            if (orchestrator?.validator == null) {
+                orchestrator?.health?.recordSuccess(pid, 200L)
+            }
+        }
         DiagTrace.log("CHECK", "resolve OK entry=" + (entry.name ?: "-") + " -> " + DiagTrace.urlPreview(video.source) + " verdict=" + verdict)
         return shaped
     }
 
     private fun recordFailure(embed: String, entry: Stream, info: FailureInfo) {
         failures[embed] = info
+        SourceEngineOrchestrator.providerIdOf(entry)?.let { pid ->
+            val mapped = when (info.kind) {
+                FailureKind.TIMEOUT -> ProviderHealthEngine.FailureType.TIMEOUT
+                FailureKind.BOT_WALL -> ProviderHealthEngine.FailureType.HTTP_FORBIDDEN
+                FailureKind.TITLE_ABSENT -> ProviderHealthEngine.FailureType.HTTP_NOT_FOUND
+                FailureKind.REJECTED_PAGE -> ProviderHealthEngine.FailureType.INVALID_MEDIA
+                else -> orchestrator?.health?.classifyError(Exception(info.message), info.httpStatus)
+                    ?: ProviderHealthEngine.FailureType.OTHER
+            }
+            orchestrator?.health?.recordFailure(pid, mapped, info.message)
+        }
         val label = entry.name?.takeIf { it.isNotBlank() } ?: hostOf(embed)
         DiagTrace.log("CHECK", "resolve -> null entry=$label kind=${info.kind} strikeable=${info.strikeable} reason=${info.message}")
         narrate("$label: ${info.message}")
