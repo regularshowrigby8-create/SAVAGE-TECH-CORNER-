@@ -83,6 +83,8 @@ class SourceEnginesTest {
                 "hakunaymatata.com" in url -> Triple(403, "text/plain", "Forbidden")
                 "tik-500.example" in url -> Triple(500, "text/plain", "Internal Error")
                 "master.m3u8" in url -> Triple(200, "application/vnd.apple.mpegurl", "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1920x1080\n1080.m3u8\n")
+                "1080.m3u8" in url -> Triple(200, "application/vnd.apple.mpegurl", "#EXTM3U\n#EXTINF:6.0,\nseg0.ts\n")
+                "seg0.ts" in url -> Triple(206, "video/mp2t", "TSDATA")
                 else -> Triple(404, "text/plain", "Not Found")
             }
         }
