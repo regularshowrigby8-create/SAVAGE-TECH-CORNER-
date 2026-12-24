@@ -16,8 +16,8 @@ Daemon will be stopped at the end of the build
 > Task :app:generateTvDebugBuildConfig
 > Task :app:checkTvDebugAarMetadata
 > Task :app:processTvDebugNavigationResources
-> Task :app:generateTvDebugResValues
 > Task :app:compileTvDebugNavigationResources
+> Task :app:generateTvDebugResValues
 > Task :app:mapTvDebugSourceSetPaths
 > Task :app:generateTvDebugResources
 > Task :app:packageTvDebugResources
@@ -41,13 +41,13 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:95:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:bundleTvDebugClassesToCompileJar
+> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:processTvDebugJavaRes
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
 > Task :app:testTvDebugUnitTest
 
-BUILD SUCCESSFUL in 1m 38s
+BUILD SUCCESSFUL in 1m 12s
 26 actionable tasks: 25 executed, 1 from cache
