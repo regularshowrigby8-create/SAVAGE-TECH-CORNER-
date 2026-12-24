@@ -177,7 +177,14 @@ class NovaPlayer(
                         stallJob?.cancel()
                         endBuffering()
                         val firstStart = !_session.value.started
-                        DiagTrace.log("PLAY", "STATE_READY firstStart=" + firstStart + " pos=" + exo.currentPosition)
+                        val durMs = exo.duration.takeIf { it > 0 } ?: 0L
+                        DiagTrace.log("PLAY", "STATE_READY firstStart=" + firstStart + " pos=" + exo.currentPosition + " dur=" + durMs + "ms")
+                        if (firstStart && !exo.isCurrentMediaItemLive && durMs in 1L until MIN_FEATURE_DURATION_MS) {
+                            DiagTrace.log("PLAY", "rejecting short clip/ad dur=" + durMs + "ms url=" + DiagTrace.urlPreview(_session.value.current?.url))
+                            exo.stop()
+                            fail(PlaybackFailure("clip-too-short", "Skipped a short clip or ad (${durMs / 1000}s).", retryable = false))
+                            return
+                        }
                         // Recovery dismisses the keep-or-change prompt silently.
                         _session.update { it.copy(started = true, stallPrompt = false) }
                         if (firstStart) {
@@ -212,7 +219,15 @@ class NovaPlayer(
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                DiagTrace.log("PLAY", "playerError code=" + error.errorCodeName + " msg=" + error.message)
+                val cause = error.cause
+                val root = generateSequence<Throwable>(cause) { it.cause }.lastOrNull()
+                DiagTrace.log(
+                    "PLAY",
+                    "playerError code=" + error.errorCodeName +
+                        " msg=" + error.message +
+                        (if (cause != null) " cause=" + cause.javaClass.simpleName + ":" + cause.message else "") +
+                        (if (root != null && root !== cause) " root=" + root.javaClass.simpleName + ":" + root.message else "")
+                )
                 if (tryRecoverSameSource(error)) {
                     DiagTrace.log("PLAY", "playerError recovered same-source")
                     return
@@ -1032,13 +1047,16 @@ class NovaPlayer(
         private const val BUFFER_TICK_MS = 150L
         private const val BITRATE_MARGIN = 0.7
         private const val MIN_BITRATE_CAP = 600_000
+        /** Clips shorter than 60s on non-live playback are pre-roll/popup ads or bumpers. */
+        private const val MIN_FEATURE_DURATION_MS = 60_000L
 
         internal fun classifyError(code: Int, message: String?): PlaybackFailure = when (code) {
             PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ->
                 PlaybackFailure("bad-http", "The server refused this stream.", retryable = false)
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ->
                 PlaybackFailure("network", "Network unreachable.", retryable = true)
-            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
+            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
+            PlaybackException.ERROR_CODE_TIMEOUT ->
                 PlaybackFailure("timeout", "The stream timed out.", retryable = true)
             PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
             PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,

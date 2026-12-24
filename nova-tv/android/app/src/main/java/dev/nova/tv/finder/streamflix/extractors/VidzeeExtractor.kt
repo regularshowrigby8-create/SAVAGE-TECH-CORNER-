@@ -64,7 +64,7 @@ class VidzeeExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val masterKey = getMasterKey() ?: throw Exception("Failed to get Vidzee master key")
+        val masterKey = getMasterKeyOrThrow()
 
         try {
             val body = http.get(
@@ -119,17 +119,30 @@ class VidzeeExtractor(http: HttpClient) : Extractor(http) {
         }
     }
 
-    private suspend fun getMasterKey(): String? {
+    private suspend fun getMasterKeyOrThrow(): String {
+        val now = System.currentTimeMillis()
+        val cached = cachedMasterKey
+        if (cached != null && now - cachedMasterKeyAtMs < KEY_CACHE_MS) {
+            return cached
+        }
+        if (now < keyFailUntilMs) {
+            val err = lastKeyError ?: "cooldown active"
+            throw Exception("Vidzee master key unavailable ($err)")
+        }
         return try {
             val b64Data = http.get(
                 "$coreApi/api-key",
                 mapOf(
-                    "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                    "User-Agent" to dev.nova.tv.data.remote.SF_BROWSER_UA,
+                    "Accept" to "*/*",
                     "Origin" to mainUrl,
                     "Referer" to "$mainUrl/"
                 )
-            )
+            ).trim()
             val data = sfB64Decode(b64Data)
+            if (data.size < 29) {
+                throw Exception("key payload too short (${data.size}b)")
+            }
 
             val iv = data.sliceArray(0 until 12)
             val tag = data.sliceArray(12 until 28)
@@ -148,9 +161,34 @@ class VidzeeExtractor(http: HttpClient) : Extractor(http) {
             val combined = ciphertext + tag
             val decrypted = cipher.doFinal(combined)
 
-            String(decrypted, Charsets.UTF_8)
+            val masterKey = String(decrypted, Charsets.UTF_8)
+            cachedMasterKey = masterKey
+            cachedMasterKeyAtMs = now
+            keyFailUntilMs = 0L
+            lastKeyError = null
+            masterKey
         } catch (e: Exception) {
-            null
+            val reason = "${e.javaClass.simpleName}: ${e.message ?: "unknown"}"
+            keyFailUntilMs = now + KEY_FAIL_COOLDOWN_MS
+            lastKeyError = reason
+            throw Exception("Failed to get Vidzee master key ($reason)")
+        }
+    }
+
+    companion object {
+        private const val KEY_CACHE_MS = 10L * 60 * 1000
+        private const val KEY_FAIL_COOLDOWN_MS = 5L * 60 * 1000
+
+        @Volatile private var cachedMasterKey: String? = null
+        @Volatile private var cachedMasterKeyAtMs: Long = 0L
+        @Volatile private var keyFailUntilMs: Long = 0L
+        @Volatile private var lastKeyError: String? = null
+
+        internal fun resetKeyCacheForTests() {
+            cachedMasterKey = null
+            cachedMasterKeyAtMs = 0L
+            keyFailUntilMs = 0L
+            lastKeyError = null
         }
     }
 

@@ -46,7 +46,11 @@ class VidLinkExtractor(
             if (sniffed.isNotEmpty()) {
                 return Video(
                     source = sniffed.first().first,
-                    headers = mapOf("Referer" to mainUrl)
+                    headers = mapOf(
+                        "Referer" to "$mainUrl/",
+                        "Origin" to mainUrl,
+                        "User-Agent" to dev.nova.tv.data.remote.SF_BROWSER_UA
+                    )
                 )
             }
             throw e

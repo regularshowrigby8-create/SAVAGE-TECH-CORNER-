@@ -19,8 +19,9 @@ class PStreamExtractor(
 
     override suspend fun extract(link: String): Video {
         val sniff = webSniff ?: throw Exception("PStream: no WebView sniff available")
-        val media = sniff.invoke(link).firstOrNull()
-            ?: throw Exception("PStream: sniff found no media request")
+        val media = sniff.invoke(link).firstOrNull { (u, _) ->
+            dev.nova.tv.finder.website.SniffMediaFilter.isCandidateStream(u)
+        } ?: throw Exception("PStream: sniff found no media request")
         return Video(
             source = media.first,
             headers = mapOf("Referer" to media.second.ifBlank { mainUrl })

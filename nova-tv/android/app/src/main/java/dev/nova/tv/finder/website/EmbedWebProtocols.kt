@@ -10,6 +10,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import java.io.ByteArrayInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -81,6 +82,7 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
         withTimeoutOrNull(30_000L) {
             suspendCancellableCoroutine { cont ->
                 val view = WebView(appContext)
+                hardenWebView(view)
                 view.settings.javaScriptEnabled = true
                 val handler = Handler(Looper.getMainLooper())
                 val timeout = Runnable {
@@ -113,6 +115,22 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                 }, "Android")
 
                 view.webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(
+                        v: WebView?,
+                        request: WebResourceRequest?
+                    ): Boolean = !SniffMediaFilter.isAllowedNavigation(url, request?.url?.toString().orEmpty())
+
+                    override fun shouldInterceptRequest(
+                        v: WebView?,
+                        request: WebResourceRequest?
+                    ): WebResourceResponse? {
+                        val reqUrl = request?.url?.toString().orEmpty()
+                        if (SniffMediaFilter.isBlockedAdOrTracker(reqUrl)) {
+                            return emptyBlockedResponse()
+                        }
+                        return super.shouldInterceptRequest(v, request)
+                    }
+
                     override fun onPageStarted(
                         v: WebView?,
                         startedUrl: String?,
@@ -143,6 +161,7 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
         withTimeoutOrNull(30_000L) {
             suspendCancellableCoroutine { cont ->
                 val view = WebView(appContext)
+                hardenWebView(view)
                 view.settings.apply {
                     javaScriptEnabled = true
                     domStorageEnabled = true
@@ -157,11 +176,19 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                 handler.postDelayed(timeout, 30_000L)
 
                 view.webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(
+                        v: WebView?,
+                        request: WebResourceRequest?
+                    ): Boolean = !SniffMediaFilter.isAllowedNavigation(url, request?.url?.toString().orEmpty())
+
                     override fun shouldInterceptRequest(
                         v: WebView?,
                         request: WebResourceRequest?
                     ): WebResourceResponse? {
                         val u = request?.url?.toString().orEmpty()
+                        if (SniffMediaFilter.isBlockedAdOrTracker(u)) {
+                            return emptyBlockedResponse()
+                        }
                         val path = u.substringBefore("?").lowercase()
                         val isStaticAsset = path.endsWith(".js") || path.endsWith(".css") ||
                             path.endsWith(".png") || path.endsWith(".jpg") || path.endsWith(".jpeg") ||
@@ -192,17 +219,27 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
 
     private val playClickJs = """
         (function(){function click(el){try{if(el&&el.click)el.click();}catch(e){}}
-        try{document.querySelectorAll('.vjs-big-play-button,[class*="play-btn"],[class*="PlayButton"],button[aria-label*="play" i]').forEach(click);}catch(e){}
+        try{document.querySelectorAll('.vjs-big-play-button,[class*="play-btn"],[class*="PlayButton"],button[aria-label*="play" i],[class*="jw-display-icon-container"]').forEach(click);}catch(e){}
         try{var v=document.querySelector('video');if(v){v.muted=true;v.play().catch(function(){});}}catch(e){}
-        try{document.querySelectorAll('[class*="jw-display-icon-container"],[class*="player-cover"],[class*="poster"]').forEach(click);}catch(e){}
         })()
     """.trimIndent()
+
+    private fun emptyBlockedResponse(): WebResourceResponse =
+        WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
+
+    private fun hardenWebView(view: WebView) {
+        view.settings.apply {
+            setSupportMultipleWindows(false)
+            javaScriptCanOpenWindowsAutomatically = false
+        }
+    }
 
     private suspend fun sniffMedia(url: String, referer: String): List<ResolvedMedia> =
         withContext(Dispatchers.Main) {
             withTimeoutOrNull(18_000L) {
                 suspendCancellableCoroutine { cont ->
                     val view = WebView(appContext)
+                    hardenWebView(view)
                     view.settings.apply {
                         javaScriptEnabled = true
                         domStorageEnabled = true
@@ -219,25 +256,28 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                     }
                     handler.postDelayed(timeout, 18_000L)
                     view.webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(
+                            v: WebView?,
+                            request: WebResourceRequest?
+                        ): Boolean {
+                            val target = request?.url?.toString().orEmpty()
+                            if (!SniffMediaFilter.isAllowedNavigation(url, target)) {
+                                DiagTrace.log("SNIFF", "blocked nav " + DiagTrace.urlPreview(target))
+                                return true
+                            }
+                            return false
+                        }
+
                         override fun shouldInterceptRequest(
                             v: WebView?,
                             request: WebResourceRequest?
                         ): WebResourceResponse? {
                             val u = request?.url?.toString().orEmpty()
-                            val low = u.lowercase()
-                            val path = low.substringBefore('?')
-                            val isStaticAsset = path.endsWith(".js") || path.endsWith(".css") ||
-                                path.endsWith(".png") || path.endsWith(".jpg") || path.endsWith(".jpeg") ||
-                                path.endsWith(".gif") || path.endsWith(".webp") || path.endsWith(".svg") ||
-                                path.endsWith(".woff") || path.endsWith(".woff2") || path.endsWith(".ico")
-                            val hasExtension = ".m3u8" in low || ".mp4" in low || ".mpd" in low
-                            // Extensionless HLS/API playlists (Streamflix WebView hook style).
-                            val isApiPlaylist = ("/file2/" in path || "/api/b/" in path ||
-                                "/playlist" in path || "/master" in path || "/hls/" in path ||
-                                "/manifest" in path) && !isStaticAsset
-                            val isNoise = "preview" in low || "thumb" in low || "sprite" in low || "favicon" in low
-                            val isMedia = (hasExtension || isApiPlaylist) && !isNoise && !isStaticAsset
-                            if (isMedia && cont.isActive) {
+                            if (SniffMediaFilter.isBlockedAdOrTracker(u)) {
+                                DiagTrace.log("SNIFF", "blocked ad " + DiagTrace.urlPreview(u))
+                                return emptyBlockedResponse()
+                            }
+                            if (SniffMediaFilter.isCandidateStream(u) && cont.isActive) {
                                 handler.removeCallbacks(timeout)
                                 cont.resume(listOf(ResolvedMedia(u, referer)))
                                 handler.post { runCatching { view.destroy() } }

@@ -19,8 +19,9 @@ class MovieSrcExtractor(
 
     override suspend fun extract(link: String): Video {
         val sniff = webSniff ?: throw Exception("MovieSrc: no WebView sniff available")
-        val media = sniff.invoke(link).firstOrNull()
-            ?: throw Exception("MovieSrc: sniff found no media request")
+        val media = sniff.invoke(link).firstOrNull { (u, _) ->
+            dev.nova.tv.finder.website.SniffMediaFilter.isCandidateStream(u)
+        } ?: throw Exception("MovieSrc: sniff found no media request")
         return Video(
             source = media.first,
             headers = mapOf("Referer" to media.second.ifBlank { mainUrl })

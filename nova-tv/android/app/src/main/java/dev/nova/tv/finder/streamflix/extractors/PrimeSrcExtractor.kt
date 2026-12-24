@@ -16,6 +16,13 @@ class PrimeSrcExtractor(http: HttpClient) : Extractor(http) {
     override val name = "PrimeSrc"
     override val mainUrl = "https://primesrc.me"
 
+    private fun apiHeaders(): Map<String, String> = mapOf(
+        "Referer" to "$mainUrl/",
+        "Origin" to mainUrl,
+        "Accept" to "application/json, text/plain, */*",
+        "User-Agent" to dev.nova.tv.data.remote.SF_BROWSER_UA
+    )
+
     suspend fun servers(videoType: Video.Type): List<Video.Server> {
         val apiUrl = when (videoType) {
             is Video.Type.Episode -> "$mainUrl/api/v1/s?tmdb=${videoType.tvShow.id}&season=${videoType.season.number}&episode=${videoType.number}&type=tv"
@@ -23,7 +30,7 @@ class PrimeSrcExtractor(http: HttpClient) : Extractor(http) {
         }
 
         return try {
-            val body = http.get(apiUrl)
+            val body = http.get(apiUrl, apiHeaders())
             val serversArray = JSONObject(body).optJSONArray("servers") ?: return emptyList()
 
             // Track server name counts to number duplicates
@@ -58,8 +65,7 @@ class PrimeSrcExtractor(http: HttpClient) : Extractor(http) {
     override suspend fun extract(link: String): Video {
         // §58 roster-shim adaptation: NativeServers templates point at
         // the /api/v1/s list URL (its key is unknowable in advance), so
-        // a list URL resolves its first server's /l link and continues
-        // through the registry like any other /l link.
+        // try up to 6 returned servers' /l links instead of failing on #1.
         if (link.contains("/api/v1/s?")) {
             val query = link.substringAfter("?").split("&")
                 .mapNotNull { part -> part.split("=", limit = 2).takeIf { it.size == 2 } }
@@ -75,13 +81,28 @@ class PrimeSrcExtractor(http: HttpClient) : Extractor(http) {
             } else {
                 Video.Type.Movie(id = tmdbId, title = "", releaseDate = "", imdbId = null)
             }
-            val first = servers(videoType).firstOrNull()
-                ?: throw Exception("PrimeSrc: no servers listed for $tmdbId")
-            return dispatch(first.src)
+            val listed = servers(videoType)
+            if (listed.isEmpty()) {
+                throw Exception("PrimeSrc: no servers listed for $tmdbId")
+            }
+            var lastError: Exception? = null
+            for (candidate in listed.take(MAX_CANDIDATES)) {
+                try {
+                    return dispatch(candidate.src)
+                } catch (e: Exception) {
+                    lastError = e
+                }
+            }
+            throw lastError ?: Exception("PrimeSrc: all candidate servers failed")
         }
-        val body = http.get(link)
+        val body = http.get(link, apiHeaders())
         val videoLink = JSONObject(body).optString("link")
+        if (videoLink.isBlank()) throw Exception("PrimeSrc: empty link response")
 
         return dispatch(videoLink)
+    }
+
+    companion object {
+        private const val MAX_CANDIDATES = 6
     }
 }
