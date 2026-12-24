@@ -9,11 +9,11 @@ Daemon will be stopped at the end of the build
 > Task :app:stripTvReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
+> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:extractTvReleaseNativeSymbolTables
 > Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:generateTvReleaseBuildConfig
-> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
 > Task :app:compileTvReleaseNavigationResources FROM-CACHE
@@ -91,8 +91,8 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compileTvReleaseJavaWithJavac
 > Task :app:mergeTvReleaseGeneratedProguardFiles
 > Task :app:processTvReleaseJavaRes
-> Task :app:expandTvReleaseArtProfileWildcards
 > Task :app:mergeTvReleaseJavaResource
+> Task :app:expandTvReleaseArtProfileWildcards
 > Task :app:generateTvReleaseLintVitalReportModel
 
 > Task :app:minifyTvReleaseWithR8
@@ -1045,11 +1045,11 @@ WARNING: R8: An error occurred when parsing kotlin metadata. This normally happe
 WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
 
 > Task :app:convertShrunkResourcesToBinaryMobileRelease
-> Task :app:compileMobileReleaseArtProfile
 > Task :app:optimizeMobileReleaseResources
+> Task :app:compileMobileReleaseArtProfile
 > Task :app:packageMobileRelease
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 6m 18s
+BUILD SUCCESSFUL in 5m 8s
 101 actionable tasks: 85 executed, 16 from cache
