@@ -21,18 +21,21 @@ Daemon will be stopped at the end of the build
 > Task :app:mapTvDebugSourceSetPaths
 > Task :app:generateTvDebugResources
 > Task :app:packageTvDebugResources
-> Task :app:parseTvDebugLocalResources
+> Task :app:mergeTvDebugResources
 > Task :app:createTvDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTvDebug
-> Task :app:mergeTvDebugResources
+> Task :app:parseTvDebugLocalResources
 > Task :app:processTvDebugMainManifest
 > Task :app:processTvDebugManifest
-> Task :app:processTvDebugManifestForPackage
 > Task :app:javaPreCompileTvDebug
+> Task :app:processTvDebugManifestForPackage
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
 > Task :app:processTvDebugResources
+
 > Task :app:compileTvDebugKotlin
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/SourceEngine.kt:362:61 Unresolved reference 'NativeHit'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/SourceEngine.kt:368:42 Cannot infer type for this parameter. Please specify it explicitly.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/SourceEngine.kt:368:42 Not enough information to infer type argument for 'T'.
@@ -42,31 +45,7 @@ e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/SourceEngine.kt:370:73 Not enough information to infer type argument for 'T'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/SourceEngine.kt:371:16 Cannot infer type for this parameter. Please specify it explicitly.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/SourceEngine.kt:372:13 Unresolved reference 'NativeHit'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:3:12 Unresolved reference 'mozilla'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:4:12 Unresolved reference 'mozilla'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:5:12 Unresolved reference 'mozilla'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:74:18 Unresolved reference 'Context'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:79:13 Unresolved reference 'ScriptableObject'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:82:45 Unresolved reference 'Undefined'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:90:13 Unresolved reference 'Context'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:95:21 Unresolved reference 'Context'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:102:13 Unresolved reference 'Context'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:123:13 'val' cannot be reassigned.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/ApiVoirFilmExtractor.kt:26:25 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/ApiVoirFilmExtractor.kt:26:79 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/ApiVoirFilmExtractor.kt:26:84 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/ApiVoirFilmExtractor.kt:27:28 Unresolved reference 'attr'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/ApiVoirFilmExtractor.kt:29:40 Unresolved reference 'text'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/BigWarpExtractor.kt:16:33 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/BigWarpExtractor.kt:20:24 Method 'iterator()' is ambiguous for this expression. Applicable candidates:
-fun <T> Enumeration<T>.iterator(): Iterator<T>
-fun <T> Iterator<T>.iterator(): Iterator<T>
-fun <K, V> Map<out K, V>.iterator(): Iterator<Map.Entry<K, V>>
-fun <K, V> MutableMap<K, V>.iterator(): MutableIterator<MutableMap.MutableEntry<K, V>>
-fun CharSequence.iterator(): CharIterator
-fun BufferedInputStream.iterator(): ByteIterator
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/DoodLaExtractor.kt:26:28 Unresolved reference 'jsoup'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/Extractor.kt:140:9 Unresolved reference 'VidsrcRuExtractor'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/Extractor.kt:225:45 Unresolved reference 'http'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/FrembedExtractor.kt:120:43 Argument type mismatch: actual type is 'R?', but 'K?' was expected.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/FrembedExtractor.kt:120:69 Unresolved reference 'toHttpUrlOrNull'.
@@ -75,130 +54,7 @@ e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/FrembedExtractor.kt:121:39 Unresolved reference 'scheme'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/FrembedExtractor.kt:121:54 Unresolved reference 'host'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/FrembedExtractor.kt:122:34 Argument type mismatch: actual type is 'kotlin.String', but 'K' was expected.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:31:33 Unresolved reference 'html'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:33:29 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:35:22 Overload resolution ambiguity between candidates:
-fun <R, T> Result<T>.map(transform: (@ParameterName(...) T) -> R): Result<R>
-    [R|Contract description]
-     <
-        CallsInPlace(transform, AT_MOST_ONCE)
-    >
-fun <T, R> Array<out T>.map(transform: (T) -> R): List<R>
-fun <R> ByteArray.map(transform: (Byte) -> R): List<R>
-fun <R> ShortArray.map(transform: (Short) -> R): List<R>
-fun <R> IntArray.map(transform: (Int) -> R): List<R>
-fun <R> LongArray.map(transform: (Long) -> R): List<R>
-fun <R> FloatArray.map(transform: (Float) -> R): List<R>
-fun <R> DoubleArray.map(transform: (Double) -> R): List<R>
-fun <R> BooleanArray.map(transform: (Boolean) -> R): List<R>
-fun <R> CharArray.map(transform: (Char) -> R): List<R>
-fun <T, R> Iterable<T>.map(transform: (T) -> R): List<R>
-fun <K, V, R> Map<out K, V>.map(transform: (Map.Entry<K, V>) -> R): List<R>
-fun <R> UIntArray.map(transform: (UInt) -> R): List<R>
-fun <R> ULongArray.map(transform: (ULong) -> R): List<R>
-fun <R> UByteArray.map(transform: (UByte) -> R): List<R>
-fun <R> UShortArray.map(transform: (UShort) -> R): List<R>
-fun <T, R> Sequence<T>.map(transform: (T) -> R): Sequence<R>
-fun <R> CharSequence.map(transform: (Char) -> R): List<R>
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:35:50 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:36:22 Overload resolution ambiguity between candidates:
-fun <T, R : Any> Array<out T>.mapNotNull(transform: (T) -> R?): List<R>
-fun <T, R : Any> Iterable<T>.mapNotNull(transform: (T) -> R?): List<R>
-fun <K, V, R : Any> Map<out K, V>.mapNotNull(transform: (Map.Entry<K, V>) -> R?): List<R>
-fun <T, R : Any> Sequence<T>.mapNotNull(transform: (T) -> R?): Sequence<R>
-fun <R : Any> CharSequence.mapNotNull(transform: (Char) -> R?): List<R>
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:36:46 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:37:22 Overload resolution ambiguity between candidates:
-fun <T> Array<out T>.firstOrNull(): T?
-fun ByteArray.firstOrNull(): Byte?
-fun ShortArray.firstOrNull(): Short?
-fun IntArray.firstOrNull(): Int?
-fun LongArray.firstOrNull(): Long?
-fun FloatArray.firstOrNull(): Float?
-fun DoubleArray.firstOrNull(): Double?
-fun BooleanArray.firstOrNull(): Boolean?
-fun CharArray.firstOrNull(): Char?
-fun <T> Iterable<T>.firstOrNull(): T?
-fun <T> List<T>.firstOrNull(): T?
-fun UIntArray.firstOrNull(): UInt?
-fun ULongArray.firstOrNull(): ULong?
-fun UByteArray.firstOrNull(): UByte?
-fun UShortArray.firstOrNull(): UShort?
-fun IntProgression.firstOrNull(): Int?
-fun LongProgression.firstOrNull(): Long?
-fun CharProgression.firstOrNull(): Char?
-fun UIntProgression.firstOrNull(): UInt?
-fun ULongProgression.firstOrNull(): ULong?
-fun <T> Sequence<T>.firstOrNull(): T?
-fun CharSequence.firstOrNull(): Char?
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:44:29 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:46:22 Overload resolution ambiguity between candidates:
-fun <R, T> Result<T>.map(transform: (@ParameterName(...) T) -> R): Result<R>
-    [R|Contract description]
-     <
-        CallsInPlace(transform, AT_MOST_ONCE)
-    >
-fun <T, R> Array<out T>.map(transform: (T) -> R): List<R>
-fun <R> ByteArray.map(transform: (Byte) -> R): List<R>
-fun <R> ShortArray.map(transform: (Short) -> R): List<R>
-fun <R> IntArray.map(transform: (Int) -> R): List<R>
-fun <R> LongArray.map(transform: (Long) -> R): List<R>
-fun <R> FloatArray.map(transform: (Float) -> R): List<R>
-fun <R> DoubleArray.map(transform: (Double) -> R): List<R>
-fun <R> BooleanArray.map(transform: (Boolean) -> R): List<R>
-fun <R> CharArray.map(transform: (Char) -> R): List<R>
-fun <T, R> Iterable<T>.map(transform: (T) -> R): List<R>
-fun <K, V, R> Map<out K, V>.map(transform: (Map.Entry<K, V>) -> R): List<R>
-fun <R> UIntArray.map(transform: (UInt) -> R): List<R>
-fun <R> ULongArray.map(transform: (ULong) -> R): List<R>
-fun <R> UByteArray.map(transform: (UByte) -> R): List<R>
-fun <R> UShortArray.map(transform: (UShort) -> R): List<R>
-fun <T, R> Sequence<T>.map(transform: (T) -> R): Sequence<R>
-fun <R> CharSequence.map(transform: (Char) -> R): List<R>
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:46:50 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:47:22 Overload resolution ambiguity between candidates:
-fun <T, R : Any> Array<out T>.mapNotNull(transform: (T) -> R?): List<R>
-fun <T, R : Any> Iterable<T>.mapNotNull(transform: (T) -> R?): List<R>
-fun <K, V, R : Any> Map<out K, V>.mapNotNull(transform: (Map.Entry<K, V>) -> R?): List<R>
-fun <T, R : Any> Sequence<T>.mapNotNull(transform: (T) -> R?): Sequence<R>
-fun <R : Any> CharSequence.mapNotNull(transform: (Char) -> R?): List<R>
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:47:51 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GenericPackedSourceExtractor.kt:48:22 Overload resolution ambiguity between candidates:
-fun <T> Array<out T>.firstOrNull(): T?
-fun ByteArray.firstOrNull(): Byte?
-fun ShortArray.firstOrNull(): Short?
-fun IntArray.firstOrNull(): Int?
-fun LongArray.firstOrNull(): Long?
-fun FloatArray.firstOrNull(): Float?
-fun DoubleArray.firstOrNull(): Double?
-fun BooleanArray.firstOrNull(): Boolean?
-fun CharArray.firstOrNull(): Char?
-fun <T> Iterable<T>.firstOrNull(): T?
-fun <T> List<T>.firstOrNull(): T?
-fun UIntArray.firstOrNull(): UInt?
-fun ULongArray.firstOrNull(): ULong?
-fun UByteArray.firstOrNull(): UByte?
-fun UShortArray.firstOrNull(): UShort?
-fun IntProgression.firstOrNull(): Int?
-fun LongProgression.firstOrNull(): Long?
-fun CharProgression.firstOrNull(): Char?
-fun UIntProgression.firstOrNull(): UInt?
-fun ULongProgression.firstOrNull(): ULong?
-fun <T> Sequence<T>.firstOrNull(): T?
-fun CharSequence.firstOrNull(): Char?
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GoodstreamExtractor.kt:16:35 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GoodstreamExtractor.kt:20:24 Method 'iterator()' is ambiguous for this expression. Applicable candidates:
-fun <T> Enumeration<T>.iterator(): Iterator<T>
-fun <T> Iterator<T>.iterator(): Iterator<T>
-fun <K, V> Map<out K, V>.iterator(): Iterator<Map.Entry<K, V>>
-fun <K, V> MutableMap<K, V>.iterator(): MutableIterator<MutableMap.MutableEntry<K, V>>
-fun CharSequence.iterator(): CharIterator
-fun BufferedInputStream.iterator(): ByteIterator
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GxPlayerExtractor.kt:25:38 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GxPlayerExtractor.kt:26:13 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/GxPlayerExtractor.kt:27:12 Unresolved reference 'html'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/LoadXExtractor.kt:12:6 Class 'LoadXExtractor' is not abstract and does not implement abstract base class member 'name'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MStreamDayExtractor.kt:16:27 Unresolved reference 'html'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MStreamDayExtractor.kt:17:87 Syntax error: Expecting an element.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MStreamDayExtractor.kt:17:88 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MStreamDayExtractor.kt:19:39 Unresolved reference 'replace'.
@@ -209,13 +65,6 @@ e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MStreamDayExtractor.kt:24:39 Unresolved reference 'replace'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MStreamDayExtractor.kt:27:30 Argument type mismatch: actual type is 'kotlin.collections.List<kotlin.String>', but 'kotlin.String' was expected.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MStreamDayExtractor.kt:34:43 Argument type mismatch: actual type is 'kotlin.collections.List<kotlin.String>', but 'kotlin.String' was expected.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MagaSavorExtractor.kt:20:32 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MagaSavorExtractor.kt:22:67 Unresolved reference 'html'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MoviesapiExtractor.kt:27:22 Argument type mismatch: actual type is 'T?', but 'K?' was expected.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MoviesapiExtractor.kt:28:14 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MoviesapiExtractor.kt:30:15 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MoviesapiExtractor.kt:30:22 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MoviesapiExtractor.kt:31:16 Argument type mismatch: actual type is 'kotlin.Nothing', but 'K' was expected.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MultiEmbedExtractor.kt:18:22 Argument type mismatch: actual type is 'R?', but 'K?' was expected.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MultiEmbedExtractor.kt:18:48 Unresolved reference 'toHttpUrlOrNull'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/MultiEmbedExtractor.kt:18:71 Cannot infer type for this parameter. Please specify it explicitly.
@@ -227,169 +76,10 @@ e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NekostreamExtractor.kt:47:84 Unresolved reference 'it'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NekostreamExtractor.kt:121:2 Missing return statement.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NekostreamExtractor.kt:122:1 Syntax error: Expecting '"'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NekostreamExtractor.kt:122:1 Syntax error: Incorrect template entry: org.jetbrains.kotlin.com.intellij.lang.impl.PsiBuilderImpl$ErrorItem@c57573c.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:7:12 Unresolved reference 'jsoup'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:8:12 Unresolved reference 'jsoup'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:33:22 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:33:49 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:34:35 Unresolved reference 'data'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:57:34 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:57:68 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:58:29 Unresolved reference 'attr'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:61:25 Argument type mismatch: actual type is 'C', but 'kotlin.String' was expected.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:61:31 Unresolved reference 'attr'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:61:45 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:61:53 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:61:61 Unresolved reference 'attr'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:61:77 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:62:24 Argument type mismatch: actual type is 'kotlin.String', but 'kotlin.String' was expected.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:63:33 Unresolved reference 'hasAttr'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:64:40 Unresolved reference 'hasAttr'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:79:44 Unresolved reference 'Document'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:80:18 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:203:45 Unresolved reference 'Document'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:205:22 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:206:22 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:207:22 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:291:24 Unresolved reference 'Jsoup'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NuuploadExtractor.kt:303:23 Unresolved reference 'Document'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/OkruExtractor.kt:18:36 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/OnRegardeOuExtractor.kt:16:26 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/OnRegardeOuExtractor.kt:17:28 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/OnRegardeOuExtractor.kt:18:15 Unresolved reference 'html'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/OneuploadExtractor.kt:15:35 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/OneuploadExtractor.kt:19:24 Method 'iterator()' is ambiguous for this expression. Applicable candidates:
-fun <T> Enumeration<T>.iterator(): Iterator<T>
-fun <T> Iterator<T>.iterator(): Iterator<T>
-fun <K, V> Map<out K, V>.iterator(): Iterator<Map.Entry<K, V>>
-fun <K, V> MutableMap<K, V>.iterator(): MutableIterator<MutableMap.MutableEntry<K, V>>
-fun CharSequence.iterator(): CharIterator
-fun BufferedInputStream.iterator(): ByteIterator
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/NekostreamExtractor.kt:122:1 Syntax error: Incorrect template entry: org.jetbrains.kotlin.com.intellij.lang.impl.PsiBuilderImpl$ErrorItem@5256987.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/RabbitstreamExtractor.kt:206:31 Unresolved reference 'parse'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/RabbitstreamExtractor.kt:226:31 Unresolved reference 'parse'.
 e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/RabbitstreamExtractor.kt:353:35 Unresolved reference 'Companion'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/SaveFilesExtractor.kt:29:33 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/SaveFilesExtractor.kt:33:24 Method 'iterator()' is ambiguous for this expression. Applicable candidates:
-fun <T> Enumeration<T>.iterator(): Iterator<T>
-fun <T> Iterator<T>.iterator(): Iterator<T>
-fun <K, V> Map<out K, V>.iterator(): Iterator<Map.Entry<K, V>>
-fun <K, V> MutableMap<K, V>.iterator(): MutableIterator<MutableMap.MutableEntry<K, V>>
-fun CharSequence.iterator(): CharIterator
-fun BufferedInputStream.iterator(): ByteIterator
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/SfClient.kt:9:12 Unresolved reference 'jsoup'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/SfClient.kt:10:12 Unresolved reference 'jsoup'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/SfClient.kt:37:8 Unresolved reference 'Document'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/SfClient.kt:37:19 Unresolved reference 'Jsoup'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/StreamhubExtractor.kt:32:32 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/StreamhubExtractor.kt:35:33 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/StreamhubExtractor.kt:36:32 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/StreamhubExtractor.kt:39:18 Overload resolution ambiguity between candidates:
-fun <T> Array<out T>.filter(predicate: (T) -> Boolean): List<T>
-fun ByteArray.filter(predicate: (Byte) -> Boolean): List<Byte>
-fun ShortArray.filter(predicate: (Short) -> Boolean): List<Short>
-fun IntArray.filter(predicate: (Int) -> Boolean): List<Int>
-fun LongArray.filter(predicate: (Long) -> Boolean): List<Long>
-fun FloatArray.filter(predicate: (Float) -> Boolean): List<Float>
-fun DoubleArray.filter(predicate: (Double) -> Boolean): List<Double>
-fun BooleanArray.filter(predicate: (Boolean) -> Boolean): List<Boolean>
-fun CharArray.filter(predicate: (Char) -> Boolean): List<Char>
-fun <T> Iterable<T>.filter(predicate: (T) -> Boolean): List<T>
-fun <K, V> Map<out K, V>.filter(predicate: (Map.Entry<K, V>) -> Boolean): Map<K, V>
-fun UIntArray.filter(predicate: (UInt) -> Boolean): List<UInt>
-fun ULongArray.filter(predicate: (ULong) -> Boolean): List<ULong>
-fun UByteArray.filter(predicate: (UByte) -> Boolean): List<UByte>
-fun UShortArray.filter(predicate: (UShort) -> Boolean): List<UShort>
-fun <T> Sequence<T>.filter(predicate: (T) -> Boolean): Sequence<T>
-fun CharSequence.filter(predicate: (Char) -> Boolean): CharSequence
-fun String.filter(predicate: (Char) -> Boolean): String
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/StreamhubExtractor.kt:39:27 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/StreamhubExtractor.kt:40:18 Overload resolution ambiguity between candidates:
-fun <T, R : Comparable<R>> Array<out T>.sortedBy(crossinline selector: (T) -> R?): List<T>
-fun <R : Comparable<R>> ByteArray.sortedBy(crossinline selector: (Byte) -> R?): List<Byte>
-fun <R : Comparable<R>> ShortArray.sortedBy(crossinline selector: (Short) -> R?): List<Short>
-fun <R : Comparable<R>> IntArray.sortedBy(crossinline selector: (Int) -> R?): List<Int>
-fun <R : Comparable<R>> LongArray.sortedBy(crossinline selector: (Long) -> R?): List<Long>
-fun <R : Comparable<R>> FloatArray.sortedBy(crossinline selector: (Float) -> R?): List<Float>
-fun <R : Comparable<R>> DoubleArray.sortedBy(crossinline selector: (Double) -> R?): List<Double>
-fun <R : Comparable<R>> BooleanArray.sortedBy(crossinline selector: (Boolean) -> R?): List<Boolean>
-fun <R : Comparable<R>> CharArray.sortedBy(crossinline selector: (Char) -> R?): List<Char>
-fun <T, R : Comparable<R>> Iterable<T>.sortedBy(crossinline selector: (T) -> R?): List<T>
-fun <T, R : Comparable<R>> Sequence<T>.sortedBy(crossinline selector: (T) -> R?): Sequence<T>
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/StreamhubExtractor.kt:40:27 Unresolved reference 'label'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/StreamhubExtractor.kt:40:29 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/StreamtapeExtractor.kt:20:51 Unresolved reference 'html'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/TwoEmbedExtractor.kt:31:25 Argument type mismatch: actual type is 'T?', but 'K?' was expected.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/TwoEmbedExtractor.kt:31:34 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/TwoEmbedExtractor.kt:33:15 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/TwoEmbedExtractor.kt:33:22 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/TwoEmbedExtractor.kt:34:16 Argument type mismatch: actual type is 'kotlin.Nothing', but 'K' was expected.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpZurExtractor.kt:14:29 Unresolved reference 'html'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:7:12 Unresolved reference 'jsoup'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:50:47 Unresolved reference 'Document'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:51:29 Unresolved reference 'outerHtml'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:86:48 Unresolved reference 'Document'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:87:26 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:88:13 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:88:22 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:89:22 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:90:22 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:91:22 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:91:62 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:92:35 Unresolved reference 'data'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:98:14 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:98:14 Not enough information to infer type argument for 'T'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:99:14 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:99:14 Not enough information to infer type argument for 'T'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:99:14 Not enough information to infer type argument for 'R'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:99:25 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:100:14 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:100:14 Not enough information to infer type argument for 'T'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:100:14 Not enough information to infer type argument for 'R'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UpzoneExtractor.kt:100:18 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UqloadExtractor.kt:18:32 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UqloadExtractor.kt:19:44 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/UqloadExtractor.kt:19:96 Unresolved reference 'html'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidMoLyExtractor.kt:5:12 Unresolved reference 'jsoup'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidMoLyExtractor.kt:37:41 Unresolved reference 'Document'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VideoSibNet.kt:21:65 Unresolved reference 'outerHtml'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidnestExtractor.kt:54:30 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidnestExtractor.kt:60:24 Method 'iterator()' is ambiguous for this expression. Applicable candidates:
-fun <T> Enumeration<T>.iterator(): Iterator<T>
-fun <T> Iterator<T>.iterator(): Iterator<T>
-fun <K, V> Map<out K, V>.iterator(): Iterator<Map.Entry<K, V>>
-fun <K, V> MutableMap<K, V>.iterator(): MutableIterator<MutableMap.MutableEntry<K, V>>
-fun CharSequence.iterator(): CharIterator
-fun BufferedInputStream.iterator(): ByteIterator
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidozaExtractor.kt:16:31 Unresolved reference 'select'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidplayExtractor.kt:83:31 Unresolved reference 'parse'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidplayExtractor.kt:252:35 Unresolved reference 'Companion'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcNetExtractor.kt:5:12 Unresolved reference 'jsoup'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcNetExtractor.kt:34:25 Argument type mismatch: actual type is 'R?', but 'K?' was expected.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcNetExtractor.kt:35:14 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcNetExtractor.kt:36:15 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcNetExtractor.kt:36:19 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcNetExtractor.kt:36:28 Overload resolution ambiguity between candidates:
-fun String.startsWith(prefix: String, ignoreCase: Boolean = ...): Boolean
-fun CharSequence.startsWith(prefix: CharSequence, ignoreCase: Boolean = ...): Boolean
-fun File.startsWith(other: String): Boolean
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcNetExtractor.kt:37:16 Argument type mismatch: actual type is 'kotlin.Nothing', but 'K' was expected.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcNetExtractor.kt:98:33 Unresolved reference 'Jsoup'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcRuExtractor.kt:46:1 Syntax error: Unclosed comment.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcToExtractor.kt:36:23 Argument type mismatch: actual type is 'T?', but 'K?' was expected.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcToExtractor.kt:37:14 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcToExtractor.kt:39:15 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcToExtractor.kt:39:22 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidsrcToExtractor.kt:40:16 Argument type mismatch: actual type is 'kotlin.Nothing', but 'K' was expected.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidzyExtractor.kt:40:28 Unresolved reference 'html'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VixSrcExtractor.kt:69:65 Unresolved reference 'body'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VixSrcExtractor.kt:78:69 Unresolved reference 'body'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VixcloudExtractor.kt:66:33 Unresolved reference 'body'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VoeExtractor.kt:28:90 Unresolved reference 'html'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VoeExtractor.kt:40:32 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VoeExtractor.kt:42:67 Unresolved reference 'html'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VoeExtractor.kt:51:41 Unresolved reference 'selectFirst'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VtubeExtractor.kt:16:29 Unresolved reference 'outerHtml'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/YourUploadExtractor.kt:17:33 Unresolved reference 'select'.
 
 > Task :app:compileTvDebugKotlin FAILED
 
@@ -406,5 +96,5 @@ Execution failed for task ':app:compileTvDebugKotlin'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 1m 6s
+BUILD FAILED in 52s
 19 actionable tasks: 18 executed, 1 from cache
