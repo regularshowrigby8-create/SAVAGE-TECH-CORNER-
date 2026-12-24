@@ -6,6 +6,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
@@ -111,6 +112,66 @@ class HttpClient(
                         url, headers, limitBytes,
                         requestBody = body.toRequestBody("application/json".toMediaTypeOrNull())
                     )
+                } catch (error: HttpFailure) {
+                    if (error.status != null && error.status in 400..499 && error.status != 429) throw error
+                    lastError = error
+                } catch (error: IOException) {
+                    lastError = error
+                }
+                if (attempt < attempts - 1) delay(backoffMillis(attempt))
+            }
+            throw lastError ?: HttpFailure("request failed: $url")
+        }
+
+    /**
+     * POST a raw UTF-8 body with a caller-chosen content type (§58: the
+     * ported Streamflix extractors round-trip crypto payloads and token
+     * forms that are neither JSON nor form-encoded). Same safety rules
+     * and retry shape as [post].
+     */
+    suspend fun postRaw(
+        url: String,
+        body: String,
+        contentType: String = "text/plain; charset=utf-8",
+        headers: Map<String, String> = emptyMap(),
+        attempts: Int = MAX_ATTEMPTS,
+        limitBytes: Long = maxBytes
+    ): String =
+        withContext(Dispatchers.IO) {
+            if (!isAllowedUrl(url)) throw HttpFailure("refused unsafe url: $url")
+            val requestBody = body.toRequestBody(contentType.toMediaTypeOrNull())
+            var lastError: IOException? = null
+            repeat(attempts.coerceIn(1, MAX_ATTEMPTS)) { attempt ->
+                try {
+                    return@withContext execute(url, headers, limitBytes, requestBody = requestBody)
+                } catch (error: HttpFailure) {
+                    if (error.status != null && error.status in 400..499 && error.status != 429) throw error
+                    lastError = error
+                } catch (error: IOException) {
+                    lastError = error
+                }
+                if (attempt < attempts - 1) delay(backoffMillis(attempt))
+            }
+            throw lastError ?: HttpFailure("request failed: $url")
+        }
+
+    /** POST an application/x-www-form-urlencoded body (file-host token forms). */
+    suspend fun postForm(
+        url: String,
+        fields: Map<String, String>,
+        headers: Map<String, String> = emptyMap(),
+        attempts: Int = MAX_ATTEMPTS,
+        limitBytes: Long = maxBytes
+    ): String =
+        withContext(Dispatchers.IO) {
+            if (!isAllowedUrl(url)) throw HttpFailure("refused unsafe url: $url")
+            val builder = FormBody.Builder()
+            fields.forEach { (k, v) -> builder.add(k, v) }
+            val requestBody = builder.build()
+            var lastError: IOException? = null
+            repeat(attempts.coerceIn(1, MAX_ATTEMPTS)) { attempt ->
+                try {
+                    return@withContext execute(url, headers, limitBytes, requestBody = requestBody)
                 } catch (error: HttpFailure) {
                     if (error.status != null && error.status in 400..499 && error.status != 429) throw error
                     lastError = error

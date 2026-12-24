@@ -236,7 +236,11 @@ object FinderRules {
         if (stream.behaviorHints?.notWebReady == true) return Verdict.Rejected("not-web-ready")
         if (stream.sizeBytes > MAX_FILE_BYTES) return Verdict.Rejected("oversize")
         // ExoPlayer only speaks http(s); anything else is not a stream here.
-        if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) {
+        // Exception (§58): VixSrc/Vixcloud return a patched playlist as a
+        // base64 data:application/vnd.apple.mpegurl URI — Media3's
+        // DataSource handles it, so it is playable inline.
+        val isPatchedPlaylist = url.startsWith("data:application/vnd.apple.mpegurl", ignoreCase = true)
+        if (!isPatchedPlaylist && !url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) {
             return Verdict.Rejected("unsupported-scheme")
         }
         // Intact web pages are playable - in the in-app WebView, which the
