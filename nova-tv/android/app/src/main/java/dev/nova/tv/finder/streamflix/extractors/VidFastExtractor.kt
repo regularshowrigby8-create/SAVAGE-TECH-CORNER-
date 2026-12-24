@@ -9,12 +9,36 @@ import dev.nova.tv.finder.streamflix.models.Video
  * or Playerjs blob. Streamflix never carried VidFast; protocol from
  * Nova's EmbedExtractors port, unchanged onto [HttpClient].
  */
-class VidFastExtractor(http: HttpClient) : Extractor(http) {
+class VidFastExtractor(
+    http: HttpClient,
+    webSniff: (suspend (String) -> List<Pair<String, String>>)? = null
+) : Extractor(http, webSniff) {
     override val name = "VidFast"
     override val mainUrl = "https://vidfast.pro"
     override val aliasUrls = listOf("https://vidfast.vc", "https://vidfast.in")
 
     override suspend fun extract(link: String): Video {
+        try {
+            return extractCloudnestra(link)
+        } catch (e: Exception) {
+            val sniffed = webSniff?.invoke(link).orEmpty()
+                .firstOrNull { (u, _) -> dev.nova.tv.finder.website.SniffMediaFilter.isCandidateStream(u) }
+            if (sniffed != null) {
+                val origin = FmhySniffHosts.originOf(link)
+                return Video(
+                    source = sniffed.first,
+                    headers = mapOf(
+                        "Referer" to "${sniffed.second.ifBlank { origin }.trimEnd('/')}/",
+                        "Origin" to sniffed.second.ifBlank { origin }.trimEnd('/'),
+                        "User-Agent" to dev.nova.tv.data.remote.SF_BROWSER_UA
+                    )
+                )
+            }
+            throw e
+        }
+    }
+
+    private suspend fun extractCloudnestra(link: String): Video {
         val page = http.get(link)
         val rcpUrl = Regex("""(?i)(?:src|href)=["'](?:(?:https?:)?//)?(cloudnestra\.com/rcp/[^"'?#]+)["']""")
             .find(page)?.groupValues?.get(1)

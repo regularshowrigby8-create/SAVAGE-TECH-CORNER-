@@ -53,36 +53,7 @@ class VideasyExtractor(http: HttpClient) : Extractor(http) {
                     )
                 }
             }
-            else -> {
-                val serverName = when (language) {
-                    "de" -> "Killjoy (Videasy)"
-                    else -> return emptyList()
-                }
-
-                val videasyLang = when (language) {
-                    "de" -> "german"
-                    else -> return emptyList()
-                }
-
-                val endpoint = "meine"
-
-                val url = when (videoType) {
-                    is Video.Type.Movie -> {
-                        val year = videoType.releaseDate.split("-").firstOrNull() ?: ""
-                        "$mainUrl/$endpoint/sources-with-title?title=${videoType.title}&mediaType=movie&year=$year&tmdbId=${videoType.id}&imdbId=${videoType.imdbId ?: ""}&language=$videasyLang"
-                    }
-                    is Video.Type.Episode -> {
-                        val year = videoType.tvShow.releaseDate?.split("-")?.firstOrNull() ?: ""
-                        "$mainUrl/$endpoint/sources-with-title?title=${videoType.tvShow.title}&mediaType=tv&year=$year&tmdbId=${videoType.tvShow.id}&imdbId=${videoType.tvShow.imdbId ?: ""}&episodeId=${videoType.number}&seasonId=${videoType.season.number}&language=$videasyLang"
-                    }
-                }
-
-                listOf(Video.Server(
-                    id = serverName,
-                    name = serverName,
-                    src = url
-                ))
-            }
+            else -> emptyList()
         }
     }
 

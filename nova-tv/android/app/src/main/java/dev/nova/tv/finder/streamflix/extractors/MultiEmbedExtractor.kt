@@ -14,6 +14,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
     override val name = "MultiEmbed"
     override val mainUrl = "https://multiembed.mov"
+    override val aliasUrls = listOf("https://www.superembed.stream", "https://superembed.stream")
 
     override suspend fun extract(link: String): Video {
         val origin = link.toHttpUrlOrNull()?.let {

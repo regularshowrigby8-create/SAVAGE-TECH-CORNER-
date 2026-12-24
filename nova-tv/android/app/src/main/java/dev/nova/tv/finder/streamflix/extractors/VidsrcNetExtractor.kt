@@ -13,11 +13,32 @@ import java.net.URI
  * Adaptations: Retrofit -> [HttpClient.doc]; Html.fromHtml -> Jsoup text
  * unescape; android.net.Uri -> [URI]; provider language -> "" (EN).
  */
-class VidsrcNetExtractor(http: HttpClient) : Extractor(http) {
+class VidsrcNetExtractor(
+    http: HttpClient,
+    webSniff: (suspend (String) -> List<Pair<String, String>>)? = null
+) : Extractor(http, webSniff) {
 
     override val name = "Vidsrc.net"
     override val mainUrl = "https://vidsrc-embed.ru"
-    override val aliasUrls = listOf("https://vsembed.ru")
+    override val aliasUrls = listOf(
+        "https://vsembed.ru",
+        "https://vidsrc.net",
+        "https://vidsrc.me",
+        "https://vidsrcme.ru",
+        "https://vidsrc.in",
+        "https://vidsrc.io",
+        "https://vidsrc.pm",
+        "https://vidsrc.win",
+        "https://vidsrc.rip",
+        "https://vidsrc.nl",
+        "https://vidsrc.bz",
+        "https://vidsrc.work",
+        "https://vidsrc.su",
+        "https://vidsrc.mov",
+        "https://vidsrc.sh",
+        "https://vidsrc.cc",
+        "https://vid-src.top"
+    )
 
     fun server(videoType: Video.Type): Video.Server {
         return Video.Server(
@@ -31,13 +52,42 @@ class VidsrcNetExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val iframedoc = http.doc(link)
-            .selectFirst("iframe#player_iframe")?.attr("src")
+        try {
+            return extractRcp(link)
+        } catch (e: Exception) {
+            val sniffed = webSniff?.invoke(link).orEmpty()
+                .firstOrNull { (u, _) -> dev.nova.tv.finder.website.SniffMediaFilter.isCandidateStream(u) }
+            if (sniffed != null) {
+                val origin = FmhySniffHosts.originOf(link)
+                return Video(
+                    source = sniffed.first,
+                    headers = mapOf(
+                        "Referer" to "${sniffed.second.ifBlank { origin }.trimEnd('/')}/",
+                        "Origin" to sniffed.second.ifBlank { origin }.trimEnd('/'),
+                        "User-Agent" to dev.nova.tv.data.remote.SF_BROWSER_UA
+                    )
+                )
+            }
+            throw e
+        }
+    }
+
+    private suspend fun extractRcp(link: String): Video {
+        val landing = http.doc(link)
+        val landingHtml = landing.toString()
+        val iframedoc = landing.selectFirst("iframe#player_iframe")?.attr("src")
+            ?.takeIf { it.isNotBlank() }
             ?.let { if (it.startsWith("//")) "https:$it" else it }
+            ?: Regex("""(?i)(?:src|href)=["']((?:https?:)?//[^"']*?/rcp/[^"'?#]+)["']""")
+                .find(landingHtml)?.groupValues?.get(1)
+                ?.let { if (it.startsWith("//")) "https:$it" else it }
+            ?: landing.selectFirst("[data-hash]")?.attr("data-hash")
+                ?.takeIf { it.isNotBlank() }
+                ?.let { "https://cloudnestra.com/rcp/$it" }
             ?: throw Exception("Can't retrieve rcp")
 
         val doc = http.doc(iframedoc, mapOf("Referer" to link))
-        val prorcp = Regex("src: '(/prorcp/.*?)'")
+        val prorcp = Regex("""src:\s*['"](/prorcp/[^'"]+)['"]""")
             .find(doc.toString())?.groupValues?.get(1)
             ?.let { iframedoc.substringBefore("/rcp") + it }
             ?: throw Exception("Can't retrieve prorcp")

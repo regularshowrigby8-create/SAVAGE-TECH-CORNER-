@@ -13,6 +13,7 @@ class TwoEmbedExtractor(http: HttpClient) : Extractor(http) {
 
     override val name = "2Embed"
     override val mainUrl = "https://www.2embed.cc"
+    override val aliasUrls = listOf("https://www.2embed.skin")
 
     fun server(videoType: Video.Type): Video.Server {
         return Video.Server(

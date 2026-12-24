@@ -35,13 +35,7 @@ class VidzeeExtractor(http: HttpClient) : Extractor(http) {
         ServerConfig("Atlas", 4),
         ServerConfig("Drag", 5),
         ServerConfig("Achilles", 6),
-        ServerConfig("Viet", 7),
-        ServerConfig("Velocità", 8),
-        ServerConfig("Hindi", 9),
-        ServerConfig("Bengali", 10),
-        ServerConfig("Tamil", 11),
-        ServerConfig("Telugu", 12),
-        ServerConfig("Malayalam", 13)
+        ServerConfig("Velocità", 8)
     )
 
     fun servers(videoType: Video.Type): List<Video.Server> {

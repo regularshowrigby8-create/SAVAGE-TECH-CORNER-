@@ -60,18 +60,21 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
         val host = runCatching { java.net.URL(url).host.lowercase() }.getOrNull().orEmpty()
         return host == "vidlink.pro" || host == "vidsrc.ru" ||
             host == "vidfast.pro" || host == "vidfast.vc" || host == "vidfast.in" ||
-            host == "iframe.pstream.org" || host == "movie-src.xyz"
+            host == "iframe.pstream.org" || host == "movie-src.xyz" ||
+            dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsHost(host)
     }
 
     override suspend fun extract(url: String): List<ResolvedMedia> {
         DiagTrace.log("SNIFF", "webview extract " + DiagTrace.urlPreview(url))
         val host = runCatching { java.net.URL(url).host.lowercase() }.getOrNull().orEmpty()
-        return when (host) {
-            "vidlink.pro" -> vidlink(url)
-            "vidsrc.ru" -> vidsrcRu(url)
-            "vidfast.pro", "vidfast.vc", "vidfast.in" -> sniffMedia(url, "https://vidfast.pro")
-            "iframe.pstream.org" -> sniffMedia(url, "https://iframe.pstream.org")
-            "movie-src.xyz" -> sniffMedia(url, "https://movie-src.xyz")
+        val origin = dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.originOf(url)
+        return when {
+            host == "vidlink.pro" -> vidlink(url)
+            host == "vidsrc.ru" -> vidsrcRu(url)
+            host == "vidfast.pro" || host == "vidfast.vc" || host == "vidfast.in" -> sniffMedia(url, origin)
+            host == "iframe.pstream.org" -> sniffMedia(url, "https://iframe.pstream.org")
+            host == "movie-src.xyz" -> sniffMedia(url, "https://movie-src.xyz")
+            dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsHost(host) -> sniffMedia(url, origin)
             else -> emptyList()
         }
     }

@@ -11,12 +11,36 @@ import org.json.JSONObject
  * spliced in; strip, decode, done. Protocol from Nova's
  * EmbedExtractors port, unchanged onto [HttpClient].
  */
-class SmashyExtractor(http: HttpClient) : Extractor(http) {
+class SmashyExtractor(
+    http: HttpClient,
+    webSniff: (suspend (String) -> List<Pair<String, String>>)? = null
+) : Extractor(http, webSniff) {
     override val name = "SmashyStream"
     override val mainUrl = "https://embed.smashystream.com"
-    override val aliasUrls = listOf("https://player.smashystream.com")
+    override val aliasUrls = listOf("https://player.smashystream.com", "https://smashystream.xyz")
 
     override suspend fun extract(link: String): Video {
+        try {
+            return extractJson(link)
+        } catch (e: Exception) {
+            val sniffed = webSniff?.invoke(link).orEmpty()
+                .firstOrNull { (u, _) -> dev.nova.tv.finder.website.SniffMediaFilter.isCandidateStream(u) }
+            if (sniffed != null) {
+                val origin = FmhySniffHosts.originOf(link)
+                return Video(
+                    source = sniffed.first,
+                    headers = mapOf(
+                        "Referer" to "${sniffed.second.ifBlank { origin }.trimEnd('/')}/",
+                        "Origin" to sniffed.second.ifBlank { origin }.trimEnd('/'),
+                        "User-Agent" to dev.nova.tv.data.remote.SF_BROWSER_UA
+                    )
+                )
+            }
+            throw e
+        }
+    }
+
+    private suspend fun extractJson(link: String): Video {
         val text = http.get(link, mapOf("Referer" to link))
         val root = JSONObject(text)
         val encoded = root.optJSONArray("sourceUrls")?.optString(0)

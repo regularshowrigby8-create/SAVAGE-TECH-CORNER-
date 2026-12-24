@@ -78,8 +78,8 @@ object NativeServers {
             tvMetaUrl = if (movieOnly) null else videasyTvMeta(endpoint)
         )
 
-    // Vidzee fan-out (§58): upstream sr=0..13 backends as first-class
-    // roster entries (own health keys; base "vidzee" keeps the old id).
+    // Vidzee English/international fan-out (§58): regional non-English
+    // backends (Viet, Hindi, Bengali, Tamil, Telugu, Malayalam) removed.
     private val vidzeeBackends = listOf(
         "vidzee" to ("Nflix" to 0),
         "vidzee-duke" to ("Duke" to 1),
@@ -88,13 +88,7 @@ object NativeServers {
         "vidzee-atlas" to ("Atlas" to 4),
         "vidzee-drag" to ("Drag" to 5),
         "vidzee-achilles" to ("Achilles" to 6),
-        "vidzee-viet" to ("Viet" to 7),
-        "vidzee-velocita" to ("Velocità" to 8),
-        "vidzee-hindi" to ("Hindi" to 9),
-        "vidzee-bengali" to ("Bengali" to 10),
-        "vidzee-tamil" to ("Tamil" to 11),
-        "vidzee-telugu" to ("Telugu" to 12),
-        "vidzee-malayalam" to ("Malayalam" to 13)
+        "vidzee-velocita" to ("Velocità" to 8)
     )
 
     private fun vidzeeProviders(): List<NativeProvider> = vidzeeBackends.map { (id, backend) ->
@@ -208,6 +202,214 @@ object NativeServers {
             id = "vidora", name = "Vidora", homeUrl = "https://vidora.stream",
             movieUrl = { id -> "https://vidora.stream/movie/$id" },
             tvUrl = { id, s, e -> "https://vidora.stream/tv/$id/$s/$e" }
+        ),
+        // FMHY / verified VidSrc mirror family (RCP/prorcp + WebView fallback).
+        NativeProvider(
+            id = "vidsrc-net-path", name = "VidSrc.net (path)", homeUrl = "https://vidsrc.net",
+            movieUrl = { id -> "https://vidsrc.net/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.net/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-me", name = "VidSrc.me", homeUrl = "https://vidsrc.me",
+            movieUrl = { id -> "https://vidsrc.me/embed/movie?tmdb=$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.me/embed/tv?tmdb=$id&season=$s&episode=$e" }
+        ),
+        NativeProvider(
+            id = "vidsrcme-ru", name = "VidSrcMe.ru", homeUrl = "https://vidsrcme.ru",
+            movieUrl = { id -> "https://vidsrcme.ru/embed/movie?tmdb=$id" },
+            tvUrl = { id, s, e -> "https://vidsrcme.ru/embed/tv?tmdb=$id&season=$s&episode=$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-in", name = "VidSrc.in", homeUrl = "https://vidsrc.in",
+            movieUrl = { id -> "https://vidsrc.in/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.in/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-io", name = "VidSrc.io", homeUrl = "https://vidsrc.io",
+            movieUrl = { id -> "https://vidsrc.io/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.io/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-pm", name = "VidSrc.pm", homeUrl = "https://vidsrc.pm",
+            movieUrl = { id -> "https://vidsrc.pm/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.pm/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vsembed", name = "VsEmbed", homeUrl = "https://vsembed.ru",
+            movieUrl = { id -> "https://vsembed.ru/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vsembed.ru/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-win", name = "VidSrc.win", homeUrl = "https://vidsrc.win",
+            movieUrl = { id -> "https://vidsrc.win/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.win/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-rip", name = "VidSrc.rip", homeUrl = "https://vidsrc.rip",
+            movieUrl = { id -> "https://vidsrc.rip/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.rip/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-nl", name = "VidSrc.nl", homeUrl = "https://vidsrc.nl",
+            movieUrl = { id -> "https://vidsrc.nl/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.nl/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-bz", name = "VidSrc.bz", homeUrl = "https://vidsrc.bz",
+            movieUrl = { id -> "https://vidsrc.bz/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.bz/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-work", name = "VidSrc.work", homeUrl = "https://vidsrc.work",
+            movieUrl = { id -> "https://vidsrc.work/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.work/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-su", name = "VidSrc.su", homeUrl = "https://vidsrc.su",
+            movieUrl = { id -> "https://vidsrc.su/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.su/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-mov", name = "VidSrc.mov", homeUrl = "https://vidsrc.mov",
+            movieUrl = { id -> "https://vidsrc.mov/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.mov/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-sh", name = "VidSrc.sh", homeUrl = "https://vidsrc.sh",
+            movieUrl = { id -> "https://vidsrc.sh/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.sh/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidsrc-cc", name = "VidSrc.cc", homeUrl = "https://vidsrc.cc",
+            movieUrl = { id -> "https://vidsrc.cc/v2/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.cc/v2/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vid-src-top", name = "Vid-Src.top", homeUrl = "https://vid-src.top",
+            movieUrl = { id -> "https://vid-src.top/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vid-src.top/embed/tv/$id/$s/$e" }
+        ),
+        // Active mirrors for existing extractors.
+        NativeProvider(
+            id = "vidfast-vc", name = "VidFast (.vc)", homeUrl = "https://vidfast.vc",
+            movieUrl = { id -> "https://vidfast.vc/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidfast.vc/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidnest-fun", name = "VidNest (.fun)", homeUrl = "https://vidnest.fun",
+            movieUrl = { id -> "https://vidnest.fun/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidnest.fun/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "2embed-skin", name = "2Embed (.skin)", homeUrl = "https://www.2embed.skin",
+            movieUrl = { id -> "https://www.2embed.skin/embed/$id" },
+            tvUrl = { id, s, e -> "https://www.2embed.skin/embedtv/$id&s=$s&e=$e" }
+        ),
+        NativeProvider(
+            id = "superembed", name = "SuperEmbed", homeUrl = "https://www.superembed.stream",
+            movieUrl = { id -> "https://www.superembed.stream/?video_id=$id&tmdb=1" },
+            tvUrl = { id, s, e -> "https://www.superembed.stream/?video_id=$id&tmdb=1&s=$s&e=$e" }
+        ),
+        NativeProvider(
+            id = "smashystream-xyz", name = "SmashyStream (.xyz)", homeUrl = "https://smashystream.xyz",
+            movieUrl = { id -> "https://smashystream.xyz/movie/$id" },
+            tvUrl = { id, s, e -> "https://smashystream.xyz/tv/$id/$s/$e" }
+        ),
+        // FMHY Streaming Sites / Aggregators / Embed APIs (English, WebView-sniffed with ad filter).
+        NativeProvider(
+            id = "vidking", name = "VidKing", homeUrl = "https://www.vidking.net",
+            movieUrl = { id -> "https://www.vidking.net/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://www.vidking.net/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidcore", name = "VidCore", homeUrl = "https://vidcore.org",
+            movieUrl = { id -> "https://vidcore.org/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidcore.org/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidapi", name = "VidAPI", homeUrl = "https://vidapi.xyz",
+            movieUrl = { id -> "https://vidapi.xyz/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidapi.xyz/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidbinge", name = "VidBinge", homeUrl = "https://vidbinge.com",
+            movieUrl = { id -> "https://vidbinge.com/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidbinge.com/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidspark", name = "VidSpark", homeUrl = "https://vidspark.to",
+            movieUrl = { id -> "https://vidspark.to/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidspark.to/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "moviesapi-to", name = "MoviesAPI.to", homeUrl = "https://moviesapi.to",
+            movieUrl = { id -> "https://moviesapi.to/movie/$id" },
+            tvUrl = { id, s, e -> "https://moviesapi.to/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "autoembed", name = "AutoEmbed", homeUrl = "https://player.autoembed.cc",
+            movieUrl = { id -> "https://player.autoembed.cc/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://player.autoembed.cc/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "embed-su", name = "Embed.su", homeUrl = "https://embed.su",
+            movieUrl = { id -> "https://embed.su/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://embed.su/embed/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "cinemaos", name = "CinemaOS", homeUrl = "https://cinemaos.live",
+            movieUrl = { id -> "https://cinemaos.live/watch/movie/$id" },
+            tvUrl = { id, s, e -> "https://cinemaos.live/watch/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "rivestream", name = "RiveStream", homeUrl = "https://www.rivestream.app",
+            movieUrl = { id -> "https://www.rivestream.app/embed?type=movie&id=$id" },
+            tvUrl = { id, s, e -> "https://www.rivestream.app/embed?type=tv&id=$id&season=$s&episode=$e" }
+        ),
+        NativeProvider(
+            id = "flixer", name = "Flixer", homeUrl = "https://flixer.gd",
+            movieUrl = { id -> "https://flixer.gd/watch/movie/$id" },
+            tvUrl = { id, s, e -> "https://flixer.gd/watch/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "hexa", name = "Hexa", homeUrl = "https://hexa.su",
+            movieUrl = { id -> "https://hexa.su/watch/movie/$id" },
+            tvUrl = { id, s, e -> "https://hexa.su/watch/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidbox", name = "VidBox", homeUrl = "https://vidbox.wtf",
+            movieUrl = { id -> "https://vidbox.wtf/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidbox.wtf/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "catflix", name = "Catflix", homeUrl = "https://catflix.mov",
+            movieUrl = { id -> "https://catflix.mov/movie/$id" },
+            tvUrl = { id, s, e -> "https://catflix.mov/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "mapple", name = "Mapple", homeUrl = "https://mapple.fun",
+            movieUrl = { id -> "https://mapple.fun/watch/movie/$id" },
+            tvUrl = { id, s, e -> "https://mapple.fun/watch/tv/$id-$s-$e" }
+        ),
+        NativeProvider(
+            id = "cineby", name = "Cineby", homeUrl = "https://www.cineby.app",
+            movieUrl = { id -> "https://www.cineby.app/movie/$id" },
+            tvUrl = { id, s, e -> "https://www.cineby.app/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "111movies", name = "111movies", homeUrl = "https://111movies.com",
+            movieUrl = { id -> "https://111movies.com/movie/$id" },
+            tvUrl = { id, s, e -> "https://111movies.com/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "embedmaster", name = "EmbedMaster", homeUrl = "https://embdmstrplayer.com",
+            movieUrl = { id -> "https://embdmstrplayer.com/movie/$id" },
+            tvUrl = { id, s, e -> "https://embdmstrplayer.com/tv/$id/$s/$e" }
+        ),
+        NativeProvider(
+            id = "vidpro", name = "VidPro", homeUrl = "https://player.vidpro.top",
+            movieUrl = { id -> "https://player.vidpro.top/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://player.vidpro.top/embed/$id/$s/$e" }
         )
     )
 }

@@ -9,10 +9,14 @@ import dev.nova.tv.finder.streamflix.models.Video
  * service -> [HttpClient.doc]; the auto-subtitles preference -> always
  * honored (default = the track's own default flag).
  */
-class VidnestExtractor(http: HttpClient) : Extractor(http) {
+class VidnestExtractor(
+    http: HttpClient,
+    webSniff: (suspend (String) -> List<Pair<String, String>>)? = null
+) : Extractor(http, webSniff) {
 
     override val name = "Vidnest"
     override val mainUrl = "https://vidnest.io"
+    override val aliasUrls = listOf("https://vidnest.fun")
 
     fun extractSubtitles(text: String): List<Video.Subtitle> {
         val tracksBlock = Regex("""tracks\s*:\s*\[(.*?)]""", RegexOption.DOT_MATCHES_ALL)
@@ -49,6 +53,27 @@ class VidnestExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
+        try {
+            return extractJw(link)
+        } catch (e: Exception) {
+            val sniffed = webSniff?.invoke(link).orEmpty()
+                .firstOrNull { (u, _) -> dev.nova.tv.finder.website.SniffMediaFilter.isCandidateStream(u) }
+            if (sniffed != null) {
+                val origin = FmhySniffHosts.originOf(link)
+                return Video(
+                    source = sniffed.first,
+                    headers = mapOf(
+                        "Referer" to "${sniffed.second.ifBlank { origin }.trimEnd('/')}/",
+                        "Origin" to sniffed.second.ifBlank { origin }.trimEnd('/'),
+                        "User-Agent" to dev.nova.tv.data.remote.SF_BROWSER_UA
+                    )
+                )
+            }
+            throw e
+        }
+    }
+
+    private suspend fun extractJw(link: String): Video {
         val doc = http.doc(link)
 
         val scriptTags = doc.select("script[type=text/javascript]")
