@@ -32,22 +32,22 @@ Daemon will be stopped at the end of the build
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
 > Task :app:processTvDebugResources
+> Task :app:compileTvDebugKotlin
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:127:29 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidaraExtractor.kt:41:22 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'org.json.JSONArray?'.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidaraExtractor.kt:42:27 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'org.json.JSONArray?'.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:95:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
-> Task :app:compileTvDebugKotlin FAILED
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/StreamProbe.kt:87:144 Unresolved reference 'ttfdbMs'.
+> Task :app:compileTvDebugJavaWithJavac
+> Task :app:bundleTvDebugClassesToRuntimeJar
+> Task :app:bundleTvDebugClassesToCompileJar
+> Task :app:processTvDebugJavaRes
+> Task :app:compileTvDebugUnitTestKotlin
+> Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processTvDebugUnitTestJavaRes
+> Task :app:testTvDebugUnitTest
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileTvDebugKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 42s
-19 actionable tasks: 18 executed, 1 from cache
+BUILD SUCCESSFUL in 1m 10s
+26 actionable tasks: 25 executed, 1 from cache
