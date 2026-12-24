@@ -150,7 +150,7 @@ fun DetailScreen(state: NovaState, viewModel: NovaViewModel) {
                 }
             }
             Spacer(Modifier.height(26.dp))
-            Actions(detail, viewModel, primary)
+            Actions(detail, viewModel, primary, state.finderLog.lastOrNull().orEmpty(), state.deadNativeCount)
 
             if (detail.isSeries && title.videos.isNotEmpty()) {
                 Spacer(Modifier.weight(1f))
@@ -165,7 +165,16 @@ fun DetailScreen(state: NovaState, viewModel: NovaViewModel) {
             exit = if (reduced) fadeOut(tween(0)) else slideOutHorizontally(tween(200)) { it } + fadeOut(),
             modifier = Modifier.align(Alignment.CenterEnd)
         ) {
-            SourceSheet(detail.sources.streams, detail.resolving, detail.fromDualAudio, detail.streamId, viewModel, detail.sources.entries)
+            SourceSheet(
+                detail.sources.streams,
+                detail.resolving,
+                detail.fromDualAudio,
+                detail.streamId,
+                viewModel,
+                detail.sources.entries,
+                state.finderLog.lastOrNull().orEmpty(),
+                state.deadNativeCount
+            )
         }
     }
 }
@@ -195,7 +204,13 @@ private fun Badge(text: String) {
 }
 
 @Composable
-private fun Actions(detail: DetailState, viewModel: NovaViewModel, primary: FocusRequester) {
+private fun Actions(
+    detail: DetailState,
+    viewModel: NovaViewModel,
+    primary: FocusRequester,
+    latestActivity: String,
+    deadNativeCount: Int
+) {
     val streams = detail.sources.streams
     val ready = streams.isNotEmpty()
     val resume = detail.resume
@@ -234,6 +249,35 @@ private fun Actions(detail: DetailState, viewModel: NovaViewModel, primary: Focu
             onClick = { if (!detail.titleFinding) viewModel.runTitleFinder() }
         )
         if (ready) SecondaryButton("Download", onClick = viewModel::downloadBest)
+    }
+    val statusLine = when {
+        detail.titleFinding && detail.findStatus.isNotBlank() -> detail.findStatus
+        detail.resolving && latestActivity.isNotBlank() -> latestActivity
+        detail.sources.entries.isNotEmpty() -> {
+            val readyN = detail.sources.entries.count { it.state == SourceEntryState.READY }
+            val checkingN = detail.sources.entries.count { it.state == SourceEntryState.RESOLVING }
+            val listedN = detail.sources.entries.count { it.state == SourceEntryState.LISTED }
+            val failedN = detail.sources.entries.count { it.state == SourceEntryState.FAILED || it.state == SourceEntryState.UNAVAILABLE }
+            buildList {
+                if (readyN > 0) add("$readyN ready")
+                if (checkingN > 0) add("$checkingN checking")
+                if (listedN > 0) add("$listedN listed")
+                if (failedN > 0) add("$failedN failed")
+                if (deadNativeCount > 0) add("$deadNativeCount paused")
+            }.joinToString(" \u00b7 ")
+        }
+        latestActivity.isNotBlank() -> latestActivity
+        else -> ""
+    }
+    if (statusLine.isNotBlank()) {
+        Text(
+            statusLine,
+            style = NovaType.meta,
+            color = if (detail.resolving || detail.titleFinding) NovaPalette.accent else NovaPalette.textMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 10.dp)
+        )
     }
     if (resume != null && ready) {
         Box(Modifier.padding(top = 12.dp).width(160.dp).height(3.dp).background(Color.White.copy(alpha = 0.2f))) {
@@ -296,7 +340,9 @@ private fun SourceSheet(
     fromDualAudio: Boolean,
     streamId: String,
     viewModel: NovaViewModel,
-    entries: List<SourceEntry> = emptyList()
+    entries: List<SourceEntry> = emptyList(),
+    latestActivity: String = "",
+    deadNativeCount: Int = 0
 ) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -342,16 +388,51 @@ private fun SourceSheet(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Sources", style = NovaType.sectionTitle)
             Spacer(Modifier.weight(1f))
+            if (!resolving && deadNativeCount > 0) {
+                SecondaryButton("Restore ($deadNativeCount)") { viewModel.reviveAllDeadNative() }
+                Spacer(Modifier.width(8.dp))
+            }
             if (!resolving) SecondaryButton("Sweep servers") { viewModel.sweepServers() }
         }
-        Spacer(Modifier.height(14.dp))
+        val summary = remember(entries) {
+            val readyN = entries.count { it.state == SourceEntryState.READY }
+            val checkingN = entries.count { it.state == SourceEntryState.RESOLVING }
+            val listedN = entries.count { it.state == SourceEntryState.LISTED }
+            val failedN = entries.count { it.state == SourceEntryState.FAILED || it.state == SourceEntryState.UNAVAILABLE }
+            buildList {
+                if (readyN > 0) add("$readyN ready")
+                if (checkingN > 0) add("$checkingN checking")
+                if (listedN > 0) add("$listedN listed")
+                if (failedN > 0) add("$failedN failed")
+            }.joinToString(" \u00b7 ")
+        }
+        if (summary.isNotBlank() || latestActivity.isNotBlank()) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                when {
+                    resolving && latestActivity.isNotBlank() -> latestActivity
+                    summary.isNotBlank() && latestActivity.isNotBlank() -> "$summary \u00b7 $latestActivity"
+                    summary.isNotBlank() -> summary
+                    else -> latestActivity
+                },
+                style = NovaType.meta,
+                color = if (resolving) NovaPalette.accent else NovaPalette.textMuted,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(Modifier.height(10.dp))
         if (resolving && streams.isEmpty()) {
-            Text("Finding sources" + dots(), style = NovaType.meta, color = NovaPalette.accent)
+            Text(latestActivity.ifBlank { "Checking servers" } + dots(), style = NovaType.meta, color = NovaPalette.accent)
             Spacer(Modifier.height(10.dp))
         }
         if (!resolving && streams.isEmpty()) {
             Text(
-                "No server sources for this title yet. Paste a watch link under Sources to extract servers.",
+                if (deadNativeCount > 0) {
+                    "$deadNativeCount server(s) paused from earlier failures. Restore them above or tap Sweep servers."
+                } else {
+                    "No playable streams yet — tap Sweep servers to probe listed hosts or paste a link under Sources."
+                },
                 style = NovaType.meta, color = NovaPalette.textMuted,
                 modifier = Modifier.padding(bottom = 10.dp)
             )

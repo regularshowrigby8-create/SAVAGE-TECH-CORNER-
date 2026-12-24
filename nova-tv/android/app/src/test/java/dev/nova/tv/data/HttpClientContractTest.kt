@@ -1,6 +1,5 @@
 package dev.nova.tv.data
 
-import com.sun.net.httpserver.HttpServer
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.data.remote.SF_BROWSER_UA
 import dev.nova.tv.finder.website.WebsiteRules
@@ -11,38 +10,75 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.net.InetSocketAddress
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.util.Collections
+import kotlin.concurrent.thread
 
 /**
  * Contract tests for the shared HTTP client: browser User-Agent alignment,
  * two-hop cookie persistence across a handshake chain, and playback header
- * sanitisation.
+ * sanitisation. Uses a pure ServerSocket loopback server so it runs cleanly
+ * on the Android JVM unit-test classpath without com.sun.net.httpserver.
  */
 class HttpClientContractTest {
 
     @Test
     fun `two-hop handshake sends browser UA and returns session cookie`() = runTest {
-        val seenUa = mutableListOf<String>()
-        val seenCookie = mutableListOf<String>()
+        val seenUa = Collections.synchronizedList(mutableListOf<String>())
+        val seenCookie = Collections.synchronizedList(mutableListOf<String>())
 
-        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/hop1") { exchange ->
-            seenUa += exchange.requestHeaders.getFirst("User-Agent").orEmpty()
-            exchange.responseHeaders.add("Set-Cookie", "nova_sess=abc123; Path=/")
-            val body = "ok-1".toByteArray()
-            exchange.sendResponseHeaders(200, body.size.toLong())
-            exchange.responseBody.use { it.write(body) }
+        val serverSocket = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
+        val port = serverSocket.localPort
+        @Volatile var running = true
+        val serverThread = thread(isDaemon = true) {
+            while (running) {
+                val socket = runCatching { serverSocket.accept() }.getOrNull() ?: break
+                try {
+                    socket.use { s ->
+                        val reader = BufferedReader(InputStreamReader(s.getInputStream()))
+                        val requestLine = reader.readLine() ?: return@use
+                        val headers = mutableMapOf<String, String>()
+                        while (true) {
+                            val line = reader.readLine() ?: break
+                            if (line.isEmpty()) break
+                            val idx = line.indexOf(':')
+                            if (idx > 0) {
+                                headers[line.substring(0, idx).trim().lowercase()] =
+                                    line.substring(idx + 1).trim()
+                            }
+                        }
+                        val path = requestLine.split(' ').getOrNull(1).orEmpty()
+                        seenUa += headers["user-agent"].orEmpty()
+                        val extraHeader: String
+                        val body: String
+                        if (path.startsWith("/hop1")) {
+                            extraHeader = "Set-Cookie: nova_sess=abc123; Path=/\r\n"
+                            body = "ok-1"
+                        } else {
+                            seenCookie += headers["cookie"].orEmpty()
+                            extraHeader = ""
+                            body = "ok-2"
+                        }
+                        val bytes = body.toByteArray(Charsets.UTF_8)
+                        val response = "HTTP/1.1 200 OK\r\n" +
+                            "Content-Type: text/plain\r\n" +
+                            "Content-Length: ${bytes.size}\r\n" +
+                            "Connection: close\r\n" +
+                            extraHeader + "\r\n"
+                        val out = s.getOutputStream()
+                        out.write(response.toByteArray(Charsets.US_ASCII))
+                        out.write(bytes)
+                        out.flush()
+                    }
+                } catch (_: Exception) {
+                    if (!running) break
+                }
+            }
         }
-        server.createContext("/hop2") { exchange ->
-            seenUa += exchange.requestHeaders.getFirst("User-Agent").orEmpty()
-            seenCookie += exchange.requestHeaders.getFirst("Cookie").orEmpty()
-            val body = "ok-2".toByteArray()
-            exchange.sendResponseHeaders(200, body.size.toLong())
-            exchange.responseBody.use { it.write(body) }
-        }
-        server.start()
         try {
-            val port = server.address.port
             val client = HttpClient(
                 userAgent = SF_BROWSER_UA,
                 maxBytes = 1024L * 1024L,
@@ -62,7 +98,9 @@ class HttpClientContractTest {
                 seenCookie.firstOrNull().orEmpty().contains("nova_sess=abc123")
             )
         } finally {
-            server.stop(0)
+            running = false
+            runCatching { serverSocket.close() }
+            serverThread.join(1_000)
         }
     }
 

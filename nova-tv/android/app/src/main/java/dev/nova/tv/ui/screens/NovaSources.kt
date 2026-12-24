@@ -176,9 +176,25 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
             }
 
             item { SectionHeader("Native servers", state.nativeProviders.size, nativeOpen) { nativeOpen = !nativeOpen } }
+            if (state.deadNativeCount > 0) {
+                item {
+                    SecondaryButton("Restore paused servers (${state.deadNativeCount})") {
+                        viewModel.reviveAllDeadNative()
+                    }
+                }
+            }
             if (nativeOpen) {
                 if (state.nativeProviders.isEmpty()) {
-                    item { Text("No native servers enabled. They are built in — reinstall Nova to restore them.", style = NovaType.meta) }
+                    item {
+                        Text(
+                            if (state.deadNativeCount > 0) {
+                                "${state.deadNativeCount} native server(s) are currently paused after repeated failures."
+                            } else {
+                                "No native servers are active right now."
+                            },
+                            style = NovaType.meta
+                        )
+                    }
                 }
                 items(state.nativeProviders, key = { "n:" + it.id }) { provider ->
                     FocusableRow(onClick = { viewModel.removeNativeProvider(provider.id) }, trailing = { Text("Remove", style = NovaType.meta) }) {

@@ -139,7 +139,7 @@ fun MobileDetail(state: NovaState, viewModel: NovaViewModel) {
                 }
             }
             item(key = "info") { InfoLine(detail) }
-            item(key = "actions") { Actions(detail, viewModel) }
+            item(key = "actions") { Actions(detail, viewModel, state.finderLog.lastOrNull().orEmpty(), state.deadNativeCount) }
             item(key = "overview") { Overview(detail) }
             if (detail.isSeries && title.videos.isNotEmpty()) {
                 item(key = "seasons") { Seasons(detail, viewModel) }
@@ -158,7 +158,16 @@ fun MobileDetail(state: NovaState, viewModel: NovaViewModel) {
         }
 
         if (detail.showSources) {
-            SourcesSheet(detail.sources.streams, detail.resolving, detail.fromDualAudio, detail.streamId, viewModel, detail.sources.entries)
+            SourcesSheet(
+                detail.sources.streams,
+                detail.resolving,
+                detail.fromDualAudio,
+                detail.streamId,
+                viewModel,
+                detail.sources.entries,
+                state.finderLog.lastOrNull().orEmpty(),
+                state.deadNativeCount
+            )
         }
     }
 }
@@ -185,7 +194,12 @@ private fun InfoLine(detail: DetailState) {
 }
 
 @Composable
-private fun Actions(detail: DetailState, viewModel: NovaViewModel) {
+private fun Actions(
+    detail: DetailState,
+    viewModel: NovaViewModel,
+    latestActivity: String,
+    deadNativeCount: Int
+) {
     val streams = detail.sources.streams
     val ready = streams.isNotEmpty()
     val resume = detail.resume
@@ -249,6 +263,36 @@ private fun Actions(detail: DetailState, viewModel: NovaViewModel) {
                 onClick = viewModel::runTitleFinder
             )
             ActionIcon(label = "Search again", icon = Icons.Filled.Refresh, onClick = viewModel::retrySources)
+        }
+        val statusLine = when {
+            detail.titleFinding && detail.findStatus.isNotBlank() -> detail.findStatus
+            detail.resolving && latestActivity.isNotBlank() -> latestActivity
+            detail.sources.entries.isNotEmpty() -> {
+                val readyN = detail.sources.entries.count { it.state == SourceEntryState.READY }
+                val checkingN = detail.sources.entries.count { it.state == SourceEntryState.RESOLVING }
+                val listedN = detail.sources.entries.count { it.state == SourceEntryState.LISTED }
+                val failedN = detail.sources.entries.count { it.state == SourceEntryState.FAILED || it.state == SourceEntryState.UNAVAILABLE }
+                buildList {
+                    if (readyN > 0) add("$readyN ready")
+                    if (checkingN > 0) add("$checkingN checking")
+                    if (listedN > 0) add("$listedN listed")
+                    if (failedN > 0) add("$failedN failed")
+                    if (deadNativeCount > 0) add("$deadNativeCount paused")
+                }.joinToString(" \u00b7 ")
+            }
+            latestActivity.isNotBlank() -> latestActivity
+            else -> ""
+        }
+        if (statusLine.isNotBlank()) {
+            Text(
+                statusLine,
+                style = MType.meta.copy(
+                    color = if (detail.resolving || detail.titleFinding) NovaPalette.accent else NovaPalette.textMuted
+                ),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
         }
     }
 }
@@ -372,7 +416,9 @@ private fun SourcesSheet(
     fromDualAudio: Boolean,
     streamId: String,
     viewModel: NovaViewModel,
-    entries: List<SourceEntry> = emptyList()
+    entries: List<SourceEntry> = emptyList(),
+    latestActivity: String = "",
+    deadNativeCount: Int = 0
 ) {
     // Presentation lanes (dual/multi first); ranking inside a lane and
     // failover order are unchanged — entries keep their ranked index.
@@ -412,11 +458,46 @@ private fun SourcesSheet(
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Sources", style = MType.title, modifier = Modifier.weight(1f))
+            if (!resolving && deadNativeCount > 0) {
+                TextButton(onClick = viewModel::reviveAllDeadNative) { Text("Restore ($deadNativeCount)", style = MType.label) }
+            }
             if (!resolving) FilledTonalButton(onClick = viewModel::sweepServers) { Text("Sweep servers", style = MType.label) }
             if (resolving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = NovaPalette.accent)
         }
+        val summary = remember(entries) {
+            val readyN = entries.count { it.state == SourceEntryState.READY }
+            val checkingN = entries.count { it.state == SourceEntryState.RESOLVING }
+            val listedN = entries.count { it.state == SourceEntryState.LISTED }
+            val failedN = entries.count { it.state == SourceEntryState.FAILED || it.state == SourceEntryState.UNAVAILABLE }
+            buildList {
+                if (readyN > 0) add("$readyN ready")
+                if (checkingN > 0) add("$checkingN checking")
+                if (listedN > 0) add("$listedN listed")
+                if (failedN > 0) add("$failedN failed")
+            }.joinToString(" \u00b7 ")
+        }
+        if (summary.isNotBlank() || latestActivity.isNotBlank()) {
+            Text(
+                when {
+                    resolving && latestActivity.isNotBlank() -> latestActivity
+                    summary.isNotBlank() && latestActivity.isNotBlank() -> "$summary \u00b7 $latestActivity"
+                    summary.isNotBlank() -> summary
+                    else -> latestActivity
+                },
+                style = MType.meta.copy(color = if (resolving) NovaPalette.accent else NovaPalette.textMuted),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+            )
+        }
         if (streams.isEmpty()) {
-            EmptyNote(if (resolving) "Searching" else "None found yet")
+            EmptyNote(
+                when {
+                    resolving -> latestActivity.ifBlank { "Checking servers…" }
+                    deadNativeCount > 0 -> "$deadNativeCount server(s) paused — tap Restore or Sweep servers"
+                    else -> "No streams yet — tap Sweep servers"
+                }
+            )
         } else {
             LazyColumn(
                 state = listState,

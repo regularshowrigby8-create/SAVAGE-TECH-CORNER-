@@ -175,6 +175,8 @@ data class NovaState(
     val builtinWebsites: List<SavedWebsite> = emptyList(),
     /** Hardcoded native servers currently offered (minus removed/dead). */
     val nativeProviders: List<NativeProvider> = emptyList(),
+    /** Native servers temporarily paused by health checks / 404 strikes. */
+    val deadNativeCount: Int = 0,
     /** m3u8s imported per title by the Title finder (removable in Sources). */
     val directSources: List<DirectSource> = emptyList(),
     /** Hardcoded embed servers currently offered (minus removed/dead). */
@@ -284,7 +286,7 @@ class NovaViewModel : ViewModel() {
             preferredQuality = saved.preferredQuality,
             qualityCeiling = saved.qualityCeiling,
             playbackRate = saved.playbackRate,
-            websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers(),
+            websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), deadNativeCount = library.deadNativeIds().size, directSources = library.directSources.value, embedServers = library.effectiveServers(),
             myList = library.myList.value.map { it.toMeta() }
         )
         refresh()
@@ -304,7 +306,7 @@ class NovaViewModel : ViewModel() {
             Route.MOVIES, Route.SERIES -> if (_state.value.browse[route]?.items.isNullOrEmpty()) loadBrowse(route, reset = true)
             Route.DUAL_AUDIO -> if (_state.value.dualShelves.isEmpty()) loadDualAudio()
             Route.MY_LIST -> _state.update { it.copy(myList = library.myList.value.map { t -> t.toMeta() }) }
-            Route.SOURCES -> _state.update { it.copy(addons = repository.addons.value, websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
+            Route.SOURCES -> _state.update { it.copy(addons = repository.addons.value, websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), deadNativeCount = library.deadNativeIds().size, directSources = library.directSources.value, embedServers = library.effectiveServers()) }
             else -> Unit
         }
     }
@@ -1201,7 +1203,17 @@ class NovaViewModel : ViewModel() {
     fun removeNativeProvider(id: String) {
         AssistantMemory.record("REMOVE", "You removed the native server $id.")
         library.removeNativeProvider(id)
-        _state.update { it.copy(nativeProviders = library.effectiveNativeProviders()) }
+        _state.update { it.copy(nativeProviders = library.effectiveNativeProviders(), deadNativeCount = library.deadNativeIds().size) }
+    }
+
+    fun reviveAllDeadNative() {
+        val revived = library.reviveAllDeadNative()
+        _state.update { it.copy(nativeProviders = library.effectiveNativeProviders(), deadNativeCount = library.deadNativeIds().size) }
+        if (revived > 0) {
+            AssistantMemory.record("REVIVE", "Restored $revived paused native server(s).")
+            narrate("Restored $revived paused native server(s).")
+            toast("Restored $revived server(s)")
+        }
     }
 
     fun removeDirectSource(key: String, url: String) {

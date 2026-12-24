@@ -196,11 +196,22 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
             }
 
             item { SectionHeader("Native servers", state.nativeProviders.size, nativeOpen) { nativeOpen = !nativeOpen } }
+            if (state.deadNativeCount > 0) {
+                item {
+                    Button(onClick = viewModel::reviveAllDeadNative) {
+                        Text("Restore paused servers (${state.deadNativeCount})", style = MType.label)
+                    }
+                }
+            }
             if (nativeOpen) {
                 if (state.nativeProviders.isEmpty()) {
                     item {
                         Text(
-                            "No native servers enabled. They are built in — reinstall Nova to restore them.",
+                            if (state.deadNativeCount > 0) {
+                                "${state.deadNativeCount} native server(s) are currently paused after repeated failures."
+                            } else {
+                                "No native servers are active right now."
+                            },
                             style = MType.meta,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                         )

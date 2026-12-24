@@ -697,6 +697,18 @@ class LibraryStore(private val prefs: SharedPreferences) {
         persistNativeState()
     }
 
+    /** Manually restore every tombstoned native provider and reset strikes. */
+    fun reviveAllDeadNative(): Int {
+        val dead = _deadNative.value
+        if (dead.isEmpty()) return 0
+        _deadNative.value = emptySet()
+        dead.forEach { id ->
+            nativeHealth[id]?.let { nativeHealth[id] = it.copy(strikes = 0) }
+        }
+        persistNativeState()
+        return dead.size
+    }
+
     private fun persistNativeState() {
         write(KEY_NATIVE_REMOVED, IdRecord.serializer(), _removedNative.value.map { IdRecord(it) })
         write(KEY_NATIVE_DEAD, IdRecord.serializer(), _deadNative.value.map { IdRecord(it) })
