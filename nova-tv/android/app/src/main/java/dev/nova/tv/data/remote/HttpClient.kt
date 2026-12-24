@@ -91,7 +91,9 @@ class HttpClient(
                 }
                 if (attempt < attempts - 1) delay(backoffMillis(attempt))
             }
-            throw lastError ?: HttpFailure("request failed: $url")
+            val err = lastError ?: HttpFailure("request failed: $url")
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", "request failed " + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> " + err.javaClass.simpleName + ": " + err.message)
+            throw err
         }
 
     /**
@@ -122,7 +124,9 @@ class HttpClient(
                 }
                 if (attempt < attempts - 1) delay(backoffMillis(attempt))
             }
-            throw lastError ?: HttpFailure("request failed: $url")
+            val err = lastError ?: HttpFailure("request failed: $url")
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", "request failed " + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> " + err.javaClass.simpleName + ": " + err.message)
+            throw err
         }
 
     /**
@@ -154,7 +158,9 @@ class HttpClient(
                 }
                 if (attempt < attempts - 1) delay(backoffMillis(attempt))
             }
-            throw lastError ?: HttpFailure("request failed: $url")
+            val err = lastError ?: HttpFailure("request failed: $url")
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", "request failed " + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> " + err.javaClass.simpleName + ": " + err.message)
+            throw err
         }
 
     /** POST an application/x-www-form-urlencoded body (file-host token forms). */
@@ -182,7 +188,9 @@ class HttpClient(
                 }
                 if (attempt < attempts - 1) delay(backoffMillis(attempt))
             }
-            throw lastError ?: HttpFailure("request failed: $url")
+            val err = lastError ?: HttpFailure("request failed: $url")
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", "request failed " + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> " + err.javaClass.simpleName + ": " + err.message)
+            throw err
         }
 
     /** GET parsed as Jsoup (the Streamflix Jsoup-converter shape). */
@@ -206,6 +214,7 @@ class HttpClient(
         val builder = Request.Builder().url(url).header("User-Agent", SF_BROWSER_UA)
         headers.forEach { (k, v) -> builder.header(k, v) }
         okHttp.newCall(builder.build()).execute().use { response ->
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", "getMeta " + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> HTTP " + response.code)
             val body = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
                 throw HttpFailure("HTTP ${response.code} for $url", response.code)
@@ -234,6 +243,7 @@ class HttpClient(
             .header("User-Agent", SF_BROWSER_UA)
         headers.forEach { (k, v) -> builder.header(k, v) }
         okHttp.newCall(builder.build()).execute().use { response ->
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", "postMeta " + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> HTTP " + response.code)
             val text = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
                 throw HttpFailure("HTTP ${response.code} for $url", response.code)

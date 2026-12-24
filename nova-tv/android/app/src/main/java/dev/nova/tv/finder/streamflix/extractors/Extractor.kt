@@ -1,6 +1,7 @@
 package dev.nova.tv.finder.streamflix.extractors
 
 import dev.nova.tv.data.remote.HttpClient
+import dev.nova.tv.data.repo.DiagTrace
 import dev.nova.tv.finder.streamflix.models.Video
 
 /**
@@ -174,18 +175,18 @@ class ExtractorRegistry(
     /** URL passes (1-3) only: does any registered extractor claim this URL? */
     fun supports(link: String): Boolean = findByUrl(link) != null
 
-    private fun findByUrl(link: String): Extractor? {
+    private fun findByUrlTraced(link: String): Pair<Extractor, Int>? {
         val urlRegex = Regex("^(https?://)?(www\\.)?")
         val compareUrl = link.lowercase().replace(urlRegex, "")
 
         // Pass 1: exact mainUrl / alias prefix.
         for (extractor in extractors) {
             if (compareUrl.startsWith(extractor.mainUrl.replace(urlRegex, ""))) {
-                return extractor
+                return extractor to 1
             } else {
                 for (aliasUrl in extractor.aliasUrls) {
                     if (compareUrl.startsWith(aliasUrl.lowercase().replace(urlRegex, ""))) {
-                        return extractor
+                        return extractor to 1
                     }
                 }
             }
@@ -195,11 +196,11 @@ class ExtractorRegistry(
         val namespaceRegex = Regex("^(https?://)?(www\\.)?(.*?)(\\.[a-z]+)")
         for (extractor in extractors) {
             if (compareUrl.startsWith(extractor.mainUrl.replace(namespaceRegex, "$3"))) {
-                return extractor
+                return extractor to 2
             } else {
                 for (aliasUrl in extractor.aliasUrls) {
                     if (compareUrl.startsWith(aliasUrl.replace(namespaceRegex, "$3"))) {
-                        return extractor
+                        return extractor to 2
                     }
                 }
             }
@@ -208,13 +209,16 @@ class ExtractorRegistry(
         // Pass 3: rotating-domain regexes.
         for (extractor in extractors) {
             if (extractor.rotatingDomain.any { it.containsMatchIn(compareUrl) }) {
-                return extractor
+                return extractor to 3
             }
         }
         return null
     }
 
+    private fun findByUrl(link: String): Extractor? = findByUrlTraced(link)?.first
+
     suspend fun extract(link: String, server: Video.Server? = null): Video {
+        DiagTrace.log("REG", "extract in " + DiagTrace.urlPreview(link) + " server=" + (server?.name ?: "-") + "/" + (server?.id ?: "-"))
         var finalLink = link
 
         // 1. UNIVERSAL BRIDGE (StreamHG/Sync/Cuevana): resolves BEFORE
@@ -234,13 +238,17 @@ class ExtractorRegistry(
 
                 if (redirectUrl.isNotEmpty() && redirectUrl.startsWith("http")) {
                     finalLink = redirectUrl
+                    DiagTrace.log("REG", "mysync bridge -> " + DiagTrace.urlPreview(finalLink))
                 }
             } catch (e: Exception) {
                 // Bridge is best-effort; dispatch below will fail cleanly.
             }
         }
 
-        var foundExtractor = findByUrl(finalLink)
+        val extractStart = System.nanoTime()
+        val traced = findByUrlTraced(finalLink)
+        var foundExtractor = traced?.first
+        var pass = traced?.second ?: 0
 
         // Pass 4: server.name contains extractor.name.
         if (foundExtractor == null) {
@@ -249,14 +257,29 @@ class ExtractorRegistry(
                 foundExtractor = extractors.firstOrNull {
                     serverName.contains(it.name.lowercase())
                 }
+                if (foundExtractor != null) pass = 4
             }
         }
 
-        foundExtractor?.let { extractor ->
-            val video = extractor.extract(finalLink, server)
-            return video
+        if (foundExtractor == null) {
+            DiagTrace.log("REG", "extract " + DiagTrace.urlPreview(link) + " -> NO MATCH server=" + (server?.name ?: "-"))
+            throw Exception("No extractors found for URL: $finalLink")
         }
-
-        throw Exception("No extractors found for URL: $finalLink")
+        val extractor = foundExtractor
+        DiagTrace.log("REG", "extract " + DiagTrace.urlPreview(link) + " -> " + extractor.name + " (pass=" + pass + ") server=" + (server?.name ?: "-") + " src=" + DiagTrace.urlPreview(server?.src))
+        try {
+            val video = extractor.extract(finalLink, server)
+            val ms = (System.nanoTime() - extractStart) / 1_000_000
+            DiagTrace.log("REG", extractor.name + " OK in " + ms + "ms source=" + DiagTrace.urlPreview(video.source) + " subs=" + video.subtitles.size + " headers=" + video.headers?.keys?.joinToString(","))
+            return video
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            DiagTrace.log("REG", extractor.name + " CANCELLED after " + ((System.nanoTime() - extractStart) / 1_000_000) + "ms")
+            throw e
+        } catch (e: Exception) {
+            val ms = (System.nanoTime() - extractStart) / 1_000_000
+            val status = (e as? dev.nova.tv.data.remote.HttpClient.HttpFailure)?.status
+            DiagTrace.log("REG", extractor.name + " FAILED in " + ms + "ms " + e.javaClass.simpleName + ": " + e.message + (if (status != null) " [HTTP " + status + "]" else ""))
+            throw e
+        }
     }
 }

@@ -2,6 +2,7 @@ package dev.nova.tv.player
 import kotlin.math.pow
 
 import dev.nova.tv.data.model.Stream
+import dev.nova.tv.data.repo.DiagTrace
 import dev.nova.tv.finder.FinderRules
 import dev.nova.tv.player.engine.safePlaybackHeaders
 import kotlinx.coroutines.Dispatchers
@@ -70,13 +71,20 @@ class StreamProbe(baseClient: OkHttpClient) {
         val url = stream.url ?: return ProbeResult(ok = false)
         // Patched-playlist data: URIs (VixSrc/Vixcloud) are local to the
         // player — alive by construction, nothing to probe over HTTP.
-        if (isPatchedPlaylist(url)) return ProbeResult(ok = true, status = 200, ttfbMs = 0)
-        if (!isHttpUrl(url)) return ProbeResult(ok = false)
+        if (isPatchedPlaylist(url)) {
+            DiagTrace.log("PROBE", "probe " + DiagTrace.urlPreview(url) + " -> patched-playlist (alive by construction)")
+            return ProbeResult(ok = true, status = 200, ttfbMs = 0)
+        }
+        if (!isHttpUrl(url)) {
+            DiagTrace.log("PROBE", "probe " + DiagTrace.urlPreview(url) + " -> unsupported scheme")
+            return ProbeResult(ok = false)
+        }
         val key = cacheKey(stream, url)
         cache[key]?.let { (at, result) -> if (System.currentTimeMillis() - at < CACHE_MS) return result }
         val result = withTimeoutOrNull(PROBE_TIMEOUT_MS + 1_500) { read(stream, url) } ?: ProbeResult(ok = false)
         cache[key] = System.currentTimeMillis() to result
         HostHealth.noteProbe(url, result)
+        DiagTrace.log("PROBE", "probe " + DiagTrace.urlPreview(url) + " -> ok=" + result.ok + " status=" + result.status + " ttfbMs=" + result.ttfdbMs + " bps=" + result.bytesPerSecond)
         return result
     }
 
@@ -111,9 +119,15 @@ class StreamProbe(baseClient: OkHttpClient) {
 
     suspend fun lightCheck(stream: Stream): LightVerdict {
         val url = stream.url ?: return LightVerdict.DEAD
-        if (isPatchedPlaylist(url)) return LightVerdict.ALIVE
-        if (!isHttpUrl(url)) return LightVerdict.UNKNOWN
-        return withContext(Dispatchers.IO) {
+        if (isPatchedPlaylist(url)) {
+            DiagTrace.log("PROBE", "lightCheck " + DiagTrace.urlPreview(url) + " -> ALIVE (patched playlist)")
+            return LightVerdict.ALIVE
+        }
+        if (!isHttpUrl(url)) {
+            DiagTrace.log("PROBE", "lightCheck " + DiagTrace.urlPreview(url) + " -> UNKNOWN (unsupported scheme)")
+            return LightVerdict.UNKNOWN
+        }
+        val verdict = withContext(Dispatchers.IO) {
             runCatching {
                 val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
                 val adaptive = kind == FinderRules.StreamKind.HLS || kind == FinderRules.StreamKind.DASH
@@ -148,6 +162,8 @@ class StreamProbe(baseClient: OkHttpClient) {
                 }
             }.getOrDefault(LightVerdict.UNKNOWN)
         }
+        DiagTrace.log("PROBE", "lightCheck " + DiagTrace.urlPreview(url) + " -> " + verdict)
+        return verdict
     }
 
     /**

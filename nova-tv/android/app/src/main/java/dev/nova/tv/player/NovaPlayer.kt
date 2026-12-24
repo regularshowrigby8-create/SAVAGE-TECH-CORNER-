@@ -2,6 +2,8 @@
 
 package dev.nova.tv.player
 
+import dev.nova.tv.data.repo.DiagTrace
+
 import android.content.Context
 import android.net.Uri
 import androidx.media3.common.MediaItem
@@ -199,8 +201,14 @@ class NovaPlayer(
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                if (tryRecoverSameSource(error)) return
-                fail(classify(error))
+                DiagTrace.log("PLAY", "playerError code=" + error.errorCodeName + " msg=" + error.message)
+                if (tryRecoverSameSource(error)) {
+                    DiagTrace.log("PLAY", "playerError recovered same-source")
+                    return
+                }
+                val problem = classify(error)
+                DiagTrace.log("PLAY", "playerError classified " + problem)
+                fail(problem)
             }
         })
     }
@@ -226,6 +234,7 @@ class NovaPlayer(
         serverEngine.resetForTitle()
         _session.value = Session(sources = playable, index = start, tried = setOf(start), subtitles = subtitles)
         val first = playable[start]
+        DiagTrace.log("PLAY", "load sources=" + playable.size + " start=" + start + " first=" + (first.name ?: "-") + " nativeEntry=" + first.isNativeServerEntry + " url=" + DiagTrace.urlPreview(first.url) + " group=" + first.behaviorHints?.bingeGroup)
         if (first.isNativeServerEntry && serverResolver != null) {
             resolveAndPlay(start, first, startPositionMs)
         } else {
@@ -328,6 +337,7 @@ class NovaPlayer(
             } catch (e: Exception) {
                 null
             }
+            DiagTrace.log("PLAY", "check source " + (index + 1) + " (" + (entry.name ?: "-") + ") -> " + (resolved?.url?.let { DiagTrace.urlPreview(it) } ?: "null"))
             endBuffering()
             val s = _session.value
             // Viewer moved on (or the session was replaced) while checking.
@@ -511,6 +521,7 @@ class NovaPlayer(
     }
 
     private fun performSwitch(next: Int, resumeAt: Long, notice: String, autoFailover: Boolean = false) {
+        DiagTrace.log("PLAY", "switch -> source " + (next + 1) + " auto=" + autoFailover + " notice=" + notice)
         val current = _session.value
         AssistantMemory.record("SWITCH", "Player switched to source ${next + 1} of ${current.sources.size} ($notice).")
         stalls.reset()
@@ -659,6 +670,7 @@ class NovaPlayer(
         stallJob?.cancel()
         endBuffering()
         val current = _session.value
+        DiagTrace.log("PLAY", "fail reason=" + problem.reason + " index=" + current.index + " source=" + (current.current?.name ?: "-") + " url=" + DiagTrace.urlPreview(current.current?.url))
         // Only genuine network problems count against a host; codec and
         // container failures say nothing about the server.
         if (serverEngine.isNetworkFailure(problem.reason)) {
@@ -677,6 +689,7 @@ class NovaPlayer(
         val locked = serverEngine.isLocked(current.current)
         val next = if (locked) -1
             else nextFailoverIndex(current.sources, current.index, current.tried)
+        DiagTrace.log("PLAY", "failover decision locked=" + locked + " next=" + next + " auto=" + current.autoFailovers + "/" + MAX_AUTO_FAILOVER_OPTIONS + " sources=" + current.sources.size)
         if (!locked && next >= 0 && autoFailoverAllowed(current.autoFailovers)) {
             performSwitch(
                 next, resumeAt,

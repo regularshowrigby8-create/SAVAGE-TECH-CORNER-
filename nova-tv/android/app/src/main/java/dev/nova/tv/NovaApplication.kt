@@ -114,6 +114,8 @@ class NovaApplication : Application(), ImageLoaderFactory {
         // persisted to filesDir/crashes and readable in Sources ->
         // Diagnostics on the next launch.
         CrashLog.install(filesDir)
+        dev.nova.tv.data.repo.DiagTrace.install(filesDir)
+        dev.nova.tv.data.repo.DiagTrace.log("BOOT", "app start pkg=" + packageName + " process=" + android.os.Process.myPid())
         CrashLog.contextSupplier = {
             AssistantMemory.snapshot().takeLast(20)
                 .joinToString("\n") { "${it.tag}: ${it.message}" }

@@ -5,6 +5,7 @@ import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.model.StreamHints
 import dev.nova.tv.data.model.SubtitleRef
 import dev.nova.tv.finder.FinderRules
+import dev.nova.tv.data.repo.DiagTrace
 import dev.nova.tv.finder.streamflix.extractors.ExtractorRegistry
 import dev.nova.tv.finder.streamflix.models.Video
 import dev.nova.tv.finder.website.WebsiteRules
@@ -67,6 +68,8 @@ class ServerPlaybackEngine(
 
     private suspend fun resolveNow(entry: Stream): Stream? {
         val embed = entry.url?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        DiagTrace.log("CHECK", "resolve start entry=" + (entry.name ?: "-") + " group=" + entry.behaviorHints?.bingeGroup + " embed=" + DiagTrace.urlPreview(embed))
+        var extractError: Throwable? = null
         val video = try {
             withTimeoutOrNull(OVERALL_TIMEOUT_MS) {
                 // The entry's display name rides along for registry
@@ -77,14 +80,27 @@ class ServerPlaybackEngine(
                     name = entry.name.orEmpty(),
                     src = ""
                 )
-                runCatching { registry.extract(embed, server) }.getOrNull()
+                runCatching { registry.extract(embed, server) }
+                    .onFailure { extractError = it }
+                    .getOrNull()
             }
         } catch (e: CancellationException) {
+            DiagTrace.log("CHECK", "resolve CANCELLED entry=" + (entry.name ?: "-"))
             throw e
         } catch (e: Exception) {
+            extractError = e
             null
-        } ?: return null
-        if (video.source.isBlank()) return null
+        }
+        if (video == null) {
+            val why = extractError?.let { "extract threw " + it.javaClass.simpleName + ": " + it.message }
+                ?: "timed out after " + OVERALL_TIMEOUT_MS + "ms"
+            DiagTrace.log("CHECK", "resolve -> null entry=" + (entry.name ?: "-") + " reason=" + why)
+            return null
+        }
+        if (video.source.isBlank()) {
+            DiagTrace.log("CHECK", "resolve -> null entry=" + (entry.name ?: "-") + " reason=blank source")
+            return null
+        }
         val headers = buildMap {
             putAll(video.headers.orEmpty())
             if (keys.none { it.equals("Referer", ignoreCase = true) }) {
@@ -106,7 +122,13 @@ class ServerPlaybackEngine(
         )
         // A "resolved" link that still classifies as a page is not media:
         // the server does not carry the title as far as anyone can tell.
-        return shaped.takeUnless { FinderRules.classifyStream(it) is FinderRules.Verdict.Rejected }
+        val verdict = FinderRules.classifyStream(shaped)
+        if (verdict is FinderRules.Verdict.Rejected) {
+            DiagTrace.log("CHECK", "resolve -> null entry=" + (entry.name ?: "-") + " reason=classify-rejected " + verdict + " url=" + DiagTrace.urlPreview(video.source))
+            return null
+        }
+        DiagTrace.log("CHECK", "resolve OK entry=" + (entry.name ?: "-") + " -> " + DiagTrace.urlPreview(video.source) + " verdict=" + verdict)
+        return shaped
     }
 
     private fun originOf(url: String): String {

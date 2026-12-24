@@ -14,7 +14,7 @@ data class AssistantEvent(val atMs: Long, val tag: String, val message: String)
  */
 object AssistantMemory {
 
-    private const val MAX_EVENTS = 200
+    private const val MAX_EVENTS = 1000
 
     private val events = ArrayDeque<AssistantEvent>()
 

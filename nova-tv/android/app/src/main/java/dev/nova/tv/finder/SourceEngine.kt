@@ -1,5 +1,7 @@
 package dev.nova.tv.finder
 
+import dev.nova.tv.data.repo.DiagTrace
+
 import dev.nova.tv.data.model.MetaPreview
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.repo.CatalogRepository
@@ -348,6 +350,7 @@ class SourceEngine(
             tried = summary.tried
             emitters.forEach { it.join() }
         }
+        DiagTrace.log("NATIVE", "import sweep done tried=" + tried + " imported=" + imported.get() + " successes=" + successes.get())
         if (tried > 0) narrate(FinderNarrator.nativeSummary(imported.get(), successes.get(), tried))
         return imported.get()
     }
@@ -363,8 +366,16 @@ class SourceEngine(
         // fallbacks are gone). The shaped stream carries the extractor's
         // full header map + subtitles; they ride the NativeHit so the
         // persisted DirectSource keeps them across relaunches.
-        val eng = serverEngine ?: return emptyList()
-        val shaped = eng.resolve(Stream(url = url)) ?: return emptyList()
+        val eng = serverEngine ?: run {
+            DiagTrace.log("NATIVE", "extract " + DiagTrace.urlPreview(url) + " -> no serverEngine")
+            return emptyList()
+        }
+        val shaped = eng.resolve(Stream(url = url))
+        if (shaped?.url.isNullOrBlank()) {
+            DiagTrace.log("NATIVE", "extract " + DiagTrace.urlPreview(url) + " -> no media (see CHECK lines)")
+            return emptyList()
+        }
+        DiagTrace.log("NATIVE", "extract " + DiagTrace.urlPreview(url) + " -> " + DiagTrace.urlPreview(shaped.url) + " subs=" + shaped.videoSubtitles.size)
         val resolved = shaped.url?.takeIf { it.isNotBlank() } ?: return emptyList()
         return listOf(
             NativeHit(
@@ -385,8 +396,10 @@ class SourceEngine(
     suspend fun resolvePastedUrl(rawUrl: String): List<NativeHit> {
         val url = WebsiteRules.guardUrl(dev.nova.tv.finder.website.WebsiteInput.normaliseInput(rawUrl))?.toString()
             ?: return emptyList()
+        DiagTrace.log("PASTE", "resolve " + DiagTrace.urlPreview(url))
         val out = mutableListOf<NativeHit>()
         out += runCatching { extractNativeUrl(url) }.getOrDefault(emptyList())
+        DiagTrace.log("PASTE", "direct extract -> " + out.size + " hit(s)")
         val client = http
         if (out.isEmpty() && client != null) {
             val html = runCatching {
@@ -394,6 +407,7 @@ class SourceEngine(
             }.getOrNull()
             if (!html.isNullOrBlank()) {
                 val watch = runCatching { WebsiteRules.parseWatch(html, url) }.getOrNull()
+                DiagTrace.log("PASTE", "parseWatch embeds=" + (watch?.embeds?.size ?: -1) + " direct=" + (watch?.direct?.size ?: -1))
                 if (watch != null) {
                     for (embed in watch.embeds.take(6)) {
                         out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
@@ -404,7 +418,9 @@ class SourceEngine(
                 }
             }
         }
-        return out.distinctBy { it.url }
+        val deduped = out.distinctBy { it.url }
+        DiagTrace.log("PASTE", "resolve done hits=" + deduped.size)
+        return deduped
     }
 
     /** One searched site's outcome: registry hits behind its best title page. */
@@ -536,6 +552,7 @@ class SourceEngine(
                 }.awaitAll()
             }
         }
+        DiagTrace.log("SITE", "searchWebsites text=" + text + " sites=" + sites.size + " streams=" + out.size)
         return out.distinctBy { it.url }
     }
 
@@ -698,6 +715,7 @@ class SourceEngine(
             existingHosts += host
             saved++
         }
+        DiagTrace.log("DISCOVER", "saved=" + saved + " verified=" + verified.size)
         narrate(FinderNarrator.discoverSummary(saved, verified.size))
         return saved
     }
@@ -706,6 +724,7 @@ class SourceEngine(
     fun resolve(request: TitleRequest): Flow<SourceSnapshot> = channelFlow {
         val state = EngineState(request)
         val identity = request.identity
+        DiagTrace.log("RESOLVE", "start title=" + request.meta.name + " tmdb=" + identity.tmdbId + " S" + request.season + "E" + request.episode + " autoImportNative=" + request.autoImportNative + " refresh=" + request.refreshNative + " depth=" + request.serverDepth + " forceRetry=" + request.forceServerRetry + " finders=" + request.finders)
         val opBindings = java.util.concurrent.ConcurrentLinkedQueue<ServerBinding>()
         val opYields = java.util.concurrent.ConcurrentHashMap<String, SiteYield>()
         val opOutcomes = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>()
@@ -809,6 +828,7 @@ class SourceEngine(
             // append newly extracted servers as they land.
             val linkedDirects = library.linkedDirectSources(identity)
             opLinkedDirects = linkedDirects.size
+            DiagTrace.log("RESOLVE", "step0 linked directs=" + linkedDirects.size + " [" + linkedDirects.take(12).joinToString(", ") { it.label } + "]")
             if (linkedDirects.isNotEmpty()) {
                 launch {
                     state.track("Linked servers") {
@@ -860,6 +880,7 @@ class SourceEngine(
                         if (entries.isNotEmpty()) {
                             state.track("Native servers") { state.add(entries) }
                             publish(state)
+                            entries.forEach { DiagTrace.log("NATIVE", "listed " + it.name + " -> " + DiagTrace.urlPreview(it.url)) }
                             narrate("Native servers: ${entries.size} servers listed for ${request.meta.name} - checked when picked")
                         }
                     }
@@ -992,6 +1013,7 @@ class SourceEngine(
                                             // (episode-adjusted for series)
                                             // instead of re-searching the site.
                                             var found: SitePageHits? = null
+                                            var boundHit = false
                                             val bound = positiveByKey["site:$host"]
                                             val boundUrl = bound?.pageUrl?.takeIf { it.isNotBlank() }
                                             if (boundUrl != null) {
@@ -1012,6 +1034,7 @@ class SourceEngine(
                                                     }
                                                     if (hits.isNotEmpty()) {
                                                         found = SitePageHits(hits, page, bound?.score ?: 0)
+                                                        boundHit = true
                                                         break
                                                     }
                                                 }
@@ -1029,6 +1052,7 @@ class SourceEngine(
                                                 recordYield(host, PluginOutcome.EMPTY, 0)
                                                 durableBinding("site:$host", "miss", ttlMs = MISS_TTL_MS)
                                                 outcomeCount("empty")
+                                                DiagTrace.log("SITE", "miss host=" + host + " site=" + DiagTrace.urlPreview(site.url))
                                             } else {
                                                 val pairs = found.hits
                                                     .map { hit ->
@@ -1048,6 +1072,7 @@ class SourceEngine(
                                                     recordYield(host, PluginOutcome.STREAMS, pairs.size)
                                                     durableBinding("site:$host", "bound", found.pageUrl, found.score)
                                                     outcomeCount(PluginOutcome.STREAMS.name.lowercase())
+                                                    DiagTrace.log("SITE", "hit host=" + host + " via=" + (if (boundHit) "binding" else "search") + " page=" + DiagTrace.urlPreview(found.pageUrl) + " score=" + found.score + " streams=" + pairs.size)
                                                 } else {
                                                     recordYield(host, PluginOutcome.MATCH_NO_MEDIA, 0)
                                                     durableBinding(
@@ -1055,6 +1080,7 @@ class SourceEngine(
                                                         found.pageUrl, found.score, ttlMs = PAGE_NO_MEDIA_TTL_MS
                                                     )
                                                     outcomeCount(PluginOutcome.MATCH_NO_MEDIA.name.lowercase())
+                                                    DiagTrace.log("SITE", "page-no-media host=" + host + " page=" + DiagTrace.urlPreview(found.pageUrl) + " score=" + found.score)
                                                 }
                                             }
                                             publish(state)
@@ -1075,6 +1101,7 @@ class SourceEngine(
         // the native sweep. The old post-scope tier waited for the
         // slowest producer, which is why linked servers showed late.)
         // Everything has answered: probe whatever is now on top, then finish.
+        DiagTrace.log("RESOLVE", "done streams=" + state.streamCount() + " triedSites=" + opTriedSites + "/" + opEligibleSites + " triedNative=" + opTriedNative + "/" + opEligibleNative + " linked=" + opLinkedDirects)
         runCatching { finishServerOperation() }
         state.probe(probe)
         send(state.snapshot(done = true))

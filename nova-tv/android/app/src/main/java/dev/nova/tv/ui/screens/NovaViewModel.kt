@@ -1,5 +1,7 @@
 package dev.nova.tv.ui.screens
 
+import dev.nova.tv.data.repo.DiagTrace
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.nova.tv.NovaApplication
@@ -768,6 +770,7 @@ class NovaViewModel : ViewModel() {
         )
         val id = d.streamId
         AssistantMemory.record("RESOLVE", "Source sweep started for ${d.title.name}.")
+        DiagTrace.log("OPEN", "title=" + d.title.name + " tmdb=" + request.identity.tmdbId + " S" + d.season + "E" + d.episode + " streamId=" + d.streamId + " autoImportNative=" + request.autoImportNative + " refresh=" + request.refreshNative + " depth=" + request.serverDepth + " forceRetry=" + request.forceServerRetry + " finders=" + request.finders)
         _state.update { s ->
             s.copy(
                 detail = s.detail?.copy(
