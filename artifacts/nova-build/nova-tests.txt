@@ -1,6 +1,3 @@
-Fetching distribution.
-Downloading https://services.gradle.org/distributions/gradle-8.13-bin.zip
-.............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
 
 Welcome to Gradle 8.13!
 
@@ -18,22 +15,22 @@ Daemon will be stopped at the end of the build
 > Task :app:preTvDebugBuild UP-TO-DATE
 > Task :app:generateTvDebugBuildConfig
 > Task :app:checkTvDebugAarMetadata
-> Task :app:processTvDebugNavigationResources
-> Task :app:generateTvDebugResValues
-> Task :app:compileTvDebugNavigationResources
+> Task :app:processTvDebugNavigationResources FROM-CACHE
+> Task :app:compileTvDebugNavigationResources FROM-CACHE
+> Task :app:generateTvDebugResValues FROM-CACHE
 > Task :app:mapTvDebugSourceSetPaths
-> Task :app:generateTvDebugResources
-> Task :app:packageTvDebugResources
-> Task :app:parseTvDebugLocalResources
+> Task :app:generateTvDebugResources FROM-CACHE
+> Task :app:mergeTvDebugResources FROM-CACHE
+> Task :app:packageTvDebugResources FROM-CACHE
+> Task :app:parseTvDebugLocalResources FROM-CACHE
 > Task :app:createTvDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksTvDebug
-> Task :app:mergeTvDebugResources
+> Task :app:extractDeepLinksTvDebug FROM-CACHE
 > Task :app:processTvDebugMainManifest
 > Task :app:processTvDebugManifest
-> Task :app:processTvDebugManifestForPackage
-> Task :app:javaPreCompileTvDebug
+> Task :app:javaPreCompileTvDebug FROM-CACHE
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
+> Task :app:processTvDebugManifestForPackage
 > Task :app:processTvDebugResources
 > Task :app:compileTvDebugKotlin
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:127:29 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
@@ -44,13 +41,13 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:95:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:bundleTvDebugClassesToCompileJar
+> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:processTvDebugJavaRes
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
 > Task :app:testTvDebugUnitTest
 
-BUILD SUCCESSFUL in 2m 47s
-26 actionable tasks: 25 executed, 1 from cache
+BUILD SUCCESSFUL in 1m 26s
+26 actionable tasks: 16 executed, 10 from cache
