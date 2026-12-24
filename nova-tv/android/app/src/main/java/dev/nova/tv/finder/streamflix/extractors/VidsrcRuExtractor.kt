@@ -5,7 +5,7 @@ import dev.nova.tv.finder.streamflix.models.Video
 
 /**
  * Port of Streamflix `VidsrcRuExtractor` (§58). Upstream is a raw
- * WebView request-sniffer that stops at the first `/file2/*.m3u8`
+ * WebView request-sniffer that stops at the first file2 .m3u8
  * request; Nova routes that through the injected WebView sniff hook
  * (EmbedWebProtocols) and keeps the same acceptance rule.
  */

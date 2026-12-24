@@ -260,6 +260,9 @@ dependencies {
     // Networking + JSON — HttpClient.kt uses OkHttp, Models.kt uses serialization
     implementation(libs.okhttp)
     implementation(libs.okhttp.doh)
+    // §58: Streamflix extractor corpus (Jsoup document parsing, Rhino AADecoder).
+    implementation(libs.jsoup)
+    implementation(libs.rhino)
     // §50 server playback engine (MoonGetter, MIT): embed-host extraction
     // for native-server sources, wired through ServerPlaybackEngine.
     implementation(libs.moongetter.core)

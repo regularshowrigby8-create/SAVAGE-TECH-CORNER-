@@ -61,6 +61,11 @@ coil = "2.7.0"
 
 # Network + serialization
 okhttp = "4.12.0"
+# §58: Jsoup (Streamflix extractor document parsing) + Rhino
+# (AADecoder JS eval) were never Nova deps — the old stack regex-parsed
+# HTML and hand-rolled its packer. Now explicit, not transitive.
+jsoup = "1.18.3"
+rhino = "1.7.15"
 moonGetter = "2.0.0-beta02"
 ktor = "3.6.0"
 kotlinxSerialization = "1.7.3"
@@ -104,6 +109,8 @@ moongetter-client-cookie-managment = { group = "io.github.darkryh.moongetter", n
 moongetter-client-trustmanager = { group = "io.github.darkryh.moongetter", name = "moongetter-client-trustmanager", version.ref = "moonGetter" }
 ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
 okhttp-doh = { group = "com.squareup.okhttp3", name = "okhttp-dnsoverhttps", version.ref = "okhttp" }
+jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
+rhino = { group = "org.mozilla", name = "rhino", version.ref = "rhino" }
 media3-datasource = { group = "androidx.media3", name = "media3-datasource", version.ref = "media3" }
 media3-database = { group = "androidx.media3", name = "media3-database", version.ref = "media3" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }

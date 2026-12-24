@@ -80,7 +80,7 @@ open class VidplayExtractor(http: HttpClient) : Extractor(http) {
         return if (root.opt("result") is JSONObject) {
             Sources.parse(root)
         } else {
-            Sources.Encrypted.parse(root)
+            parseEncrypted(root)
         }
     }
 
@@ -248,8 +248,7 @@ open class VidplayExtractor(http: HttpClient) : Extractor(http) {
         }
     }
 
-    // Encrypted.parse lives on the nested class for call-site symmetry.
-    private fun Sources.Encrypted.Companion.parse(root: JSONObject): Sources.Encrypted =
+    private fun parseEncrypted(root: JSONObject): Sources.Encrypted =
         Sources.Encrypted(
             status = if (root.isNull("status")) null else root.optInt("status"),
             result = root.optString("result")
