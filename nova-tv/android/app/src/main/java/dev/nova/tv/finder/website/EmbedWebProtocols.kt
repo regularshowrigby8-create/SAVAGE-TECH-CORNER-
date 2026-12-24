@@ -20,7 +20,7 @@ import kotlin.coroutines.resumeWithException
  * WebView-backed embed-service extraction (§55): VidLink and VidSrc.ru
  * only reveal their streams to JavaScript — VidLink's player fetches a
  * `/api/b/` JSON blob ({stream:{playlist, captions}}) that a fetch hook
- * can capture; VidSrc.ru's player requests a `/file2/*.m3u8` that
+ * can capture; VidSrc.ru's player requests a file2 .m3u8 that
  * request interception can sniff. Same techniques Streamflix uses,
  * reimplemented on Nova's ResolvedMedia contract (subtitles from the
  * VidLink blob are not carried — ResolvedMedia has no subtitle slot).
