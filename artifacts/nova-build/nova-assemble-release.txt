@@ -25,10 +25,10 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:createTvReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksTvRelease FROM-CACHE
 > Task :app:processTvReleaseMainManifest
-> Task :app:mergeTvReleaseResources
 > Task :app:processTvReleaseManifest
-> Task :app:javaPreCompileTvRelease FROM-CACHE
 > Task :app:processTvReleaseManifestForPackage
+> Task :app:javaPreCompileTvRelease FROM-CACHE
+> Task :app:mergeTvReleaseResources
 > Task :app:mergeTvReleaseArtProfile
 > Task :app:extractProguardFiles
 > Task :app:mergeTvReleaseStartupProfile
@@ -97,8 +97,8 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compileTvReleaseJavaWithJavac
 > Task :app:mergeTvReleaseGeneratedProguardFiles
 > Task :app:processTvReleaseJavaRes
-> Task :app:mergeTvReleaseJavaResource
 > Task :app:expandTvReleaseArtProfileWildcards
+> Task :app:mergeTvReleaseJavaResource
 > Task :app:generateTvReleaseLintVitalReportModel
 > Task :app:minifyTvReleaseWithR8
 > Task :app:lintVitalAnalyzeTvRelease
@@ -135,11 +135,11 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:writeMobileReleaseSigningConfigVersions
 > Task :app:minifyMobileReleaseWithR8
 > Task :app:convertShrunkResourcesToBinaryMobileRelease
-> Task :app:compileMobileReleaseArtProfile
 > Task :app:optimizeMobileReleaseResources
+> Task :app:compileMobileReleaseArtProfile
 > Task :app:packageMobileRelease
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 4m 4s
+BUILD SUCCESSFUL in 6m 2s
 101 actionable tasks: 85 executed, 16 from cache
