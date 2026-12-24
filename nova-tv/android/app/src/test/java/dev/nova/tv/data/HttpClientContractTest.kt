@@ -15,6 +15,7 @@ import java.io.InputStreamReader
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.Collections
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 /**
@@ -32,9 +33,9 @@ class HttpClientContractTest {
 
         val serverSocket = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
         val port = serverSocket.localPort
-        @Volatile var running = true
+        val running = AtomicBoolean(true)
         val serverThread = thread(isDaemon = true) {
-            while (running) {
+            while (running.get()) {
                 val socket = runCatching { serverSocket.accept() }.getOrNull() ?: break
                 try {
                     socket.use { s ->
@@ -74,7 +75,7 @@ class HttpClientContractTest {
                         out.flush()
                     }
                 } catch (_: Exception) {
-                    if (!running) break
+                    if (!running.get()) break
                 }
             }
         }
@@ -98,7 +99,7 @@ class HttpClientContractTest {
                 seenCookie.firstOrNull().orEmpty().contains("nova_sess=abc123")
             )
         } finally {
-            running = false
+            running.set(false)
             runCatching { serverSocket.close() }
             serverThread.join(1_000)
         }
