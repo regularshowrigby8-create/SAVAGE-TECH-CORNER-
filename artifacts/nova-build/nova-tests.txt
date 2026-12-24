@@ -29,8 +29,8 @@ Daemon will be stopped at the end of the build
 > Task :app:processTvDebugManifest
 > Task :app:javaPreCompileTvDebug FROM-CACHE
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
-> Task :app:processTvDebugManifestForPackage
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
+> Task :app:processTvDebugManifestForPackage
 > Task :app:processTvDebugResources
 > Task :app:compileTvDebugKotlin
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:127:29 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
@@ -41,8 +41,8 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:95:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:bundleTvDebugClassesToCompileJar
+> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:processTvDebugJavaRes
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
@@ -66,5 +66,5 @@ Execution failed for task ':app:testTvDebugUnitTest'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 1m 9s
+BUILD FAILED in 1m
 26 actionable tasks: 16 executed, 10 from cache
