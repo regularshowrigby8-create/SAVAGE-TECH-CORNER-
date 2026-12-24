@@ -84,7 +84,7 @@ class StreamProbe(baseClient: OkHttpClient) {
         val result = withTimeoutOrNull(PROBE_TIMEOUT_MS + 1_500) { read(stream, url) } ?: ProbeResult(ok = false)
         cache[key] = System.currentTimeMillis() to result
         HostHealth.noteProbe(url, result)
-        DiagTrace.log("PROBE", "probe " + DiagTrace.urlPreview(url) + " -> ok=" + result.ok + " status=" + result.status + " ttfbMs=" + result.ttfdbMs + " bps=" + result.bytesPerSecond)
+        DiagTrace.log("PROBE", "probe " + DiagTrace.urlPreview(url) + " -> ok=" + result.ok + " status=" + result.status + " ttfbMs=" + result.ttfbMs + " bps=" + result.bytesPerSecond)
         return result
     }
 
