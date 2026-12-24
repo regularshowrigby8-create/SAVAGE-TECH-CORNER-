@@ -10,7 +10,7 @@ import kotlin.experimental.xor
  * Port of Streamflix `VidplayExtractor` (§58) + MyCloud/VidplayOnline:
  * remote key file -> RC4-encode the id twice (path + `h` param) ->
  * /mediainfo/ -> plaintext or RC4+base64url encrypted result.
- * Retrofit+Gson -> [SfClient] + org.json; android.util.Base64 ->
+ * Retrofit+Gson -> [HttpClient] + org.json; android.util.Base64 ->
  * [sfB64Encode]/[sfB64Decode].
  */
 open class VidplayExtractor(http: HttpClient) : Extractor(http) {
@@ -55,7 +55,7 @@ open class VidplayExtractor(http: HttpClient) : Extractor(http) {
     }
 
     private suspend fun getKeys(url: String): Keys {
-        val body = sf.get(url)
+        val body = http.get(url)
         val root = JSONObject(body)
         fun stringList(name: String): List<String> {
             val arr = root.optJSONArray(name) ?: return emptyList()
@@ -68,7 +68,7 @@ open class VidplayExtractor(http: HttpClient) : Extractor(http) {
     }
 
     private suspend fun getSources(url: String, referer: String): SourcesResponse {
-        val body = sf.get(
+        val body = http.get(
             url,
             mapOf(
                 "Accept" to "application/json, text/javascript, */*; q=0.01",

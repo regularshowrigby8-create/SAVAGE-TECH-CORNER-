@@ -12,7 +12,7 @@ class VidozaExtractor(http: HttpClient) : Extractor(http) {
     override val aliasUrls = listOf<String>("https://videzz.net")
 
     override suspend fun extract(link: String): Video {
-        val source = sf.doc(link)
+        val source = http.doc(link)
         val videoUrl = source.select("source").attr("src")
         return Video(
             source = videoUrl,

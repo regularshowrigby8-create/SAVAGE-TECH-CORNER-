@@ -18,7 +18,7 @@ class HxfileExtractor(http: HttpClient) : Extractor(http) {
         val fileCode = link.substringAfterLast("/").substringBefore(".html")
         val embedUrl = if (link.contains("/embed-")) link else "$mainUrl/embed-$fileCode.html"
 
-        val source = sf.doc(
+        val source = http.doc(
             embedUrl,
             mapOf(
                 "User-Agent" to DEFAULT_USER_AGENT,

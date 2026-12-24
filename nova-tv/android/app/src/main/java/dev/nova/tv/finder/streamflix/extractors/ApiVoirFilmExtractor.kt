@@ -15,7 +15,7 @@ class ApiVoirFilmExtractor(http: HttpClient) : Extractor(http) {
     override val aliasUrls = listOf("https://api.voirfilm.")
 
     suspend fun expand(link: String, referer: String = mainUrl, suffix: String = ""): List<Video.Server> {
-        val doc = sf.doc(
+        val doc = http.doc(
             link,
             mapOf(
                 "Referer" to referer,

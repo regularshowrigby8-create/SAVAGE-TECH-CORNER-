@@ -9,7 +9,7 @@ import org.json.JSONObject
  * php endpoint answers JSON directly: {sourceUrls:[<obfuscated>],
  * subtitles}. The first source is base64 with five junk markers
  * spliced in; strip, decode, done. Protocol from Nova's
- * EmbedExtractors port, unchanged onto [SfClient].
+ * EmbedExtractors port, unchanged onto [HttpClient].
  */
 class SmashyExtractor(http: HttpClient) : Extractor(http) {
     override val name = "SmashyStream"
@@ -17,7 +17,7 @@ class SmashyExtractor(http: HttpClient) : Extractor(http) {
     override val aliasUrls = listOf("https://player.smashystream.com")
 
     override suspend fun extract(link: String): Video {
-        val text = sf.get(link, mapOf("Referer" to link))
+        val text = http.get(link, mapOf("Referer" to link))
         val root = JSONObject(text)
         val encoded = root.optJSONArray("sourceUrls")?.optString(0)
             ?.takeIf { it.isNotEmpty() }

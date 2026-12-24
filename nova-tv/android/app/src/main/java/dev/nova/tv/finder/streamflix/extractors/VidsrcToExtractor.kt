@@ -12,7 +12,7 @@ import javax.crypto.spec.SecretKeySpec
  * episode media id -> RC4-token sources list -> per-source RC4
  * {"url"} decrypt -> host-family extractor or registry dispatch;
  * subtitles list attached. `retry` (utils) inlined as a source loop.
- * Retrofit -> [SfClient]; android.util.Base64 -> [sfB64Decode]/
+ * Retrofit -> [HttpClient]; android.util.Base64 -> [sfB64Decode]/
  * [sfB64Encode].
  */
 class VidsrcToExtractor(http: HttpClient) : Extractor(http) {
@@ -33,7 +33,7 @@ class VidsrcToExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val mediaId = sf.doc(link)
+        val mediaId = http.doc(link)
             .selectFirst("ul.episodes li a")
             ?.attr("data-id")
             ?.takeIf { it.isNotBlank() }
@@ -87,7 +87,7 @@ class VidsrcToExtractor(http: HttpClient) : Extractor(http) {
     }
 
     private suspend fun getKeys(url: String): Keys {
-        val root = JSONObject(sf.get(url))
+        val root = JSONObject(http.get(url))
         fun stringList(name: String): List<String> {
             val arr = root.optJSONArray(name) ?: return emptyList()
             return (0 until arr.length()).map { arr.optString(it) }
@@ -96,7 +96,7 @@ class VidsrcToExtractor(http: HttpClient) : Extractor(http) {
     }
 
     private suspend fun getSources(mediaId: String, token: String): List<Result>? {
-        val body = sf.get("$mainUrl/ajax/embed/episode/$mediaId/sources?token=$token")
+        val body = http.get("$mainUrl/ajax/embed/episode/$mediaId/sources?token=$token")
         val root = JSONObject(body)
         val arr = root.optJSONArray("result") ?: return null
         return (0 until arr.length()).mapNotNull { i ->
@@ -106,14 +106,14 @@ class VidsrcToExtractor(http: HttpClient) : Extractor(http) {
     }
 
     private suspend fun getEmbedSource(sourceId: String, token: String): EmbedResult {
-        val body = sf.get("$mainUrl/ajax/embed/source/$sourceId?token=$token")
+        val body = http.get("$mainUrl/ajax/embed/source/$sourceId?token=$token")
         val root = JSONObject(body)
         val result = root.optJSONObject("result") ?: throw Exception("Can't retrieve embed source")
         return EmbedResult(url = result.optString("url"))
     }
 
     private suspend fun getSubtitles(mediaId: String): List<Subtitles> {
-        val body = sf.get("$mainUrl/ajax/embed/episode/$mediaId/subtitles")
+        val body = http.get("$mainUrl/ajax/embed/episode/$mediaId/subtitles")
         val arr = org.json.JSONArray(body)
         return (0 until arr.length()).mapNotNull { i ->
             val item = arr.optJSONObject(i) ?: return@mapNotNull null

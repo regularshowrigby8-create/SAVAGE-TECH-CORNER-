@@ -13,7 +13,7 @@ class StreamtapeExtractor(http: HttpClient) : Extractor(http) {
 
     override suspend fun extract(link: String): Video {
         val ua = mapOf("User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
-        val source = sf.doc(link, ua)
+        val source = http.doc(link, ua)
 
         // Estrae i parametri dal codice JavaScript
         val scriptRegex = Regex("document\\.getElementById\\('botlink'\\)\\.innerHTML\\s*=\\s*'([^']+)'\\s*\\+\\s*\\('([^']+)'\\)\\.substring\\(([0-9]+)\\)")
@@ -42,7 +42,7 @@ class StreamtapeExtractor(http: HttpClient) : Extractor(http) {
 
         // Upstream reads the post-redirect request URL off the streaming
         // response; getMeta gives the same landed URL on Nova's client.
-        val sourceUrl = sf.getMeta(finalVideoUrl, ua).finalUrl
+        val sourceUrl = http.getMeta(finalVideoUrl, ua).finalUrl
 
         val video = Video(
             source = sourceUrl,

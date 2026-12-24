@@ -11,7 +11,7 @@ class StreamhubExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = "https://streamhub.to"
 
     override suspend fun extract(link: String): Video {
-        val source = sf.doc(link.replace("streamhub.to/d/", "streamhub.to/e/"))
+        val source = http.doc(link.replace("streamhub.to/d/", "streamhub.to/e/"))
 
         val packedJS = Regex("(eval\\(function\\(p,a,c,k,e,d\\)(.|\\n)*?)</script>")
             .find(source.toString())?.let { it.groupValues[1] }

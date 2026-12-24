@@ -27,7 +27,7 @@ class VidHideExtractor(http: HttpClient) : Extractor(http) {
         val referer = mainLink
         val origin = referer
 
-        val source = sf.doc(
+        val source = http.doc(
             link, mapOf(
                 "Referer" to referer,
                 "Origin" to origin,

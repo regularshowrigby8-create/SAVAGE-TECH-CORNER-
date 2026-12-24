@@ -26,7 +26,7 @@ class MixDropExtractor(http: HttpClient) : Extractor(http) {
     )
 
     override suspend fun extract(link: String): Video {
-        val html = sf.get(
+        val html = http.get(
             link
                 .replace("/f/", "/e/")
                 .replace(".club/", ".ag/")

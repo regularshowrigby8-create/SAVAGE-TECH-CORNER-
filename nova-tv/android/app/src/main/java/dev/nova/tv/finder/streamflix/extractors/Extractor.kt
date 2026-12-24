@@ -26,7 +26,6 @@ abstract class Extractor(
     open val rotatingDomain: List<Regex> = emptyList()
 
     /** Nova HTTP adapter (Retrofit/Jsoup-converter replacement). */
-    protected val sf: SfClient = SfClient(http)
 
     /**
      * The owning registry, wired by [ExtractorRegistry] after
@@ -222,7 +221,7 @@ class ExtractorRegistry(
         // dispatch because the bridge host belongs to no extractor.
         if (link.contains("mysync.mov/stream/")) {
             try {
-                val responseBody = SfClient(http).get(link)
+                val responseBody = http.get(link)
                 val redirectUrl = responseBody.substringAfter("window.location.replace(\"", "")
                     .substringBefore("\"")
                     .ifEmpty {

@@ -25,7 +25,7 @@ class VoeExtractor(http: HttpClient) : Extractor(http) {
         )
 
         // Hop 1: probe the page on the home host to discover the real base.
-        val probeHtml = sf.doc("$mainUrl${originalPath.trimStart('/')}", requestHeaders).html()
+        val probeHtml = http.doc("$mainUrl${originalPath.trimStart('/')}", requestHeaders).html()
 
         val regex = Regex("""https://([a-zA-Z0-9.-]+)(?:/[^'"]*)?""")
         val match = regex.find(probeHtml)
@@ -36,7 +36,7 @@ class VoeExtractor(http: HttpClient) : Extractor(http) {
         }
 
         // Hop 2: the real page on the discovered base.
-        val source = sf.doc("$redirectBaseUrl${originalPath.trimStart('/')}", requestHeaders)
+        val source = http.doc("$redirectBaseUrl${originalPath.trimStart('/')}", requestHeaders)
         val scriptTag = source.selectFirst("script[type=application/json]")
         val encodedStringInScriptTag = scriptTag?.data()?.trim().orEmpty()
         val encodedString = DecryptHelper.findEncodedRegex(source.html())

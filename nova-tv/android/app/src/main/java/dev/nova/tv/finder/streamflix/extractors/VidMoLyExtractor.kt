@@ -13,7 +13,7 @@ open class VidMoLyExtractor(http: HttpClient) : Extractor(http) {
     private val redirectUrl = "https://vidmoly.to/"
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(
+        val document = http.doc(
             link.replace(".me/", ".to/"),
             mapOf(
                 "Referer" to redirectUrl,

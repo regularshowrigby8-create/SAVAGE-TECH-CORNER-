@@ -16,7 +16,7 @@ class GuploadExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val html = sf.get(link, mapOf("User-Agent" to DEFAULT_USER_AGENT))
+        val html = http.get(link, mapOf("User-Agent" to DEFAULT_USER_AGENT))
         val baseUrl = runCatching {
             URL(link).let { "${it.protocol}://${it.host}" }
         }.getOrDefault(mainUrl)

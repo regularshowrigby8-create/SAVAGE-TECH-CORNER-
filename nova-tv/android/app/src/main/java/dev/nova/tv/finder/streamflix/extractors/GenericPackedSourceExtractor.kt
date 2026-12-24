@@ -23,7 +23,7 @@ abstract class GenericPackedSourceExtractor(http: HttpClient) : Extractor(http) 
         var source: String? = null
 
         for (attempt in 0 until MAX_REDIRECT_HOPS) {
-            val document = sf.doc(
+            val document = http.doc(
                 currentUrl,
                 mapOf("Referer" to referer, "User-Agent" to USER_AGENT)
             )

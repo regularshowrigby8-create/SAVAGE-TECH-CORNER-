@@ -11,12 +11,12 @@ open class ChillxExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = "https://chillx.top"
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(link, mapOf("Referer" to mainUrl))
+        val document = http.doc(link, mapOf("Referer" to mainUrl))
         val content = Regex("\\s*=\\s*'([^']+)").find(document.toString())
             ?.groupValues?.get(1)
             ?: throw Exception("Can't retrieve content")
 
-        val keysBody = sf.get("https://raw.githubusercontent.com/Rowdy-Avocado/multi-keys/keys/index.html")
+        val keysBody = http.get("https://raw.githubusercontent.com/Rowdy-Avocado/multi-keys/keys/index.html")
         val key = JSONObject(keysBody).optJSONArray("chillx")?.optString(0)
             ?.takeIf { it.isNotEmpty() }
             ?: throw Exception("Can't retrieve chillx keys")

@@ -8,7 +8,7 @@ import dev.nova.tv.finder.website.PackerUnpacker
  * Port of Streamflix `VidoraExtractor` (§58): packed-JS page ->
  * unpack -> jwplayer `file:` scrape. JsUnpacker -> Nova's
  * [PackerUnpacker] (same p.a.c.k.e.r algorithm, already vector-tested);
- * Retrofit Jsoup service -> [SfClient.doc].
+ * Retrofit Jsoup service -> [HttpClient.doc].
  */
 open class VidoraExtractor(http: HttpClient) : Extractor(http) {
 
@@ -21,7 +21,7 @@ open class VidoraExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val response = sf.doc(
+        val response = http.doc(
             link,
             mapOf(
                 "Referer" to mainUrl,

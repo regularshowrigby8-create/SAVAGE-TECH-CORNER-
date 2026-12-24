@@ -9,7 +9,7 @@ import java.net.URL
 
 /**
  * Port of Streamflix `UpzoneExtractor` (§58): WebView redirect chase
- * replaced by [SfClient.getMeta] final-URL resolution; direct m3u8
+ * replaced by [HttpClient.getMeta] final-URL resolution; direct m3u8
  * patterns (+ packed-JS fallback), otherwise delegate the first
  * button/iframe/source link through the registry.
  */
@@ -31,7 +31,7 @@ class UpzoneExtractor(http: HttpClient) : Extractor(http) {
         val pageUrl = if (resolvedUrl.contains("upzone")) resolvedUrl else link
         val referer = buildReferer(link)
 
-        val document = sf.doc(
+        val document = http.doc(
             pageUrl,
             mapOf("Referer" to referer, "User-Agent" to userAgent)
         )
@@ -139,7 +139,7 @@ class UpzoneExtractor(http: HttpClient) : Extractor(http) {
 
     private suspend fun resolveRedirect(url: String): String {
         return try {
-            sf.getMeta(url, mapOf("Referer" to buildReferer(url), "User-Agent" to userAgent)).finalUrl
+            http.getMeta(url, mapOf("Referer" to buildReferer(url), "User-Agent" to userAgent)).finalUrl
         } catch (e: Exception) {
             url
         }

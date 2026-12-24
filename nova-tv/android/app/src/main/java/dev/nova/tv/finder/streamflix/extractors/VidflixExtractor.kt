@@ -7,7 +7,7 @@ import org.json.JSONObject
 /**
  * Port of Streamflix `VidflixExtractor` (§58): JSON {video_url,
  * subtitles} -> delegate to RpmvidExtractor, carrying the subtitles
- * over. Retrofit+Gson -> [SfClient] + org.json.
+ * over. Retrofit+Gson -> [HttpClient] + org.json.
  */
 class VidflixExtractor(http: HttpClient) : Extractor(http) {
 
@@ -28,7 +28,7 @@ class VidflixExtractor(http: HttpClient) : Extractor(http) {
     override suspend fun extract(link: String): Video {
         val referer = link.replace("/api/", "/")
 
-        val body = sf.get(link, mapOf("Referer" to referer))
+        val body = http.get(link, mapOf("Referer" to referer))
         val response = JSONObject(body)
         val videoUrl = response.optString("video_url")
         if (videoUrl.isBlank()) throw Exception("Vidflix: missing video_url")

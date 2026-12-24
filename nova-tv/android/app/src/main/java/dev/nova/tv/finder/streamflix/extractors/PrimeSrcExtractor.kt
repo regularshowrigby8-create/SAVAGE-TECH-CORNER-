@@ -9,7 +9,7 @@ import org.json.JSONObject
  * servers (name+key, duplicates numbered), each server's /api/v1/l
  * link then hop-dispatches through the registry to whatever host
  * actually serves it (upstream's companion `Extractor.extract`).
- * Retrofit+Gson -> [SfClient] + org.json.
+ * Retrofit+Gson -> [HttpClient] + org.json.
  */
 class PrimeSrcExtractor(http: HttpClient) : Extractor(http) {
 
@@ -23,7 +23,7 @@ class PrimeSrcExtractor(http: HttpClient) : Extractor(http) {
         }
 
         return try {
-            val body = sf.get(apiUrl)
+            val body = http.get(apiUrl)
             val serversArray = JSONObject(body).optJSONArray("servers") ?: return emptyList()
 
             // Track server name counts to number duplicates
@@ -79,7 +79,7 @@ class PrimeSrcExtractor(http: HttpClient) : Extractor(http) {
                 ?: throw Exception("PrimeSrc: no servers listed for $tmdbId")
             return dispatch(first.src)
         }
-        val body = sf.get(link)
+        val body = http.get(link)
         val videoLink = JSONObject(body).optString("link")
 
         return dispatch(videoLink)

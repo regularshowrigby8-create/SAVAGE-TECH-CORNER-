@@ -69,7 +69,7 @@ class VidLinkExtractor(
         } else {
             "https://vidlink.pro/api/b/movie/$encoded?multiLang=0"
         }
-        val body = sf.get(
+        val body = http.get(
             api,
             mapOf(
                 "Referer" to "https://vidlink.pro/",

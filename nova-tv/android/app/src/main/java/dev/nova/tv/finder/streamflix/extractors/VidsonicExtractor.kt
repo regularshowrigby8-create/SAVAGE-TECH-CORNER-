@@ -14,7 +14,7 @@ class VidsonicExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val source = sf.doc(link, mapOf("User-Agent" to DEFAULT_USER_AGENT))
+        val source = http.doc(link, mapOf("User-Agent" to DEFAULT_USER_AGENT))
 
         val encodedRegex = Regex("""const\s+\w+\s*=\s*'([a-fA-F0-9|]{50,})';""")
         val encodedMatch = encodedRegex.find(source.toString())

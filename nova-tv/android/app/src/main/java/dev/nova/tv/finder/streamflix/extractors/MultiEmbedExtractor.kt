@@ -9,7 +9,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * player config with the Hunter obfuscator
  * (eval(function(h,u,n,t,e,r)...)). Hunter-decode, then read
  * `file: "...m3u8..."`; raw-HTML regexes as fallback. Protocol from
- * Nova's EmbedExtractors port, unchanged onto [SfClient].
+ * Nova's EmbedExtractors port, unchanged onto [HttpClient].
  */
 class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
     override val name = "MultiEmbed"
@@ -20,7 +20,7 @@ class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
             "${it.scheme}://${it.host}"
         } ?: link
         val referer = "$origin/"
-        val page = sf.get(link, mapOf("Referer" to referer))
+        val page = http.get(link, mapOf("Referer" to referer))
         val hunter = Regex(
             """eval\(function\(h,u,n,t,e,r\).*?\}\('(.+?)',\s*(\d+),\s*'(.+?)',\s*(\d+),\s*(\d+),\s*(\d+)\)""",
             RegexOption.DOT_MATCHES_ALL

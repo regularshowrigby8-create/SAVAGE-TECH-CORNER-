@@ -12,7 +12,7 @@ class BigWarpExtractor(http: HttpClient) : Extractor(http) {
 
 
     override suspend fun extract(link: String): Video {
-        val source = sf.doc(link)
+        val source = http.doc(link)
         val scriptTags = source.select("script[type=text/javascript]")
 
         var m3u8: String? = null

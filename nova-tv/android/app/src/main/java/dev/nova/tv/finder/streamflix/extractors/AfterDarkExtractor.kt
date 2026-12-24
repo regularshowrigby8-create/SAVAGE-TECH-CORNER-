@@ -9,7 +9,7 @@ import java.util.regex.Pattern
  * Port of Streamflix `AfterDarkExtractor` (§58): TanStack serverFn
  * payload per provider hash; parses k/v blocks for service/url,
  * proxied voe/vidmoly/uqload/vidzy sources. Raw client + DnsResolver
- * -> SfClient; android.net.Uri -> URLEncoder.
+ * -> HttpClient; android.net.Uri -> URLEncoder.
  */
 class AfterDarkExtractor(http: HttpClient, var newUrl: String = "") : Extractor(http) {
     val defaultUrl = "https://afterdark.best"
@@ -53,7 +53,7 @@ class AfterDarkExtractor(http: HttpClient, var newUrl: String = "") : Extractor(
             val apiUrl = "$mainUrl/_serverFn/$pHash?payload=$encodedPayload"
 
             try {
-                val body = sf.get(
+                val body = http.get(
                     apiUrl,
                     mapOf(
                         "User-Agent" to USER_AGENT,

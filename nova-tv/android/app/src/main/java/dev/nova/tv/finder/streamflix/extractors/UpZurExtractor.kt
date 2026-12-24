@@ -10,7 +10,7 @@ class UpZurExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = "https://upzur.com"
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(link)
+        val document = http.doc(link)
         val html = document.html()
 
         val arrayMatch = Regex("""var uHo4sc = \[(.*?)\]""").find(html)

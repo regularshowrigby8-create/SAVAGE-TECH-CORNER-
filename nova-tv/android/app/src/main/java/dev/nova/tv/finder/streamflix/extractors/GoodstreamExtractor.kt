@@ -12,7 +12,7 @@ class GoodstreamExtractor(http: HttpClient) : Extractor(http) {
     private val userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(link, mapOf("User-Agent" to userAgent))
+        val document = http.doc(link, mapOf("User-Agent" to userAgent))
         val scriptTags = document.select("script[type*=javascript]")
 
         var m3u8: String? = null

@@ -11,7 +11,7 @@ class CloseloadExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = "https://closeload.top/"
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(link, mapOf("Referer" to "https://ridomovies.tv/"))
+        val document = http.doc(link, mapOf("Referer" to "https://ridomovies.tv/"))
         val html = document.toString()
         
         val unpacked = if (PackerUnpacker.hasPacked(html)) PackerUnpacker.unpack(html) else html

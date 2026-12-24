@@ -9,6 +9,8 @@ import okhttp3.Request
 import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
@@ -183,6 +185,67 @@ class HttpClient(
             throw lastError ?: HttpFailure("request failed: $url")
         }
 
+    /** GET parsed as Jsoup (the Streamflix Jsoup-converter shape). */
+    suspend fun doc(
+        url: String,
+        headers: Map<String, String> = emptyMap()
+    ): Document = Jsoup.parse(get(url, headers), url)
+
+    /**
+     * GET returning the final URL after redirects plus response headers
+     * (Streamflix protocol: extractors whose protocol continues from the
+     * landed page — redirect chains, token cookies echoed as headers).
+     * Same guarded client + SSRF rules as [get]; like the upstream
+     * shape it follows redirects itself and reads the whole body.
+     */
+    suspend fun getMeta(
+        url: String,
+        headers: Map<String, String> = emptyMap()
+    ): SfResponse = withContext(Dispatchers.IO) {
+        if (!isAllowedUrl(url)) throw HttpFailure("refused unsafe url: $url")
+        val builder = Request.Builder().url(url).header("User-Agent", SF_BROWSER_UA)
+        headers.forEach { (k, v) -> builder.header(k, v) }
+        okHttp.newCall(builder.build()).execute().use { response ->
+            val body = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                throw HttpFailure("HTTP ${response.code} for $url", response.code)
+            }
+            SfResponse(
+                finalUrl = response.request.url.toString(),
+                headers = response.headers.toMap(),
+                body = body
+            )
+        }
+    }
+
+    /**
+     * POST variant of [getMeta] (Streamflix protocol): raw body with final
+     * URL + headers back — Filemoon's cookie-carrying attestation handshake.
+     */
+    suspend fun postMeta(
+        url: String,
+        body: String = "",
+        headers: Map<String, String> = emptyMap(),
+        contentType: String = "application/json"
+    ): SfResponse = withContext(Dispatchers.IO) {
+        if (!isAllowedUrl(url)) throw HttpFailure("refused unsafe url: $url")
+        val requestBody = body.toRequestBody(contentType.toMediaTypeOrNull())
+        val builder = Request.Builder().url(url).post(requestBody)
+            .header("User-Agent", SF_BROWSER_UA)
+        headers.forEach { (k, v) -> builder.header(k, v) }
+        okHttp.newCall(builder.build()).execute().use { response ->
+            val text = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                throw HttpFailure("HTTP ${response.code} for $url", response.code)
+            }
+            SfResponse(
+                finalUrl = response.request.url.toString(),
+                headers = response.headers.toMap(),
+                body = text
+            )
+        }
+    }
+
     private fun execute(
         url: String,
         headers: Map<String, String>,
@@ -263,3 +326,14 @@ class HttpClient(
         }
     }
 }
+
+/** Browser UA stamped on extractor (Streamflix-protocol) traffic. */
+const val SF_BROWSER_UA =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+
+/** Final URL + headers + body of a [HttpClient.getMeta]/[HttpClient.postMeta] call. */
+data class SfResponse(
+    val finalUrl: String,
+    val headers: Map<String, String>,
+    val body: String
+)

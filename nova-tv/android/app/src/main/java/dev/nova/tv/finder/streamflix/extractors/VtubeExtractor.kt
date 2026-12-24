@@ -12,7 +12,7 @@ class VtubeExtractor(http: HttpClient) : Extractor(http) {
     override val aliasUrls = listOf("https://vtube.to")
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(link)
+        val document = http.doc(link)
         val html = document.outerHtml()
 
         val source = Regex("""sources:\s*\[\s*\{file:"([^"]+\.m3u8[^"]*)"""")

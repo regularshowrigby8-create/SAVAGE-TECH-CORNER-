@@ -6,7 +6,7 @@ import dev.nova.tv.finder.streamflix.models.Video
 /**
  * Port of Streamflix `TwoEmbedExtractor` (§58): embed page -> iframe
  * `data-src` -> id -> uqloads.xyz hop into the StreamWish family.
- * Retrofit Jsoup service -> [SfClient.doc]; the hop target keeps its
+ * Retrofit Jsoup service -> [HttpClient.doc]; the hop target keeps its
  * (link, referer) overload exactly as upstream.
  */
 class TwoEmbedExtractor(http: HttpClient) : Extractor(http) {
@@ -26,7 +26,7 @@ class TwoEmbedExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(link)
+        val document = http.doc(link)
 
         val iframeSrc = document.selectFirst("iframe")
             ?.attr("data-src")

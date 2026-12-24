@@ -9,7 +9,7 @@ class MagaSavorExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = "https://magasavor.net"
 
     override suspend fun extract(link: String): Video {
-        val source = sf.doc(
+        val source = http.doc(
             link,
             mapOf(
                 "Referer" to mainUrl,

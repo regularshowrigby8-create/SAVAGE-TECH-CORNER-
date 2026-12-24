@@ -22,7 +22,7 @@ open class DoodLaExtractor(http: HttpClient) : Extractor(http) {
 
     override suspend fun extract(link: String): Video {
         val embedUrl = link.replace("/d/", "/e/")
-        val meta = sf.getMeta(embedUrl, mapOf("Referer" to link))
+        val meta = http.getMeta(embedUrl, mapOf("Referer" to link))
         val document = org.jsoup.Jsoup.parse(meta.body, meta.finalUrl)
 
         // Get the final URL after redirects to use the correct domain for pass_md5
@@ -34,7 +34,7 @@ open class DoodLaExtractor(http: HttpClient) : Extractor(http) {
 
         val md5Url = finalBaseUrl + md5Path
 
-        val videoPrefix = sf.get(md5Url, mapOf("Referer" to finalUrl))
+        val videoPrefix = http.get(md5Url, mapOf("Referer" to finalUrl))
 
         val url = videoPrefix +
                 createHashTable() +

@@ -12,7 +12,7 @@ class DroploadExtractor(http: HttpClient) : Extractor(http) {
     override val aliasUrls = listOf("https://dropload.io", "https://dropload.pro","https://dr0pstream.com")
 
     override suspend fun extract(link: String): Video {
-        val meta = sf.getMeta(link)
+        val meta = http.getMeta(link)
         val html = meta.body
 
         // Use the final URL after redirects as referer

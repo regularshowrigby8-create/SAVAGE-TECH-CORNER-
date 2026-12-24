@@ -10,7 +10,7 @@ import java.net.URI
  * iframe#player_iframe (rcp) -> /prorcp/ script -> Playerjs blob
  * (decrypted by Nova's literal [PlayerjsDecrypt] port) or plain
  * `file:` -> stream; `default_subtitles` parsed into [Video.Subtitle]s.
- * Adaptations: Retrofit -> [SfClient.doc]; Html.fromHtml -> Jsoup text
+ * Adaptations: Retrofit -> [HttpClient.doc]; Html.fromHtml -> Jsoup text
  * unescape; android.net.Uri -> [URI]; provider language -> "" (EN).
  */
 class VidsrcNetExtractor(http: HttpClient) : Extractor(http) {
@@ -31,18 +31,18 @@ class VidsrcNetExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val iframedoc = sf.doc(link)
+        val iframedoc = http.doc(link)
             .selectFirst("iframe#player_iframe")?.attr("src")
             ?.let { if (it.startsWith("//")) "https:$it" else it }
             ?: throw Exception("Can't retrieve rcp")
 
-        val doc = sf.doc(iframedoc, mapOf("Referer" to link))
+        val doc = http.doc(iframedoc, mapOf("Referer" to link))
         val prorcp = Regex("src: '(/prorcp/.*?)'")
             .find(doc.toString())?.groupValues?.get(1)
             ?.let { iframedoc.substringBefore("/rcp") + it }
             ?: throw Exception("Can't retrieve prorcp")
 
-        val script = sf.doc(
+        val script = http.doc(
             prorcp,
             mapOf("Referer" to iframedoc)
         ).toString()

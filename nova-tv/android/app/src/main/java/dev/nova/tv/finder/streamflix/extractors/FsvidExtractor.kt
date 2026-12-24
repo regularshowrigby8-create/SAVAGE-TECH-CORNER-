@@ -15,7 +15,7 @@ class FsvidExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val html = sf.get(link, mapOf("User-Agent" to DEFAULT_USER_AGENT))
+        val html = http.get(link, mapOf("User-Agent" to DEFAULT_USER_AGENT))
 
         val scriptData = html
             .substringAfter("eval(function(p,a,c,k,e,d)")

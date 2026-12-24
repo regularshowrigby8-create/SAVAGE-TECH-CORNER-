@@ -30,7 +30,7 @@ class MyFileStorageExtractor(http: HttpClient) : Extractor(http) {
     override suspend fun extract(link: String): Video {
         suspend fun String.isSuccess(): Boolean {
             return try {
-                sf.getMeta(this, mapOf("Referer" to "https://bflix.gs/"))
+                http.getMeta(this, mapOf("Referer" to "https://bflix.gs/"))
                 true
             } catch (e: Exception) {
                 false

@@ -14,10 +14,10 @@ class VidGuardExtractor(http: HttpClient) : Extractor(http) {
 
     override suspend fun extract(link: String): Video {
         val pageHtml = try {
-            sf.get(link)
+            http.get(link)
         } catch (e: Exception) {
             // A veces la URL viene sin el protocolo https
-            sf.get("https:$link")
+            http.get("https:$link")
         }
 
         val scriptData = pageHtml

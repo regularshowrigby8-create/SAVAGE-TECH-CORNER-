@@ -1,5 +1,6 @@
 package dev.nova.tv.finder.streamflix.extractors
 
+import dev.nova.tv.data.remote.SF_BROWSER_UA
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.finder.streamflix.models.Video
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -53,7 +54,7 @@ class VixcloudExtractor(
 
         val pageUrl = currentMainUrl + uri.encodedPath.trimStart('/') +
             if (uri.encodedQuery != null) "?" + uri.encodedQuery else ""
-        val source = sf.doc(
+        val source = http.doc(
             pageUrl,
             mapOf(
                 "Referer" to referer,
@@ -165,7 +166,7 @@ class VixcloudExtractor(
 
         if (preferredLanguage != null) {
             try {
-                val meta = sf.getMeta(finalUrl, finalHeaders)
+                val meta = http.getMeta(finalUrl, finalHeaders)
                 if (meta.body.isNotEmpty()) {
                     val playlistContent = meta.body
                     val langCode = preferredLanguage

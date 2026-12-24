@@ -9,11 +9,11 @@ class VidPlyExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = "https://vidply.com/"
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(link.replace("/d/", "/e/", ignoreCase = true), mapOf("Accept" to "text/html"))
+        val document = http.doc(link.replace("/d/", "/e/", ignoreCase = true), mapOf("Accept" to "text/html"))
 
         val (passMd5Endpoint, token) = extractParameters(document.toString())
 
-        val baseVideoUrl = sf.get("$mainUrl$passMd5Endpoint", mapOf("Referer" to mainUrl))
+        val baseVideoUrl = http.get("$mainUrl$passMd5Endpoint", mapOf("Referer" to mainUrl))
             .trim()
             .takeIf { it.isNotEmpty() }
             ?: throw Exception("Empty video URL received")

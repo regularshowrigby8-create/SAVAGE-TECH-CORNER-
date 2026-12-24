@@ -39,7 +39,7 @@ class GoogleDriveExtractor(http: HttpClient) : Extractor(http) {
             "x-javascript-user-agent" to "google-api-javascript-client/1.1.0",
             "x-requested-with" to "XMLHttpRequest"
         )
-        val responseString = sf.get(
+        val responseString = http.get(
             "https://content-workspacevideo-pa.googleapis.com/v1/drive/media/$fileId/playback?key=AIzaSyDVQw45DwoYh632gvsP5vPDqEKvb-Ywnb8&\$unique=gc999",
             requestHeaders
         )

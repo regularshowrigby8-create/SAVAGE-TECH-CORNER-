@@ -15,7 +15,7 @@ class PcloudExtractor(http: HttpClient) : Extractor(http) {
         val code = codeMatch?.groupValues?.get(1)
             ?: throw Exception("Code not found in URL")
 
-        val responseString = sf.get("https://api.pcloud.com/getpublinkdownload?code=$code")
+        val responseString = http.get("https://api.pcloud.com/getpublinkdownload?code=$code")
 
         val jsonObject = try {
             JSONObject(responseString)

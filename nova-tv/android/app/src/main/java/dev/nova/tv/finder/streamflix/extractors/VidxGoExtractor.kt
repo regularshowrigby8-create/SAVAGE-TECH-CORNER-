@@ -13,7 +13,7 @@ object TokenManager {
 /**
  * Port of Streamflix `VidxGoExtractor` (§58): 5th IIFE script XOR-decoded
  * for currentSrc (film) or direct JSON url (TV /t/). The background
- * token-refresh loops are kept (raw client -> SfClient); Log dropped.
+ * token-refresh loops are kept (raw client -> HttpClient); Log dropped.
  */
 class VidxGoExtractor(http: HttpClient) : Extractor(http) {
     override val name = "VidxGo"
@@ -29,7 +29,7 @@ class VidxGoExtractor(http: HttpClient) : Extractor(http) {
         if (!link.contains("/t/")) {
             headers["sec-fetch-dest"] = "iframe"
         }
-        val html = sf.get(link, headers)
+        val html = http.get(link, headers)
 
         if (link.contains("/t/")) {
             // TV Series logic: the response is JSON-like with an "url" field
@@ -53,7 +53,7 @@ class VidxGoExtractor(http: HttpClient) : Extractor(http) {
 
                     kotlinx.coroutines.delay(delayMs)
                     try {
-                        val newHtml = sf.get(
+                        val newHtml = http.get(
                             link,
                             mapOf(
                                 "Referer" to headers["Referer"]!!,
@@ -142,7 +142,7 @@ class VidxGoExtractor(http: HttpClient) : Extractor(http) {
 
                     kotlinx.coroutines.delay(delayMs)
                     try {
-                        val newHtml = sf.get(
+                        val newHtml = http.get(
                             filmRefreshUrl,
                             mapOf(
                                 "Referer" to headers["Referer"]!!,

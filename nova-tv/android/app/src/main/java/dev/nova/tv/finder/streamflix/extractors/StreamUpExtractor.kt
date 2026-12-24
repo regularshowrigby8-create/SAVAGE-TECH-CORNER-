@@ -17,7 +17,7 @@ class StreamUpExtractor(http: HttpClient) : Extractor(http) {
             throw Exception("File code not found in URL")
         }
 
-        val responseString = sf.get(
+        val responseString = http.get(
             "$mainUrl/ajax/stream?filecode=$fileCode",
             mapOf("Referer" to "$mainUrl/v/$fileCode")
         )

@@ -26,7 +26,7 @@ class StreamrubyExtractor(http: HttpClient) : Extractor(http) {
     }
 
     private suspend fun unpackPage(link: String): String {
-        val source = sf.doc(link, mapOf("User-Agent" to DEFAULT_USER_AGENT))
+        val source = http.doc(link, mapOf("User-Agent" to DEFAULT_USER_AGENT))
 
         val packedJS = Regex("(eval\\(function\\(p,a,c,k,e,d\\)(.|\\n)*?)</script>")
             .find(source.toString())?.let { it.groupValues[1] }

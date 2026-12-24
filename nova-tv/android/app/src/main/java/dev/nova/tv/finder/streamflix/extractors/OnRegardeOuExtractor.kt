@@ -11,7 +11,7 @@ class OnRegardeOuExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = "https://onregardeou.site"
 
     suspend fun expand(link: String, referer: String = mainUrl, suffix: String = ""): List<Video.Server> {
-        val doc = sf.doc(link, mapOf("Referer" to referer, "User-agent" to "Mozilla/5.0"))
+        val doc = http.doc(link, mapOf("Referer" to referer, "User-agent" to "Mozilla/5.0"))
 
         val script = doc.select("script")
             .firstOrNull { it.html().contains("videoData") }

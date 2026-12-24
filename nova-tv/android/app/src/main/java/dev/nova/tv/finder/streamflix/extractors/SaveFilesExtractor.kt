@@ -24,7 +24,7 @@ class SaveFilesExtractor(http: HttpClient) : Extractor(http) {
         }
 
         val baseUrl = parsedUrl.protocol + "://" + parsedUrl.host
-        val source = sf.doc("$baseUrl/dl?op=embed&file_code=$fileCode&auto=0&referer=")
+        val source = http.doc("$baseUrl/dl?op=embed&file_code=$fileCode&auto=0&referer=")
 
         val scriptTags = source.select("script[type=text/javascript]")
 

@@ -9,7 +9,7 @@ import org.jsoup.nodes.Document
 import java.net.URL
 import java.net.URLDecoder
 
-/** Port of Streamflix `NuuploadExtractor` (§58): ?url= nested dispatch, obfuscated fromCharCode source, delegated-link hop, direct-pattern scrape, playable-URL resolution. Raw clients -> SfClient. */
+/** Port of Streamflix `NuuploadExtractor` (§58): ?url= nested dispatch, obfuscated fromCharCode source, delegated-link hop, direct-pattern scrape, playable-URL resolution. Raw clients -> HttpClient. */
 class NuuploadExtractor(http: HttpClient) : Extractor(http) {
 
     override val name = "Nuupload"
@@ -188,7 +188,7 @@ class NuuploadExtractor(http: HttpClient) : Extractor(http) {
         val origin = "${originUrl.protocol}://${originUrl.host}"
 
         return runCatching {
-            sf.getMeta(
+            http.getMeta(
                 sourceUrl,
                 mapOf(
                     "User-Agent" to USER_AGENT,
@@ -282,7 +282,7 @@ class NuuploadExtractor(http: HttpClient) : Extractor(http) {
     }
 
     private suspend fun fetchPage(url: String): FetchedPage {
-        val meta = sf.getMeta(
+        val meta = http.getMeta(
             url,
             mapOf("User-Agent" to USER_AGENT, "Referer" to mainUrl)
         )

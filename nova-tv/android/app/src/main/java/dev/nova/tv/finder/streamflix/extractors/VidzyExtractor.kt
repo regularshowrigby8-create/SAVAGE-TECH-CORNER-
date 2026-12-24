@@ -34,7 +34,7 @@ class VidzyExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(link)
+        val document = http.doc(link)
 
         val packedJS = Regex("""(\}\s*\('.*?'\.split\('\|'\))""")
             .find(document.html().substringAfter("function(p,a,c,k,e,d){"))

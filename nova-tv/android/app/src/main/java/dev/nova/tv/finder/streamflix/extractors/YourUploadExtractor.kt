@@ -11,7 +11,7 @@ class YourUploadExtractor(http: HttpClient) : Extractor(http) {
     override val aliasUrls = listOf("https://www.yucache.net")
 
     override suspend fun extract(link: String): Video {
-        val doc = sf.doc(link)
+        val doc = http.doc(link)
 
         // Extract JWPlayer config script
         val scriptContent = doc.select("script:containsData(jwplayerOptions)").html()

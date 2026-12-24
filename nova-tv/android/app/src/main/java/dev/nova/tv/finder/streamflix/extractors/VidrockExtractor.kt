@@ -111,7 +111,7 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
     }
 
     private suspend fun getStreams(url: String): Map<String, Map<String, String>> {
-        val body = sf.get(url)
+        val body = http.get(url)
         val root = JSONObject(body)
         val result = mutableMapOf<String, Map<String, String>>()
         val keys = root.keys()
@@ -130,7 +130,7 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
     }
 
     private suspend fun getAtlasQualities(url: String): List<AtlasQuality> {
-        val body = sf.get(url)
+        val body = http.get(url)
         val arr = org.json.JSONArray(body)
         return (0 until arr.length()).mapNotNull { i ->
             val item = arr.optJSONObject(i) ?: return@mapNotNull null

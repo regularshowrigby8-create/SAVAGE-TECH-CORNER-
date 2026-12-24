@@ -6,7 +6,7 @@ import dev.nova.tv.finder.streamflix.models.Video
 /**
  * Port of Streamflix `VidnestExtractor` (§58): jwplayer setup script
  * scrape for `file:` plus the `tracks:` caption list. Retrofit Jsoup
- * service -> [SfClient.doc]; the auto-subtitles preference -> always
+ * service -> [HttpClient.doc]; the auto-subtitles preference -> always
  * honored (default = the track's own default flag).
  */
 class VidnestExtractor(http: HttpClient) : Extractor(http) {
@@ -49,7 +49,7 @@ class VidnestExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val doc = sf.doc(link)
+        val doc = http.doc(link)
 
         val scriptTags = doc.select("script[type=text/javascript]")
 

@@ -24,7 +24,7 @@ class EinschaltenExtractor(http: HttpClient) : Extractor(http) {
     override suspend fun extract(link: String): Video {
         if (link.isEmpty()) throw Exception("Invalid link")
 
-        val body = sf.get(
+        val body = http.get(
             link,
             mapOf(
                 "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",

@@ -9,7 +9,7 @@ import org.json.JSONObject
  * API — base64 "tmdb|movie|{id}" title lookup -> video list (premium
  * filtered) -> playback resolve. Upstream baseUrl comes from
  * MStreamProvider's domain discovery; the default domain is used.
- * Retrofit+Gson -> [SfClient] + org.json.
+ * Retrofit+Gson -> [HttpClient] + org.json.
  */
 class MoflixExtractor(http: HttpClient) : Extractor(http) {
 
@@ -96,12 +96,12 @@ class MoflixExtractor(http: HttpClient) : Extractor(http) {
     }
 
     private suspend fun getResponse(url: String, referer: String): JSONObject {
-        val body = sf.get(url, browserHeaders + ("Referer" to referer))
+        val body = http.get(url, browserHeaders + ("Referer" to referer))
         return JSONObject(body)
     }
 
     private suspend fun getPlayback(url: String, referer: String): JSONObject {
-        val body = sf.get(
+        val body = http.get(
             url,
             mapOf(
                 "Referer" to referer,

@@ -13,7 +13,7 @@ import javax.crypto.spec.SecretKeySpec
  * Port of Streamflix `VidzeeExtractor` (§58): 14 named backends ->
  * /api/server -> AES-GCM master-key fetch (core.vidzee.wtf, key
  * derived from a static passphrase) -> AES-CBC link decrypt ("iv:ct"
- * base64 pair) -> media URL + tracks. Raw OkHttp -> [SfClient];
+ * base64 pair) -> media URL + tracks. Raw OkHttp -> [HttpClient];
  * android.util.Base64 -> [sfB64Decode].
  */
 class VidzeeExtractor(http: HttpClient) : Extractor(http) {
@@ -67,7 +67,7 @@ class VidzeeExtractor(http: HttpClient) : Extractor(http) {
         val masterKey = getMasterKey() ?: throw Exception("Failed to get Vidzee master key")
 
         try {
-            val body = sf.get(
+            val body = http.get(
                 link,
                 mapOf(
                     "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36",
@@ -121,7 +121,7 @@ class VidzeeExtractor(http: HttpClient) : Extractor(http) {
 
     private suspend fun getMasterKey(): String? {
         return try {
-            val b64Data = sf.get(
+            val b64Data = http.get(
                 "$coreApi/api-key",
                 mapOf(
                     "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",

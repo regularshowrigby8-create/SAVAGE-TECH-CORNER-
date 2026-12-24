@@ -16,7 +16,7 @@ open class LoadXExtractor(http: HttpClient) : Extractor(http) {
     override suspend fun extract(link: String): Video {
         val videoId = link.substringAfterLast("/")
 
-        val meta = sf.getMeta(
+        val meta = http.getMeta(
             link,
             mapOf("User-Agent" to "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:139.0) Gecko/20100101 Firefox/139.0")
         )
@@ -27,7 +27,7 @@ open class LoadXExtractor(http: HttpClient) : Extractor(http) {
         val firePlayerCookie = Regex("""fireplayer_player=[^;,]+""").find(setCookieHeader)?.value
             ?: throw Exception("fireplayer_player cookie not found")
 
-        val bodyText = sf.postForm(
+        val bodyText = http.postForm(
             "${mainUrl}player/index.php?data=$videoId&do=getVideo",
             emptyMap(),
             mapOf(

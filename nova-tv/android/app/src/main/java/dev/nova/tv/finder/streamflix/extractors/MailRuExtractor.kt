@@ -17,7 +17,7 @@ class MailRuExtractor(http: HttpClient) : Extractor(http) {
 
             val metaUrl = "$mainUrl/+/video/meta/$videoId?xemail=&ajax_call=1&func_name=&mna=&mnb=&ext=1&_=$timestamp"
 
-            val responseBody = sf.get(metaUrl)
+            val responseBody = http.get(metaUrl)
 
             val jsonResponse = JSONObject(responseBody)
             val videos = jsonResponse.optJSONArray("videos")

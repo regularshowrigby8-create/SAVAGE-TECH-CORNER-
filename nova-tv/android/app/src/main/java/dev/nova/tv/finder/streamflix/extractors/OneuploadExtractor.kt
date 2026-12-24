@@ -11,7 +11,7 @@ class OneuploadExtractor(http: HttpClient) : Extractor(http) {
     override val aliasUrls = listOf("https://tipfly.xyz")
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(link)
+        val document = http.doc(link)
         val scriptTags = document.select("script[type*=javascript]")
 
         var fileUrl: String? = null

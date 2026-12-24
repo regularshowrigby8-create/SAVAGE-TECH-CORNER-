@@ -22,7 +22,7 @@ class AmazonDriveExtractor(http: HttpClient) : Extractor(http) {
         val shareId = shareIdMatch?.groupValues?.get(1)
             ?: throw Exception("ShareId not found in URL")
 
-        val shareResponse = sf.get(
+        val shareResponse = http.get(
             "$mainUrl/drive/v1/shares/$shareId?resourceVersion=V2&ContentType=JSON&asset=ALL",
             driveHeaders
         )
@@ -31,7 +31,7 @@ class AmazonDriveExtractor(http: HttpClient) : Extractor(http) {
             ?: throw Exception("Node ID not found in share response")
 
         val sort = java.net.URLEncoder.encode("""["kind DESC", "modifiedDate DESC"]""", "UTF-8")
-        val childrenResponse = sf.get(
+        val childrenResponse = http.get(
             "$mainUrl/drive/v1/nodes/$nodeId/children?resourceVersion=V2&ContentType=JSON&limit=200&sort=$sort&asset=ALL&tempLink=true&shareId=$shareId",
             driveHeaders
         )

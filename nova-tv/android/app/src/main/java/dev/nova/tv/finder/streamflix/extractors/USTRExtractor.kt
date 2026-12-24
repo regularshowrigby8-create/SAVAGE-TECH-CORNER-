@@ -11,7 +11,7 @@ class USTRExtractor(http: HttpClient) : Extractor(http) {
     override val aliasUrls = listOf("https://up4stream.com", "https://up4fun.top")
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(link)
+        val document = http.doc(link)
         val packedJS = Regex("(eval\\(function\\(p,a,c,k,e,d\\)(.|\\n)*?)</script>")
             .find(document.toString())?.let { it.groupValues[1] }
             ?: throw Exception("Packed JS not found")

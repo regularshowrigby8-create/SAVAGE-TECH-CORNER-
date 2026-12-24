@@ -12,7 +12,7 @@ import org.json.JSONObject
  * absolutized, target-language audio defaulted, and the patched
  * manifest served back as a base64 `data:` playlist (Nova's stream
  * classifier accepts exactly that prefix; see FinderRules).
- * Adaptations: Retrofit service -> [SfClient]; the DoH client ->
+ * Adaptations: Retrofit service -> [HttpClient]; the DoH client ->
  * Nova's guarded client; UserPreferences language -> "en" (Nova's
  * EN roster); DnsResolver dropped (NovaDns is built into HttpClient).
  */
@@ -52,7 +52,7 @@ class VixSrcExtractor(http: HttpClient) : Extractor(http) {
             "Accept" to "application/json, text/plain, */*",
             "X-Requested-With" to "XMLHttpRequest"
         )
-        val apiResponse = sf.get("$mainUrl/$apiPath", apiHeaders)
+        val apiResponse = http.get("$mainUrl/$apiPath", apiHeaders)
         val apiSrc = JSONObject(apiResponse).optString("src")
         if (apiSrc.isBlank()) throw Exception("VixSrc: missing src in API response")
 
@@ -66,16 +66,16 @@ class VixSrcExtractor(http: HttpClient) : Extractor(http) {
             "X-Requested-With" to "XMLHttpRequest"
         )
         val scriptText = try {
-            sf.doc("$mainUrl/$currentEmbedPath", sourceHeaders).body()
+            http.doc("$mainUrl/$currentEmbedPath", sourceHeaders).body()
                 .selectFirst("script")?.data() ?: ""
         } catch (e: Exception) {
             val isGone = (e as? HttpClient.HttpFailure)?.status == 410 ||
                 e.message?.contains("410") == true
             if (isGone) {
                 // 410 Gone: retrying API call for a fresh embed path.
-                val retryApiResponse = sf.get("$mainUrl/$apiPath", apiHeaders)
+                val retryApiResponse = http.get("$mainUrl/$apiPath", apiHeaders)
                 currentEmbedPath = JSONObject(retryApiResponse).optString("src").trimStart('/')
-                sf.doc("$mainUrl/$currentEmbedPath", sourceHeaders).body()
+                http.doc("$mainUrl/$currentEmbedPath", sourceHeaders).body()
                     .selectFirst("script")?.data() ?: ""
             } else throw e
         }
@@ -127,7 +127,7 @@ class VixSrcExtractor(http: HttpClient) : Extractor(http) {
         var videoSource = finalUrl
 
         try {
-            val meta = sf.getMeta(finalUrl, finalHeaders)
+            val meta = http.getMeta(finalUrl, finalHeaders)
             val playlistContent = meta.body
             val langCode = providerLang
             val baseUri = meta.finalUrl.toHttpUrlOrNull()

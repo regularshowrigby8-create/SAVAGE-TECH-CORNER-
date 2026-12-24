@@ -8,7 +8,7 @@ import org.json.JSONObject
  * Port of Streamflix `VideasyExtractor` (§58): six Neon-family
  * endpoints (sources-with-title) -> encrypted blob -> remote
  * enc-dec decrypt round-trip -> sources[0] + subtitle tracks.
- * Raw OkHttp -> [SfClient] (GET + JSON POST via HttpClient.post).
+ * Raw OkHttp -> [HttpClient] (GET + JSON POST via HttpClient.post).
  */
 class VideasyExtractor(http: HttpClient) : Extractor(http) {
     override val name = "Videasy"
@@ -96,7 +96,7 @@ class VideasyExtractor(http: HttpClient) : Extractor(http) {
         )
 
         // 1. Get encrypted data from api.videasy.net
-        val encData = sf.get(link, uaHeaders)
+        val encData = http.get(link, uaHeaders)
 
         // 2. Extract tmdbId from link to use it for decryption
         val tmdbId = link.split("tmdbId=").getOrNull(1)?.split("&")?.getOrNull(0) ?: ""

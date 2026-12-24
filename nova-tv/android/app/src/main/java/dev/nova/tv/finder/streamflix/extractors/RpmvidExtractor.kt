@@ -13,7 +13,7 @@ import javax.crypto.spec.SecretKeySpec
  * Port of Streamflix `RpmvidExtractor` (§58): /api/v1/video returns
  * an AES-CBC hex payload (static key/iv) carrying hls /
  * hlsVideoTiktok / cf paths plus a subtitle map. Gson -> org.json;
- * the DoH+UA interceptor client -> [SfClient] with the same UA.
+ * the DoH+UA interceptor client -> [HttpClient] with the same UA.
  */
 class RpmvidExtractor(http: HttpClient) : Extractor(http) {
     override val name = "Rpmvid"
@@ -34,7 +34,7 @@ class RpmvidExtractor(http: HttpClient) : Extractor(http) {
         val apiUrl = "$mainLink/api/v1/video" +
             "?id=${java.net.URLEncoder.encode(id, "UTF-8")}&w=1920&h=1080&r="
 
-        val hexResponse = sf.get(
+        val hexResponse = http.get(
             apiUrl,
             mapOf(
                 "Referer" to mainLink,

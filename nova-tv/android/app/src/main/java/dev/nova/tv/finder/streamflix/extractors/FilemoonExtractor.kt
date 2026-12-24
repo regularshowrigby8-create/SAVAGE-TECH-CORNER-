@@ -17,7 +17,7 @@ import javax.crypto.spec.SecretKeySpec
  * Port of Streamflix `FilemoonExtractor` (§58): EC keypair attestation
  * handshake (details -> challenge -> attest -> playback), playback
  * payload AES-GCM decrypted from split key parts. Retrofit+Gson ->
- * [SfClient]/HttpClient JSON posts; the upstream cookie jar is
+ * [HttpClient]/HttpClient JSON posts; the upstream cookie jar is
  * replaced by carrying the challenge Set-Cookie forward manually.
  */
 open class FilemoonExtractor(http: HttpClient) : Extractor(http) {
@@ -45,7 +45,7 @@ open class FilemoonExtractor(http: HttpClient) : Extractor(http) {
 
         // 1. Details
         val detailsUrl = "$currentDomain/api/videos/$videoId/embed/details"
-        val details = JSONObject(sf.get(detailsUrl))
+        val details = JSONObject(http.get(detailsUrl))
         val embedFrameUrl = details.optString("embed_frame_url").takeIf { it.isNotEmpty() }
             ?: throw Exception("embed_frame_url not found")
 
@@ -54,7 +54,7 @@ open class FilemoonExtractor(http: HttpClient) : Extractor(http) {
 
         // 2. Challenge (capture Set-Cookie to carry forward: upstream's client has a cookie jar)
         val challengeUrl = "$playbackDomain/api/videos/access/challenge"
-        val challengeMeta = sf.postMeta(
+        val challengeMeta = http.postMeta(
             challengeUrl,
             "",
             mapOf(

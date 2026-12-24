@@ -10,7 +10,7 @@ class ShareCloudyExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = "https://sharecloudy.com"
 
     override suspend fun extract(link: String): Video {
-        val doc = sf.get(link, mapOf("Referer" to mainUrl))
+        val doc = http.get(link, mapOf("Referer" to mainUrl))
         val regex = Regex("""file:\s*"([^"]+)"""")
         val match = regex.find(doc)
         val url = match?.groupValues?.get(1)

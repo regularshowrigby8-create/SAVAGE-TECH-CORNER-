@@ -34,7 +34,7 @@ open class VeevExtractor(http: HttpClient) : Extractor(http) {
             "Origin" to referer
         )
 
-        val meta = sf.getMeta(webUrl, headers)
+        val meta = http.getMeta(webUrl, headers)
         val finalUrl = meta.finalUrl
 
         pattern.find(finalUrl)?.let {
@@ -66,7 +66,7 @@ open class VeevExtractor(http: HttpClient) : Extractor(http) {
                     )
                     val mainLink = URL(link).protocol + "://" + URL(link).host
                     val downloadUrl = "$mainLink/dl?" + params.map { "${it.key}=${it.value}" }.joinToString("&")
-                    val jsonResponse = sf.get(downloadUrl, headers + ("Referer" to referer))
+                    val jsonResponse = http.get(downloadUrl, headers + ("Referer" to referer))
 
                     val fileJson = JSONObject(jsonResponse).optJSONObject("file")
                         ?: throw Exception("Video removed")

@@ -103,7 +103,7 @@ class FrembedExtractor(http: HttpClient, var newUrl: String = "") : Extractor(ht
                 is Video.Type.Movie -> "$mainUrl/api/films?id=${videoType.id}&idType=tmdb"
                 is Video.Type.Episode -> "$mainUrl/api/series?id=${videoType.tvShow.id}&sa=${videoType.season.number}&epi=${videoType.number}&idType=tmdb"
             }
-            val body = sf.get(
+            val body = http.get(
                 url,
                 mapOf(
                     "Referer" to "$mainUrl/",
@@ -121,7 +121,7 @@ class FrembedExtractor(http: HttpClient, var newUrl: String = "") : Extractor(ht
                             val referer = server.src.toHttpUrlOrNull()?.let {
                                 "${it.scheme}://${it.host}/"
                             } ?: "$mainUrl/"
-                            val fullRedirect = sf.getMeta(server.src, mapOf("Referer" to referer, "User-Agent" to USER_AGENT)).finalUrl
+                            val fullRedirect = http.getMeta(server.src, mapOf("Referer" to referer, "User-Agent" to USER_AGENT)).finalUrl
                             if (fullRedirect.isNotEmpty() && fullRedirect != server.src) {
                                 val lang = server.name.substringAfter(" (").substringBefore(")")
                                 val resolvedName = "${getExtractorName(fullRedirect)} ($lang)"

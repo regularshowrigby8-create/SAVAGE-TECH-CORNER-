@@ -14,7 +14,7 @@ class GxPlayerExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(
+        val document = http.doc(
             link,
             mapOf(
                 "User-Agent" to DEFAULT_USER_AGENT,

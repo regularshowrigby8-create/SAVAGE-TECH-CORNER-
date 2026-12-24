@@ -11,9 +11,9 @@ class SupervideoExtractor(http: HttpClient) : Extractor(http) {
 
     override suspend fun extract(link: String): Video {
         val pageHtml = try {
-            sf.get(link, mapOf("User-Agent" to DEFAULT_USER_AGENT))
+            http.get(link, mapOf("User-Agent" to DEFAULT_USER_AGENT))
         } catch (_: Exception) {
-            sf.get(if (link.startsWith("http")) link else "https:$link", mapOf("User-Agent" to DEFAULT_USER_AGENT))
+            http.get(if (link.startsWith("http")) link else "https:$link", mapOf("User-Agent" to DEFAULT_USER_AGENT))
         }
 
         val scriptData = pageHtml

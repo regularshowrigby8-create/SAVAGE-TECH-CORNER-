@@ -24,7 +24,7 @@ class MoviesapiExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
-        val iframe = sf.doc(link, mapOf("Referer" to "https://pressplay.top/"))
+        val iframe = http.doc(link, mapOf("Referer" to "https://pressplay.top/"))
             .selectFirst("iframe")
             ?.attr("src")
             ?.takeIf { it.isNotBlank() }

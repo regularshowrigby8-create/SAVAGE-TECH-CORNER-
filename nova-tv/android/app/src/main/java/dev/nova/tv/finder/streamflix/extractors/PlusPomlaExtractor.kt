@@ -12,7 +12,7 @@ class PlusPomlaExtractor(http: HttpClient) : Extractor(http) {
 
     override suspend fun extract(link: String): Video {
         // Follow redirect
-        val document = sf.doc(link)
+        val document = http.doc(link)
 
         // Find script with $.ajax({url:"//
         val scriptMatch = Regex("""\$\.ajax\s*\(\s*\{\s*url\s*:\s*["']([^"']+)["']""").find(document.toString())
@@ -23,7 +23,7 @@ class PlusPomlaExtractor(http: HttpClient) : Extractor(http) {
         val fullUrl = "https:$ajaxUrl"
 
         // Make request with referer
-        val body = sf.get(fullUrl, mapOf("Referer" to link))
+        val body = http.get(fullUrl, mapOf("Referer" to link))
         val root = JSONObject(body)
 
         // Extract sources from response

@@ -20,7 +20,7 @@ import javax.crypto.spec.SecretKeySpec
  * Megacloud additionally scrapes a `_k` token from the embed page
  * and its key schedule from the player script.
  *
- * Adaptations: Retrofit+Gson -> [SfClient] + org.json; the
+ * Adaptations: Retrofit+Gson -> [HttpClient] + org.json; the
  * developer-local BuildConfig.RABBITSTREAM_SOURCE_API prefix is
  * reconstructed from the class's own `embed` property
  * ("$mainUrl/ajax/v2/embed-4/getSources?id=") — upstream keeps the
@@ -74,7 +74,7 @@ open class RabbitstreamExtractor(http: HttpClient) : Extractor(http) {
             val hostUrl = httpUrl.run { "$scheme://$host/" }
             val embedPath = httpUrl.pathSegments.dropLast(1).joinToString("/")
 
-            val embedHtml = sf.get(link, mapOf("Referer" to hostUrl))
+            val embedHtml = http.get(link, mapOf("Referer" to hostUrl))
             val token = getToken(embedHtml)
 
             val response = getSourcesWithToken(
@@ -130,7 +130,7 @@ open class RabbitstreamExtractor(http: HttpClient) : Extractor(http) {
         }
 
         private suspend fun getKeys(): List<List<Int>> {
-            val script = sf.get("$scriptUrl?v=${Date().time / 1000}")
+            val script = http.get("$scriptUrl?v=${Date().time / 1000}")
 
             fun matchingKey(value: String): String {
                 return Regex(",$value=((?:0x)?([0-9a-fA-F]+))").find(script)?.groupValues?.get(1)
@@ -198,7 +198,7 @@ open class RabbitstreamExtractor(http: HttpClient) : Extractor(http) {
     )
 
     protected suspend fun getSources(url: String): SourcesResponse {
-        val body = sf.get(url, ajaxHeaders)
+        val body = http.get(url, ajaxHeaders)
         val root = JSONObject(body)
         return if (root.opt("sources") is JSONArray) {
             Sources.parse(root)
@@ -218,7 +218,7 @@ open class RabbitstreamExtractor(http: HttpClient) : Extractor(http) {
             append("?id=").append(id)
             if (token != null) append("&_k=").append(token)
         }
-        val body = sf.get(fullUrl, ajaxHeaders + ("referer" to referer))
+        val body = http.get(fullUrl, ajaxHeaders + ("referer" to referer))
         val root = JSONObject(body)
         return if (root.opt("sources") is JSONArray) {
             Sources.parse(root)
@@ -228,7 +228,7 @@ open class RabbitstreamExtractor(http: HttpClient) : Extractor(http) {
     }
 
     protected suspend fun getSourceEncryptedKey(url: String): String {
-        val body = sf.get(url)
+        val body = http.get(url)
         val root = JSONObject(body)
         return root.optJSONObject("rabbitstream")
             ?.optJSONObject("keys")

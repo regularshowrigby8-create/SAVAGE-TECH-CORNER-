@@ -12,7 +12,7 @@ class MStreamDayExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = sfB64DecodeString("aHR0cHM6Ly9tb2ZsaXg=") + sfB64DecodeString("LXN0cmVhbS5kYXk=")
 
     override suspend fun extract(link: String): Video {
-        val source = sf.doc(link)
+        val source = http.doc(link)
         val html = source.html()
         var encodedSource = html.split("window.ADBLOCKER = false;\n")[1].split("\");</script>")[0]
 

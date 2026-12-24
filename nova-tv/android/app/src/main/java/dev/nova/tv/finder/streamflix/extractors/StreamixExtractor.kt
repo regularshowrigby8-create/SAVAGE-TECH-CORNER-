@@ -22,7 +22,7 @@ class StreamixExtractor(http: HttpClient) : Extractor(http) {
             throw Exception("File code not found in URL")
         }
 
-        val responseString = sf.get("$apiBaseUrl/ajax/stream?filecode=$fileCode")
+        val responseString = http.get("$apiBaseUrl/ajax/stream?filecode=$fileCode")
 
         val jsonObject = try {
             JSONObject(responseString)

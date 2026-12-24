@@ -5,7 +5,7 @@ import dev.nova.tv.finder.streamflix.models.Video
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONObject
 
-/** Port of Streamflix `NekostreamExtractor` (§58): vidtube/megaplay page -> data-id -> getSources(New). Raw client + DnsResolver -> SfClient. */
+/** Port of Streamflix `NekostreamExtractor` (§58): vidtube/megaplay page -> data-id -> getSources(New). Raw client + DnsResolver -> HttpClient. */
 class NekostreamExtractor(http: HttpClient) : Extractor(http) {
 
     override val name = "Nekostream"
@@ -111,7 +111,7 @@ class NekostreamExtractor(http: HttpClient) : Extractor(http) {
         if (requestedWith) {
             headers["X-Requested-With"] = "XMLHttpRequest"
         }
-        return sf.get(url, headers)
+        return http.get(url, headers)
     }
 
     private companion object {

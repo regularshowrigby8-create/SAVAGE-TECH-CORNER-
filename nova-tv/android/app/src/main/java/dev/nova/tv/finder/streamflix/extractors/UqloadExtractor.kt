@@ -13,7 +13,7 @@ class UqloadExtractor(http: HttpClient) : Extractor(http) {
 
     override suspend fun extract(link: String): Video {
         val baseUrl = URL(link).protocol + "://" + URL(link).host
-        val document = sf.doc(link, mapOf("User-Agent" to USER_AGENT))
+        val document = http.doc(link, mapOf("User-Agent" to USER_AGENT))
 
         val scripts = document.select("script[type=\"text/javascript\"]")
         val scriptContent = scripts.find { it.html().contains("eval(function(p,a,c,k,e,d)") }?.html()

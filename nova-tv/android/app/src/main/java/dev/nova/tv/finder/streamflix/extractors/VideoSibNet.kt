@@ -10,7 +10,7 @@ class VideoSibNetExtractor(http: HttpClient) : Extractor(http) {
     override val mainUrl = "https://video.sibnet.ru/"
 
     override suspend fun extract(link: String): Video {
-        val document = sf.doc(
+        val document = http.doc(
             link, mapOf(
                 "Referer" to mainUrl,
                 "Accept" to "text/html",

@@ -10,7 +10,7 @@ import java.net.URI
  * Hlswish/Playerwish/SwiftPlayers subclasses: packed-JS page ->
  * unpack -> best `hls<N>`/`file` m3u8 + caption tracks.
  * Adaptations: JsUnpacker -> [PackerUnpacker]; the WebView redirect
- * chaser -> [SfClient.getMeta] final-URL resolution (same guarded
+ * chaser -> [HttpClient.getMeta] final-URL resolution (same guarded
  * client, redirects followed); android.net.Uri -> [URI].
  */
 open class StreamWishExtractor(http: HttpClient) : Extractor(http) {
@@ -114,7 +114,7 @@ open class StreamWishExtractor(http: HttpClient) : Extractor(http) {
             }
         }
         val redirectedUrl = resolveRedirect(link, mainUrl)
-        val document = sf.doc(redirectedUrl, mapOf("Referer" to referer))
+        val document = http.doc(redirectedUrl, mapOf("Referer" to referer))
 
 
         val script = Regex(
@@ -179,7 +179,7 @@ open class StreamWishExtractor(http: HttpClient) : Extractor(http) {
      */
     private suspend fun resolveRedirect(url: String, mainUrl: String): String {
         return try {
-            val meta = sf.getMeta(url)
+            val meta = http.getMeta(url)
             val landed = meta.finalUrl
             if (landed.contains(mainUrl) || landed.contains("/e/")) landed else url
         } catch (e: Exception) {
