@@ -141,7 +141,10 @@ class HosterExtractors(
         return runCatching {
             when (host) {
                 Host.FILEMOON -> filemoon(url, referer)
-                Host.STREAMWISH, Host.VIDHIDE -> packedPlayer(url, referer, host)
+                // §57: uqloads is StreamWish-network (ServerRegistry maps
+                // it there too); packedPlayer's parser is a superset of
+                // packedPage's, and 2Embed hops land here.
+                Host.STREAMWISH, Host.VIDHIDE, Host.UQLOAD -> packedPlayer(url, referer, host)
                 Host.VOE -> voe(url, referer)
                 Host.MP4UPLOAD -> mp4upload(url, referer)
                 Host.VIDMOLY -> vidmoly(url, referer)
@@ -157,7 +160,7 @@ class HosterExtractors(
                 Host.VIDOZA -> protocols.vidoza(url)
                 Host.VIDFAST -> protocols.vidfast(url)
                 Host.VIXCLOUD -> protocols.vixcloud(url)
-                Host.MIXDROP, Host.UQLOAD, Host.SAVEFILES,
+                Host.MIXDROP, Host.SAVEFILES,
                 Host.LULUSTREAM, Host.VIMEOS, Host.SENVID,
                 Host.FASTREAM, Host.SUPERVIDEO -> protocols.packedPage(url, host.label)
             }

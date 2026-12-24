@@ -11,6 +11,7 @@ import kotlinx.serialization.json.put
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.security.MessageDigest
+import java.security.SecureRandom
 import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
@@ -72,12 +73,26 @@ class EmbedServiceContext(
 
     /** One file-host hop: hand an embed-page URL to the tier-1 extractors. */
     suspend fun hopToHost(url: String, referer: String): List<ResolvedMedia> {
-        val ex = hostExtractors ?: return listOf(ResolvedMedia(url, referer))
-        if (!ex.supports(url)) return listOf(ResolvedMedia(url, referer))
-        return runCatching { ex.extract(url, referer) }
-            .getOrDefault(emptyList())
-            .map { ResolvedMedia(it.url, it.referer) }
-            .ifEmpty { listOf(ResolvedMedia(url, referer)) }
+        val ex = hostExtractors
+        if (ex != null && ex.supports(url)) {
+            val found = runCatching { ex.extract(url, referer) }
+                .getOrDefault(emptyList())
+                .map { ResolvedMedia(it.url, it.referer) }
+            if (found.isNotEmpty()) return found
+        }
+        // §57: never hand back the embed PAGE as if it were media. The
+        // classifier accepts extensionless URLs as playable CDNs, so a
+        // page fallback poisoned the candidate (playback failure marked
+        // the server failed) and blocked every later stage. Only a URL
+        // that already looks like media may pass through unextracted.
+        return if (looksLikeMedia(url)) listOf(ResolvedMedia(url, referer)) else emptyList()
+    }
+
+    private fun looksLikeMedia(url: String): Boolean {
+        val path = url.substringBefore('?').substringBefore('#').lowercase()
+        return path.endsWith(".m3u8") || path.endsWith(".m3u") || path.endsWith(".mpd") ||
+            path.endsWith(".mp4") || path.endsWith(".m4v") || path.endsWith(".mov") ||
+            path.endsWith(".webm") || path.endsWith(".mkv") || path.endsWith(".ts")
     }
 
     fun mediaOnly(list: List<ResolvedMedia>): List<ResolvedMedia> =
@@ -130,6 +145,10 @@ object EmbedExtractorRegistry {
         PrimeSrcExtractor(ctx),
         VixSrcExtractor(ctx),
         VidoraExtractor(ctx),
+        VidLinkExtractor(ctx),
+        VidFastExtractor(ctx),
+        MultiEmbedExtractor(ctx),
+        SmashyExtractor(ctx),
         VideasyExtractor(ctx)
     )
 
@@ -670,3 +689,247 @@ class VideasyExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
         return listOf(ResolvedMedia(source, "https://player.videasy.net/"))
     }
 }
+
+// ---------------------------------------------------------------------------
+// VidLink (§57): pure-HTTP AES protocol. The tmdb id is AES-256-CBC
+// encrypted under a fixed key, sent base64'd as "ivHex:ctHex" to
+// /api/b/movie|tv/..., and the iv:ct hex reply decrypts to
+// {stream:{playlist, qualities}}. Ported from the public extractor
+// implementations (cross-checked across luffy/flashback/StreamX);
+// the WebView fetch-hook (EmbedWebProtocols) remains the fallback.
+// ---------------------------------------------------------------------------
+
+class VidLinkExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
+    override val name = "VidLink"
+    override val mainUrl = "https://vidlink.pro"
+
+    override suspend fun extract(link: String): List<ResolvedMedia> {
+        val m = Regex("""/(movie|tv)/(\d+)(?:/(\d+)/(\d+))?""").find(link) ?: return emptyList()
+        val type = m.groupValues[1]
+        val tmdbId = m.groupValues[2]
+        val season = m.groupValues.getOrNull(3).orEmpty()
+        val episode = m.groupValues.getOrNull(4).orEmpty()
+        if (type == "tv" && (season.isEmpty() || episode.isEmpty())) return emptyList()
+        val encoded = vidlinkEncode(tmdbId)
+        val api = if (type == "tv") {
+            "https://vidlink.pro/api/b/tv/$encoded/$season/$episode?multiLang=0"
+        } else {
+            "https://vidlink.pro/api/b/movie/$encoded?multiLang=0"
+        }
+        val body = ctx.getText(
+            api,
+            referer = "https://vidlink.pro/",
+            extraHeaders = mapOf("Origin" to "https://vidlink.pro", "Accept" to "*/*")
+        )
+        val playlist = vidlinkPlaylistFromBody(body) ?: return emptyList()
+        return listOf(ResolvedMedia(playlist, "https://vidlink.pro/"))
+    }
+}
+
+private val VIDLINK_KEY_HEX =
+    "2de6e6ea13a9df9503b11a6117fd7e51941e04a0c223dfeacfe8a1dbb6c52783"
+
+private fun hexToBytes(hex: String): ByteArray? {
+    val cleaned = hex.trim()
+    if (cleaned.length % 2 != 0) return null
+    return runCatching {
+        ByteArray(cleaned.length / 2) { i ->
+            cleaned.substring(i * 2, i * 2 + 2).toInt(16).toByte()
+        }
+    }.getOrNull()
+}
+
+private fun vidlinkKeyBytes(): ByteArray = hexToBytes(VIDLINK_KEY_HEX)!!
+
+/** tmdb id -> base64("ivHex:ctHex") path segment (random IV per call). */
+private fun vidlinkEncode(tmdbId: String): String {
+    val iv = ByteArray(16).also { SecureRandom().nextBytes(it) }
+    val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+    cipher.init(
+        Cipher.ENCRYPT_MODE,
+        SecretKeySpec(vidlinkKeyBytes(), "AES"),
+        IvParameterSpec(iv)
+    )
+    val ct = cipher.doFinal(tmdbId.toByteArray(Charsets.UTF_8))
+    val pair = iv.joinToString("") { "%02x".format(it) } + ":" +
+        ct.joinToString("") { "%02x".format(it) }
+    return Base64.getEncoder().encodeToString(pair.toByteArray(Charsets.UTF_8))
+}
+
+/** Decrypts an "ivHex:ctHex" body (passes plain JSON through) and picks
+ *  the playlist: stream.playlist, else best quality, else sources[0]. */
+internal fun vidlinkPlaylistFromBody(body: String): String? {
+    val text = body.trim()
+    val jsonText = if (Regex("""^[0-9a-fA-F]+:[0-9a-fA-F]+$""").matches(text)) {
+        val (ivHex, ctHex) = text.split(":", limit = 2)
+        val iv = hexToBytes(ivHex) ?: return null
+        val ct = hexToBytes(ctHex) ?: return null
+        runCatching {
+            val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+            cipher.init(
+                Cipher.DECRYPT_MODE,
+                SecretKeySpec(vidlinkKeyBytes(), "AES"),
+                IvParameterSpec(iv)
+            )
+            String(cipher.doFinal(ct), Charsets.UTF_8)
+        }.getOrNull() ?: return null
+    } else {
+        text
+    }
+    val root = runCatching {
+        Json.parseToJsonElement(jsonText) as? JsonObject
+    }.getOrNull() ?: return null
+    val stream = root["stream"] as? JsonObject
+    val fromStream = stream?.emStr("playlist")
+        ?: stream?.get("qualities")?.let { quals ->
+            (quals as? JsonObject)?.entries
+                ?.maxByOrNull { it.key.toIntOrNull() ?: -1 }
+                ?.let { (it.value as? JsonObject)?.emStr("url") }
+        }
+    val playlist = fromStream
+        ?: root.emStr("playlist")
+        ?: (root["sources"] as? JsonArray)?.firstNotNullOfOrNull { el ->
+            (el as? JsonObject)?.emStr("file")?.takeIf { it.contains(".m3u8") }
+        }
+    return playlist?.takeIf { it.startsWith("http") }
+}
+
+// ---------------------------------------------------------------------------
+// VidFast (§57): same cloudnestra Playerjs backend as the vidsrc family.
+// Follow the page's own /rcp/ iframe (no hardcoded front-door domains):
+// rcp page -> /prorcp/ script -> file: (plain, or a Playerjs blob).
+// ---------------------------------------------------------------------------
+
+class VidFastExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
+    override val name = "VidFast"
+    override val mainUrl = "https://vidfast.pro"
+    override val aliasUrls = listOf("https://vidfast.vc", "https://vidfast.in")
+
+    override suspend fun extract(link: String): List<ResolvedMedia> {
+        val page = ctx.getText(link)
+        val rcpUrl = Regex("""(?i)(?:src|href)=["'](?:(?:https?:)?//)?(cloudnestra\.com/rcp/[^"'?#]+)["']""")
+            .find(page)?.groupValues?.get(1)
+            ?.let { "https://$it" }
+            ?: Regex("""data-hash=["']([^"']+)["']""").find(page)?.groupValues?.get(1)
+                ?.let { "https://cloudnestra.com/rcp/$it" }
+            ?: return emptyList()
+        val rcpPage = ctx.getText(rcpUrl, referer = link)
+        val prorcp = Regex("""src:\s*["'](/prorcp/[^"']+)["']""")
+            .find(rcpPage)?.groupValues?.get(1) ?: return emptyList()
+        val script = ctx.getText("https://cloudnestra.com$prorcp", referer = rcpUrl)
+        val plain = Regex("""file:\s*"(https://[^"]+)\"""").find(script)?.groupValues?.get(1)
+        val stream = if (!plain.isNullOrBlank()) {
+            plain
+        } else {
+            val playerId = Regex("""file:\s*([A-Za-z0-9]*?)\s*,""")
+                .find(script)?.groupValues?.get(1).orEmpty()
+            if (playerId.isBlank()) return emptyList()
+            val encrypted = Regex("""<div id="$playerId" style="display:none;">\s*(.*?)\s*</div>""")
+                .find(script)?.groupValues?.get(1) ?: return emptyList()
+            PlayerjsDecrypt.decrypt(playerId, encrypted) ?: return emptyList()
+        }
+        val cleaned = stream.split(" or ").firstOrNull()
+            ?.replace("{v1}", "cloudnestra.com")
+            ?.replace("{v2}", "cloudnestra.com")
+            ?.replace("{v3}", "cloudnestra.com")
+            ?.replace("{v4}", "cloudnestra.com")
+            ?.trim()?.takeIf { it.startsWith("http") } ?: return emptyList()
+        return listOf(ResolvedMedia(cleaned, rcpUrl))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// MultiEmbed (§57): the page packs its player config with the Hunter
+// obfuscator (eval(function(h,u,n,t,e,r)...)). Hunter-decode, then
+// read file: "...m3u8..."; raw-HTML regexes as fallback.
+// ---------------------------------------------------------------------------
+
+class MultiEmbedExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
+    override val name = "MultiEmbed"
+    override val mainUrl = "https://multiembed.mov"
+
+    override suspend fun extract(link: String): List<ResolvedMedia> {
+        val referer = ctx.originOf(link) + "/"
+        val page = ctx.getText(link, referer = referer)
+        val hunter = Regex(
+            """eval\(function\(h,u,n,t,e,r\).*?\}\('(.+?)',\s*(\d+),\s*'(.+?)',\s*(\d+),\s*(\d+),\s*(\d+)\)""",
+            RegexOption.DOT_MATCHES_ALL
+        ).find(page)
+        if (hunter != null) {
+            val decoded = hunterDecode(
+                encoded = hunter.groupValues[1],
+                separator = hunter.groupValues[2].toIntOrNull() ?: 0,
+                charset = hunter.groupValues[3],
+                offset = hunter.groupValues[4].toIntOrNull() ?: 0,
+                base1 = hunter.groupValues[5].toIntOrNull() ?: 1
+                // group 6 (base2) is unused by the reference decoder
+            )
+            val file = Regex("""file:\s*['"]([^'"]+\.m3u8[^'"]*)['"]""")
+                .find(decoded)?.groupValues?.get(1)
+            if (!file.isNullOrBlank()) return listOf(ResolvedMedia(file, referer))
+        }
+        val raw = Regex("""(?:source|file|src):\s*['"]([^'"]+\.m3u8[^'"]*)['"]""")
+            .find(page)?.groupValues?.get(1)
+            ?: Regex("""["']([^"']*\.m3u8[^"']*)["']""").find(page)?.groupValues?.get(1)
+        return if (!raw.isNullOrBlank()) listOf(ResolvedMedia(raw, referer)) else emptyList()
+    }
+}
+
+/** Hunter-packed JS decoder: split on the separator codepoint, read
+ *  each token in base [base1] over [charset], subtract [offset]. */
+internal fun hunterDecode(
+    encoded: String,
+    separator: Int,
+    charset: String,
+    offset: Int,
+    base1: Int
+): String {
+    val out = StringBuilder()
+    for (token in encoded.split(separator.toChar())) {
+        if (token.isEmpty()) continue
+        var value = 0
+        for (ch in token) {
+            val idx = charset.indexOf(ch)
+            if (idx >= 0) value = value * base1 + idx
+        }
+        value -= offset
+        if (value > 0 && value < 0x110000) out.append(value.toChar())
+    }
+    return out.toString()
+}
+
+// ---------------------------------------------------------------------------
+// SmashyStream (§57): the embed php endpoint answers JSON directly:
+// {sourceUrls:[<obfuscated>], subtitles}. The first source is
+// base64 with five junk markers spliced in; strip, decode, done.
+// ---------------------------------------------------------------------------
+
+class SmashyExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
+    override val name = "SmashyStream"
+    override val mainUrl = "https://embed.smashystream.com"
+
+    override suspend fun extract(link: String): List<ResolvedMedia> {
+        val text = ctx.getText(link, referer = link)
+        val root = ctx.parseObj(text) ?: return emptyList()
+        val encoded = (root["sourceUrls"] as? JsonArray)?.firstOrNull()
+            ?.let { (it as? JsonPrimitive)?.contentOrNull } ?: return emptyList()
+        val playlist = smashyDecode(encoded) ?: return emptyList()
+        if (!playlist.contains(".m3u8")) return emptyList()
+        return listOf(ResolvedMedia(playlist, "https://embed.smashystream.com"))
+    }
+}
+
+private val SMASHY_MARKERS = listOf(
+    "U0ZML2RVN0IvRGx4", "MGNhL0JWb0kvTlM5", "Ym94LzJTSS9aU0Zj",
+    "SGJ0L1dGakIvN0dX", "eE52L1QwOC96N0Yz"
+)
+
+/** Drops the 2-char prefix, strips each junk marker (first occurrence,
+ *  matching the reference JS replace semantics), base64-decodes. */
+internal fun smashyDecode(encoded: String): String? = runCatching {
+    var value = encoded.drop(2)
+    for (i in SMASHY_MARKERS.indices.reversed()) {
+        value = value.replaceFirst("//" + SMASHY_MARKERS[i], "")
+    }
+    String(Base64.getMimeDecoder().decode(value), Charsets.UTF_8)
+}.getOrNull()

@@ -63,9 +63,43 @@ class EmbedServicesTest {
         assertTrue(svc.supports("https://moviesapi.club/movie/1"))
         assertTrue(svc.supports("https://api.videasy.net/mb-flix/sources-with-title?title=x&mediaType=movie&year=2024&tmdbId=1&imdbId=tt1"))
         assertTrue(svc.supports("https://vidora.stream/e/abc"))
+        // §57: VidLink joined the HTTP registry (AES API protocol);
+        // its WebView extractor is now only the stage-0b fallback.
+        assertTrue(svc.supports("https://vidlink.pro/movie/1"))
+        assertTrue(svc.supports("https://vidfast.pro/movie/1"))
+        assertTrue(svc.supports("https://multiembed.mov/?video_id=1&tmdb=1"))
+        assertTrue(svc.supports("https://embed.smashystream.com/playere.php?tmdb=1"))
         // WebView-only services stay out of the HTTP protocol set.
-        assertFalse(svc.supports("https://vidlink.pro/movie/1"))
         assertFalse(svc.supports("https://vidsrc.ru/movie/1"))
         assertFalse(svc.supports("https://example.com/movie/1"))
+    }
+
+    @Test
+    fun `vidlink body decrypts iv colon ct hex to playlist`() {
+        // Fixed-IV vector generated independently (openssl AES-256-CBC).
+        assertEquals(
+            "https://cdn.example.com/vidlink/master.m3u8",
+            vidlinkPlaylistFromBody("000102030405060708090a0b0c0d0e0f:09b8f52c4bc1090edd796a06e9ebd2218de464622f13ececfc57b5e94b2a09cc7fb78a33ad01656f63c712007e7d64db3d6c3cd3b6599ade4d1213ea921b24327e3bcc3272a57807c5d824d4aa4dafc464529bd9eb455a1324844943bba47cab")
+        )
+    }
+
+    @Test
+    fun `hunter decode reverses token cipher`() {
+        val decoded = hunterDecode(
+            encoded = "3a|3d|3g|39|2u|26|3c|3o|3o|3k|3n|2u|2j|2j|37|38|3i|2i|39|3s|35|3h|3k|3g|39|2i|37|3j|3h|2j|3c|3p|3i|3o|39|3m|2j|3h|3j|3q|3d|39|2i|3h|2n|3p|2s|26",
+            separator = 124,
+            charset = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+/=",
+            offset = 100,
+            base1 = 64
+        )
+        assertEquals("file:\"https://cdn.example.com/hunter/movie.m3u8\"", decoded)
+    }
+
+    @Test
+    fun `smashy decode strips markers and base64 decodes`() {
+        assertEquals(
+            "https://cdn.example.com/smashy/index.m3u8",
+            smashyDecode("XYaHR0cHM6L//U0ZML2RVN0IvR//MGNhL0JWb0kvTlM5Gx4y//Ym94LzJTSS9aU0Zj9jZG4uZXh//SGJ0L1dGakIvN0dXhbXBsZS5jb20vc2//eE52L1QwOC96N0Yz1hc2h5L2luZGV4Lm0zdTg=")
+        )
     }
 }

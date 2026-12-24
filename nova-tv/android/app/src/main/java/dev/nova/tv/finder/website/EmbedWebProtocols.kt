@@ -1,6 +1,7 @@
 package dev.nova.tv.finder.website
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import android.webkit.JavascriptInterface
@@ -17,22 +18,41 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * WebView-backed embed-service extraction (§55): VidLink and VidSrc.ru
- * only reveal their streams to JavaScript — VidLink's player fetches a
- * `/api/b/` JSON blob ({stream:{playlist, captions}}) that a fetch hook
- * can capture; VidSrc.ru's player requests a file2 .m3u8 that
- * request interception can sniff. Same techniques Streamflix uses,
- * reimplemented on Nova's ResolvedMedia contract (subtitles from the
- * VidLink blob are not carried — ResolvedMedia has no subtitle slot).
- * Deliberately NOT copied into the JVM harness (android.webkit).
+ * WebView-backed embed-service extraction (§55, extended §57): services
+ * whose streams only exist after JS runs. VidLink's player fetches an
+ * `/api/b/` JSON blob ({stream:{playlist, captions}}) that a fetch/XHR
+ * hook can capture (HTTP AES protocol in the registry is primary;
+ * this is the fallback). VidSrc.ru's player requests a file2 .m3u8
+ * that request interception can sniff. §57 added generic media-sniff
+ * stages for VidFast/PStream/MovieSrc, whose players are standard JS
+ * HLS apps with no stable HTTP protocol to port. Same techniques
+ * Streamflix uses, on Nova's ResolvedMedia contract (subtitles from
+ * the VidLink blob are not carried — ResolvedMedia has no subtitle
+ * slot). Deliberately NOT copied into the JVM harness (android.webkit).
  */
 class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
 
     private val appContext: Context = context.applicationContext
 
+    // §57: injected at page START as well as finish (WebEmbedSniffer's
+    // pattern): vidlink's player fetches /api/b/ during initial load,
+    // before onPageFinished ever fires. XHR hooked alongside fetch.
+    private val vidlinkHookJs = """
+        (function(){if(window.__novaHooked)return;window.__novaHooked=true;
+        function emit(d){try{window.Android.onStreamFound(typeof d==='string'?d:JSON.stringify(d));}catch(e){}}
+        function scan(u,t){try{if(u&&u.indexOf('/api/b/')>=0&&t)emit(t);}catch(e){}}
+        try{var of=window.fetch;if(of){window.fetch=function(){var p=of.apply(this,arguments);try{p.then(function(r){try{if(r&&r.url&&r.clone){r.clone().json().then(function(d){scan(r.url,JSON.stringify(d));}).catch(function(){});}}catch(e){}}).catch(function(){});}catch(e){}return p;};}}catch(e){}
+        try{var oo=XMLHttpRequest.prototype.open,os=XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.open=function(m,u){try{this.__novaUrl=u;}catch(e){}return oo.apply(this,arguments);};
+        XMLHttpRequest.prototype.send=function(b){try{var x=this;x.addEventListener('load',function(){try{scan(x.__novaUrl,x.responseType==='json'&&x.response?JSON.stringify(x.response):x.responseText);}catch(e){}});}catch(e){}return os.apply(this,arguments);};}catch(e){}
+        })()
+    """.trimIndent()
+
     override fun supports(url: String): Boolean {
         val host = runCatching { java.net.URL(url).host.lowercase() }.getOrNull().orEmpty()
-        return host == "vidlink.pro" || host == "vidsrc.ru"
+        return host == "vidlink.pro" || host == "vidsrc.ru" ||
+            host == "vidfast.pro" || host == "vidfast.vc" || host == "vidfast.in" ||
+            host == "iframe.pstream.org" || host == "movie-src.xyz"
     }
 
     override suspend fun extract(url: String): List<ResolvedMedia> {
@@ -40,6 +60,9 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
         return when (host) {
             "vidlink.pro" -> vidlink(url)
             "vidsrc.ru" -> vidsrcRu(url)
+            "vidfast.pro", "vidfast.vc", "vidfast.in" -> sniffMedia(url, "https://vidfast.pro")
+            "iframe.pstream.org" -> sniffMedia(url, "https://iframe.pstream.org")
+            "movie-src.xyz" -> sniffMedia(url, "https://movie-src.xyz")
             else -> emptyList()
         }
     }
@@ -71,38 +94,29 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                             if (playlist.isNotBlank()) {
                                 handler.removeCallbacks(timeout)
                                 cont.resume(listOf(ResolvedMedia(playlist, "https://vidlink.pro")))
+                                handler.post { runCatching { view.destroy() } }
                             }
+                            // blank/malformed blob: keep waiting (the old
+                            // finally-destroy killed the page on any blob)
                         } catch (e: Exception) {
                             // keep waiting for a well-formed blob
-                        } finally {
-                            handler.post { runCatching { view.destroy() } }
                         }
                     }
                 }, "Android")
 
                 view.webViewClient = object : WebViewClient() {
+                    override fun onPageStarted(
+                        v: WebView?,
+                        startedUrl: String?,
+                        favicon: Bitmap?
+                    ) {
+                        super.onPageStarted(v, startedUrl, favicon)
+                        v?.evaluateJavascript(vidlinkHookJs, null)
+                    }
+
                     override fun onPageFinished(v: WebView?, finishedUrl: String?) {
                         super.onPageFinished(v, finishedUrl)
-                        // Hook fetch AFTER load (the player fetches lazily)
-                        // and also scan any already-present player config.
-                        val hook = """
-                            (function() {
-                                if (window.__novaHooked) return; window.__novaHooked = true;
-                                const orig = window.fetch;
-                                window.fetch = async function(...args) {
-                                    const response = await orig(...args);
-                                    try {
-                                        const u = (response && response.url) || (args[0] && args[0].url) || String(args[0] || '');
-                                        if (u.includes('/api/b/')) {
-                                            const clone = response.clone();
-                                            clone.json().then(d => { try { window.Android.onStreamFound(JSON.stringify(d)); } catch(e){} }).catch(()=>{});
-                                        }
-                                    } catch(e) {}
-                                    return response;
-                                };
-                            })();
-                        """.trimIndent()
-                        v?.evaluateJavascript(hook, null)
+                        v?.evaluateJavascript(vidlinkHookJs, null)
                     }
                 }
 
@@ -157,4 +171,73 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
             }
         }.orEmpty()
     }
+
+    // -- Generic JS-player sniff (§57): VidFast / PStream / MovieSrc -------
+    // Standard JS HLS players with no stable HTTP protocol: intercept
+    // the first media request after a generic play-click (VidSrc.ru
+    // pattern, stage 0b ahead of MoonGetter's dead time on these hosts).
+
+    private val playClickJs = """
+        (function(){function click(el){try{if(el&&el.click)el.click();}catch(e){}}
+        try{document.querySelectorAll('.vjs-big-play-button,[class*="play-btn"],[class*="PlayButton"],button[aria-label*="play" i]').forEach(click);}catch(e){}
+        try{var v=document.querySelector('video');if(v){v.muted=true;v.play().catch(function(){});}}catch(e){}
+        try{document.querySelectorAll('[class*="jw-display-icon-container"],[class*="player-cover"],[class*="poster"]').forEach(click);}catch(e){}
+        })()
+    """.trimIndent()
+
+    private suspend fun sniffMedia(url: String, referer: String): List<ResolvedMedia> =
+        withContext(Dispatchers.Main) {
+            withTimeoutOrNull(18_000L) {
+                suspendCancellableCoroutine { cont ->
+                    val view = WebView(appContext)
+                    view.settings.apply {
+                        javaScriptEnabled = true
+                        domStorageEnabled = true
+                        mediaPlaybackRequiresUserGesture = false
+                        userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+                            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+                    }
+                    val handler = Handler(Looper.getMainLooper())
+                    val timeout = Runnable {
+                        if (cont.isActive) {
+                            cont.resumeWithException(Exception("sniff timeout"))
+                            runCatching { view.destroy() }
+                        }
+                    }
+                    handler.postDelayed(timeout, 18_000L)
+                    view.webViewClient = object : WebViewClient() {
+                        override fun shouldInterceptRequest(
+                            v: WebView?,
+                            request: WebResourceRequest?
+                        ): WebResourceResponse? {
+                            val u = request?.url?.toString().orEmpty()
+                            val low = u.lowercase()
+                            val isMedia = (".m3u8" in low || ".mp4" in low) &&
+                                "preview" !in low && "thumb" !in low && "sprite" !in low
+                            if (isMedia && cont.isActive) {
+                                handler.removeCallbacks(timeout)
+                                cont.resume(listOf(ResolvedMedia(u, referer)))
+                                handler.post { runCatching { view.destroy() } }
+                            }
+                            return super.shouldInterceptRequest(v, request)
+                        }
+
+                        override fun onPageFinished(v: WebView?, finishedUrl: String?) {
+                            super.onPageFinished(v, finishedUrl)
+                            v?.evaluateJavascript(playClickJs, null)
+                            // Slow-hydrating players: click again once settled.
+                            handler.postDelayed(
+                                { runCatching { v?.evaluateJavascript(playClickJs, null) } },
+                                4_000L
+                            )
+                        }
+                    }
+                    cont.invokeOnCancellation {
+                        handler.removeCallbacks(timeout)
+                        runCatching { view.stopLoading(); view.destroy() }
+                    }
+                    view.loadUrl(url)
+                }
+            }.orEmpty()
+        }
 }

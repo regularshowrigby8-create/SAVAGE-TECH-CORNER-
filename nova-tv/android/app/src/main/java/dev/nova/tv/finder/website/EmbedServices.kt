@@ -30,12 +30,13 @@ class EmbedServices(
     private val ctx = EmbedServiceContext(http, hostExtractors)
 
     fun supports(url: String): Boolean {
-        // WebView services (VidLink, Vidsrc.ru) are routed by
-        // EmbedWebProtocols under the same exact-host rule; keep them
-        // out of the HTTP registry so the vidsrc domain stem cannot
-        // claim vidsrc.ru for the Vidsrc.to token protocol.
+        // Vidsrc.ru is a WebView service (EmbedWebProtocols claims it
+        // by exact host); keep it out of the HTTP registry so the
+        // vidsrc domain stem cannot claim it for the Vidsrc.to token
+        // protocol. VidLink joined the HTTP registry in §57 (AES API
+        // protocol); its WebView extractor remains the fallback.
         val host = runCatching { java.net.URL(url).host.lowercase() }.getOrNull().orEmpty()
-        if (host == "vidlink.pro" || host == "vidsrc.ru") return false
+        if (host == "vidsrc.ru") return false
         return EmbedExtractorRegistry.match(ctx, url) != null
     }
 
