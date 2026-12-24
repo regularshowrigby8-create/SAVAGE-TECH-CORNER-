@@ -92,9 +92,9 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
             val entry = root.optJSONObject(serverName) ?: continue
             val enc = entry.optString("url").trim()
             if (enc.isEmpty()) continue
-            val plain = runCatching {
+            val plain = try {
                 if (enc.startsWith("http://") || enc.startsWith("https://")) enc else decryptUrl(enc)
-            }.getOrElse { e ->
+            } catch (e: Exception) {
                 lastError = "$serverName decrypt: ${e.message}"
                 continue
             }
