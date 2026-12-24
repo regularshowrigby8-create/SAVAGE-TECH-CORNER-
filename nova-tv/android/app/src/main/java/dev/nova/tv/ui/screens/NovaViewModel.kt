@@ -250,6 +250,9 @@ class NovaViewModel : ViewModel() {
     private var menuHold: (() -> Unit)? = null
 
     private var resolveJob: Job? = null
+    private var metaJob: Job? = null
+    private var subtitlePreloadJob: Job? = null
+    private val titleSessionId = java.util.concurrent.atomic.AtomicLong(0L)
     /** Subtitle preload cache (§53): filled on title open, consumed by play(). */
     private var preloadedSubtitles: List<dev.nova.tv.data.model.SubtitleRef> = emptyList()
     private var preloadedSubtitleId: String = ""
@@ -621,8 +624,13 @@ class NovaViewModel : ViewModel() {
     // -- detail -------------------------------------------------------------------
 
     fun openTitle(title: MetaPreview) {
+        val mySession = titleSessionId.incrementAndGet()
         resolveJob?.cancel()
         autoPlayJob?.cancel()
+        metaJob?.cancel()
+        subtitlePreloadJob?.cancel()
+        preloadedSubtitles = emptyList()
+        preloadedSubtitleId = ""
         // Catalogue-search hits from the user's own websites are playable
         // streams, not catalogue metas: play them directly.
         if (title.id.startsWith("website:")) {
@@ -652,6 +660,11 @@ class NovaViewModel : ViewModel() {
         val episode = if (title.isSeries) resume?.episode?.takeIf { it > 0 } ?: 1 else 0
         _state.update {
             it.copy(
+                // Clear any previous title's playback immediately so switching
+                // titles can never flash or carry over the old video/streams.
+                playback = null,
+                playerPanel = null,
+                upNext = null,
                 detail = DetailState(
                     meta = title, season = season, episode = episode,
                     // §52: seed server rows synchronously from local
@@ -669,12 +682,13 @@ class NovaViewModel : ViewModel() {
             )
         }
         var movedToRealEpisode = false
-        viewModelScope.launch {
+        metaJob = viewModelScope.launch {
             val full = repository.loadMeta(title.type, title.id) ?: return@launch
+            if (titleSessionId.get() != mySession) return@launch
             val merged = title.mergedWith(full)
             _state.update { s ->
                 val d = s.detail ?: return@update s
-                if (d.meta.id != title.id) return@update s
+                if (d.meta.id != title.id || titleSessionId.get() != mySession) return@update s
                 // A series with a known list starts on its first real episode.
                 val firstSeason = full.seasons.firstOrNull { it > 0 } ?: d.season
                 val keep = full.videos.any { it.season == d.season && it.episode == d.episode }
@@ -693,17 +707,17 @@ class NovaViewModel : ViewModel() {
                     fpBefore != fpAfter
                 s.copy(detail = provisional.copy(resolvedIdentityFingerprint = fpAfter))
             }
-            if (movedToRealEpisode) resolve()
+            if (movedToRealEpisode && titleSessionId.get() == mySession) resolve()
         }
         // §53 preload (hybrid doc's PreloadEngine, Nova-adapted):
         // subtitles + artwork warm behind the first frame. Nothing here
         // blocks Play — play() falls back to loading subtitles itself,
         // and artwork preload is fire-and-forget through Coil.
         val preloadId = DetailState(meta = title, season = season, episode = episode).streamId
-        viewModelScope.launch {
+        subtitlePreloadJob = viewModelScope.launch {
             val subs = runCatching { repository.loadSubtitles(title.type, preloadId) }
                 .getOrDefault(emptyList())
-            if (_state.value.detail?.meta?.id == title.id) {
+            if (titleSessionId.get() == mySession && _state.value.detail?.meta?.id == title.id) {
                 preloadedSubtitles = subs
                 preloadedSubtitleId = preloadId
             }
@@ -788,14 +802,15 @@ class NovaViewModel : ViewModel() {
                 )
             )
         }
+        val mySession = titleSessionId.get()
         resolveJob = viewModelScope.launch {
             engine.resolve(request).collect { snap ->
                 _state.update { s ->
                     val cur = s.detail ?: return@update s
-                    if (cur.streamId != id) return@update s
+                    if (titleSessionId.get() != mySession || cur.streamId != id) return@update s
                     s.copy(detail = cur.copy(sources = snap, resolving = !snap.done))
                 }
-                if (snap.installed.isNotEmpty()) {
+                if (titleSessionId.get() == mySession && snap.installed.isNotEmpty()) {
                     DiagTrace.log("RESOLVE", "addon streams installed=" + snap.installed.size)
                     _state.update { it.copy(addons = repository.addons.value) }
                 }
@@ -924,9 +939,14 @@ class NovaViewModel : ViewModel() {
     }
 
     fun closeTitle() {
+        titleSessionId.incrementAndGet()
         resolveJob?.cancel()
         autoPlayJob?.cancel()
-        _state.update { it.copy(detail = null) }
+        metaJob?.cancel()
+        subtitlePreloadJob?.cancel()
+        preloadedSubtitles = emptyList()
+        preloadedSubtitleId = ""
+        _state.update { it.copy(detail = null, playback = null, playerPanel = null, upNext = null) }
     }
 
     // -- playback -------------------------------------------------------------------

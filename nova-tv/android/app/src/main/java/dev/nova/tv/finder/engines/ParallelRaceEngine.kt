@@ -39,19 +39,34 @@ class ParallelRaceEngine(
     suspend fun <T> race(
         tasks: List<Task<T>>,
         minWorking: Int = 3,
+        continuousMode: Boolean = false,
+        onProgress: suspend (checked: Int, total: Int, found: Int) -> Unit = { _, _, _ -> },
         onResult: suspend (Outcome<T>) -> Unit = {}
     ): List<Outcome<T>> {
         if (tasks.isEmpty()) return emptyList()
         val tier1 = tasks.filter { it.isTier1Direct }
         val tier2 = tasks.filter { !it.isTier1Direct }
         val collected = ArrayList<Outcome<T>>(tasks.size)
+        val total = tasks.size
+        val checked = java.util.concurrent.atomic.AtomicInteger(0)
+        val found = java.util.concurrent.atomic.AtomicInteger(0)
 
-        val wave1 = runWave(tier1, tier1Concurrency, tier1ItemTimeoutMs, onResult)
+        val wrappedOnResult: suspend (Outcome<T>) -> Unit = { outcome ->
+            val c = checked.incrementAndGet()
+            val f = if (outcome.value != null) found.incrementAndGet() else found.get()
+            onResult(outcome)
+            onProgress(c, total, f)
+        }
+
+        val wave1 = runWave(tier1, tier1Concurrency, tier1ItemTimeoutMs, wrappedOnResult)
         collected.addAll(wave1)
         val workingAfterWave1 = wave1.count { it.value != null }
 
-        if (workingAfterWave1 < minWorking && tier2.isNotEmpty()) {
-            val wave2 = runWave(tier2, tier2Concurrency, tier2ItemTimeoutMs, onResult)
+        // In continuousMode, ALWAYS keep scanning Wave 2+ calmly in the
+        // background so newly verified servers stream into the list live
+        // even after the first winners start playing.
+        if ((continuousMode || workingAfterWave1 < minWorking) && tier2.isNotEmpty()) {
+            val wave2 = runWave(tier2, tier2Concurrency, tier2ItemTimeoutMs, wrappedOnResult)
             collected.addAll(wave2)
         }
         return collected

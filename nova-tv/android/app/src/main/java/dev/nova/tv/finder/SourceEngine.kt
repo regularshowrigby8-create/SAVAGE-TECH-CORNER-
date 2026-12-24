@@ -854,49 +854,63 @@ class SourceEngine(
                 }
                 if (cachedNow.size >= 2) {
                     DiagTrace.log("ENGINE", "instant cache hit count=${cachedNow.size} title=${identity.canonicalKey}")
-                    narrate("Instant cache: ${cachedNow.size} verified server(s) ready")
-                } else {
-                    val deadIds = library.deadNativeIds()
-                    val eligibleProviders = library.nativeSweepTargets()
-                        .filter { it.id !in deadIds }
-                        .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
-                    val orderedProviders = orchestrator.rankSeeded(
-                        providers = eligibleProviders,
-                        skipOpen = true,
-                        titleKey = identity.canonicalKey
-                    )
-                    val nativeCandidates = orderedProviders
-                        .map { nativeServerEntry(it, request, tmdbForRace) }
-                        .filter { !it.url.isNullOrBlank() }
-                    if (nativeCandidates.isNotEmpty()) {
-                        launch(io) {
-                            runCatching {
-                                val winners = orchestrator.raceAndValidate(
-                                    entries = nativeCandidates,
-                                    titleKey = identity.canonicalKey,
-                                    // Normal open targets 4 unique verified servers; manual
-                                    // sweep runs both waves cleanly without launching the
-                                    // legacy 26-way parallel sweep in contention.
-                                    minWorking = if (request.refreshNative) 8 else 4,
-                                    resolveOne = { entry ->
-                                        val res = serverEngine.resolveRaw(entry)
-                                        if (res == null) {
-                                            val fail = serverEngine.lastFailure(entry.url)
-                                            if (fail?.kind == ServerPlaybackEngine.FailureKind.TITLE_ABSENT) {
-                                                dev.nova.tv.finder.engines.SourceEngineOrchestrator.providerIdOf(entry)?.let { pid ->
-                                                    orchestrator.titleCache.markAbsent(identity.canonicalKey, pid)
-                                                }
+                    narrate("Instant cache: ${cachedNow.size} verified server(s) ready — scanning more…")
+                }
+                // Always run the continuous background scanner so even cached
+                // revisits keep discovering additional verified working servers
+                // while you browse or watch (cancelled instantly on title switch).
+                val cachedProviderIds = cachedNow
+                    .mapNotNull { dev.nova.tv.finder.engines.SourceEngineOrchestrator.providerIdOf(it) }
+                    .toSet()
+                val deadIds = library.deadNativeIds()
+                val eligibleProviders = library.nativeSweepTargets()
+                    .filter { it.id !in deadIds }
+                    .filter { it.id !in cachedProviderIds }
+                    .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
+                val orderedProviders = orchestrator.rankSeeded(
+                    providers = eligibleProviders,
+                    skipOpen = true,
+                    titleKey = identity.canonicalKey
+                )
+                val nativeCandidates = orderedProviders
+                    .map { nativeServerEntry(it, request, tmdbForRace) }
+                    .filter { !it.url.isNullOrBlank() }
+                if (nativeCandidates.isNotEmpty()) {
+                    launch(io) {
+                        try {
+                            val winners = orchestrator.raceAndValidate(
+                                entries = nativeCandidates,
+                                titleKey = identity.canonicalKey,
+                                minWorking = if (request.refreshNative) 8 else 4,
+                                continuousMode = true,
+                                onProgress = { checked, total, found ->
+                                    if (checked == total || checked % 3 == 0) {
+                                        val shown = cachedNow.size + found
+                                        narrate("Verified $shown server(s) · scanning $checked/$total…")
+                                    }
+                                },
+                                resolveOne = { entry ->
+                                    val res = serverEngine.resolveRaw(entry)
+                                    if (res == null) {
+                                        val fail = serverEngine.lastFailure(entry.url)
+                                        if (fail?.kind == ServerPlaybackEngine.FailureKind.TITLE_ABSENT) {
+                                            dev.nova.tv.finder.engines.SourceEngineOrchestrator.providerIdOf(entry)?.let { pid ->
+                                                orchestrator.titleCache.markAbsent(identity.canonicalKey, pid)
                                             }
                                         }
-                                        res
-                                    },
-                                    onValid = { ranked ->
-                                        state.add(listOf(ranked.stream))
-                                        send(state.snapshot(done = false))
                                     }
-                                )
-                                narrate("Verified ${winners.size} working server(s) for ${request.meta.name}")
-                            }
+                                    res
+                                },
+                                onValid = { ranked ->
+                                    state.add(listOf(ranked.stream))
+                                    send(state.snapshot(done = false))
+                                }
+                            )
+                            narrate("Verified ${cachedNow.size + winners.size} working server(s) for ${request.meta.name}")
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            // Best-effort background scan never crashes the detail view.
                         }
                     }
                 }

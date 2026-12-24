@@ -69,6 +69,8 @@ class SourceEngineOrchestrator(
         entries: List<Stream>,
         titleKey: String = "",
         minWorking: Int = 4,
+        continuousMode: Boolean = true,
+        onProgress: suspend (checked: Int, total: Int, found: Int) -> Unit = { _, _, _ -> },
         resolveOne: suspend (Stream) -> Stream?,
         onValid: suspend (StreamDedupeRankEngine.RankedStream) -> Unit = {}
     ): List<StreamDedupeRankEngine.RankedStream> {
@@ -176,14 +178,19 @@ class SourceEngineOrchestrator(
             )
         }
 
-        val outcomes = racer.race(tasks, minWorking = minWorking)
+        val outcomes = racer.race(
+            tasks = tasks,
+            minWorking = minWorking,
+            continuousMode = continuousMode,
+            onProgress = onProgress
+        )
         val valid = outcomes.mapNotNull { it.value }
         val ranked = StreamDedupeRankEngine.dedupeAndRank(valid)
         if (titleKey.isNotBlank() && ranked.isNotEmpty()) {
             titleCache.putStreams(titleKey, ranked)
         }
         health.flush()
-        DiagTrace.log("ENGINE", "race done tasks=${tasks.size} valid=${valid.size} unique=${ranked.size} title=$titleKey")
+        DiagTrace.log("ENGINE", "race done tasks=${tasks.size} valid=${valid.size} unique=${ranked.size} title=$titleKey continuous=$continuousMode")
         return ranked
     }
 

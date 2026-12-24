@@ -503,14 +503,13 @@ class LibraryStore(private val prefs: SharedPreferences) {
      * imported URLs resolve one exact episode.
      */
     fun directKey(meta: MetaPreview, season: Int, episode: Int): String {
-        // TMDB-first: the same title surfacing from different addons
-        // (moviedb_id 95479 vs "tmdb:95479" vs kitsu ids) must hit the
-        // same linked-server cache whenever a TMDB id is known.
+        // TMDB-first + media type: TMDB movie IDs and TV IDs live in separate
+        // namespaces, so always scope by type to prevent cross-title collisions.
         val base = meta.moviedbId?.toString() ?: meta.id.removePrefix("tmdb:")
         return if (meta.isSeries) {
-            "$base:s${season.coerceAtLeast(1)}e${episode.coerceAtLeast(1)}"
+            "series:$base:s${season.coerceAtLeast(1)}e${episode.coerceAtLeast(1)}"
         } else {
-            base
+            "movie:$base"
         }
     }
 

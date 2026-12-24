@@ -96,9 +96,13 @@ fun NovaPlayerHost(
         player.setSubtitles(request.subtitles)
     }
 
-    // Late sources join the failover queue.
-    val live = state.detail?.takeIf { it.meta.id == request.meta.id && it.season == request.season && it.episode == request.episode }
-        ?.sources?.streams
+    // Late sources join the failover queue only when they match this exact title + episode.
+    val live = state.detail?.takeIf {
+        it.meta.id == request.meta.id &&
+            it.meta.type == request.meta.type &&
+            it.season == request.season &&
+            it.episode == request.episode
+    }?.sources?.streams
     LaunchedEffect(request.token, live) {
         if (!live.isNullOrEmpty()) player.appendSources(live)
     }

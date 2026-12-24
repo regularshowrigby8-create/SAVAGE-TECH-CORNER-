@@ -391,4 +391,54 @@ class SourceEnginesTest {
         val res = validator.validate(Stream(url = "https://cdn.vidzee.wtf/live.m3u8"))
         assertTrue("valid 200 #EXTM3U must survive slow segment peek timeout", res is StreamValidatorEngine.Result.Valid)
     }
+
+    @Test
+    fun `continuous race mode keeps scanning Wave 2 after Wave 1 succeeds and reports progress`() = runBlocking {
+        val racer = ParallelRaceEngine(
+            tier1Concurrency = 2,
+            tier2Concurrency = 2,
+            tier1ItemTimeoutMs = 2_000L,
+            tier2ItemTimeoutMs = 2_000L,
+            waveHardCapMs = 5_000L
+        )
+        val progressEvents = mutableListOf<Triple<Int, Int, Int>>()
+        val tasks = listOf(
+            ParallelRaceEngine.Task("t1-a", isTier1Direct = true) { "a" },
+            ParallelRaceEngine.Task("t1-b", isTier1Direct = true) { "b" },
+            ParallelRaceEngine.Task("t2-c", isTier1Direct = false) { "c" },
+            ParallelRaceEngine.Task("t2-d", isTier1Direct = false) { "d" }
+        )
+        val outcomes = racer.race(
+            tasks = tasks,
+            minWorking = 1,
+            continuousMode = true,
+            onProgress = { checked, total, found ->
+                synchronized(progressEvents) { progressEvents.add(Triple(checked, total, found)) }
+            }
+        )
+        assertEquals("continuousMode must scan all 4 servers across both waves", 4, outcomes.size)
+        assertEquals(4, outcomes.count { it.value != null })
+        assertEquals("final progress must reach 4/4 found 4", Triple(4, 4, 4), progressEvents.last())
+    }
+
+    @Test
+    fun `recipe pack expandDirectCatalog scales cleanly to 1000 entries`() {
+        val engine = RecipePackEngine()
+        val entries = (1..1000).map { i ->
+            RecipePackEngine.DirectServerTemplate(
+                id = "srv-$i",
+                name = "Server $i",
+                homeUrl = "https://s$i.example",
+                movieUrl = "https://s$i.example/movie/{tmdb}",
+                tvUrl = "https://s$i.example/tv/{tmdb}/{s}/{e}",
+                tier = if (i <= 20) 1 else 2
+            )
+        }
+        val pack = RecipePackEngine.Pack(version = "2.3.0", directServers = entries)
+        val movieUrls = engine.expandDirectCatalog(pack, tmdbId = 438631L, isSeries = false, season = 0, episode = 0)
+        val tvUrls = engine.expandDirectCatalog(pack, tmdbId = 84958L, isSeries = true, season = 1, episode = 1)
+        assertEquals(1000, movieUrls.size)
+        assertEquals("https://s1.example/movie/438631", movieUrls.first().second)
+        assertEquals("https://s1000.example/tv/84958/1/1", tvUrls.last().second)
+    }
 }

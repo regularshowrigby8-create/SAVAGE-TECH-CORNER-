@@ -80,6 +80,23 @@ class RecipePackEngine(
 
     fun parse(packJson: String): Pack = json.decodeFromString(packJson)
 
+    /**
+     * Expands every enabled template in [pack] into concrete movie/TV URLs.
+     * Supports arbitrarily large packs (100s–1000s+) cleanly in O(n).
+     */
+    fun expandDirectCatalog(
+        pack: Pack,
+        tmdbId: Long,
+        isSeries: Boolean,
+        season: Int,
+        episode: Int
+    ): List<Pair<DirectServerTemplate, String>> = pack.directServers.mapNotNull { tpl ->
+        if (!tpl.enabled) return@mapNotNull null
+        val url = if (isSeries) tpl.buildTvUrl(tmdbId, season.coerceAtLeast(1), episode.coerceAtLeast(1))
+        else tpl.buildMovieUrl(tmdbId)
+        if (url.isBlank()) null else tpl to url
+    }
+
     suspend fun runRecipe(recipe: Recipe, inputs: Map<String, String>): List<EmittedStream> {
         val env = HashMap<String, Any?>()
         for ((k, v) in recipe.vars) env[k] = jsonToAny(v)
