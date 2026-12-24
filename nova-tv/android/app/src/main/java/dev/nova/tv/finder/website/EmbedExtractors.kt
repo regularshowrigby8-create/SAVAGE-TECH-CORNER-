@@ -51,9 +51,6 @@ class EmbedServiceContext(
             if (u.port in 1..65535 && u.port != u.defaultPort) ":${u.port}" else ""
     }
 
-    fun JsonObject.str(key: String): String? =
-        (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
-
     fun parseObj(text: String): JsonObject? =
         runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull()
 
@@ -74,6 +71,10 @@ class EmbedServiceContext(
             ) is dev.nova.tv.finder.FinderRules.Verdict.Playable
         }
 }
+
+/** Blank-safe string field read shared by the embed extractors. */
+internal fun JsonObject.str(key: String): String? =
+    (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 
 /**
  * One embed service's wire protocol (§56) — the same contract as
