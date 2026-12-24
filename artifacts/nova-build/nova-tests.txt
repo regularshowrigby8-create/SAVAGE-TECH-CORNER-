@@ -41,8 +41,8 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:95:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:bundleTvDebugClassesToCompileJar
+> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:processTvDebugJavaRes
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
@@ -50,22 +50,10 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 
 > Task :app:testTvDebugUnitTest
 
-PipelineHarnessTest > vidspark sends x-player-key and retries keyless on 403 FAILED
-    java.lang.AssertionError at PipelineHarnessTest.kt:147
-
-PipelineHarnessTest > chq filters download-only hosts and returns best playable stream FAILED
-    java.lang.AssertionError at PipelineHarnessTest.kt:165
-
-PipelineHarnessTest > net27 parses direct rest json and sets videodownloader referer FAILED
-    java.lang.AssertionError at PipelineHarnessTest.kt:205
-
 PipelineHarnessTest > vidzee uses plaintext e=0 api with player referer and origin FAILED
     java.lang.AssertionError at PipelineHarnessTest.kt:102
 
-PipelineHarnessTest > vidrock decrypts aes-256-gcm lane and picks highest atlas quality FAILED
-    java.lang.AssertionError at PipelineHarnessTest.kt:126
-
-223 tests completed, 5 failed
+223 tests completed, 1 failed
 
 > Task :app:testTvDebugUnitTest FAILED
 
@@ -78,5 +66,5 @@ Execution failed for task ':app:testTvDebugUnitTest'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 1m 23s
+BUILD FAILED in 57s
 26 actionable tasks: 16 executed, 10 from cache
