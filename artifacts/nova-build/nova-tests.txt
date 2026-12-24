@@ -24,10 +24,10 @@ Daemon will be stopped at the end of the build
 > Task :app:mapTvDebugSourceSetPaths
 > Task :app:generateTvDebugResources
 > Task :app:packageTvDebugResources
-> Task :app:parseTvDebugLocalResources
+> Task :app:mergeTvDebugResources
 > Task :app:createTvDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTvDebug
-> Task :app:mergeTvDebugResources
+> Task :app:parseTvDebugLocalResources
 > Task :app:processTvDebugMainManifest
 > Task :app:processTvDebugManifest
 > Task :app:processTvDebugManifestForPackage
@@ -49,24 +49,7 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:processTvDebugJavaRes
 
 > Task :app:compileTvDebugUnitTestKotlin FAILED
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:3:12 Unresolved reference 'sun'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:28:22 Unresolved reference 'HttpServer'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:29:41 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:30:32 Unresolved reference 'requestHeaders'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:31:22 Unresolved reference 'responseHeaders'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:33:22 Unresolved reference 'sendResponseHeaders'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:34:22 Unresolved reference 'responseBody'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:34:35 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:34:39 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:34:44 Unresolved reference 'write'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:36:41 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:37:32 Unresolved reference 'requestHeaders'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:38:36 Unresolved reference 'requestHeaders'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:40:22 Unresolved reference 'sendResponseHeaders'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:41:22 Unresolved reference 'responseBody'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:41:35 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:41:39 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:41:44 Unresolved reference 'write'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/data/HttpClientContractTest.kt:35:9 This annotation is not applicable to target 'local variable'.
 
 FAILURE: Build failed with an exception.
 
@@ -81,5 +64,5 @@ Execution failed for task ':app:compileTvDebugUnitTestKotlin'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 2m 42s
+BUILD FAILED in 2m 39s
 24 actionable tasks: 23 executed, 1 from cache
