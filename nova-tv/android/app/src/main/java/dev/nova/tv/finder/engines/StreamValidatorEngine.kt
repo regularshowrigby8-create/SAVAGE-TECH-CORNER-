@@ -6,25 +6,28 @@ import dev.nova.tv.finder.FinderRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
+import java.net.URI
 import java.util.concurrent.TimeUnit
 
 /**
- * Engine 2 — Pre-Playback Stream Validator Engine
+ * Engine 2 — Deep Pre-Playback Stream Validator Engine
  *
- * Inspired by `hls-proxy-aggregator` (concurrent upstream manifest validation)
- * and `TeamMaxStream/MaxStream` (HLS playlist verification before playback).
+ * Inspired by `levicocoa/movies` (master playlist -> child playlist -> first
+ * media segment probe) and `hls-proxy-aggregator`.
  *
- * Catches broken streams in ~200ms BEFORE ExoPlayer or the user ever sees them:
- *   - Rejects HTML player pages masquerading as streams (fixes `MultiEmbed`
- *     `https://streamingnow.mov/?play=...` causing CONTAINER_UNSUPPORTED).
- *   - Rejects HTTP 403 / 404 / 410 / 5xx (fixes `VidLink` hakunaymatata 403
- *     and `Vidzee Tik` 500).
- *   - Confirms HLS manifests begin with `#EXTM3U` and DASH contains `<MPD`.
+ * Catches broken streams BEFORE ExoPlayer or the user ever sees them:
+ *   - Rejects HTML player pages masquerading as streams (`streamingnow.mov/?play=...`,
+ *     `i-arch-400.limtx454mso.com/...`).
+ *   - Rejects HTTP 401 / 403 / 404 / 410 / 5xx (`VidLink` 403, `Vidzee V6` 404).
+ *   - For HLS playlists, verifies `#EXTM3U` AND probes the first child/media
+ *     segment (1 hop max, 512 bytes) so servers like `Vidzee Tik` (200 on `.m3u8`
+ *     followed by 500/403 on segments!) are caught BEFORE listing!
  *   - Measures real TTFB latency for ranking.
  */
 class StreamValidatorEngine(
     private val http: HttpClient,
-    private val timeoutMs: Long = 5_000L
+    private val timeoutMs: Long = 3_500L,
+    private val probeHlsSegment: Boolean = true
 ) {
     sealed class Result {
         data class Valid(
@@ -69,18 +72,15 @@ class StreamValidatorEngine(
         val kind = (verdict as? FinderRules.Verdict.Playable)?.kind
             ?: return@withContext Result.Invalid("rejected by FinderRules: $verdict")
 
-        // Query-only player shells like `https://streamingnow.mov/?play=...`
-        // have no media extension and serve HTML. Catch them fast before probing if needed.
         val low = url.lowercase()
         val pathOnly = low.substringBefore('?').substringBefore('#')
         val hasKnownMediaExt = pathOnly.endsWith(".m3u8") || pathOnly.endsWith(".mpd") ||
             pathOnly.endsWith(".mp4") || pathOnly.endsWith(".mkv") || pathOnly.endsWith(".webm")
 
         val startedNs = System.nanoTime()
-        val reqBuilder = Request.Builder().url(url).get()
-        // Peek only first 2 KB so validation uses negligible bandwidth even on large files.
-        reqBuilder.header("Range", "bytes=0-2047")
         val headers = stream.requestHeaders
+        val reqBuilder = Request.Builder().url(url).get()
+            .header("Range", "bytes=0-4095")
         for ((k, v) in headers) {
             if (v.isNotBlank()) reqBuilder.header(k, v)
         }
@@ -89,37 +89,10 @@ class StreamValidatorEngine(
             probeClient.newCall(reqBuilder.build()).execute().use { resp ->
                 val latencyMs = ((System.nanoTime() - startedNs) / 1_000_000L).coerceAtLeast(1L)
                 val code = resp.code
-                if (code == 401 || code == 403) {
-                    return@withContext Result.Invalid(
-                        reason = "HTTP $code",
-                        statusCode = code,
-                        failureType = ProviderHealthEngine.FailureType.HTTP_FORBIDDEN
-                    )
-                }
-                if (code == 404 || code == 410) {
-                    return@withContext Result.Invalid(
-                        reason = "HTTP $code",
-                        statusCode = code,
-                        failureType = ProviderHealthEngine.FailureType.HTTP_NOT_FOUND
-                    )
-                }
-                if (code >= 500) {
-                    return@withContext Result.Invalid(
-                        reason = "HTTP $code",
-                        statusCode = code,
-                        failureType = ProviderHealthEngine.FailureType.HTTP_SERVER_ERROR
-                    )
-                }
-                if (code !in 200..299 && code != 206) {
-                    return@withContext Result.Invalid(
-                        reason = "unexpected HTTP $code",
-                        statusCode = code,
-                        failureType = ProviderHealthEngine.FailureType.OTHER
-                    )
-                }
+                checkHttpStatus(code)?.let { return@withContext it }
 
                 val ct = resp.header("Content-Type").orEmpty().lowercase()
-                val buf = ByteArray(2048)
+                val buf = ByteArray(4096)
                 val source = resp.body?.source()
                 val read = if (source != null) {
                     runCatching { source.read(buf) }.getOrDefault(0).coerceAtLeast(0)
@@ -147,6 +120,15 @@ class StreamValidatorEngine(
                             failureType = ProviderHealthEngine.FailureType.INVALID_MEDIA
                         )
                     }
+                    // Deep HLS segment check (catches servers like Vidzee Tik that
+                    // serve 200 on .m3u8 and 500/403 on the actual media segment).
+                    if (probeHlsSegment) {
+                        val firstUri = firstPlaylistUri(sample, url)
+                        if (firstUri != null) {
+                            val segErr = verifyFirstHlsTarget(firstUri, headers, depth = 0)
+                            if (segErr != null) return@withContext segErr
+                        }
+                    }
                     return@withContext Result.Valid(
                         kind = FinderRules.StreamKind.HLS,
                         statusCode = code,
@@ -173,7 +155,6 @@ class StreamValidatorEngine(
                     )
                 }
 
-                // Direct file: require video/octet-stream content type or known media extension.
                 val looksBinaryMedia = ct.startsWith("video/") ||
                     ct.contains("octet-stream") ||
                     ct.contains("mp4") ||
@@ -205,6 +186,86 @@ class StreamValidatorEngine(
             }
             Result.Invalid("$cls: ${e.message ?: "probe failed"}", failureType = type)
         }
+    }
+
+    private fun verifyFirstHlsTarget(
+        targetUrl: String,
+        headers: Map<String, String>,
+        depth: Int
+    ): Result.Invalid? {
+        if (depth > 1 || (!targetUrl.startsWith("http://") && !targetUrl.startsWith("https://"))) {
+            return null
+        }
+        val b = Request.Builder().url(targetUrl).get()
+            .header("Range", "bytes=0-1023")
+        for ((k, v) in headers) {
+            if (v.isNotBlank()) b.header(k, v)
+        }
+        return try {
+            probeClient.newCall(b.build()).execute().use { resp ->
+                checkHttpStatus(resp.code)?.let { return it }
+                val ct = resp.header("Content-Type").orEmpty().lowercase()
+                if (ct.contains("text/html")) {
+                    return Result.Invalid(
+                        reason = "HLS segment returned HTML",
+                        statusCode = resp.code,
+                        failureType = ProviderHealthEngine.FailureType.INVALID_MEDIA
+                    )
+                }
+                val isSubPlaylist = targetUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true) ||
+                    ct.contains("mpegurl")
+                if (isSubPlaylist && depth == 0) {
+                    val buf = ByteArray(4096)
+                    val src = resp.body?.source()
+                    val n = if (src != null) runCatching { src.read(buf) }.getOrDefault(0).coerceAtLeast(0) else 0
+                    val text = if (n > 0) String(buf, 0, n, Charsets.UTF_8) else ""
+                    val nextUri = firstPlaylistUri(text, targetUrl)
+                    if (nextUri != null) return verifyFirstHlsTarget(nextUri, headers, depth = 1)
+                }
+                null
+            }
+        } catch (e: Exception) {
+            val cls = e.javaClass.simpleName
+            val type = when {
+                "UnknownHost" in cls -> ProviderHealthEngine.FailureType.DNS_DEAD
+                "Timeout" in cls -> ProviderHealthEngine.FailureType.TIMEOUT
+                else -> ProviderHealthEngine.FailureType.OTHER
+            }
+            Result.Invalid("HLS segment failed ($cls: ${e.message})", failureType = type)
+        }
+    }
+
+    private fun checkHttpStatus(code: Int): Result.Invalid? = when {
+        code == 401 || code == 403 -> Result.Invalid(
+            reason = "HTTP $code",
+            statusCode = code,
+            failureType = ProviderHealthEngine.FailureType.HTTP_FORBIDDEN
+        )
+        code == 404 || code == 410 -> Result.Invalid(
+            reason = "HTTP $code",
+            statusCode = code,
+            failureType = ProviderHealthEngine.FailureType.HTTP_NOT_FOUND
+        )
+        code >= 500 -> Result.Invalid(
+            reason = "HTTP $code",
+            statusCode = code,
+            failureType = ProviderHealthEngine.FailureType.HTTP_SERVER_ERROR
+        )
+        code !in 200..299 && code != 206 -> Result.Invalid(
+            reason = "unexpected HTTP $code",
+            statusCode = code,
+            failureType = ProviderHealthEngine.FailureType.OTHER
+        )
+        else -> null
+    }
+
+    internal fun firstPlaylistUri(manifest: String, baseUrl: String): String? {
+        val raw = manifest.lineSequence()
+            .map { it.trim() }
+            .firstOrNull { it.isNotEmpty() && !it.startsWith("#") }
+            ?: return null
+        if (raw.startsWith("http://") || raw.startsWith("https://")) return raw
+        return runCatching { URI(baseUrl).resolve(raw).toString() }.getOrNull()
     }
 
     private fun parseHlsResolutionHint(manifest: String, url: String): Int {

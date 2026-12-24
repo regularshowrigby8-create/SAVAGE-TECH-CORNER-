@@ -207,4 +207,111 @@ class SourceEnginesTest {
         assertTrue(MultiEmbedExtractor.isHtmlPlayerShell("https://streamingnow.mov/?play=abc123"))
         assertFalse(MultiEmbedExtractor.isHtmlPlayerShell("https://streamingnow.mov/hls/97546/master.m3u8"))
     }
+
+    @Test
+    fun `title stream cache returns instant hits respects signed exp and caches 404s`() {
+        var now = 1_700_000_000_000L
+        val store = TitleStreamCacheEngine.InMemoryCacheStore()
+        val cache = TitleStreamCacheEngine(store = store, clock = { now })
+
+        val signedExpSec = (now / 1_000L) + 180L // expires in 3 min
+        val ranked = listOf(
+            StreamDedupeRankEngine.RankedStream(
+                providerId = "vidzee",
+                stream = Stream(
+                    name = "Vidzee DCloud",
+                    url = "https://cdn2.ngcloud.app/tv/loki/master.m3u8?expires=$signedExpSec"
+                ),
+                kind = FinderRules.StreamKind.HLS,
+                score = 210,
+                latencyMs = 420L,
+                resolutionHint = 1080,
+                canonicalKey = "cdn2.ngcloud.app/tv/loki/master.m3u8"
+            )
+        )
+        cache.putStreams("tmdb:84958:1:1", ranked)
+        cache.markAbsent("tmdb:84958:1:1", "vidzee-v6-en")
+
+        assertEquals(1, cache.getValidStreams("tmdb:84958:1:1").size)
+        assertTrue(cache.isAbsent("tmdb:84958:1:1", "vidzee-v6-en"))
+        assertFalse(cache.isAbsent("tmdb:84958:1:1", "vidzee"))
+
+        // Reload from persisted store -> instant hit preserved
+        val reloaded = TitleStreamCacheEngine(store = store, clock = { now })
+        assertEquals(1, reloaded.getValidStreams("tmdb:84958:1:1").size)
+
+        // Advance past signed expiry minus 60s safety margin -> link dropped automatically
+        now += 130_000L
+        assertEquals(0, reloaded.getValidStreams("tmdb:84958:1:1").size)
+        // 404 negative cache still active for 1 hour
+        assertTrue(reloaded.isAbsent("tmdb:84958:1:1", "vidzee-v6-en"))
+    }
+
+    @Test
+    fun `stream validator deep HLS segment probe rejects 200 playlist with 500 segment`() = runBlocking {
+        val http = mockHttp { url ->
+            when {
+                url.endsWith("bad.m3u8") -> Triple(
+                    200,
+                    "application/vnd.apple.mpegurl",
+                    "#EXTM3U\n#EXTINF:6.0,\nseg0.ts\n"
+                )
+                url.endsWith("seg0.ts") -> Triple(500, "text/plain", "Internal Error")
+                url.endsWith("good.m3u8") -> Triple(
+                    200,
+                    "application/vnd.apple.mpegurl",
+                    "#EXTM3U\n#EXTINF:6.0,\nok0.ts\n"
+                )
+                url.endsWith("ok0.ts") -> Triple(206, "video/mp2t", "TSDATA")
+                else -> Triple(404, "text/plain", "missing")
+            }
+        }
+        val validator = StreamValidatorEngine(http, probeHlsSegment = true)
+        val bad = validator.validate(Stream(url = "https://cdn.ngcloud.app/bad.m3u8"))
+        assertTrue("200 playlist with 500 segment must be rejected", bad is StreamValidatorEngine.Result.Invalid)
+        assertEquals(ProviderHealthEngine.FailureType.HTTP_SERVER_ERROR, (bad as StreamValidatorEngine.Result.Invalid).failureType)
+
+        val good = validator.validate(Stream(url = "https://cdn2.ngcloud.app/good.m3u8"))
+        assertTrue("200 playlist with 206 segment must pass", good is StreamValidatorEngine.Result.Valid)
+    }
+
+    @Test
+    fun `orchestrator live dedupes shared cdn before onValid and caches winners`() = runBlocking {
+        val http = mockHttp { url ->
+            when {
+                url.endsWith(".m3u8") -> Triple(200, "application/vnd.apple.mpegurl", "#EXTM3U\n#EXTINF:6.0,\nok0.ts\n")
+                url.endsWith("ok0.ts") -> Triple(206, "video/mp2t", "TSDATA")
+                else -> Triple(404, "text/plain", "missing")
+            }
+        }
+        val cache = TitleStreamCacheEngine()
+        val health = ProviderHealthEngine()
+        val orchestrator = SourceEngineOrchestrator(
+            health = health,
+            validator = StreamValidatorEngine(http, probeHlsSegment = true),
+            titleCache = cache
+        )
+        val emittedLive = mutableListOf<String>()
+        val entries = listOf(
+            Stream(name = "Vidzee DCloud", url = "https://core.vidzee.wtf/dcloud", behaviorHints = StreamHints(bingeGroup = "website:native:vidzee")),
+            Stream(name = "VidRock", url = "https://vidrock.net/api/tv/84958/1/1", behaviorHints = StreamHints(bingeGroup = "website:native:vidrock")),
+            Stream(name = "VixSrc", url = "https://vixsrc.to/api/tv/84958/1/1", behaviorHints = StreamHints(bingeGroup = "website:native:vixsrc"))
+        )
+        val winners = orchestrator.raceAndValidate(
+            entries = entries,
+            titleKey = "tmdb:84958:1:1",
+            minWorking = 2,
+            resolveOne = { e ->
+                when (e.name) {
+                    "Vidzee DCloud" -> e.copy(url = "https://cdn2.ngcloud.app/tv/d8P35iJAvi-Lfep1sau_olw6apCYLzVH_uHWdVDzmsI.Q8cMADK5/bigtits.m3u8")
+                    "VidRock" -> e.copy(url = "https://cdn2.ngcloud.app/tv/d8P35iJAvi-Lfep1sau_ogyG3T4c3uoC-KtlFzg56e4.54G-EZR8/bigtits.m3u8")
+                    else -> e.copy(url = "data:application/vnd.apple.mpegurl;base64,I0VYVE0zVQ==")
+                }
+            },
+            onValid = { r -> synchronized(emittedLive) { emittedLive.add(r.providerId) } }
+        )
+        assertEquals("live dedupe must emit 2 unique streams, not 3", 2, emittedLive.size)
+        assertEquals(2, winners.size)
+        assertEquals("winners must be cached for instant reopen", 2, cache.getValidStreams("tmdb:84958:1:1").size)
+    }
 }

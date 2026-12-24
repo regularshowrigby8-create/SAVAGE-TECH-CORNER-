@@ -55,10 +55,13 @@ object StreamDedupeRankEngine {
             val u = URI(trimmed)
             val host = u.host?.lowercase()?.removePrefix("www.").orEmpty()
             val path = u.rawPath.orEmpty().lowercase().trimEnd('/')
-            // Collapse rotating per-session token segment on shared CDNs like ngcloud.app:
-            // keep host + directory + trailing filename + prefix of long random segment.
+            // Collapse rotating per-session token segments (including signed
+            // `<token>.<sig>` segments on shared CDNs like ngcloud.app), while
+            // preserving actual media filenames (`.m3u8`, `.mpd`, `.mp4`, etc.).
             val normalizedSegments = path.split('/').filter { it.isNotEmpty() }.map { seg ->
-                if (seg.length >= 24 && '.' !in seg) seg.take(20) else seg
+                val isMediaFile = seg.endsWith(".m3u8") || seg.endsWith(".mpd") ||
+                    seg.endsWith(".mp4") || seg.endsWith(".mkv") || seg.endsWith(".webm")
+                if (seg.length >= 24 && !isMediaFile) seg.take(20) else seg
             }
             "$host/${normalizedSegments.joinToString("/")}"
         }.getOrElse { trimmed.substringBefore('?').lowercase() }

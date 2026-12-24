@@ -11,31 +11,47 @@ import dev.nova.tv.finder.website.WebsiteRules
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Coordinates all 5 source-handling engines as one pipeline:
+ * Coordinates all 6 source-handling engines as one verified-only pipeline:
  *
- *   1. [ProviderHealthEngine]   — circuit breakers + EWMA latency + scores
+ *   1. [ProviderHealthEngine]   — persisted circuit breakers + EWMA latency + scores
  *   2. [ParallelRaceEngine]     — bounded Tier-1 fast wave + conditional Tier-2 wave
- *   3. [StreamValidatorEngine]  — pre-playback HTTP/HLS/DASH/HTML-shell verification
- *   4. [StreamDedupeRankEngine] — canonical CDN dedupe + composite ranking
+ *   3. [StreamValidatorEngine]  — deep pre-playback HTTP/HLS-segment/DASH/HTML verification
+ *   4. [StreamDedupeRankEngine] — live canonical CDN dedupe + composite ranking
  *   5. [RecipePackEngine]       — declarative JSON recipes + scalable server catalog
+ *   6. [TitleStreamCacheEngine] — expiry-aware instant response cache + 404 negative cache
  */
 class SourceEngineOrchestrator(
     val health: ProviderHealthEngine = ProviderHealthEngine(),
     val validator: StreamValidatorEngine? = null,
-    val racer: ParallelRaceEngine = ParallelRaceEngine(),
+    val racer: ParallelRaceEngine = ParallelRaceEngine(
+        tier1Concurrency = 12,
+        tier2Concurrency = 3,
+        tier1ItemTimeoutMs = 6_000L,
+        tier2ItemTimeoutMs = 12_000L,
+        waveHardCapMs = 10_000L
+    ),
     val recipes: RecipePackEngine = RecipePackEngine(),
+    val titleCache: TitleStreamCacheEngine = TitleStreamCacheEngine(),
     private val tier1DirectIds: Set<String> = DEFAULT_TIER1_DIRECT_IDS
 ) {
     /**
      * Dynamically orders providers by live [ProviderHealthEngine] score
      * (healthy & fast first), skipping any provider whose circuit is OPEN
-     * when [skipOpen] is true.
+     * or known to return 404 for [titleKey].
      */
-    fun rankSeeded(providers: List<NativeProvider>, skipOpen: Boolean = true): List<NativeProvider> {
-        val eligible = if (skipOpen) providers.filterNot { health.isOpen(it.id) } else providers
-        val base = if (eligible.isEmpty()) providers else eligible
+    fun rankSeeded(
+        providers: List<NativeProvider>,
+        skipOpen: Boolean = true,
+        titleKey: String = ""
+    ): List<NativeProvider> {
+        val eligible = providers.filter { p ->
+            (!skipOpen || !health.isOpen(p.id)) &&
+                (titleKey.isBlank() || !titleCache.isAbsent(titleKey, p.id))
+        }
+        val base = if (eligible.isEmpty() && skipOpen) emptyList() else eligible
         return base.sortedByDescending { p ->
             val h = health.score(p.id)
             val tierBonus = if (p.id in tier1DirectIds) 20 else 0
@@ -44,21 +60,30 @@ class SourceEngineOrchestrator(
     }
 
     /**
-     * Races [entries] in parallel waves, validates every resolved candidate
-     * stream (dropping HTML shells, 403s, 404s, 500s), deduplicates shared CDNs,
-     * and returns the surviving ranked list (emitting each valid stream early
-     * via [onValid] so the UI updates in ~1-2s instead of waiting for all 25).
+     * Races [entries] in bounded parallel waves, deep-validates every resolved
+     * candidate (including first HLS segment!), deduplicates shared CDNs LIVE
+     * before calling [onValid], records health + per-title 404 cache entries,
+     * and caches the final verified winners for instant (<5ms) revisit responses.
      */
     suspend fun raceAndValidate(
         entries: List<Stream>,
-        minWorking: Int = 3,
+        titleKey: String = "",
+        minWorking: Int = 2,
         resolveOne: suspend (Stream) -> Stream?,
         onValid: suspend (StreamDedupeRankEngine.RankedStream) -> Unit = {}
     ): List<StreamDedupeRankEngine.RankedStream> {
+        // Live canonical CDN dedupe map: prevents emitting both VidRock and
+        // Vidzee DCloud for the same `cdn2.ngcloud.app` stream before the wave finishes.
+        val liveByCanonical = ConcurrentHashMap<String, StreamDedupeRankEngine.RankedStream>()
+
         val tasks = entries.mapNotNull { entry ->
             val pid = providerIdOf(entry) ?: return@mapNotNull null
             if (health.isOpen(pid)) {
                 DiagTrace.log("ENGINE", "skip open-circuit $pid")
+                return@mapNotNull null
+            }
+            if (titleKey.isNotBlank() && titleCache.isAbsent(titleKey, pid)) {
+                DiagTrace.log("ENGINE", "skip cached-404 $pid title=$titleKey")
                 return@mapNotNull null
             }
             ParallelRaceEngine.Task(
@@ -70,6 +95,9 @@ class SourceEngineOrchestrator(
                     when (check) {
                         is StreamValidatorEngine.Result.Invalid -> {
                             health.recordFailure(pid, check.failureType, check.reason)
+                            if (titleKey.isNotBlank() && check.failureType == ProviderHealthEngine.FailureType.HTTP_NOT_FOUND) {
+                                titleCache.markAbsent(titleKey, pid)
+                            }
                             DiagTrace.log("ENGINE", "reject $pid reason=${check.reason} url=${DiagTrace.urlPreview(resolved.url)}")
                             null
                         }
@@ -84,6 +112,7 @@ class SourceEngineOrchestrator(
                                 healthScore = health.score(pid),
                                 isDirectApi = pid in tier1DirectIds
                             )
+                            val canon = StreamDedupeRankEngine.canonicalKey(resolved.url.orEmpty(), pid)
                             val ranked = StreamDedupeRankEngine.RankedStream(
                                 providerId = pid,
                                 stream = resolved,
@@ -91,9 +120,14 @@ class SourceEngineOrchestrator(
                                 score = StreamDedupeRankEngine.score(cand),
                                 latencyMs = check.latencyMs,
                                 resolutionHint = check.resolutionHint,
-                                canonicalKey = StreamDedupeRankEngine.canonicalKey(resolved.url.orEmpty(), pid)
+                                canonicalKey = canon
                             )
-                            onValid(ranked)
+                            val prev = liveByCanonical.putIfAbsent(canon, ranked)
+                            if (prev == null) {
+                                onValid(ranked)
+                            } else {
+                                DiagTrace.log("ENGINE", "dedupe live drop=$pid kept=${prev.providerId} key=$canon")
+                            }
                             cand
                         }
                         null -> {
@@ -109,17 +143,20 @@ class SourceEngineOrchestrator(
                                 healthScore = health.score(pid),
                                 isDirectApi = pid in tier1DirectIds
                             )
-                            onValid(
-                                StreamDedupeRankEngine.RankedStream(
-                                    providerId = pid,
-                                    stream = resolved,
-                                    kind = kind,
-                                    score = StreamDedupeRankEngine.score(cand),
-                                    latencyMs = 200L,
-                                    resolutionHint = 0,
-                                    canonicalKey = StreamDedupeRankEngine.canonicalKey(resolved.url.orEmpty(), pid)
-                                )
+                            val canon = StreamDedupeRankEngine.canonicalKey(resolved.url.orEmpty(), pid)
+                            val ranked = StreamDedupeRankEngine.RankedStream(
+                                providerId = pid,
+                                stream = resolved,
+                                kind = kind,
+                                score = StreamDedupeRankEngine.score(cand),
+                                latencyMs = 200L,
+                                resolutionHint = 0,
+                                canonicalKey = canon
                             )
+                            val prev = liveByCanonical.putIfAbsent(canon, ranked)
+                            if (prev == null) {
+                                onValid(ranked)
+                            }
                             cand
                         }
                     }
@@ -130,7 +167,11 @@ class SourceEngineOrchestrator(
         val outcomes = racer.race(tasks, minWorking = minWorking)
         val valid = outcomes.mapNotNull { it.value }
         val ranked = StreamDedupeRankEngine.dedupeAndRank(valid)
-        DiagTrace.log("ENGINE", "race done tasks=${tasks.size} valid=${valid.size} unique=${ranked.size}")
+        if (titleKey.isNotBlank() && ranked.isNotEmpty()) {
+            titleCache.putStreams(titleKey, ranked)
+        }
+        health.flush()
+        DiagTrace.log("ENGINE", "race done tasks=${tasks.size} valid=${valid.size} unique=${ranked.size} title=$titleKey")
         return ranked
     }
 
@@ -186,15 +227,27 @@ class SourceEngineOrchestrator(
                 ?.removePrefix("website:native:")
                 ?.takeIf { it.isNotBlank() && ':' !in it }
 
-        fun create(http: HttpClient, healthStore: ProviderHealthEngine.HealthStore): SourceEngineOrchestrator {
+        fun create(
+            http: HttpClient,
+            healthStore: ProviderHealthEngine.HealthStore,
+            cacheStore: TitleStreamCacheEngine.CacheStore = TitleStreamCacheEngine.InMemoryCacheStore()
+        ): SourceEngineOrchestrator {
             val health = ProviderHealthEngine(store = healthStore)
             val validator = StreamValidatorEngine(http)
             val recipes = RecipePackEngine(http)
+            val titleCache = TitleStreamCacheEngine(store = cacheStore)
             return SourceEngineOrchestrator(
                 health = health,
                 validator = validator,
-                racer = ParallelRaceEngine(),
-                recipes = recipes
+                racer = ParallelRaceEngine(
+                    tier1Concurrency = 12,
+                    tier2Concurrency = 3,
+                    tier1ItemTimeoutMs = 6_000L,
+                    tier2ItemTimeoutMs = 12_000L,
+                    waveHardCapMs = 10_000L
+                ),
+                recipes = recipes,
+                titleCache = titleCache
             )
         }
     }

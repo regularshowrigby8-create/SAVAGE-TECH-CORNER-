@@ -655,20 +655,22 @@ class SourceEngine(
                 ?.let { out += it.toSourceEntry(SourceEntryState.READY) }
         }
         val tmdb = identity.tmdbId
-        if (request.autoImportNative && tmdb != null) {
-            // §54: health-dead providers are not seeded as offers any
-            // more (they were re-listed on every title forever). The
-            // DEEP sweep / Title-finder still tries the whole fleet
-            // and revives any that serves a stream again.
+        if (orchestrator != null) {
+            // Verified-only mode: seed ONLY fresh, already-validated streams
+            // from the expiry-aware title cache (answers revisits in <5ms with
+            // zero dead/static unchecked rows).
+            orchestrator.titleCache.getValidStreams(identity.canonicalKey).forEach { cached ->
+                if (!cached.url.isNullOrBlank()) {
+                    out += cached.toSourceEntry(SourceEntryState.READY)
+                }
+            }
+        } else if (request.autoImportNative && tmdb != null) {
             val deadIds = library.deadNativeIds()
-            val candidates = library.nativeSweepTargets()
+            library.nativeSweepTargets()
                 .filter { it.id !in deadIds }
                 .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
-            val ordered = orchestrator?.rankSeeded(candidates, skipOpen = true) ?: candidates
-            ordered.forEach { provider ->
+                .forEach { provider ->
                     val entry = nativeServerEntry(provider, request, tmdb)
-                    // Movie-only providers mint a blank TV embed (§58
-                    // MoviesAPI-club): no row beats a dead row.
                     if (!entry.url.isNullOrBlank()) {
                         out += entry.toSourceEntry(SourceEntryState.LISTED)
                     }
@@ -835,25 +837,63 @@ class SourceEngine(
         send(state.snapshot(done = false))
 
         coroutineScope {
-            // 5-engine parallel race: race native providers in bounded waves,
-            // pre-validate each candidate stream (rejecting HTML shells / 403 /
-            // 500), deduplicate shared CDNs, update health circuit breakers, and
-            // publish winners straight into the live snapshot in ~1-2s.
-            if (orchestrator != null && serverEngine != null && request.autoImportNative) {
-                val nativeSeeds = seeded.mapNotNull { it.stream }
-                    .filter { SourceEngineOrchestrator.providerIdOf(it) != null }
-                if (nativeSeeds.isNotEmpty()) {
-                    launch(io) {
-                        runCatching {
-                            orchestrator.raceAndValidate(
-                                entries = nativeSeeds,
-                                minWorking = 3,
-                                resolveOne = { entry -> serverEngine.resolveRaw(entry) },
-                                onValid = { ranked ->
-                                    state.add(listOf(ranked.stream))
-                                    send(state.snapshot(done = false))
-                                }
-                            )
+            // Verified-only 6-engine pipeline:
+            //   1. If titleCache already has >=2 non-expired verified streams
+            //      and refreshNative is false, skip the race (<5ms instant hit!).
+            //   2. Otherwise race eligible native providers in bounded parallel
+            //      waves, deep-validate HLS playlists + first segment, dedupe
+            //      shared CDNs LIVE, mark 404s absent for 1h, and publish ONLY
+            //      real working streams into state (never static unchecked 26).
+            val tmdbForRace = identity.tmdbId
+            if (orchestrator != null && serverEngine != null && request.autoImportNative && tmdbForRace != null) {
+                val cachedNow = if (request.refreshNative) {
+                    orchestrator.titleCache.clearTitle(identity.canonicalKey)
+                    emptyList()
+                } else {
+                    orchestrator.titleCache.getValidStreams(identity.canonicalKey)
+                }
+                if (cachedNow.size >= 2) {
+                    DiagTrace.log("ENGINE", "instant cache hit count=${cachedNow.size} title=${identity.canonicalKey}")
+                    narrate("Instant cache: ${cachedNow.size} verified server(s) ready")
+                } else {
+                    val deadIds = library.deadNativeIds()
+                    val eligibleProviders = library.nativeSweepTargets()
+                        .filter { it.id !in deadIds }
+                        .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
+                    val orderedProviders = orchestrator.rankSeeded(
+                        providers = eligibleProviders,
+                        skipOpen = true,
+                        titleKey = identity.canonicalKey
+                    )
+                    val nativeCandidates = orderedProviders
+                        .map { nativeServerEntry(it, request, tmdbForRace) }
+                        .filter { !it.url.isNullOrBlank() }
+                    if (nativeCandidates.isNotEmpty()) {
+                        launch(io) {
+                            runCatching {
+                                val winners = orchestrator.raceAndValidate(
+                                    entries = nativeCandidates,
+                                    titleKey = identity.canonicalKey,
+                                    minWorking = 2,
+                                    resolveOne = { entry ->
+                                        val res = serverEngine.resolveRaw(entry)
+                                        if (res == null) {
+                                            val fail = serverEngine.lastFailure(entry.url)
+                                            if (fail?.kind == ServerPlaybackEngine.FailureKind.TITLE_ABSENT) {
+                                                dev.nova.tv.finder.engines.SourceEngineOrchestrator.providerIdOf(entry)?.let { pid ->
+                                                    orchestrator.titleCache.markAbsent(identity.canonicalKey, pid)
+                                                }
+                                            }
+                                        }
+                                        res
+                                    },
+                                    onValid = { ranked ->
+                                        state.add(listOf(ranked.stream))
+                                        send(state.snapshot(done = false))
+                                    }
+                                )
+                                narrate("Verified ${winners.size} working server(s) for ${request.meta.name}")
+                            }
                         }
                     }
                 }
@@ -910,7 +950,7 @@ class SourceEngine(
                         outcomeCount(PluginOutcome.NOT_ELIGIBLE.name.lowercase())
                         0
                     }
-                    if (tmdb != null) {
+                    if (tmdb != null && orchestrator == null) {
                         val entries = library.nativeSweepTargets()
                             .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
                             .map { nativeServerEntry(it, request, tmdb) }

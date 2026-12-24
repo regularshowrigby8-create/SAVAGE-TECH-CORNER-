@@ -16,6 +16,7 @@ import dev.nova.tv.data.repo.SettingsStore
 import dev.nova.tv.finder.SourceEngine
 import dev.nova.tv.finder.engines.ProviderHealthEngine
 import dev.nova.tv.finder.engines.SourceEngineOrchestrator
+import dev.nova.tv.finder.engines.TitleStreamCacheEngine
 import dev.nova.tv.finder.streamflix.extractors.ExtractorRegistry
 import dev.nova.tv.finder.SourceFinder
 import dev.nova.tv.finder.StremioFinder
@@ -86,12 +87,14 @@ class NovaApplication : Application(), ImageLoaderFactory {
         })
     }
 
-    /** Unified 5-engine orchestrator: health circuit breakers, parallel race,
-     *  pre-playback validator, canonical CDN dedupe/ranker, JSON recipe pack. */
+    /** Unified 6-engine orchestrator: health circuit breakers, parallel race,
+     *  deep HLS-segment validator, live CDN dedupe/ranker, JSON recipe pack,
+     *  and expiry-aware instant title stream cache. */
     val sourceOrchestrator: SourceEngineOrchestrator by lazy {
         SourceEngineOrchestrator.create(
             http = http,
-            healthStore = ProviderHealthEngine.FileHealthStore(File(filesDir, "provider_health.json"))
+            healthStore = ProviderHealthEngine.FileHealthStore(File(filesDir, "provider_health.json")),
+            cacheStore = TitleStreamCacheEngine.FileCacheStore(File(filesDir, "title_stream_cache.json"))
         )
     }
 
