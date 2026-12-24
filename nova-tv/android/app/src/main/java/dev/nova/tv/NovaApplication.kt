@@ -15,7 +15,9 @@ import dev.nova.tv.data.repo.LibraryStore
 import dev.nova.tv.data.repo.SettingsStore
 import dev.nova.tv.finder.SourceEngine
 import dev.nova.tv.finder.engines.ProviderHealthEngine
+import dev.nova.tv.finder.engines.ServerPoolEngine
 import dev.nova.tv.finder.engines.SourceEngineOrchestrator
+import dev.nova.tv.finder.engines.SourceRegistryEngine
 import dev.nova.tv.finder.engines.TitleStreamCacheEngine
 import dev.nova.tv.finder.streamflix.extractors.ExtractorRegistry
 import dev.nova.tv.finder.SourceFinder
@@ -87,14 +89,17 @@ class NovaApplication : Application(), ImageLoaderFactory {
         })
     }
 
-    /** Unified 6-engine orchestrator: health circuit breakers, parallel race,
+    /** Unified 8-engine orchestrator: health circuit breakers, parallel race,
      *  deep HLS-segment validator, live CDN dedupe/ranker, JSON recipe pack,
-     *  and expiry-aware instant title stream cache. */
+     *  expiry-aware title stream cache, 15,000-entry server pool, and
+     *  HTTPS multi-registry loader. */
     val sourceOrchestrator: SourceEngineOrchestrator by lazy {
         SourceEngineOrchestrator.create(
             http = http,
             healthStore = ProviderHealthEngine.FileHealthStore(File(filesDir, "provider_health.json")),
-            cacheStore = TitleStreamCacheEngine.FileCacheStore(File(filesDir, "title_stream_cache.json"))
+            cacheStore = TitleStreamCacheEngine.FileCacheStore(File(filesDir, "title_stream_cache.json")),
+            poolStore = ServerPoolEngine.FilePoolEngineStore(File(filesDir, "server_pool_10k.json")),
+            registryStore = SourceRegistryEngine.FileRegistryStore(File(filesDir, "source_registries.json"))
         )
     }
 
@@ -142,6 +147,17 @@ class NovaApplication : Application(), ImageLoaderFactory {
         // Every few days, probe the hardcoded native servers and auto-remove
         // the ones that stay dead (see NativeServerHealth).
         appScope.launch { runCatching { NativeServerHealth.sweepIfDue(http, library, this@NovaApplication) } }
+        // Seed the 15,000-entry pool from bundled JSON pack and refresh any
+        // user-configured HTTPS Source Registries in the background.
+        appScope.launch(Dispatchers.IO) {
+            runCatching {
+                assets.open("nova_recipe_pack.json").bufferedReader().use { it.readText() }
+                    .let { sourceOrchestrator.registries.ingestBundledPack(it, "bundled") }
+            }
+            runCatching {
+                sourceOrchestrator.registries.syncAll(SourceRegistryEngine.DEFAULT_REFRESH_INTERVAL_MS)
+            }
+        }
         // Mobile-data download pauses resume by themselves back on
         // unmetered Wi-Fi (and once at launch if already on it).
         runCatching {

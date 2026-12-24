@@ -35,6 +35,8 @@ class SourceEngineOrchestrator(
     ),
     val recipes: RecipePackEngine = RecipePackEngine(),
     val titleCache: TitleStreamCacheEngine = TitleStreamCacheEngine(),
+    val pool: ServerPoolEngine = ServerPoolEngine(),
+    val registries: SourceRegistryEngine = SourceRegistryEngine(pool = pool),
     private val tier1DirectIds: Set<String> = DEFAULT_TIER1_DIRECT_IDS
 ) {
     /**
@@ -97,6 +99,7 @@ class SourceEngineOrchestrator(
                     when (check) {
                         is StreamValidatorEngine.Result.Invalid -> {
                             health.recordFailure(pid, check.failureType, check.reason)
+                            pool.recordOutcome(pid, hit = false)
                             if (titleKey.isNotBlank() && check.failureType == ProviderHealthEngine.FailureType.HTTP_NOT_FOUND) {
                                 titleCache.markAbsent(titleKey, pid)
                             }
@@ -105,6 +108,7 @@ class SourceEngineOrchestrator(
                         }
                         is StreamValidatorEngine.Result.Valid -> {
                             health.recordSuccess(pid, check.latencyMs)
+                            pool.recordOutcome(pid, hit = true)
                             // Tag confirmed HLS streams (including extensionless CDN URLs)
                             // so ExoPlayer always selects APPLICATION_M3U8.
                             val taggedStream = if (check.kind == FinderRules.StreamKind.HLS &&
@@ -190,8 +194,32 @@ class SourceEngineOrchestrator(
             titleCache.putStreams(titleKey, ranked)
         }
         health.flush()
-        DiagTrace.log("ENGINE", "race done tasks=${tasks.size} valid=${valid.size} unique=${ranked.size} title=$titleKey continuous=$continuousMode")
+        pool.flush()
+        DiagTrace.log("ENGINE", "race done tasks=${tasks.size} valid=${valid.size} unique=${ranked.size} title=$titleKey continuous=$continuousMode pool=${pool.size}")
         return ranked
+    }
+
+    /**
+     * Pulls the next ranked batch of candidate stream entries from the
+     * 15,000-entry [pool] (skipping open circuits, per-title 404s, and
+     * [excludeIds] already queued from built-in providers).
+     */
+    fun poolCandidates(
+        tmdbId: Long,
+        isSeries: Boolean,
+        season: Int,
+        episode: Int,
+        titleKey: String = "",
+        excludeIds: Set<String> = emptySet(),
+        maxCount: Int = MAX_POOL_BATCH_PER_TITLE
+    ): List<Stream> = pool.nextBatch(
+        maxCount = maxCount,
+        isSeries = isSeries,
+        excludeIds = excludeIds,
+        isOpen = { id -> health.isOpen(id) },
+        isAbsent = { id -> titleKey.isNotBlank() && titleCache.isAbsent(titleKey, id) }
+    ).mapNotNull { entry ->
+        entry.toStreamEntry(tmdbId, isSeries, season, episode)
     }
 
     /** Executes bundled JSON recipes concurrently for a title request. */
@@ -236,6 +264,8 @@ class SourceEngineOrchestrator(
     }
 
     companion object {
+        const val MAX_POOL_BATCH_PER_TITLE = 60
+
         val DEFAULT_TIER1_DIRECT_IDS: Set<String> = setOf(
             "vixsrc", "vidrock", "vidzee", "vidzee-v6-en", "vidzee-v4-en", "vidzee-tik",
             "vidlink", "2embed-online", "multiembed"
@@ -249,12 +279,16 @@ class SourceEngineOrchestrator(
         fun create(
             http: HttpClient,
             healthStore: ProviderHealthEngine.HealthStore,
-            cacheStore: TitleStreamCacheEngine.CacheStore = TitleStreamCacheEngine.InMemoryCacheStore()
+            cacheStore: TitleStreamCacheEngine.CacheStore = TitleStreamCacheEngine.InMemoryCacheStore(),
+            poolStore: ServerPoolEngine.PoolEngineStore = ServerPoolEngine.InMemoryPoolEngineStore(),
+            registryStore: SourceRegistryEngine.RegistryStore = SourceRegistryEngine.InMemoryRegistryStore()
         ): SourceEngineOrchestrator {
             val health = ProviderHealthEngine(store = healthStore)
             val validator = StreamValidatorEngine(http)
             val recipes = RecipePackEngine(http)
             val titleCache = TitleStreamCacheEngine(store = cacheStore)
+            val pool = ServerPoolEngine(store = poolStore)
+            val registries = SourceRegistryEngine(http = http, pool = pool, store = registryStore)
             return SourceEngineOrchestrator(
                 health = health,
                 validator = validator,
@@ -266,7 +300,9 @@ class SourceEngineOrchestrator(
                     waveHardCapMs = 14_000L
                 ),
                 recipes = recipes,
-                titleCache = titleCache
+                titleCache = titleCache,
+                pool = pool,
+                registries = registries
             )
         }
     }

@@ -7,10 +7,10 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.PriorityBlockingQueue
 
 /**
- * Capped, ranked, persisted. Cap 6000 across both natures; the lowest score
+ * Capped, ranked, persisted. Cap 15000 across both natures; the lowest score
  * is evicted, never a random one. Recheck is two-strike.
  */
-class Pool(private val file: File, private val cap: Int = 6000) {
+class Pool(private val file: File, private val cap: Int = 15_000) {
 
     private class Entry(val host: String, val nature: Nature, val score: Double, val record: Any, val at: Long)
 

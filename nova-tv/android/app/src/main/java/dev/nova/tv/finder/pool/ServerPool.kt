@@ -220,11 +220,11 @@ class ServerPool(private val store: PoolStore, private val random: Random = Rand
     )
 
     companion object {
-        const val CAPACITY = 3000
-        const val PER_HOST = 4
+        const val CAPACITY = 15_000
+        const val PER_HOST = 6
         const val RETIRE_AFTER_MISSES = 2
         private const val MAX_HISTORY = 3
-        private const val MAX_RETIRED = 20_000
+        private const val MAX_RETIRED = 40_000
 
         /** "https://Torrentio.strem.fun/abc/manifest.json" → "torrentio.strem.fun/abc". */
         fun key(url: String): String = url.trim().lowercase()

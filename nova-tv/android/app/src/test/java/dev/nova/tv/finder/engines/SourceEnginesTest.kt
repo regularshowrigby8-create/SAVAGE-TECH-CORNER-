@@ -441,4 +441,113 @@ class SourceEnginesTest {
         assertEquals("https://s1.example/movie/438631", movieUrls.first().second)
         assertEquals("https://s1000.example/tv/84958/1/1", tvUrls.last().second)
     }
+
+    @Test
+    fun `server pool engine handles 12000 entries enforces host cap ranks proven and persists`() {
+        val store = ServerPoolEngine.InMemoryPoolEngineStore()
+        val pool = ServerPoolEngine(store = store, capacity = ServerPoolEngine.DEFAULT_CAPACITY, maxPerHost = 12)
+        assertTrue("pool capacity must support 10k+", pool.capacity >= 10_000)
+        assertTrue("legacy ServerPool capacity must support 10k+", dev.nova.tv.finder.pool.ServerPool.CAPACITY >= 10_000)
+
+        val bulk = (1..12_000).map { i ->
+            ServerPoolEngine.Entry(
+                id = "srv-$i",
+                name = "Server $i",
+                homeUrl = "https://host-$i.example",
+                movieUrl = "https://host-$i.example/movie/{tmdb}",
+                tvUrl = "https://host-$i.example/tv/{tmdb}/{s}/{e}",
+                tier = if (i <= 50) 1 else 2,
+                registryId = "bulk-test"
+            )
+        }
+        val inserted = pool.upsertAll(bulk, persistNow = true)
+        assertEquals(12_000, inserted)
+        assertEquals(12_000, pool.size)
+
+        // Per-host cap stops a single host from flooding the pool.
+        val flood = (1..30).map { i ->
+            ServerPoolEngine.Entry(
+                id = "flood-$i",
+                name = "Flood $i",
+                homeUrl = "https://spam.example",
+                movieUrl = "https://spam.example/m/{tmdb}/$i"
+            )
+        }
+        assertEquals(12, pool.upsertAll(flood))
+
+        // Proven winner ranks at the very top of nextBatch.
+        pool.recordOutcome("srv-9999", hit = true)
+        pool.recordOutcome("srv-9999", hit = true)
+        pool.flush()
+        val reloaded = ServerPoolEngine(store = store)
+        assertEquals(12_012, reloaded.size)
+        val batch = reloaded.nextBatch(maxCount = 5, isSeries = false)
+        assertEquals("srv-9999", batch.first().id)
+
+        // Eviction protects proven winners when capacity is tight.
+        val tiny = ServerPoolEngine(capacity = 2, maxPerHost = 5)
+        tiny.upsertAll(
+            listOf(
+                ServerPoolEngine.Entry("keep", "Keep", "https://keep.example", movieUrl = "https://keep.example/{tmdb}", tier = 1),
+                ServerPoolEngine.Entry("dead", "Dead", "https://dead.example", movieUrl = "https://dead.example/{tmdb}", tier = 2)
+            )
+        )
+        tiny.recordOutcome("keep", hit = true)
+        tiny.recordOutcome("dead", hit = false)
+        tiny.recordOutcome("dead", hit = false)
+        tiny.upsertAll(
+            listOf(ServerPoolEngine.Entry("fresh", "Fresh", "https://fresh.example", movieUrl = "https://fresh.example/{tmdb}", tier = 1))
+        )
+        val ids = tiny.snapshotAll().map { it.id }.toSet()
+        assertTrue("keep must survive eviction", "keep" in ids)
+        assertTrue("fresh must displace dead", "fresh" in ids)
+    }
+
+    @Test
+    fun `source registry engine enforces https parses multiple formats and keeps last good on error`() = runBlocking {
+        assertFalse(SourceRegistryEngine.isAllowedRegistryUrl("http://example.com/pack.json"))
+        assertFalse(SourceRegistryEngine.isAllowedRegistryUrl("https://localhost/pack.json"))
+        assertFalse(SourceRegistryEngine.isAllowedRegistryUrl("https://192.168.1.5/pack.json"))
+        assertTrue(SourceRegistryEngine.isAllowedRegistryUrl("https://raw.githubusercontent.com/org/repo/main/pack.json"))
+
+        var failRemote = false
+        val http = mockHttp { url ->
+            if (failRemote) Triple(503, "text/plain", "down")
+            else Triple(
+                200,
+                "application/json",
+                """{"providers":[{"id":"ext-1","name":"Ext 1","homeUrl":"https://ext1.example","movieUrl":"https://ext1.example/m/{tmdb}","tvUrl":"https://ext1.example/t/{tmdb}/{s}/{e}","tier":1}]}"""
+            )
+        }
+        val pool = ServerPoolEngine()
+        val reg = SourceRegistryEngine(http = http, pool = pool)
+
+        // Bundled RecipePackEngine JSON format
+        val b = reg.ingestBundledPack("""{"directServers":[{"id":"b1","name":"Bundled 1","homeUrl":"https://b1.example","movieUrl":"https://b1.example/{tmdb}"}]}""")
+        assertEquals(1, b.addedCount)
+
+        // Raw array format
+        val arrParsed = reg.parseEntries("""[{"id":"a1","name":"Arr 1","homeUrl":"https://a1.example","movieUrl":"https://a1.example/{tmdb}"}]""", "arr")
+        assertEquals(1, arrParsed.size)
+
+        // Remote HTTPS registry syncs cleanly
+        val added = reg.addRegistry("https://raw.githubusercontent.com/org/repo/main/providers.json", "Test")!!
+        val ok = reg.syncOne(added.id)
+        assertTrue(ok.ok)
+        assertEquals(1, ok.addedCount)
+        assertEquals(2, pool.size)
+
+        // Network outage preserves existing pool entries and records error.
+        failRemote = true
+        val err = reg.syncOne(added.id)
+        assertFalse(err.ok)
+        assertEquals(2, pool.size)
+
+        // Orchestrator poolCandidates excludes built-ins and open-circuit providers.
+        val health = ProviderHealthEngine()
+        health.recordFailure("ext-1", ProviderHealthEngine.FailureType.DNS_DEAD, "nxdomain")
+        val orch = SourceEngineOrchestrator(health = health, pool = pool, registries = reg)
+        val extras = orch.poolCandidates(tmdbId = 438631L, isSeries = false, season = 0, episode = 0, excludeIds = setOf("b1"))
+        assertTrue("excluded built-in and open-circuit entry must be skipped", extras.isEmpty())
+    }
 }

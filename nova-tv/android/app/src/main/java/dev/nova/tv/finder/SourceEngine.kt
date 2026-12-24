@@ -872,9 +872,24 @@ class SourceEngine(
                     skipOpen = true,
                     titleKey = identity.canonicalKey
                 )
-                val nativeCandidates = orderedProviders
+                val builtInCandidates = orderedProviders
                     .map { nativeServerEntry(it, request, tmdbForRace) }
                     .filter { !it.url.isNullOrBlank() }
+                val alreadyQueuedIds = buildSet {
+                    addAll(cachedProviderIds)
+                    builtInCandidates.mapNotNull { dev.nova.tv.finder.engines.SourceEngineOrchestrator.providerIdOf(it) }
+                        .forEach { add(it) }
+                }
+                val poolExtras = orchestrator.poolCandidates(
+                    tmdbId = tmdbForRace,
+                    isSeries = request.meta.isSeries,
+                    season = request.season,
+                    episode = request.episode,
+                    titleKey = identity.canonicalKey,
+                    excludeIds = alreadyQueuedIds
+                )
+                val nativeCandidates = builtInCandidates + poolExtras
+                val poolTotal = orchestrator.pool.size
                 if (nativeCandidates.isNotEmpty()) {
                     launch(io) {
                         try {
@@ -886,7 +901,8 @@ class SourceEngine(
                                 onProgress = { checked, total, found ->
                                     if (checked == total || checked % 3 == 0) {
                                         val shown = cachedNow.size + found
-                                        narrate("Verified $shown server(s) · scanning $checked/$total…")
+                                        val poolNote = if (poolTotal > 0) " (pool $poolTotal)" else ""
+                                        narrate("Verified $shown server(s) · scanning $checked/$total$poolNote…")
                                     }
                                 },
                                 resolveOne = { entry ->
