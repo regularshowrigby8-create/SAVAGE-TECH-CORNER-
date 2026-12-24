@@ -255,9 +255,9 @@ class RecipePackEngine(
     }
 
     private fun evalTemplate(raw: String, env: Map<String, Any?>): Any? {
-        val whole = Regex("""^\s*\{\{\s*(.+?)\s*\}\}\s*$""").matchEntire(raw)
+        val whole = Regex("""^\s*\{\{\s*([^{}]+?)\s*\}\}\s*$""").matchEntire(raw)
         if (whole != null) return evalExpr(whole.groupValues[1], env)
-        return Regex("""\{\{\s*(.+?)\s*\}\}""").replace(raw) { m ->
+        return Regex("""\{\{\s*([^{}]+?)\s*\}\}""").replace(raw) { m ->
             evalExpr(m.groupValues[1], env)?.toString().orEmpty()
         }
     }
