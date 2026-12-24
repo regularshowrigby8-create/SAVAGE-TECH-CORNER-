@@ -1,0 +1,143 @@
+name: Nova Android Build (TV + Mobile)
+
+# Compiles both flavours of nova-tv (tv + mobile) and runs the shared unit
+# tests. Release builds sign with the auto-generated development keystore
+# (see app/build.gradle.kts ensureNovaKeystore); set NOVA_KEYSTORE_PASSWORD /
+# NOVA_KEY_ALIAS secrets to sign with a real key.
+
+permissions:
+  contents: write
+
+on:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+    paths:
+      - 'nova-tv/**'
+      - '.github/workflows/nova-build.yml'
+  pull_request:
+    paths:
+      - 'nova-tv/**'
+      - '.github/workflows/nova-build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build & test both flavours
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: nova-tv/android
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: nova-tv/android/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 platform-tools'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          ./gradlew :app:testTvDebugUnitTest --no-daemon 2>&1 | tee "$GITHUB_WORKSPACE/nova-tests.txt"
+
+      - name: Assemble debug APKs (TV + Mobile)
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleTvDebug :app:assembleMobileDebug --no-daemon 2>&1 | tee "$GITHUB_WORKSPACE/nova-assemble-debug.txt"
+
+      - name: Assemble release APKs (TV + Mobile)
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleTvRelease :app:assembleMobileRelease --no-daemon 2>&1 | tee "$GITHUB_WORKSPACE/nova-assemble-release.txt"
+
+      - name: Inspect APK contents
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          mkdir -p artifacts/nova-build
+          {
+            for a in nova-tv/android/app/build/outputs/apk/tv/release/*.apk nova-tv/android/app/build/outputs/apk/mobile/release/*.apk nova-tv/android/app/build/outputs/apk/tv/debug/*.apk nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk; do
+              echo "== $a =="
+              unzip -l "$a" 2>&1 | tail -25
+            done
+          } > artifacts/nova-build/apk-contents.txt 2>&1 || true
+
+      # Sandbox log download is blocked, so the raw Gradle log is committed
+      # back to the branch (same pattern as artifacts/live). Path-filtered
+      # triggers above keep this from re-triggering the workflow.
+      - name: Publish build log to branch
+        if: always() && github.event_name == 'push'
+        working-directory: ${{ github.workspace }}
+        run: |
+          mkdir -p artifacts/nova-build
+          cp -f nova-tests.txt nova-assemble-debug.txt nova-assemble-release.txt artifacts/nova-build/ 2>/dev/null || true
+          # R8 mappings ride along with the bot logs (committed to the repo) so a
+          # release crash stack can be retraced exactly - artifact downloads are
+          # not reachable from every environment, git history is.
+          cp -f nova-tv/android/app/build/outputs/mapping/tvRelease/mapping.txt artifacts/nova-build/mapping-tv.txt 2>/dev/null || true
+          cp -f nova-tv/android/app/build/outputs/mapping/mobileRelease/mapping.txt artifacts/nova-build/mapping-mobile.txt 2>/dev/null || true
+          if [ -z "$(ls -A artifacts/nova-build 2>/dev/null)" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f artifacts/nova-build
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "CI build log (auto) - nova-build run ${{ github.run_id }}"
+          git pull --rebase origin "${{ github.ref_name }}" || true
+          git push origin "HEAD:${{ github.ref_name }}"
+
+      - name: Upload TV debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-tv-debug
+          path: nova-tv/android/app/build/outputs/apk/tv/debug/*.apk
+          if-no-files-found: warn
+
+      - name: Upload mobile debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-mobile-debug
+          path: nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk
+          if-no-files-found: warn
+
+      - name: Upload TV release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-tv-release
+          path: nova-tv/android/app/build/outputs/apk/tv/release/*.apk
+          if-no-files-found: warn
+
+      - name: Upload mobile release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-mobile-release
+          path: nova-tv/android/app/build/outputs/apk/mobile/release/*.apk
+          if-no-files-found: warn
+
+      - name: Upload TV release mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-tv-release-mapping
+          path: nova-tv/android/app/build/outputs/mapping/tvRelease/mapping.txt
+          if-no-files-found: warn
+
+      - name: Upload mobile release mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-mobile-release-mapping
+          path: nova-tv/android/app/build/outputs/mapping/mobileRelease/mapping.txt
+          if-no-files-found: warn

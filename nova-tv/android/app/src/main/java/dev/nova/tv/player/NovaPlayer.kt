@@ -1,0 +1,1024 @@
+@file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+
+package dev.nova.tv.player
+
+import dev.nova.tv.data.repo.DiagTrace
+
+import android.content.Context
+import android.net.Uri
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlaybackException
+import androidx.media3.exoplayer.ExoPlayer
+import dev.nova.tv.data.model.Stream
+import dev.nova.tv.data.model.SubtitleRef
+import dev.nova.tv.data.remote.HttpClient
+import dev.nova.tv.finder.AssistantMemory
+import dev.nova.tv.finder.FinderRules
+import dev.nova.tv.finder.website.WebsiteRules
+import dev.nova.tv.player.engine.PlayerEngine
+import dev.nova.tv.player.engine.ServerEngine
+import dev.nova.tv.player.engine.SeekEngine
+import dev.nova.tv.player.engine.PlayerEngineFactory
+import dev.nova.tv.player.engine.PlayerEngineState
+import dev.nova.tv.player.engine.PlayerEngineType
+import dev.nova.tv.player.engine.exoplayer.NovaExoPlayerBundle
+import dev.nova.tv.player.engine.exoplayer.NovaExoPlayerFactory
+import dev.nova.tv.player.engine.exoplayer.compatibleSurroundTrack
+import dev.nova.tv.player.engine.MAX_AUTO_FAILOVER_OPTIONS
+import dev.nova.tv.player.engine.autoFailoverAllowed
+import dev.nova.tv.player.engine.nextFailoverIndex
+import dev.nova.tv.player.engine.safePlaybackHeaders
+import dev.nova.tv.player.preload.FragmentPreloader
+import dev.nova.tv.player.preload.PreloadCache
+import dev.nova.tv.player.preload.PreloadMode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * The single player every source feeds.
+ *
+ * Playback is ARVIO's engine layer (`player/engine`, Apache-2.0): an ExoPlayer
+ * built with ARVIO's buffer, renderer and track-selection settings, wrapped in
+ * ARVIO's [PlayerEngine] so the UI reads one [PlayerEngineState] for position,
+ * audio and subtitle tracks.
+ *
+ * Nova owns the part ARVIO kept inside its 7,000-line PlayerScreen: the ranked
+ * source queue. Every stream the addons and the source finder returned is in
+ * [Session.sources]; the viewer can switch with the Sources panel, and a
+ * stream that fails is replaced by the next untried one automatically.
+ *
+ * Fixes against the previous NovaPlayer:
+ *  - request headers were put in `RequestMetadata.extras`, which ExoPlayer
+ *    never sends; they now go to the OkHttp data source;
+ *  - the 500 ms position loop ran on the application scope forever, one more
+ *    loop per title; the player now owns a scope that [release] cancels;
+ *  - `isPlaying()` returned `playWhenReady`, so a buffering or failed stream
+ *    read as "Playing".
+ */
+class NovaPlayer(
+    context: Context,
+    http: HttpClient,
+    initialBitrateEstimate: Long = 0L,
+    preferredAudioLanguage: String? = null,
+    initialPreload: PreloadMode = PreloadMode.OFF,
+    /** §50 check-on-click resolver for unchecked native-server entries. */
+    private val serverResolver: (suspend (Stream) -> Stream?)? = null,
+    /** Notified when a server entry resolved, so the link can persist. */
+    private val onServerResolved: ((Stream) -> Unit)? = null,
+    /**
+     * §54: notified with the ORIGINAL server entry and whether its
+     * check-on-click resolved (true) or failed (false), so real-use
+     * outcomes feed provider health. The resolved stream's group is
+     * rewritten on success, so the provider id must come from here.
+     */
+    private val onServerOutcome: ((Stream, Boolean) -> Unit)? = null
+) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private val cache = PreloadCache.get(context)
+
+    // Always wear the browser UA for playback segments so CDN requests match
+    // the UA that resolved the playlist (even if a caller built an HttpClient
+    // with a custom addon UA).
+    private val playbackUserAgent: String = WebsiteRules.BROWSER_UA
+
+    private val bundle: NovaExoPlayerBundle = NovaExoPlayerFactory.create(
+        context, http.okHttp, playbackUserAgent,
+        preferredAudioLanguage = preferredAudioLanguage,
+        initialBitrateEstimate = initialBitrateEstimate,
+        cache = cache
+    )
+
+    /** FastStream-style pre-download into the cache the player reads. */
+    private val preloader = FragmentPreloader(cache, http.okHttp, playbackUserAgent)
+    val preloadStatus: StateFlow<FragmentPreloader.Status> get() = preloader.status
+    private var preloadMode: PreloadMode = initialPreload
+    private var preloadTicker: Job? = null
+
+    private val probe = StreamProbe(http.okHttp)
+    private val exo: ExoPlayer = bundle.player
+
+    /** ARVIO's engine abstraction; ExoPlayer is the only linked engine. */
+    val engine: PlayerEngine =
+        PlayerEngineFactory.createEngine(PlayerEngineType.EXOPLAYER, context, exo, scope)
+
+    val engineState: StateFlow<PlayerEngineState> get() = engine.state
+
+    /** The percentage ring both players draw while waiting; null when playing. */
+    private val _buffering = MutableStateFlow<BufferingStatus?>(null)
+    val buffering: StateFlow<BufferingStatus?> = _buffering.asStateFlow()
+    private var bufferJob: Job? = null
+
+    /** The source queue and what happened to it. */
+    data class Session(
+        val sources: List<Stream> = emptyList(),
+        val index: Int = -1,
+        val tried: Set<Int> = emptySet(),
+        val subtitles: List<SubtitleRef> = emptyList(),
+        val failure: PlaybackFailure? = null,
+        /** Keep-or-change card is showing (stall escalation, see ServerEngine). */
+        val stallPrompt: Boolean = false,
+        /** "Source 2 failed (timeout) — trying source 3", shown for a few seconds. */
+        val notice: String? = null,
+        val started: Boolean = false,
+        val ended: Boolean = false,
+        /** Automatic hard-failure failovers already used for this title (§49). */
+        val autoFailovers: Int = 0
+    ) {
+        val current: Stream? get() = sources.getOrNull(index)
+    }
+
+    private val _session = MutableStateFlow(Session())
+    val session: StateFlow<Session> = _session.asStateFlow()
+
+    /** Kept for the existing failure surface and tests. */
+    private val _failure = MutableStateFlow<PlaybackFailure?>(null)
+    val failure: StateFlow<PlaybackFailure?> = _failure.asStateFlow()
+
+    private var startupJob: Job? = null
+    private var noticeJob: Job? = null
+    private var stallJob: Job? = null
+    private var resolveJob: Job? = null
+    private val recoveredOnce = mutableSetOf<String>()
+    /** Sources whose bitrate was already capped after a stall. */
+    private val downshifted = mutableSetOf<String>()
+    private val stalls = StallTracker()
+    private val serverEngine = ServerEngine()
+    private val seekEngine = SeekEngine()
+    private var ffJob: Job? = null
+    private var currentRate = 1f
+    private var ffPrevRate = 1f
+    private var preloadRunning = false
+    private var preloadPausedByBuffer = false
+    private var lastSeekAt = 0L
+    private var autoFailoverStartedAt = 0L
+
+    init {
+        exo.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(state: Int) {
+                when (state) {
+                    Player.STATE_READY -> {
+                        startupJob?.cancel()
+                        stallJob?.cancel()
+                        endBuffering()
+                        val firstStart = !_session.value.started
+                        DiagTrace.log("PLAY", "STATE_READY firstStart=" + firstStart + " pos=" + exo.currentPosition)
+                        // Recovery dismisses the keep-or-change prompt silently.
+                        _session.update { it.copy(started = true, stallPrompt = false) }
+                        if (firstStart) {
+                            HostHealth.noteSuccess(_session.value.current?.url)
+                            serverEngine.noteSuccess(_session.value.current)
+                            prewarmNext()
+                        }
+                        if (preloadPausedByBuffer) {
+                            preloadPausedByBuffer = false
+                            restartPreload(exo.currentPosition.coerceAtLeast(0L))
+                        }
+                    }
+                    Player.STATE_BUFFERING -> {
+                        beginBuffering()
+                        // Preloading pauses the moment the video buffers so it
+                        // never competes with the stream being watched; the
+                        // READY branch resumes it.
+                        if (preloadRunning) {
+                            preloader.stop()
+                            preloadPausedByBuffer = true
+                            preloadRunning = false
+                        }
+                        if (_session.value.started) onRebuffer()
+                    }
+                    Player.STATE_ENDED -> {
+                        stallJob?.cancel()
+                        endBuffering()
+                        _session.update { it.copy(ended = true) }
+                    }
+                    else -> Unit
+                }
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                DiagTrace.log("PLAY", "playerError code=" + error.errorCodeName + " msg=" + error.message)
+                if (tryRecoverSameSource(error)) {
+                    DiagTrace.log("PLAY", "playerError recovered same-source")
+                    return
+                }
+                val problem = classify(error)
+                DiagTrace.log("PLAY", "playerError classified " + problem)
+                fail(problem)
+            }
+        })
+    }
+
+    // -- source queue -------------------------------------------------------
+
+    /** Load the whole ranked list and start at [index]. */
+    fun load(
+        sources: List<Stream>,
+        index: Int,
+        startPositionMs: Long = 0L,
+        subtitles: List<SubtitleRef> = emptyList()
+    ) {
+        val playable = sources.filter { it.isPlayable }
+        if (playable.isEmpty()) {
+            fail(PlaybackFailure("no-source", "None of these sources can be played here.", retryable = false))
+            return
+        }
+        val start = index.coerceIn(0, playable.lastIndex)
+        stalls.reset()
+        downshifted.clear()
+        clearQualityCeiling()
+        serverEngine.resetForTitle()
+        autoFailoverStartedAt = System.currentTimeMillis()
+        _session.value = Session(sources = playable, index = start, tried = setOf(start), subtitles = subtitles)
+        val first = playable[start]
+        DiagTrace.log("PLAY", "load sources=" + playable.size + " start=" + start + " first=" + (first.name ?: "-") + " nativeEntry=" + first.isNativeServerEntry + " url=" + DiagTrace.urlPreview(first.url) + " group=" + first.behaviorHints?.bingeGroup)
+        if (first.isNativeServerEntry && serverResolver != null) {
+            resolveAndPlay(start, first, startPositionMs)
+        } else {
+            prepareCurrent(startPositionMs)
+        }
+    }
+
+    /**
+     * Sources keep arriving after Play (slow addons, the finders). Add the
+     * new ones to the end of the failover queue without touching playback.
+     */
+    fun appendSources(more: List<Stream>) {
+        val current = _session.value
+        val known = current.sources.mapNotNull { it.url }.toHashSet()
+        val fresh = more.filter { it.isPlayable && it.url !in known }
+        if (fresh.isEmpty()) return
+        // Sources can arrive before there is a session to append to (Play was
+        // pressed with nothing playable yet). Dropping them left the viewer on
+        // the "no source" screen until another Play press.
+        if (current.sources.isEmpty()) {
+            _failure.value = null
+            _session.value = Session(sources = fresh, index = 0, tried = setOf(0), subtitles = current.subtitles)
+            prepareCurrent(0L)
+            return
+        }
+        // Server-first: website streams arriving late (the websites are
+        // the slow producers, so they usually land after Play) jump directly
+        // behind the playing source in the failover queue instead of after
+        // every secondary. Current playback is untouched either way.
+        val serverFresh = fresh.filter { it.isWebsiteServer }
+        val restFresh = fresh.filter { !it.isWebsiteServer }
+        val merged = current.sources.toMutableList().apply {
+            addAll(current.index + 1, serverFresh)
+            addAll(restFresh)
+        }
+        // tried holds INDICES into sources. Inserting behind the playing
+        // source shifts every later source by serverFresh.size, so remap
+        // those entries -- otherwise tried points at the wrong streams and
+        // a fresh server can land on a tried index and be skipped forever
+        // by nextFailoverIndex.
+        val shift = serverFresh.size
+        val remappedTried = if (shift == 0) current.tried else current.tried.mapNotNull { i ->
+            if (i > current.index) i + shift else i
+        }.toSet()
+        _session.value = current.copy(sources = merged, tried = remappedTried)
+        // Every source had failed; the first new one gets its turn.
+        if (current.failure != null) {
+            _failure.value = null
+            selectSource(if (serverFresh.isNotEmpty()) current.index + 1 else current.sources.size)
+        }
+    }
+
+    fun durationMs(): Long = exo.duration.takeIf { it > 0 } ?: 0L
+
+    /** The viewer picked another source; keep their place in the film. */
+    fun selectSource(index: Int) {
+        val current = _session.value
+        if (index !in current.sources.indices) return
+        val resumeAt = if (current.started) exo.currentPosition.coerceAtLeast(0L) else 0L
+        // §50: an unchecked native-server entry is checked first — the
+        // title check (does this server carry it?) runs now, on click.
+        val picked = current.sources[index]
+        if (picked.isNativeServerEntry && serverResolver != null) {
+            resolveAndPlay(index, picked, resumeAt)
+            return
+        }
+        _session.value = current.copy(index = index, tried = current.tried + index, failure = null, stallPrompt = false, notice = null, ended = false, autoFailovers = 0)
+        autoFailoverStartedAt = System.currentTimeMillis()
+        stalls.reset()
+        resetQualityForSourceChange()
+        prepareCurrent(resumeAt)
+    }
+
+    /**
+     * §50 check-on-click: resolve an unchecked native-server entry through
+     * the server playback engine, swap the resolved media into the queue,
+     * then play it from the same spot. No media found means this server
+     * does not carry the title — the normal failure ladder takes over
+     * (automatic options walk the remaining servers, §49/§50).
+     */
+    private fun resolveAndPlay(index: Int, entry: Stream, resumeAt: Long) {
+        val resolver = serverResolver ?: return
+        resolveJob?.cancel()
+        _session.value = _session.value.copy(
+            index = index,
+            tried = _session.value.tried + index,
+            failure = null,
+            stallPrompt = false,
+            notice = "Checking ${entry.name ?: "server"} - does it have this title?",
+            ended = false,
+            autoFailovers = 0
+        )
+        stalls.reset()
+        beginBuffering()
+        AssistantMemory.record("PLAY", "Checking server source ${index + 1} (${entry.name}) for this title.")
+        resolveJob = scope.launch {
+            val resolved = try {
+                resolver(entry)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            DiagTrace.log("PLAY", "check source " + (index + 1) + " (" + (entry.name ?: "-") + ") -> " + (resolved?.url?.let { DiagTrace.urlPreview(it) } ?: "null"))
+            endBuffering()
+            val s = _session.value
+            // Viewer moved on (or the session was replaced) while checking.
+            if (s.index != index || s.sources.getOrNull(index) !== entry) return@launch
+            if (resolved?.url != null) {
+                onServerOutcome?.invoke(entry, true)
+                onServerResolved?.invoke(resolved)
+                _session.value = s.copy(
+                    sources = s.sources.mapIndexed { i, st -> if (i == index) resolved else st },
+                    notice = "${entry.name} has this title - playing"
+                )
+                showNoticeBriefly()
+                resetQualityForSourceChange()
+                prepareCurrent(resumeAt)
+            } else {
+                onServerOutcome?.invoke(entry, false)
+                AssistantMemory.record("FAIL", "Server ${entry.name} doesn't carry this title.")
+                fail(PlaybackFailure("server-unavailable", "This server doesn't have the title.", retryable = true))
+            }
+        }
+    }
+
+    // -- anti-buffering -------------------------------------------------------
+
+    /** The player's Preload button: Off → Preload → Multi-thread → Off. */
+    fun setPreload(mode: PreloadMode) {
+        preloadMode = mode
+        restartPreload()
+    }
+
+    fun preloadMode(): PreloadMode = preloadMode
+
+    /**
+     * Start preloading as soon as a source is prepared, not at READY: the
+     * opening fragments land on disk while ExoPlayer is still opening the
+     * container, which is the difference between an instant start and a
+     * spinner. The head window needs no duration, so nothing waits here.
+     */
+    private fun restartPreload(startPositionMs: Long = 0L) {
+        preloadTicker?.cancel()
+        preloadPausedByBuffer = false
+        preloader.stop()
+        preloader.playheadMs = startPositionMs
+        preloader.durationMs = 0
+        val stream = _session.value.current ?: return
+        val url = stream.url ?: return
+        val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
+        when {
+            preloadMode == PreloadMode.OFF -> { preloadRunning = false; preloader.waiting(PreloadMode.OFF); return }
+            // HLS / DASH fetch their own segments ahead, and the cache data
+            // source still serves them; byte-range preloading is for files.
+            kind != FinderRules.StreamKind.DIRECT -> { preloadRunning = false; preloader.unavailable(preloadMode); return }
+        }
+        preloader.start(preloadMode, url, stream.requestHeaders.safePlaybackHeaders(), 0)
+        preloadRunning = true
+        // The workers run off the main thread; ExoPlayer may only be read on it.
+        preloadTicker = scope.launch {
+            while (true) {
+                preloader.playheadMs = exo.currentPosition.coerceAtLeast(0)
+                preloader.durationMs = exo.duration.takeIf { it > 0 } ?: 0
+                delay(PRELOAD_TICK_MS)
+            }
+        }
+    }
+
+    // -- buffering meter ------------------------------------------------------
+
+    private fun beginBuffering() {
+        if (bufferJob?.isActive == true) return
+        val startedAt = System.currentTimeMillis()
+        _buffering.value = BufferingStatus(percent = 1, label = "Starting playback")
+        bufferJob = scope.launch {
+            while (true) {
+                val ahead = (exo.bufferedPosition - exo.currentPosition).coerceAtLeast(0L)
+                val elapsedMs = System.currentTimeMillis() - startedAt
+                val raw = BufferingMeter.percent(ahead, elapsedMs = elapsedMs)
+                val shown = BufferingMeter.monotonic(_buffering.value?.percent, raw)
+                val session = _session.value
+                val pre = preloader.status.value
+                _buffering.value = BufferingStatus(
+                    percent = shown,
+                    label = when {
+                        session.notice != null -> session.notice!!
+                        !session.started && elapsedMs >= STILL_CONNECTING_MS -> "Still connecting…"
+                        !session.started -> "Starting playback"
+                        pre.sequential -> "Buffering · caching file"
+                        pre.active -> "Buffering · ${pre.workers} ${if (pre.workers == 1) "connection" else "connections"}"
+                        else -> "Buffering"
+                    }
+                )
+                delay(BUFFER_TICK_MS)
+            }
+        }
+    }
+
+    private fun endBuffering() {
+        bufferJob?.cancel()
+        bufferJob = null
+        _buffering.value = null
+    }
+
+    /**
+     * Watchdog: a single rebuffer longer than [StallTracker.LONG_STALL_MS], or
+     * [StallTracker.MAX_STALLS] rebuffers inside a minute, means this host
+     * cannot keep up. Switch to the next healthy source at the same position
+     * instead of letting the viewer watch a spinner.
+     */
+    private fun onRebuffer() {
+        val now = System.currentTimeMillis()
+        // A seek always buffers; that is the viewer's doing, not the host's.
+        if (now - lastSeekAt < SEEK_GRACE_MS) return
+        if (stalls.note(now)) {
+            switchForStall()
+            return
+        }
+        stallJob?.cancel()
+        stallJob = scope.launch {
+            delay(StallTracker.LONG_STALL_MS)
+            if (exo.playbackState == Player.STATE_BUFFERING) switchForStall()
+        }
+    }
+
+    private fun switchForStall() {
+        stallJob?.cancel()
+        val current = _session.value
+        val stream = current.current
+        // Blame the source only when the measured link could have carried
+        // it; a slow link is answered with lower quality, not abandonment.
+        val neededBps = runCatching { exo.videoFormat?.bitrate ?: 0 }.getOrDefault(0)
+        if (serverEngine.blameStall(bundle.bandwidthMeter.bitrateEstimate, neededBps.toLong())) {
+            HostHealth.noteStall(stream?.url)
+            serverEngine.noteStall(stream)
+        }
+        // Fallback ladder, cheapest fix first: ask the same source for a lower
+        // bitrate (ExoPlayer re-selects without re-preparing), and only move to
+        // another host when even that keeps stalling.
+        if (serverEngine.isLocked(stream)) {
+            // Locked: never abandoned automatically. Lower quality and say so.
+            if (downshiftQuality(stream?.url)) stalls.reset()
+            _session.update { it.copy(notice = "Source locked — staying on it") }
+            showNoticeBriefly()
+            return
+        }
+        if (downshiftQuality(stream?.url)) {
+            stalls.reset()
+            _session.update { it.copy(notice = "Lowering quality to keep playing") }
+            showNoticeBriefly()
+            return
+        }
+        val next = nextFailoverIndex(current.sources, current.index, current.tried)
+        if (next < 0) return // nothing better to go to; keep buffering
+        if (!current.stallPrompt) {
+            // Ask before abandoning the chosen source: keep (locks it for
+            // this title) or change (resumes at the same spot). Nothing
+            // changes on its own if the viewer does nothing.
+            AssistantMemory.record("STALL", "Playback stalled on source ${current.index + 1} of ${current.sources.size}; waiting for your keep/change choice.")
+            DiagTrace.log("PLAY", "stall prompt shown pos=" + exo.currentPosition)
+            _session.update { it.copy(stallPrompt = true) }
+            return
+        }
+        // Prompt already on screen and still stalling: the decision
+        // belongs to the card (keep / change).
+    }
+
+    /** Viewer chose to stay: lock this source for the rest of the title. */
+    fun keepCurrentSource() {
+        AssistantMemory.record("LOCK", "You locked source ${_session.value.index + 1} after a stall.")
+        serverEngine.lock(_session.value.current)
+        stalls.reset()
+        _session.update { it.copy(stallPrompt = false, notice = "Source locked for this title") }
+        showNoticeBriefly()
+    }
+
+    /** Viewer chose to move: switch to the next source at the same spot. */
+    fun changeSourceAfterStall() {
+        val current = _session.value
+        if (!current.stallPrompt) return
+        _session.update { it.copy(stallPrompt = false) }
+        val next = nextFailoverIndex(current.sources, current.index, current.tried)
+        if (next < 0) return
+        performSwitch(next, exo.currentPosition.coerceAtLeast(0L), "Switching to a faster source")
+    }
+
+    private fun performSwitch(next: Int, resumeAt: Long, notice: String, autoFailover: Boolean = false) {
+        DiagTrace.log("PLAY", "switch -> source " + (next + 1) + " auto=" + autoFailover + " notice=" + notice)
+        val current = _session.value
+        AssistantMemory.record("SWITCH", "Player switched to source ${next + 1} of ${current.sources.size} ($notice).")
+        stalls.reset()
+        _session.value = current.copy(
+            index = next,
+            tried = current.tried + next,
+            failure = null,
+            stallPrompt = false,
+            notice = notice,
+            autoFailovers = if (autoFailover) current.autoFailovers + 1 else current.autoFailovers
+        )
+        showNoticeBriefly()
+        resetQualityForSourceChange()
+        prepareCurrent(resumeAt)
+    }
+
+    /** Open connections to the next two failover sources while this one plays. */
+    /**
+     * Second anti-buffering fallback: cap the video bitrate the measured link
+     * can actually sustain. Adaptive streams switch down by themselves, but a
+     * progressive file has no switch — the track selector has to be told.
+     */
+    private fun downshiftQuality(url: String?): Boolean {
+        if (url == null || url in downshifted) return false
+        // A single-track file has nothing to switch down to. Capping there would
+        // only delay the source switch and promise a fix that cannot happen.
+        if (videoTrackCount() <= 1) return false
+        val estimate = bundle.bandwidthMeter.bitrateEstimate.takeIf { it > 0 } ?: return false
+        val cap = (estimate * BITRATE_MARGIN).toInt().coerceAtLeast(MIN_BITRATE_CAP)
+        val currentCap = exo.trackSelectionParameters.maxVideoBitrate
+        downshifted += url
+        if (currentCap <= cap) return false
+        exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+            .setMaxVideoBitrate(cap)
+            .build()
+        return true
+    }
+
+    private fun videoTrackCount(): Int {
+        val tracks = exo.currentTracks
+        return tracks.groups.filter { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO }.sumOf { it.length }
+    }
+
+    /**
+     * A source switch starts uncapped: a bitrate ceiling chosen for the host
+     * that kept stalling must not follow the viewer onto a faster one.
+     */
+    private fun resetQualityForSourceChange() {
+        downshifted.clear()
+        clearQualityCeiling()
+    }
+
+    private fun clearQualityCeiling() {
+        runCatching {
+            exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+                .setMaxVideoBitrate(Integer.MAX_VALUE)
+                .build()
+        }
+    }
+
+    private fun prewarmNext() {
+        val s = _session.value
+        val upcoming = generateSequence(s.index) { i ->
+            nextFailoverIndex(s.sources, i, s.tried + i).takeIf { it >= 0 && it != s.index }
+        }.drop(1).take(PREWARM_COUNT).mapNotNull { s.sources.getOrNull(it) }.filter { !serverEngine.isKnownBad(it) }.toList()
+        scope.launch { upcoming.forEach { probe.prewarm(it) } }
+    }
+
+    /** Retry the current source from where it stopped. */
+    fun retry() {
+        val current = _session.value
+        _session.value = current.copy(failure = null)
+        prepareCurrent(exo.currentPosition.coerceAtLeast(0L))
+    }
+
+    fun setSubtitles(subtitles: List<SubtitleRef>) {
+        if (subtitles == _session.value.subtitles) return
+        _session.update { it.copy(subtitles = subtitles) }
+        // Sideloaded files are part of the MediaItem, so re-prepare in place.
+        // The preloader is left running: a caption arriving must not throw away
+        // fragments that are already in flight.
+        if (_session.value.current != null && _session.value.started) {
+            prepareCurrent(exo.currentPosition.coerceAtLeast(0L), keepPlaying = exo.playWhenReady, restartPreload = false)
+        }
+    }
+
+    private fun prepareCurrent(startPositionMs: Long, keepPlaying: Boolean = true, restartPreload: Boolean = true) {
+        val stream = _session.value.current ?: return
+        val url = stream.url ?: return
+        // A new source restarts the preloader once it is READY.
+        preloadTicker?.cancel()
+        preloader.waiting(preloadMode)
+        _failure.value = null
+        _session.update { it.copy(failure = null, started = false, ended = false) }
+
+        bundle.setRequestHeaders(stream.requestHeaders.safePlaybackHeaders())
+        val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
+        DiagTrace.log("PLAY", "prepare kind=" + kind + " url=" + DiagTrace.urlPreview(url) + " headers=" + stream.requestHeaders.keys.joinToString(","))
+        val item = MediaItem.Builder()
+            .setUri(url)
+            .apply {
+                when (kind) {
+                    FinderRules.StreamKind.HLS -> setMimeType(MimeTypes.APPLICATION_M3U8)
+                    FinderRules.StreamKind.DASH -> setMimeType(MimeTypes.APPLICATION_MPD)
+                    else -> Unit
+                }
+                val subs = _session.value.subtitles.mapIndexed { i, sub ->
+                    MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub.url))
+                        .setId("ext:$i")
+                        .setMimeType(subtitleMime(sub.url))
+                        .setLanguage(sub.lang.ifBlank { null })
+                        .setLabel(sub.label)
+                        .build()
+                }
+                if (subs.isNotEmpty()) setSubtitleConfigurations(subs)
+            }
+            .build()
+        exo.setMediaSource(bundle.mediaSource(item, progressive = kind == FinderRules.StreamKind.DIRECT), startPositionMs)
+        exo.prepare()
+        exo.playWhenReady = keepPlaying
+        // A new prepare is a new buffering episode: without this the ring would
+        // hold the previous episode's 97% through a failover.
+        endBuffering()
+        beginBuffering()
+        if (restartPreload) restartPreload(startPositionMs)
+        armStartupTimeout()
+    }
+
+    /**
+     * A dead CDN link often never errors, it just never answers. ARVIO times
+     * out the first frame and moves on; so does Nova.
+     */
+    private fun armStartupTimeout() {
+        startupJob?.cancel()
+        startupJob = scope.launch {
+            delay(STARTUP_TIMEOUT_MS)
+            if (!_session.value.started && _session.value.failure == null) {
+                fail(PlaybackFailure("timeout", "The stream did not start.", retryable = true))
+            }
+        }
+    }
+
+    /** Move to the next untried source, or surface the failure if none is left. */
+    private fun fail(problem: PlaybackFailure) {
+        AssistantMemory.record("FAIL", "Playback failure: ${problem.reason}.")
+        startupJob?.cancel()
+        stallJob?.cancel()
+        endBuffering()
+        val current = _session.value
+        val curStream = current.current
+        val curUrl = curStream?.url
+        val resumeAt = if (current.started) exo.currentPosition.coerceAtLeast(0L) else 0L
+        // One-shot retry for header-caused 403/bad-http before blaming the
+        // host or burning an automatic failover: ensure browser UA and a
+        // matching Referer are applied to the data source.
+        if (problem.reason == "bad-http" && !curUrl.isNullOrBlank() && recoveredOnce.add("hdr:$curUrl")) {
+            val baseHeaders = curStream.requestHeaders.safePlaybackHeaders().toMutableMap()
+            if (baseHeaders.keys.none { it.equals("User-Agent", ignoreCase = true) }) {
+                baseHeaders["User-Agent"] = playbackUserAgent
+            }
+            if (baseHeaders.keys.none { it.equals("Referer", ignoreCase = true) }) {
+                val origin = runCatching {
+                    val u = java.net.URI(curUrl)
+                    if (u.scheme != null && u.host != null) "${u.scheme}://${u.host}/" else null
+                }.getOrNull()
+                if (origin != null) baseHeaders["Referer"] = origin
+            }
+            DiagTrace.log("PLAY", "bad-http one-shot retry with browser headers url=" + DiagTrace.urlPreview(curUrl))
+            val updatedStream = curStream.copy(
+                behaviorHints = (curStream.behaviorHints ?: dev.nova.tv.data.model.StreamHints()).copy(
+                    proxyHeaders = dev.nova.tv.data.model.ProxyHeaders(request = baseHeaders.safePlaybackHeaders())
+                )
+            )
+            _session.update { s ->
+                s.copy(sources = s.sources.mapIndexed { idx, st -> if (idx == s.index) updatedStream else st })
+            }
+            prepareCurrent(resumeAt)
+            return
+        }
+        DiagTrace.log("PLAY", "fail reason=" + problem.reason + " index=" + current.index + " source=" + (curStream?.name ?: "-") + " url=" + DiagTrace.urlPreview(curUrl))
+        // Only genuine network problems count against a host; codec and
+        // container failures say nothing about the server.
+        if (serverEngine.isNetworkFailure(problem.reason)) {
+            HostHealth.noteFailure(curUrl)
+            serverEngine.noteNetworkFailure(curStream)
+        }
+        // Automatic options (§49): a hard failure usually means this
+        // server does not carry the title (or its link is dead), so the
+        // player moves on by itself — up to MAX_AUTO_FAILOVER_OPTIONS
+        // automatic servers or MAX_AUTO_FAILOVER_TIME_MS elapsed, each
+        // announced, resuming at the same spot.
+        val locked = serverEngine.isLocked(curStream)
+        val next = if (locked) -1
+            else nextFailoverIndex(current.sources, current.index, current.tried)
+        val elapsedFailoverMs = if (autoFailoverStartedAt > 0L) System.currentTimeMillis() - autoFailoverStartedAt else 0L
+        val timeBudgetLeft = elapsedFailoverMs < MAX_AUTO_FAILOVER_TIME_MS
+        DiagTrace.log("PLAY", "failover decision locked=" + locked + " next=" + next + " auto=" + current.autoFailovers + "/" + MAX_AUTO_FAILOVER_OPTIONS + " elapsedMs=" + elapsedFailoverMs + " sources=" + current.sources.size)
+        if (!locked && next >= 0 && autoFailoverAllowed(current.autoFailovers) && timeBudgetLeft) {
+            performSwitch(
+                next, resumeAt,
+                "Source ${current.index + 1} doesn't have this title — trying source ${next + 1} of ${current.sources.size} (auto ${current.autoFailovers + 1}/$MAX_AUTO_FAILOVER_OPTIONS)",
+                autoFailover = true
+            )
+        } else {
+            _failure.value = problem
+            val exhausted = !locked && next >= 0
+            _session.value = current.copy(
+                failure = problem,
+                stallPrompt = false,
+                notice = if (exhausted) {
+                    if (!timeBudgetLeft) "Stopped auto-switching after ${MAX_AUTO_FAILOVER_TIME_MS / 1000}s — pick another source"
+                    else "$MAX_AUTO_FAILOVER_OPTIONS automatic servers tried — pick another source"
+                } else null
+            )
+        }
+    }
+
+    private fun showNoticeBriefly() {
+        noticeJob?.cancel()
+        noticeJob = scope.launch {
+            delay(NOTICE_MS)
+            _session.update { it.copy(notice = null) }
+        }
+    }
+
+    /**
+     * ARVIO's audio recovery ladder, in order: block a crashed audio decoder
+     * and use the software one; pick a compatible AC-3 track when surround
+     * output fails; fall back from passthrough to PCM. Each runs once per
+     * source and keeps the viewer's position.
+     */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    private fun tryRecoverSameSource(error: PlaybackException): Boolean {
+        val source = _session.value.current?.url ?: return false
+        val exoError = error as? ExoPlaybackException
+        val decoderName = (exoError?.cause as? androidx.media3.exoplayer.mediacodec.MediaCodecRenderer.DecoderInitializationException)
+            ?.codecInfo?.name
+            ?: (exoError?.cause as? androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException)?.codecInfo?.name
+        val audioRenderer = exoError?.type == ExoPlaybackException.TYPE_RENDERER &&
+            exoError.rendererFormat?.sampleMimeType?.let { MimeTypes.isAudio(it) } == true
+        if (audioRenderer && decoderName != null && bundle.renderers.blockAudioDecoder(decoderName, exoError?.rendererFormat)) {
+            return restartInPlace()
+        }
+        val outputFailure = error.errorCode == PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED ||
+            error.errorCode == PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED
+        val failedFormat = exoError?.rendererFormat ?: exo.audioFormat
+        if (outputFailure && recoveredOnce.add("surround:$source")) {
+            val alternate = compatibleSurroundTrack(failedFormat, exo.currentTracks)
+            if (alternate != null) {
+                exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+                    .setOverrideForType(alternate).build()
+                return restartInPlace()
+            }
+        }
+        if (outputFailure && bundle.renderers.blockAudioPassthrough(failedFormat)) {
+            return restartInPlace()
+        }
+        return false
+    }
+
+    private fun restartInPlace(): Boolean {
+        val resumeAt = exo.currentPosition.coerceAtLeast(0L)
+        val keepPlaying = exo.playWhenReady
+        exo.stop()
+        exo.prepare()
+        exo.seekTo(resumeAt)
+        exo.playWhenReady = keepPlaying
+        return true
+    }
+
+    // -- transport ----------------------------------------------------------
+
+    /** The engine, for the one thing Compose cannot do: attach a Surface. */
+    val player: ExoPlayer get() = exo
+
+    /** True only while frames are actually advancing. */
+    fun isPlaying(): Boolean = exo.isPlaying
+
+    fun play() = engine.play()
+    fun pause() = engine.pause()
+    fun togglePlay() = engine.togglePlayPause()
+
+    fun seekBy(deltaMs: Long) {
+        lastSeekAt = System.currentTimeMillis()
+        cancelFastForward()
+        val stream = _session.value.current
+        val target = when (val result = seekBy(exo.currentPosition, deltaMs, exo.duration)) {
+            is SeekResult.SeekedTo -> result.targetMs
+            is SeekResult.Clamped -> result.targetMs
+            is SeekResult.Ignored -> return
+        }
+        val sessionNow = _session.value
+        when (val d = seekEngine.decide(stream, target, deltaMs, exo.bufferedPosition, sessionNow.sources, sessionNow.index, sessionNow.tried)) {
+            is SeekEngine.Decision.SeekTo -> {
+                engine.seekTo(d.targetMs)
+                if (stream != null) scheduleSeekCheck(stream, d.targetMs)
+            }
+            is SeekEngine.Decision.SwitchTo -> performSwitch(d.index, d.targetMs, "Switching source to skip")
+            is SeekEngine.Decision.FastForward -> fastForwardTo(d.targetMs)
+            is SeekEngine.Decision.Notice -> {
+                _session.update { it.copy(notice = d.message) }
+                showNoticeBriefly()
+            }
+            SeekEngine.Decision.Ignore -> Unit
+        }
+    }
+
+    /** Short forward hop at double speed on a source that cannot jump. */
+    private fun fastForwardTo(targetMs: Long) {
+        ffPrevRate = currentRate
+        engine.setPlaybackSpeed(2f)
+        ffJob = scope.launch {
+            while (true) {
+                delay(FF_CHECK_MS)
+                if (exo.currentPosition >= targetMs || !exo.isPlaying) break
+            }
+            ffJob = null
+            engine.setPlaybackSpeed(ffPrevRate)
+        }
+    }
+
+    private fun cancelFastForward() {
+        if (ffJob != null) {
+            ffJob?.cancel()
+            ffJob = null
+            engine.setPlaybackSpeed(ffPrevRate)
+        }
+    }
+
+    /**
+     * Learn whether this host honoured the seek. Polls until the player
+     * is actually ready and playing (a seek into unbuffered territory
+     * buffers for seconds — judging then would miss every verdict, and
+     * the next skip would restart again). If the playhead restarted
+     * from the beginning, recover at the target on a source that can
+     * skip instead of leaving the viewer at zero.
+     */
+    private fun scheduleSeekCheck(stream: Stream, targetMs: Long) {
+        scope.launch {
+            val startedAt = System.currentTimeMillis()
+            var waitedMs = 0L
+            while (waitedMs <= SEEK_LEARN_WINDOW_MS) {
+                delay(SEEK_CHECK_POLL_MS)
+                waitedMs += SEEK_CHECK_POLL_MS
+                val now = _session.value.current ?: return@launch
+                if (now.url != stream.url) return@launch
+                if (exo.playbackState != Player.STATE_READY || !exo.isPlaying) continue
+                val elapsedSec = (System.currentTimeMillis() - startedAt) / 1000.0
+                val expected = targetMs + (elapsedSec * currentRate * 1000).toLong()
+                val pos = exo.currentPosition
+                val honoured = seekEngine.adjudicate(pos, targetMs, expected)
+                seekEngine.noteSeek(stream, honoured)
+                if (!honoured) {
+                    val sessionNow = _session.value
+                    val alt = seekEngine.recoveryIndex(pos, targetMs, sessionNow.sources, sessionNow.index, sessionNow.tried)
+                    if (alt >= 0) performSwitch(alt, targetMs, "Switching source to skip")
+                }
+                return@launch
+            }
+            // Never became ready+playing inside the window: leave the
+            // host unjudged — a buffering (or paused) seek proves nothing.
+        }
+    }
+
+    fun setRate(rate: Float) {
+        currentRate = rate.coerceIn(0.25f, 3f)
+        engine.setPlaybackSpeed(currentRate)
+    }
+
+    /**
+     * Global playback ceiling: auto allows 4K only when the measured
+     * connection can sustain it; 1080p / 4k cap the rendition size.
+     * Independent of the stall-downshift bitrate cap, and survives
+     * source switches (only the bitrate cap resets per source).
+     */
+    fun setQualityCeiling(ceiling: String) {
+        val (maxW, maxH) = when (ceiling) {
+            "1080p" -> 1920 to 1080
+            "4k" -> 3840 to 2160
+            else -> {
+                val estimate = bundle.bandwidthMeter.bitrateEstimate
+                if (estimate > 0 && estimate < AUTO_4K_MIN_BPS) 1920 to 1080
+                else Int.MAX_VALUE to Int.MAX_VALUE
+            }
+        }
+        runCatching {
+            exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+                .setMaxVideoSize(maxW, maxH)
+                .build()
+        }
+    }
+
+    fun resumePosition(): Long = exo.currentPosition.coerceAtLeast(0L)
+
+    fun release() {
+        preloadTicker?.cancel()
+        preloader.release()
+        startupJob?.cancel()
+        stallJob?.cancel()
+        noticeJob?.cancel()
+        ffJob?.cancel()
+        endBuffering()
+        engine.release()
+        exo.release()
+        scope.cancel()
+    }
+
+    /** Turn an engine error into a reason the caller can act on. */
+    private fun classify(error: PlaybackException): PlaybackFailure = classifyError(error.errorCode, error.message)
+
+    companion object {
+        /**
+         * With probed sources a dead start is obvious sooner than ARVIO's
+         * 20 s: drop it after 8 s, and say "still connecting" from 4 s so
+         * the screen never looks frozen.
+         */
+        const val STARTUP_TIMEOUT_MS = 8_000L
+        const val MAX_AUTO_FAILOVER_TIME_MS = 45_000L
+        private const val AUTO_4K_MIN_BPS = 25_000_000L
+        private const val FF_CHECK_MS = 250L
+        private const val SEEK_CHECK_POLL_MS = 700L
+        private const val SEEK_LEARN_WINDOW_MS = 9_000L
+        private const val STILL_CONNECTING_MS = 4_000L
+        private const val PREWARM_COUNT = 2
+        private const val SEEK_GRACE_MS = 4_000L
+        private const val NOTICE_MS = 4_000L
+        private const val PRELOAD_TICK_MS = 500L
+        private const val BUFFER_TICK_MS = 150L
+        private const val BITRATE_MARGIN = 0.7
+        private const val MIN_BITRATE_CAP = 600_000
+
+        internal fun classifyError(code: Int, message: String?): PlaybackFailure = when (code) {
+            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ->
+                PlaybackFailure("bad-http", "The server refused this stream.", retryable = false)
+            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ->
+                PlaybackFailure("network", "Network unreachable.", retryable = true)
+            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
+                PlaybackFailure("timeout", "The stream timed out.", retryable = true)
+            PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+            PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+            PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED ->
+                PlaybackFailure("container", "This format cannot be decoded.", retryable = false)
+            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES ->
+                PlaybackFailure("decoder", "The device decoder rejected this stream.", retryable = false)
+            else -> PlaybackFailure("unknown", message ?: "Playback failed.", retryable = true)
+        }
+
+        /** ARVIO defaults unknown subtitle files to SubRip; so does Nova. */
+        internal fun subtitleMime(url: String): String {
+            val path = url.substringBefore('?').lowercase()
+            return when {
+                path.endsWith(".vtt") -> MimeTypes.TEXT_VTT
+                path.endsWith(".ass") || path.endsWith(".ssa") -> MimeTypes.TEXT_SSA
+                path.endsWith(".ttml") || path.endsWith(".dfxp") -> MimeTypes.APPLICATION_TTML
+                else -> MimeTypes.APPLICATION_SUBRIP
+            }
+        }
+    }
+}
+
+/**
+ * Counts rebuffers in a sliding minute. Pure, so the thresholds are tested.
+ */
+class StallTracker {
+    private val times = ArrayDeque<Long>()
+
+    /** Record a rebuffer; true when the source should be abandoned. */
+    fun note(now: Long): Boolean {
+        times.addLast(now)
+        while (times.isNotEmpty() && now - times.first() > WINDOW_MS) times.removeFirst()
+        return times.size >= MAX_STALLS
+    }
+
+    fun reset() = times.clear()
+
+    companion object {
+        const val WINDOW_MS = 60_000L
+        const val MAX_STALLS = 3
+        const val LONG_STALL_MS = 8_000L
+    }
+}
+
+data class PlaybackFailure(
+    val reason: String,
+    val message: String,
+    val retryable: Boolean
+)

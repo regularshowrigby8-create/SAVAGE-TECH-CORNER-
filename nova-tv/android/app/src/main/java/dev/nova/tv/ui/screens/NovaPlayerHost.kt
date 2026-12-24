@@ -1,0 +1,135 @@
+package dev.nova.tv.ui.screens
+
+import dev.nova.tv.data.repo.DirectSource
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.nova.tv.NovaApplication
+import dev.nova.tv.player.NovaPlayer
+import dev.nova.tv.ui.player.PlayerSurface
+import kotlinx.coroutines.delay
+
+/**
+ * Owns the player for one playback request.
+ *
+ * Every ranked source goes into one [NovaPlayer] as a failover queue, and
+ * sources that keep arriving from the finders are appended while it plays.
+ * The player is seeded with the bandwidth the probe measured, so the first
+ * segment is fetched at the right quality instead of the 1 Mbit/s default.
+ *
+ * Progress is saved every few seconds and on exit, which is what Continue
+ * Watching and Resume read.
+ */
+@Composable
+fun NovaPlayerHost(
+    request: PlaybackRequest,
+    viewModel: NovaViewModel,
+    /** The chrome drawn over the video: D-pad on TV, touch on phones. */
+    surface: @Composable (player: NovaPlayer, title: String) -> Unit = { player, title ->
+        PlayerSurface(player = player, title = title, viewModel = viewModel)
+    }
+) {
+    val context = LocalContext.current
+    val app = context.applicationContext as NovaApplication
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    val player = remember(request.token) {
+        NovaPlayer(
+            context, app.http, request.bandwidthEstimate,
+            preferredAudioLanguage = if (state.preferEnglishAudio) "en" else null,
+            initialPreload = state.preload,
+            // §50: picked native-server entries are checked on click by the
+            // server playback engine; a resolved link persists like a
+            // background import so the server is instant next time.
+            serverResolver = { entry -> app.serverPlaybackEngine.resolve(entry) },
+            // §54: real-use health for the native fleet — a picked
+            // server that resolves clears its strikes; one that fails
+            // three picks in a row stops being offered on titles.
+            onServerOutcome = { entry, ok ->
+                val pid = entry.behaviorHints?.bingeGroup
+                    ?.removePrefix("website:native:")
+                    ?.takeIf { it.isNotBlank() && ':' !in it }
+                if (pid != null) {
+                    if (ok) app.library.noteNativeResolveSuccess(pid)
+                    else if (app.serverPlaybackEngine.shouldStrike(entry)) {
+                        app.library.noteNativeResolveFailure(pid)
+                    }
+                }
+            },
+            onServerResolved = { resolved ->
+                val url = resolved.url
+                if (!url.isNullOrBlank()) {
+                    val key = app.library.directKey(request.meta, request.season, request.episode)
+                    app.library.addDirectSources(
+                        key,
+                        listOf(
+                            DirectSource(
+                                key, url,
+                                resolved.name?.takeIf { it.isNotBlank() } ?: resolved.sourceName,
+                                resolved.requestHeaders["Referer"]?.takeIf { it.isNotBlank() },
+                                headers = resolved.requestHeaders,
+                                subtitles = resolved.videoSubtitles
+                            )
+                        )
+                    )
+                }
+            }
+        )
+    }
+
+    LaunchedEffect(request.token) {
+        player.load(request.streams, request.startIndex, request.startPositionMs, request.subtitles)
+        // The saved speed applies to this title, not only to the one it was set on.
+        player.setRate(state.playbackRate)
+    }
+
+    LaunchedEffect(request.token, state.qualityCeiling) {
+        player.setQualityCeiling(state.qualityCeiling)
+    }
+
+    // Subtitles arrive after playback starts (a separate addon call).
+    LaunchedEffect(request.token, request.subtitles) {
+        player.setSubtitles(request.subtitles)
+    }
+
+    // Late sources join the failover queue.
+    val live = state.detail?.takeIf { it.meta.id == request.meta.id && it.season == request.season && it.episode == request.episode }
+        ?.sources?.streams
+    LaunchedEffect(request.token, live) {
+        if (!live.isNullOrEmpty()) player.appendSources(live)
+    }
+
+    LaunchedEffect(request.token) {
+        while (true) {
+            delay(PROGRESS_EVERY_MS)
+            if (player.session.value.started) {
+                viewModel.saveProgress(request, player.resumePosition(), player.durationMs(), player.session.value.current)
+            }
+        }
+    }
+
+    val session by player.session.collectAsStateWithLifecycle()
+    LaunchedEffect(session.ended) {
+        if (session.ended) {
+            viewModel.saveProgress(request, player.durationMs(), player.durationMs(), session.current)
+            viewModel.onPlaybackEnded()
+        }
+    }
+
+    DisposableEffect(request.token) {
+        onDispose {
+            if (player.session.value.started && !player.session.value.ended) {
+                viewModel.saveProgress(request, player.resumePosition(), player.durationMs(), player.session.value.current)
+            }
+            player.release()
+        }
+    }
+
+    surface(player, request.title)
+}
+
+private const val PROGRESS_EVERY_MS = 10_000L
