@@ -168,20 +168,20 @@ class SourceEnginesTest {
 
     @Test
     fun `recipe pack engine parses bundled pack and runs declarative JSON recipe`() = runBlocking {
+        val seenUrls = mutableListOf<String>()
         val http = mockHttp { url ->
-            assertTrue(
-                "must call vidzee core tv endpoint: $url",
-                url.contains("/streams/tv/97546/1/1") &&
-                    (url.contains("s=v6:English") || url.contains("s=v6%3AEnglish"))
-            )
+            seenUrls.add(url)
             Triple(200, "application/json", """{"url":"https://img1.hscow.com/ted/master.m3u8"}""")
         }
         val engine = RecipePackEngine(http)
         val pack = engine.parse(RecipePackEngine.BUNDLED_PACK_JSON)
-        assertTrue(pack.recipes.size >= 2)
+        assertTrue("expected >= 2 recipes, got ${pack.recipes.size}", pack.recipes.size >= 2)
         val v6 = pack.recipes.first { it.id == "vidzee-v6-en" }
         val emitted = engine.runRecipe(v6, mapOf("type" to "series", "tmdb" to "97546", "season" to "1", "episode" to "1"))
-        assertEquals(1, emitted.size)
+        assertTrue("expected request to /streams/tv/97546/1/1, seen=$seenUrls", seenUrls.any {
+            it.contains("/streams/tv/97546/1/1") && (it.contains("s=v6:English") || it.contains("s=v6%3AEnglish"))
+        })
+        assertEquals("expected 1 emitted stream for seen=$seenUrls", 1, emitted.size)
         assertEquals("https://img1.hscow.com/ted/master.m3u8", emitted[0].url)
         assertEquals("https://player.vidzee.wtf/", emitted[0].headers["Referer"])
     }
