@@ -10,10 +10,10 @@ Daemon will be stopped at the end of the build
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
 > Task :app:checkTvReleaseDuplicateClasses
-> Task :app:extractTvReleaseNativeSymbolTables
-> Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:extractTvReleaseNativeSymbolTables
 > Task :app:generateTvReleaseBuildConfig
+> Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
 > Task :app:compileTvReleaseNavigationResources FROM-CACHE
@@ -1045,11 +1045,11 @@ WARNING: R8: An error occurred when parsing kotlin metadata. This normally happe
 WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
 
 > Task :app:convertShrunkResourcesToBinaryMobileRelease
-> Task :app:optimizeMobileReleaseResources
 > Task :app:compileMobileReleaseArtProfile
+> Task :app:optimizeMobileReleaseResources
 > Task :app:packageMobileRelease
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 5m 8s
+BUILD SUCCESSFUL in 5m 21s
 101 actionable tasks: 85 executed, 16 from cache
