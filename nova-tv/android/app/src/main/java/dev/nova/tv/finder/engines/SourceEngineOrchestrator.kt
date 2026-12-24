@@ -269,7 +269,7 @@ class SourceEngineOrchestrator(
                         rt.runProvider(entry, tmdbId, isSeries, season, episode)
                     }.getOrDefault(emptyList())
                     if (emitted.isEmpty()) {
-                        pool.recordOutcome(entry.id, ok = false, latencyMs = 1_000L)
+                        pool.recordOutcome(entry.id, hit = false)
                         return@async emptyList()
                     }
                     val validOut = ArrayList<StreamDedupeRankEngine.RankedStream>()
@@ -285,7 +285,7 @@ class SourceEngineOrchestrator(
                                 }
                             }
                         } else {
-                            FinderRules.PlayableKind.HLS
+                            FinderRules.StreamKind.HLS
                         }
                         val ms = ((System.nanoTime() - startNs) / 1_000_000L).coerceAtLeast(1L)
                         val canon = StreamDedupeRankEngine.canonicalKey(url, entry.id)
@@ -309,7 +309,7 @@ class SourceEngineOrchestrator(
                             canonicalKey = canon
                         )
                         health.recordSuccess("js:${entry.id}", ms)
-                        pool.recordOutcome(entry.id, ok = true, latencyMs = ms)
+                        pool.recordOutcome(entry.id, hit = true)
                         validOut.add(ranked)
                         onValid(ranked)
                     }
