@@ -233,15 +233,12 @@ class SourceEngineOrchestrator(
         titleKey: String = "",
         excludeIds: Set<String> = emptySet(),
         maxCount: Int = MAX_JS_PLUGINS_PER_TITLE
-    ): List<ServerPoolEngine.Entry> = pool.nextBatch(
-        maxCount = maxCount * 2,
-        isSeries = isSeries,
+    ): List<ServerPoolEngine.Entry> = pool.nextJsBatch(
+        maxCount = maxCount,
         excludeIds = excludeIds,
-        isOpen = { id -> health.isOpen(id) },
-        isAbsent = { id -> titleKey.isNotBlank() && titleCache.isAbsent(titleKey, id) }
-    ).filter { entry ->
-        NuvioJsPluginRuntime.isAllowedScriptUrl(entry.homeUrl)
-    }.take(maxCount)
+        isOpen = { id -> health.isOpen(id) || health.isOpen("js:$id") },
+        isAbsent = { id -> titleKey.isNotBlank() && (titleCache.isAbsent(titleKey, id) || titleCache.isAbsent(titleKey, "js:$id")) }
+    )
 
     /**
      * Runs enabled Nuvio JS provider scripts inside [jsRuntime] concurrently,

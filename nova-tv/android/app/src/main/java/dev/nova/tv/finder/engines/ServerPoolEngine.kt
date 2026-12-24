@@ -206,7 +206,8 @@ class ServerPoolEngine(
                 }
 
                 val h = raw.host
-                if (h.isNotEmpty() && (hostCounts[h] ?: 0) >= maxPerHost) continue
+                val hostCap = if (h in PLUGIN_REPO_HOSTS) MAX_PER_PLUGIN_HOST else maxPerHost
+                if (h.isNotEmpty() && (hostCounts[h] ?: 0) >= hostCap) continue
 
                 if (byKey.size >= capacity) {
                     val victim = findEvictionVictim(raw.score) ?: continue
@@ -272,6 +273,25 @@ class ServerPoolEngine(
             .asSequence()
             .filter { it.enabled }
             .filter { if (isSeries) it.tvUrl.isNotBlank() else it.movieUrl.isNotBlank() }
+            .filter { it.id !in excludeIds }
+            .filter { !isOpen(it.id) && !isAbsent(it.id) }
+            .sortedByDescending { it.score }
+            .take(maxCount)
+            .toList()
+    }
+
+    /** Selects the next ranked batch of Nuvio-compatible `.js` provider entries. */
+    fun nextJsBatch(
+        maxCount: Int,
+        excludeIds: Set<String> = emptySet(),
+        isOpen: (String) -> Boolean = { false },
+        isAbsent: (String) -> Boolean = { false }
+    ): List<Entry> {
+        if (maxCount <= 0 || byKey.isEmpty()) return emptyList()
+        return byKey.values
+            .asSequence()
+            .filter { it.enabled }
+            .filter { NuvioJsPluginRuntime.isAllowedScriptUrl(it.homeUrl) }
             .filter { it.id !in excludeIds }
             .filter { !isOpen(it.id) && !isAbsent(it.id) }
             .sortedByDescending { it.score }
@@ -350,6 +370,13 @@ class ServerPoolEngine(
     companion object {
         const val DEFAULT_CAPACITY = 15_000
         const val MAX_PER_HOST = 12
+        const val MAX_PER_PLUGIN_HOST = 1_500
+        val PLUGIN_REPO_HOSTS = setOf(
+            "raw.githubusercontent.com",
+            "codeberg.org",
+            "cdn.jsdelivr.net",
+            "gist.githubusercontent.com"
+        )
         private const val PERSIST_THROTTLE_MS = 5_000L
 
         fun hostOf(url: String): String = runCatching {
