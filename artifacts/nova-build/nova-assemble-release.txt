@@ -12,8 +12,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:extractTvReleaseNativeSymbolTables FROM-CACHE
 > Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:generateTvReleaseBuildConfig
+> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
 > Task :app:compileTvReleaseNavigationResources FROM-CACHE
@@ -121,18 +121,18 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:generateMobileReleaseLintVitalReportModel
 > Task :app:lintVitalAnalyzeMobileRelease
 > Task :app:lintVitalReportMobileRelease
-> Task :app:lintVitalMobileRelease
-> Task :app:collectMobileReleaseDependencies
-> Task :app:sdkMobileReleaseDependencyData
-> Task :app:validateSigningMobileRelease
-> Task :app:writeMobileReleaseAppMetadata
-> Task :app:writeMobileReleaseSigningConfigVersions
 > Task :app:convertShrunkResourcesToBinaryTvRelease
 > Task :app:optimizeTvReleaseResources
 > Task :app:compileTvReleaseArtProfile
 > Task :app:packageTvRelease
 > Task :app:createTvReleaseApkListingFileRedirect
 > Task :app:assembleTvRelease
+> Task :app:lintVitalMobileRelease
+> Task :app:collectMobileReleaseDependencies
+> Task :app:sdkMobileReleaseDependencyData
+> Task :app:validateSigningMobileRelease
+> Task :app:writeMobileReleaseAppMetadata
+> Task :app:writeMobileReleaseSigningConfigVersions
 > Task :app:minifyMobileReleaseWithR8
 > Task :app:convertShrunkResourcesToBinaryMobileRelease
 > Task :app:compileMobileReleaseArtProfile
@@ -141,5 +141,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 5m 34s
+BUILD SUCCESSFUL in 4m 29s
 101 actionable tasks: 79 executed, 22 from cache
