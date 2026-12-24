@@ -41,13 +41,13 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:96:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToCompileJar
 > Task :app:bundleTvDebugClassesToRuntimeJar
+> Task :app:bundleTvDebugClassesToCompileJar
 > Task :app:processTvDebugJavaRes
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
 > Task :app:testTvDebugUnitTest
 
-BUILD SUCCESSFUL in 1m 24s
+BUILD SUCCESSFUL in 1m 25s
 26 actionable tasks: 16 executed, 10 from cache
