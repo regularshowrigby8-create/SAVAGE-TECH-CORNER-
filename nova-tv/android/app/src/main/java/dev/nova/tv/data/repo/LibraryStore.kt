@@ -9,11 +9,10 @@ import dev.nova.tv.finder.ServerDirectoryBuilder
 import dev.nova.tv.finder.ServerDirectoryEntry
 import dev.nova.tv.finder.ServerDirectorySnapshot
 import dev.nova.tv.finder.plugin.PluginRegistry
-import dev.nova.tv.finder.website.BuiltInWebsites
+import dev.nova.tv.finder.website.SiteHost
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.NativeServers
 import dev.nova.tv.finder.website.ServerEntry
-import dev.nova.tv.finder.website.ServerRegistry
 import dev.nova.tv.finder.website.SavedWebsite
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -137,7 +136,7 @@ class LibraryStore(private val prefs: SharedPreferences) {
     private val _userWebsites = MutableStateFlow(
         read(KEY_SITES, WebsiteRecord.serializer()).map { SavedWebsite(it.url, it.name, it.templates) }
     )
-    /** Built-in sites (BuiltInWebsites) the viewer has removed, by host key. */
+    /** Built-in sites the viewer has removed, by host key. */
     private val _removedBuiltins = MutableStateFlow(
         read(KEY_BUILTIN_REMOVED, IdRecord.serializer()).map { it.id }.toSet()
     )
@@ -152,9 +151,9 @@ class LibraryStore(private val prefs: SharedPreferences) {
     val websites: StateFlow<List<SavedWebsite>> = _websites.asStateFlow()
 
     private fun mergedWebsites(): List<SavedWebsite> {
-        val shadowed = _userWebsites.value.mapTo(HashSet()) { BuiltInWebsites.hostKey(it.url) }
-        val builtins = BuiltInWebsites.sites().filter { site ->
-            val key = BuiltInWebsites.hostKey(site.url)
+        val shadowed = _userWebsites.value.mapTo(HashSet()) { SiteHost.hostKey(it.url) }
+        val builtins = emptyList<SavedWebsite>().filter { site ->
+            val key = SiteHost.hostKey(site.url)
             key !in _removedBuiltins.value && key !in shadowed
         }
         return _userWebsites.value + builtins
@@ -172,7 +171,7 @@ class LibraryStore(private val prefs: SharedPreferences) {
     fun builtinWebsites(): List<SavedWebsite> =
         _websites.value.filter { site ->
             _userWebsites.value.none { it.url == site.url } &&
-                BuiltInWebsites.hostKey(site.url) !in _deadSites.value
+                SiteHost.hostKey(site.url) !in _deadSites.value
         }
 
     /** What a resolve searches: the viewer's sites, then built-ins up to the cap. */
@@ -286,15 +285,15 @@ class LibraryStore(private val prefs: SharedPreferences) {
             .withIndex()
             .sortedWith(
                 compareByDescending<IndexedValue<SavedWebsite>> {
-                    siteYieldScore(BuiltInWebsites.hostKey(it.value.url))
+                    siteYieldScore(SiteHost.hostKey(it.value.url))
                 }.thenBy { it.index }
             )
             .map { it.value }
 
         val ordered = (_userWebsites.value + builtins)
-            .distinctBy { BuiltInWebsites.hostKey(it.url) }
+            .distinctBy { SiteHost.hostKey(it.url) }
             .filter { site ->
-                val host = BuiltInWebsites.hostKey(site.url)
+                val host = SiteHost.hostKey(site.url)
                 host !in boundHosts &&
                     PluginRegistry.sitePluginId(site.url) !in freshMisses &&
                     !isPluginDisabled(PluginRegistry.sitePluginId(site.url))
@@ -456,7 +455,7 @@ class LibraryStore(private val prefs: SharedPreferences) {
     }
 
     fun removeBuiltinWebsite(url: String) {
-        _removedBuiltins.value = _removedBuiltins.value + BuiltInWebsites.hostKey(url)
+        _removedBuiltins.value = _removedBuiltins.value + SiteHost.hostKey(url)
         write(KEY_BUILTIN_REMOVED, IdRecord.serializer(), _removedBuiltins.value.map { IdRecord(it) })
         syncWebsites()
     }
@@ -465,7 +464,7 @@ class LibraryStore(private val prefs: SharedPreferences) {
 
     /** Every built-in not user-removed (dead ones included, so they can revive). */
     fun builtInSiteSweepTargets(): List<SavedWebsite> =
-        BuiltInWebsites.sites().filter { BuiltInWebsites.hostKey(it.url) !in _removedBuiltins.value }
+        emptyList<SavedWebsite>().filter { SiteHost.hostKey(it.url) !in _removedBuiltins.value }
 
     /** One health sweep: alive clears strikes; two consecutive dead sweeps mark dead. */
     fun recordSiteSweep(alive: Map<String, Boolean>, nowMs: Long) {
@@ -488,7 +487,7 @@ class LibraryStore(private val prefs: SharedPreferences) {
 
     /** A built-in just served a real stream for a title: clear its dead mark. */
     fun reviveBuiltinSite(url: String) {
-        val key = BuiltInWebsites.hostKey(url)
+        val key = SiteHost.hostKey(url)
         if (key !in _deadSites.value) return
         _deadSites.value = _deadSites.value - key
         siteHealth[key]?.let { siteHealth[key] = it.copy(strikes = 0) }
@@ -693,15 +692,13 @@ class LibraryStore(private val prefs: SharedPreferences) {
         refreshServerDirectory()
     }
 
-    // -- embed servers (ServerRegistry) ------------------------------------
+    // -- embed servers (§58: fleet dropped, stubs remain) ------------------------------------
 
     /** Registry servers currently offered: not user-removed, not auto-dead. */
-    fun effectiveServers(): List<ServerEntry> =
-        ServerRegistry.ALL.filter { it.domain !in _removedServers.value && it.domain !in _deadServers.value }
+    fun effectiveServers(): List<ServerEntry> = emptyList()
 
     /** Registry domains the health sweep should probe (all but user-removed). */
-    fun embedServerSweepTargets(): List<ServerEntry> =
-        ServerRegistry.ALL.filter { it.domain !in _removedServers.value }
+    fun embedServerSweepTargets(): List<ServerEntry> = emptyList()
 
     /** Removes one embed server from the listing (tombstone by domain). */
     fun removeEmbedServer(domain: String) {

@@ -1,14 +1,14 @@
 package dev.nova.tv.finder.plugin
 
+import dev.nova.tv.finder.website.SiteHost
+
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.model.SubtitleRef
-import dev.nova.tv.finder.website.BuiltInWebsites
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.NativeServers
 import dev.nova.tv.finder.website.SavedWebsite
 import dev.nova.tv.finder.website.ServerEntry
 import dev.nova.tv.finder.website.SiteFindResult
-import dev.nova.tv.finder.website.WebsiteFinder
 import dev.nova.tv.finder.website.WebsiteRules
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -268,54 +268,9 @@ class PluginEngine {
     }
 }
 
-/** A built-in or user website, searched by title on its own catalogue. */
-class SitePlugin(
-    private val finder: WebsiteFinder,
-    private val site: SavedWebsite
-) : NovaPlugin {
 
-    override val manifest = PluginManifest(
-        id = PluginRegistry.sitePluginId(site.url),
-        name = site.name.ifBlank { BuiltInWebsites.hostKey(site.url) },
-        kind = PluginKind.SITE_SEARCH,
-        homeUrl = site.url,
-        timeoutMs = PluginEngine.SITE_TIMEOUT_MS
-    )
 
-    override suspend fun getStreams(request: PluginRequest): List<Stream> =
-        resolve(request).streams
 
-    override suspend fun resolve(request: PluginRequest): PluginResult {
-        val r = finder.findSiteResult(site, request.siteQuery)
-        return PluginResult(streams = r.streams, outcome = r.outcome, pageUrl = r.pageUrl, score = r.score)
-    }
-}
-
-/** One exact title page a web search surfaced on a known site. */
-class DirectLinkPlugin(
-    private val finder: WebsiteFinder,
-    private val site: SavedWebsite,
-    private val pageUrl: String
-) : NovaPlugin {
-
-    override val manifest = PluginManifest(
-        id = "direct:" + BuiltInWebsites.hostKey(site.url) + ":" +
-            Integer.toHexString(pageUrl.hashCode()),
-        name = site.name.ifBlank { BuiltInWebsites.hostKey(site.url) },
-        kind = PluginKind.SITE_DIRECT,
-        homeUrl = site.url,
-        timeoutMs = PluginEngine.DIRECT_TIMEOUT_MS,
-        detail = pageUrl
-    )
-
-    override suspend fun getStreams(request: PluginRequest): List<Stream> =
-        resolve(request).streams
-
-    override suspend fun resolve(request: PluginRequest): PluginResult {
-        val r = finder.findDirectResult(site, pageUrl, request.siteQuery)
-        return PluginResult(streams = r.streams, outcome = r.outcome, pageUrl = r.pageUrl, score = r.score)
-    }
-}
 
 /**
  * One native TMDB-id server (VidFast, VidLink, ...). The embed-URL
@@ -396,20 +351,11 @@ object PluginRegistry {
 
     const val ENGINE_VERSION = "1.0.0"
 
-    fun sitePluginId(url: String): String = "site:" + BuiltInWebsites.hostKey(url)
+    fun sitePluginId(url: String): String = "site:" + SiteHost.hostKey(url)
 
     fun nativePluginId(id: String): String = "native:" + id
 
-    fun sitePlugins(finder: WebsiteFinder, sites: List<SavedWebsite>): List<NovaPlugin> =
-        sites.map { SitePlugin(finder, it) }
 
-    fun siteManifest(site: SavedWebsite) = PluginManifest(
-        id = sitePluginId(site.url),
-        name = site.name.ifBlank { BuiltInWebsites.hostKey(site.url) },
-        kind = PluginKind.SITE_SEARCH,
-        homeUrl = site.url,
-        timeoutMs = PluginEngine.SITE_TIMEOUT_MS
-    )
 
     fun nativeManifest(provider: NativeProvider) = PluginManifest(
         id = nativePluginId(provider.id),

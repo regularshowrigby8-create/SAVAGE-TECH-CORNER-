@@ -34,7 +34,7 @@ import dev.nova.tv.finder.website.ResolvedMedia
 import dev.nova.tv.finder.website.ServerEntry
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.SavedWebsite
-import dev.nova.tv.finder.website.WebsiteFinder
+import dev.nova.tv.finder.website.WebsiteInput
 import dev.nova.tv.finder.website.WebsiteRules
 import dev.nova.tv.player.ChromeController
 import dev.nova.tv.player.HoldReason
@@ -1221,7 +1221,7 @@ class NovaViewModel : ViewModel() {
         _state.update { it.copy(pasting = true, pasteError = null, pastedResults = emptyList()) }
         narrate(FinderNarrator.pasteStart())
         viewModelScope.launch {
-            val target = WebsiteFinder.normaliseInput(draft)
+            val target = WebsiteInput.normaliseInput(draft)
             val results = withTimeoutOrNull(90_000L) {
                 runCatching { app.websiteFinder.resolveMedia(target, collectAll = true) }.getOrDefault(emptyList())
             }.orEmpty()
