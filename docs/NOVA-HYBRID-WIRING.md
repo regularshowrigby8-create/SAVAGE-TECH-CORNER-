@@ -138,3 +138,16 @@ protocols (Playerjs decrypt chain, VidLink WebView interception,
 2Embed hop, VidRock/Vidzee/PrimeSrc APIs…) are the §55 stage that
 follows — roster entries without a protocol rely on the generic chain
 and §54 demotion.
+
+## §55 FMHY revisit (sites 678 → 1166)
+
+Re-extracted from FMHY source (`fmhy/edit` repo, docs/video.md streaming
+scope + docs/non-english.md Streaming sections), mirror-deduped by
+registrable domain, www-insensitive, status/code-host links dropped:
+- video.md: already covered (449/452 current sites present) — only
+  StreamlyFun genuinely new (AniRaku runs-on.dev is a mirror, excluded).
+- non-english.md: 488 new sites (Arabic/Bangla/Chinese/Czech/Filipino/
+  Finnish/… streaming sections) appended to BuiltInWebsites ENTRIES.
+Total built-in sites: **1166**. Native servers (category of their own):
+38 (§55 roster). §54/§51 health + wave caps govern how many are
+actually searched per title.
