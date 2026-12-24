@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** §55: Playerjs decrypt variants + embed-service host dispatch. */
+/** §55/§56: Playerjs decrypt variants (Streamflix-verified vectors) + embed-service host dispatch. */
 class EmbedServicesTest {
 
     @Test
@@ -17,22 +17,31 @@ class EmbedServicesTest {
     }
 
     @Test
-    fun `caesar minus three shifts letters`() {
+    fun `letter caesar wraps both cases and keeps digits`() {
+        // Streamflix o2VSUnjnZl: -3 within each case, wraparound, rest kept.
         assertEquals("Hello", PlayerjsDecrypt.decrypt("o2VSUnjnZl", "Khoor"))
-        assertEquals("Hello", PlayerjsDecrypt.decrypt("JoAHUMCLXV", "Khoor"))
+        assertEquals("Xyz9", PlayerjsDecrypt.decrypt("o2VSUnjnZl", "Abc9"))
+        assertEquals("Abc", PlayerjsDecrypt.decrypt("o2VSUnjnZl", "Def"))
     }
 
     @Test
-    fun `rot13 variant maps letters and keeps digits`() {
-        assertEquals("Uryyb", PlayerjsDecrypt.decrypt("IhWrImMIGL", "Hello"))
-        assertEquals("Uryyb123", PlayerjsDecrypt.decrypt("IhWrImMIGL", "Hello123"))
+    fun `rot13 reversed variant base64 decodes`() {
+        // Streamflix IhWrImMIGL: reverse -> rot13 -> reverse -> base64.
+        assertEquals("player", PlayerjsDecrypt.decrypt("IhWrImMIGL", "pTkurJIl"))
     }
 
     @Test
-    fun `even chars variant base64 decodes the kept half`() {
-        // even-position chars of axGxkx= are a,G,k,= -> base64 "aGk=" -> "hi"
-        assertEquals("hi", PlayerjsDecrypt.decrypt("TsA2KGDGux", "axGxkx="))
-        assertEquals("hi", PlayerjsDecrypt.decrypt("xTyBxQyGTA", "axGxkx="))
+    fun `even chars of reversed variant base64 decode`() {
+        // Streamflix xTyBxQyGTA: reverse -> even-index chars -> base64.
+        assertEquals("embed!", PlayerjsDecrypt.decrypt("xTyBxQyGTA", "xhxQxWxZxix1xWxZ"))
+    }
+
+    @Test
+    fun `reversed base64 shift variants`() {
+        // Streamflix: reverse -> urlsafe-fix -> base64 -> char shift.
+        assertEquals("hello!", PlayerjsDecrypt.decrypt("JoAHUMCLXV", "kI3bvh2a"))
+        assertEquals("stream", PlayerjsDecrypt.decrypt("Oi3v1dAlaM", "yZma3lHe"))
+        assertEquals("vidsrc", PlayerjsDecrypt.decrypt("TsA2KGDGux", "qlnerBXf"))
     }
 
     @Test

@@ -100,8 +100,10 @@ abstract class EmbedExtractor(val ctx: EmbedServiceContext) {
 object EmbedExtractorRegistry {
 
     fun all(ctx: EmbedServiceContext): List<EmbedExtractor> = listOf(
-        VidsrcToExtractor(ctx),
         VidsrcNetExtractor(ctx),
+        PlayerjsMirrorExtractor(ctx, "VidSrc.xyz", "https://vidsrc.xyz", emptyList()),
+        PlayerjsMirrorExtractor(ctx, "VidSrc.sh", "https://vidsrc.sh", emptyList()),
+        VidsrcToExtractor(ctx),
         TwoEmbedExtractor(ctx),
         VidflixExtractor(ctx),
         RpmvidExtractor(ctx),
@@ -110,9 +112,7 @@ object EmbedExtractorRegistry {
         VidzeeExtractor(ctx),
         PrimeSrcExtractor(ctx),
         VixSrcExtractor(ctx),
-        VidoraExtractor(ctx),
-        PlayerjsMirrorExtractor(ctx, "VidSrc.xyz", "https://vidsrc.xyz", emptyList()),
-        PlayerjsMirrorExtractor(ctx, "VidSrc.sh", "https://vidsrc.sh", emptyList())
+        VidoraExtractor(ctx)
     )
 
     private val schemeWww = Regex("^(https?://)?(www\\.)?")
@@ -605,7 +605,6 @@ class MoviesapiExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
 class VidoraExtractor(ctx: EmbedServiceContext) : EmbedExtractor(ctx) {
     override val name = "Vidora"
     override val mainUrl = "https://vidora.stream"
-    override val aliasUrls = listOf("https://vidora.ac")
 
     override suspend fun extract(link: String): List<ResolvedMedia> {
         val origin = ctx.originOf(link)
