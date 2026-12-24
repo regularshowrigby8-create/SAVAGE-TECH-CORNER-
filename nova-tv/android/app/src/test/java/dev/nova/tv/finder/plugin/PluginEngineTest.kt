@@ -188,7 +188,7 @@ class PluginEngineTest {
         val plugin = NativeStreamPlugin(
             provider = provider,
             extract = { emptyList() },
-            toStream = { p, url, _ -> Stream(url = url, name = p.name) }
+            toStream = { p, hit -> Stream(url = hit.url, name = p.name) }
         )
         val noTmdb = request.copy(tmdbId = null)
         assertEquals(PluginOutcome.NOT_ELIGIBLE, plugin.resolve(noTmdb).outcome)

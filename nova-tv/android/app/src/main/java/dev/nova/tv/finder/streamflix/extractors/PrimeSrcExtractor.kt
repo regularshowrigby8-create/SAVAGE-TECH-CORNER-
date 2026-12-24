@@ -56,6 +56,29 @@ class PrimeSrcExtractor(http: HttpClient) : Extractor(http) {
     }
 
     override suspend fun extract(link: String): Video {
+        // §58 roster-shim adaptation: NativeServers templates point at
+        // the /api/v1/s list URL (its key is unknowable in advance), so
+        // a list URL resolves its first server's /l link and continues
+        // through the registry like any other /l link.
+        if (link.contains("/api/v1/s?")) {
+            val query = link.substringAfter("?").split("&")
+                .mapNotNull { part -> part.split("=", limit = 2).takeIf { it.size == 2 } }
+                .associate { it[0] to it[1] }
+            val tmdbId = query["tmdb"].orEmpty()
+            val videoType: Video.Type = if (query["type"] == "tv") {
+                Video.Type.Episode(
+                    id = "",
+                    number = query["episode"]?.toIntOrNull() ?: 1,
+                    tvShow = Video.Type.Episode.TvShow(id = tmdbId, title = "", releaseDate = null, imdbId = null),
+                    season = Video.Type.Episode.Season(number = query["season"]?.toIntOrNull() ?: 1)
+                )
+            } else {
+                Video.Type.Movie(id = tmdbId, title = "", releaseDate = "", imdbId = null)
+            }
+            val first = servers(videoType).firstOrNull()
+                ?: throw Exception("PrimeSrc: no servers listed for $tmdbId")
+            return dispatch(first.src)
+        }
         val body = sf.get(link)
         val videoLink = JSONObject(body).optString("link")
 

@@ -14,6 +14,7 @@ import org.json.JSONObject
 class SmashyExtractor(http: HttpClient) : Extractor(http) {
     override val name = "SmashyStream"
     override val mainUrl = "https://embed.smashystream.com"
+    override val aliasUrls = listOf("https://player.smashystream.com")
 
     override suspend fun extract(link: String): Video {
         val text = sf.get(link, mapOf("Referer" to link))

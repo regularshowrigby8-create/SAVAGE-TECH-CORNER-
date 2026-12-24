@@ -1,9 +1,11 @@
 import dev.nova.tv.data.model.ProxyHeaders
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.model.StreamHints
+import dev.nova.tv.data.model.SubtitleRef
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.finder.FinderRules
 import dev.nova.tv.finder.plugin.DirectLinkPlugin
+import dev.nova.tv.finder.plugin.NativeHit
 import dev.nova.tv.finder.plugin.NativeStreamPlugin
 import dev.nova.tv.finder.plugin.NovaPlugin
 import dev.nova.tv.finder.plugin.PluginEngine
@@ -18,6 +20,7 @@ import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.NativeServers
 import dev.nova.tv.finder.website.ProviderExtractors
 import dev.nova.tv.finder.website.WebsiteFinder
+import dev.nova.tv.finder.streamflix.extractors.ExtractorRegistry
 import dev.nova.tv.finder.website.WebsiteRules
 import dev.nova.tv.player.engine.ServerPlaybackEngine
 import dev.nova.tv.player.engine.MAX_AUTO_FAILOVER_OPTIONS
@@ -213,41 +216,40 @@ fun main(args: Array<String>) = runBlocking {
     // -- 4. Live native leg (SourceEngine extractNativeUrl + directStream)
     println()
     println("=== live native leg ===")
-    val hostExtractors = HosterExtractors(http)
-    val providers = ProviderExtractors(http)
-    suspend fun extractNativeUrl(url: String): List<Pair<String, String>> {
-        hostExtractors.takeIf { it.supports(url) }?.let { ex ->
-            val found = runCatching { ex.extract(url) }.getOrDefault(emptyList())
-                .map { it.url to it.referer }
-            if (found.isNotEmpty()) return found
-        }
-        providers.takeIf { it.supports(url) }?.let { pv ->
-            val found = runCatching { pv.extract(url) }.getOrDefault(emptyList())
-                .map { it.url to it.referer }
-            if (found.isNotEmpty()) return found
-        }
-        return withTimeoutOrNull(20_000) { // SourceEngine NATIVE_EXTRACT_TIMEOUT_MS
-            runCatching { finder.resolveMedia(url) }.getOrDefault(emptyList())
-                .map { it.url to it.referer }
-        }.orEmpty()
+    val registry = ExtractorRegistry(http)
+    suspend fun extractNativeUrl(url: String): List<NativeHit> {
+        val video = runCatching { registry.extract(url) }.getOrNull() ?: return emptyList()
+        if (video.source.isBlank()) return emptyList()
+        val headers = video.headers.orEmpty()
+        return listOf(
+            NativeHit(
+                url = video.source,
+                referer = headers["Referer"]?.takeIf { it.isNotBlank() } ?: url,
+                headers = headers,
+                subtitles = video.subtitles.map { SubtitleRef(id = it.label, url = it.file, lang = it.label) }
+            )
+        )
     }
-    fun toDirectStream(prov: NativeProvider, streamUrl: String, referer: String): Stream {
+    fun toDirectStream(prov: NativeProvider, hit: NativeHit): Stream {
         val titleLine = title + if (isSeries) " S${season.coerceAtLeast(1)}E${episode.coerceAtLeast(1)}" else ""
         val s = Stream(
-            url = streamUrl,
+            url = hit.url,
             name = prov.name,
             title = titleLine,
             behaviorHints = StreamHints(
                 proxyHeaders = ProxyHeaders(
-                    request = mapOf(
-                        "Referer" to referer,
-                        "User-Agent" to WebsiteRules.BROWSER_UA
-                    )
+                    request = hit.headers.ifEmpty {
+                        mapOf(
+                            "Referer" to hit.referer,
+                            "User-Agent" to WebsiteRules.BROWSER_UA
+                        )
+                    }
                 ),
                 bingeGroup = "website:direct:live-test"
             ),
             sourceName = prov.name,
-            sourceBase = referer
+            sourceBase = hit.referer,
+            videoSubtitles = hit.subtitles
         )
         return if (FinderRules.classifyStream(s) is FinderRules.Verdict.Rejected) s.copy(url = null) else s
     }
@@ -255,7 +257,7 @@ fun main(args: Array<String>) = runBlocking {
         NativeStreamPlugin(
             provider = provider,
             extract = { url -> extractNativeUrl(url) },
-            toStream = { prov, streamUrl, referer -> toDirectStream(prov, streamUrl, referer) }
+            toStream = { prov, hit -> toDirectStream(prov, hit) }
         )
     }
     println("native leg: ${nativePlugins.size} providers for tmdbId=$tmdbId " +
@@ -282,7 +284,7 @@ fun main(args: Array<String>) = runBlocking {
     println()
     println("=== live server check (§50) ===")
     if (tmdbId != null) {
-        val playbackEngine = ServerPlaybackEngine(finder, HosterExtractors(http), ProviderExtractors(http))
+        val playbackEngine = ServerPlaybackEngine(registry)
         val provider = natives.first()
         val embed = if (isSeries) provider.tvUrl(tmdbId, season, episode) else provider.movieUrl(tmdbId)
         val entry = Stream(

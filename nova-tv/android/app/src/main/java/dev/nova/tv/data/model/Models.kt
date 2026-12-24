@@ -141,7 +141,11 @@ data class Stream(
     val behaviorHints: StreamHints? = null,
     /** Which addon answered with this stream. Set by the repository, never parsed. */
     @Transient val sourceName: String = "",
-    @Transient val sourceBase: String = ""
+    @Transient val sourceBase: String = "",
+    /** Subtitles the resolving extractor carried with the media (§58:
+     *  Streamflix Video.subtitles). Transient: the ViewModel merges these
+     *  into the playback subtitle list; persistence rides DirectSource. */
+    @Transient val videoSubtitles: List<SubtitleRef> = emptyList()
 ) {
     /**
      * True when Nova can decode this itself. The rule is the source finder's

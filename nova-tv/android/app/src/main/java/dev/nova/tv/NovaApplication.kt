@@ -14,6 +14,7 @@ import dev.nova.tv.finder.AssistantMemory
 import dev.nova.tv.data.repo.LibraryStore
 import dev.nova.tv.data.repo.SettingsStore
 import dev.nova.tv.finder.SourceEngine
+import dev.nova.tv.finder.streamflix.extractors.ExtractorRegistry
 import dev.nova.tv.finder.SourceFinder
 import dev.nova.tv.finder.StremioFinder
 import dev.nova.tv.finder.servers.ServerFinder
@@ -104,22 +105,35 @@ class NovaApplication : Application(), ImageLoaderFactory {
         cm.isActiveNetworkMetered
     }.getOrDefault(false)
 
+    /**
+     * §58: the Streamflix extractor registry is now the single source
+     * resolution path (98 upstream extractors + Nova's §57 additions).
+     * The WebView sniff hook generalises the old EmbedWebProtocols
+     * stages (VidLink fetch-hook, VidSrc.ru /file2/ intercept, generic
+     * media sniff for PStream/MovieSrc) into (mediaUrl, referer) pairs
+     * for the registry's WebView-only extractors.
+     */
+    val embedWeb: dev.nova.tv.finder.website.EmbedWebProtocols by lazy {
+        dev.nova.tv.finder.website.EmbedWebProtocols(this)
+    }
+    val extractorRegistry: ExtractorRegistry by lazy {
+        ExtractorRegistry(http, webSniff = { url ->
+            embedWeb.extract(url).map { it.url to it.referer }
+        })
+    }
+
     /** One engine for the whole app so discovery and probes are cached across titles. */
     val engine: SourceEngine by lazy {
         SourceEngine(
-            websiteFinder, library, probe,
-            siteFinder = ServerFinder(this), hostExtractors = hostExtractors,
-            providers = providerExtractors, serverEngine = serverPlaybackEngine
+            library, probe,
+            siteFinder = ServerFinder(this), serverEngine = serverPlaybackEngine
         )
     }
 
-    /** Server playback engine (§50): check-on-click resolution for the 38 native servers. */
+    /** Server playback engine (§50, §58 registry-backed): check-on-click
+     *  resolution for the native servers. */
     val serverPlaybackEngine: ServerPlaybackEngine by lazy {
-        ServerPlaybackEngine(
-            websiteFinder, hostExtractors, providerExtractors,
-            embedServices = dev.nova.tv.finder.website.EmbedServices(http, hostExtractors),
-            embedWeb = dev.nova.tv.finder.website.EmbedWebProtocols(this)
-        )
+        ServerPlaybackEngine(extractorRegistry)
     }
 
     /**

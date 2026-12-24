@@ -26,15 +26,11 @@ dependencies {
     // runCatching; the reference implementation matches Android's
     // API for this use (and failures degrade identically).
     implementation("org.json:json:20240303")
-    // §50 ServerPlaybackEngine imports MoonGetter (same coordinates as
-    // the app + moongetter-harness; metadata is 2.4.0, hence the
-    // -Xskip-metadata-version-check compiler arg below).
-    implementation("io.github.darkryh.moongetter:moongetter-core:2.0.0-beta02")
-    implementation("io.github.darkryh.moongetter:moongetter-server-bundle:2.0.0-beta02")
-    implementation("io.github.darkryh.moongetter:moongetter-client-ktor:2.0.0-beta02")
-    implementation("io.github.darkryh.moongetter:moongetter-client-cookie-managment:2.0.0-beta02")
-    implementation("io.github.darkryh.moongetter:moongetter-client-trustmanager:2.0.0-beta02")
-    implementation("io.ktor:ktor-client-okhttp:3.6.0")
+    // §58: ServerPlaybackEngine is registry-backed now (MoonGetter
+    // stage deleted); the Streamflix corpus needs Jsoup (document
+    // parsing) and Rhino (AADecoder's JS eval fallback) explicitly.
+    implementation("org.jsoup:jsoup:1.18.3")
+    implementation("org.mozilla:rhino:1.7.15")
 }
 
 application {
@@ -44,6 +40,5 @@ application {
 kotlin {
     jvmToolchain(21)
     compilerOptions {
-        freeCompilerArgs.add("-Xskip-metadata-version-check")
     }
 }

@@ -178,20 +178,15 @@ data class SourceSnapshot(
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SourceEngine(
-    private val websites: WebsiteFinder,
     private val library: LibraryStore,
     private val probe: StreamProbe,
     /** Site-discovery crawler (finder/servers); null in tests. */
     private val siteFinder: ServerFinder? = null,
-    /** Embed-host extractors for native-server imports; null in tests. */
-    private val hostExtractors: HosterExtractors? = null,
-    /** Tier-2 provider protocols for native-server imports; null in tests. */
-    private val providers: ProviderExtractors? = null,
     /**
-     * Shared check-on-click engine (§52): the single resolve path for
-     * native servers. Warm-up extraction and a user pick of the same
-     * server join one in-flight resolve (deduped by embed URL inside
-     * the engine) instead of racing two extraction chains. Null in tests.
+     * Shared check-on-click engine (§52, §58 registry-backed): the single
+     * resolve path for native servers. Warm-up extraction and a user pick
+     * of the same server join one in-flight resolve (deduped by embed URL
+     * inside the engine) instead of racing two extractions. Null in tests.
      */
     private val serverEngine: ServerPlaybackEngine? = null
 ) {
@@ -271,8 +266,14 @@ class SourceEngine(
             NativeStreamPlugin(
                 provider = provider,
                 extract = { url -> extractNativeUrl(url) },
-                toStream = { prov, streamUrl, referer ->
-                    directStream(DirectSource(key, streamUrl, prov.name, referer), request)
+                toStream = { prov, hit ->
+                    directStream(
+                        DirectSource(
+                            key, hit.url, prov.name, hit.referer,
+                            headers = hit.headers, subtitles = hit.subtitles
+                        ),
+                        request
+                    )
                 }
             )
         }
@@ -301,7 +302,9 @@ class SourceEngine(
                             s.url?.let { url ->
                                 DirectSource(
                                     key, url, provider.name,
-                                    s.requestHeaders["Referer"]?.takeIf { it.isNotBlank() }
+                                    s.requestHeaders["Referer"]?.takeIf { it.isNotBlank() },
+                                    headers = s.requestHeaders,
+                                    subtitles = s.videoSubtitles
                                 )
                             }
                         }
@@ -356,33 +359,23 @@ class SourceEngine(
      * first, then provider protocols, then the full website resolution
      * chain (static stages, then the WebView sniffer) under a timeout.
      */
-    private suspend fun extractNativeUrl(url: String): List<Pair<String, String>> {
-        // §52: with the shared engine wired, it IS the resolve path (the
-        // union chain: MoonGetter, host extractors, provider protocols,
-        // website chain) — warm-up and player picks dedupe inside it.
-        serverEngine?.let { eng ->
-            val shaped = eng.resolve(Stream(url = url))
-            return shaped?.url?.let { resolved ->
-                listOf(
-                    resolved to (shaped.requestHeaders["Referer"]
-                        ?.takeIf { it.isNotBlank() } ?: url)
-                )
-            }.orEmpty()
-        }
-        hostExtractors?.takeIf { it.supports(url) }?.let { ex ->
-            val found = runCatching { ex.extract(url) }.getOrDefault(emptyList())
-                .map { it.url to it.referer }
-            if (found.isNotEmpty()) return found
-        }
-        providers?.takeIf { it.supports(url) }?.let { pv ->
-            val found = runCatching { pv.extract(url) }.getOrDefault(emptyList())
-                .map { it.url to it.referer }
-            if (found.isNotEmpty()) return found
-        }
-        return withTimeoutOrNull(NATIVE_EXTRACT_TIMEOUT_MS) {
-            runCatching { websites.resolveMedia(url) }.getOrDefault(emptyList())
-                .map { it.url to it.referer }
-        }.orEmpty()
+    private suspend fun extractNativeUrl(url: String): List<NativeHit> {
+        // §58: the shared engine IS the resolve path — one Streamflix
+        // registry dispatch behind it (the pre-§58 host/provider/website
+        // fallbacks are gone). The shaped stream carries the extractor's
+        // full header map + subtitles; they ride the NativeHit so the
+        // persisted DirectSource keeps them across relaunches.
+        val eng = serverEngine ?: return emptyList()
+        val shaped = eng.resolve(Stream(url = url)) ?: return emptyList()
+        val resolved = shaped.url?.takeIf { it.isNotBlank() } ?: return emptyList()
+        return listOf(
+            NativeHit(
+                url = resolved,
+                referer = shaped.requestHeaders["Referer"]?.takeIf { it.isNotBlank() } ?: url,
+                headers = shaped.requestHeaders,
+                subtitles = shaped.videoSubtitles
+            )
+        )
     }
 
     /** The installed plugin fleet (every active site + native server)
@@ -397,29 +390,10 @@ class SourceEngine(
      * never throws.
      */
     suspend fun searchWebsites(text: String, capSites: Int = WEBSITE_SEARCH_CAP): List<Stream> {
-        val q = text.trim()
-        if (q.isBlank()) return emptyList()
-        val sites = library.searchableWebsites()
-            .filter { !library.isPluginDisabled(PluginRegistry.sitePluginId(it.url)) }
-            .take(capSites)
-        if (sites.isEmpty()) return emptyList()
-        val query = WebsiteRules.Query(titles = listOf(q))
-        narrate(FinderNarrator.searchStart(q, sites.size))
-        val collected = mutableListOf<Stream>()
-        withTimeoutOrNull(WEBSITE_SEARCH_BUDGET_MS) {
-            pluginEngine.run(
-                plugins = PluginRegistry.sitePlugins(websites, sites),
-                request = PluginRequest(
-                    tmdbId = null, title = q, year = "", isSeries = false,
-                    season = 1, episode = 1, siteQuery = query
-                ),
-                concurrency = PluginEngine.SEARCH_CONCURRENCY,
-                onHit = { hit -> collected.addAll(hit.streams) }
-            )
-        }
-        val hits = collected.filter { it.isPlayable }
-        narrate(FinderNarrator.searchSummary(sites.size, hits.size))
-        return hits
+        // §58: the saved-site tier is cut this run (Streamflix wholesale);
+        // catalogue search rides addons only. Re-added with the site tier.
+        narrate("Saved-site search is parked in this build - servers come from the native fleet and your addons.")
+        return emptyList()
     }
 
     /** An imported direct source as a primary-tier [Stream] (mirrors WebsiteFinder.toStream). */
@@ -432,15 +406,18 @@ class SourceEngine(
             title = title,
             behaviorHints = StreamHints(
                 proxyHeaders = ProxyHeaders(
-                    request = mapOf(
-                        "Referer" to (d.referer ?: ""),
-                        "User-Agent" to WebsiteRules.BROWSER_UA
-                    )
+                    request = d.headers.ifEmpty {
+                        mapOf(
+                            "Referer" to (d.referer ?: ""),
+                            "User-Agent" to WebsiteRules.BROWSER_UA
+                        )
+                    }
                 ),
                 bingeGroup = "website:direct:${d.titleKey}"
             ),
             sourceName = d.label,
-            sourceBase = d.referer.orEmpty()
+            sourceBase = d.referer.orEmpty(),
+            videoSubtitles = d.subtitles
         )
         return if (FinderRules.classifyStream(s) is FinderRules.Verdict.Rejected) s.copy(url = null) else s
     }
@@ -518,8 +495,12 @@ class SourceEngine(
                 .filter { it.id !in deadIds }
                 .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
                 .forEach { provider ->
-                    out += nativeServerEntry(provider, request, tmdb)
-                        .toSourceEntry(SourceEntryState.LISTED)
+                    val entry = nativeServerEntry(provider, request, tmdb)
+                    // Movie-only providers mint a blank TV embed (§58
+                    // MoviesAPI-club): no row beats a dead row.
+                    if (!entry.url.isNullOrBlank()) {
+                        out += entry.toSourceEntry(SourceEntryState.LISTED)
+                    }
                 }
         }
         library.positiveBindings(identity).forEach { b ->
@@ -700,232 +681,10 @@ class SourceEngine(
 
             // Website servers are PRIMARY: always searched on every title,
             // whatever finder toggles say. An m3u8 server outranks addons.
-            val siteQuery = WebsiteRules.Query(
-                titles = identity.titleVariants.ifEmpty { listOf(request.meta.name) },
-                type = identity.type,
-                year = identity.year.take(4),
-                season = identity.season.coerceAtLeast(1),
-                episode = identity.episode.coerceAtLeast(1),
-                imdb = identity.imdbId.orEmpty()
-            )
-            launch {
-                state.track("Websites") {
-                    withTimeoutOrNull(WEBSITE_LEG_BUDGET_MS) {
-                        // §51 waves: user sites first, then proven sites; bound
-                        // hosts and fresh misses already excluded. Plus the
-                        // exact indexed pages matched against ALL active
-                        // sites (not just the wave), so a hit on a tail site
-                        // is used instead of discarded outside the slice.
-                        val allActiveSites = library.websites.value
-                            .filter { !library.isPluginDisabled(PluginRegistry.sitePluginId(it.url)) }
-                        val boundSites = library.positiveBindings(identity)
-                            .mapNotNull { b ->
-                                val host = b.serverKey.removePrefix("site:")
-                                allActiveSites.firstOrNull {
-                                    BuiltInWebsites.hostKey(it.url) == host
-                                }
-                            }
-                            .distinctBy { BuiltInWebsites.hostKey(it.url) }
-                        opBoundCount = boundSites.size
-                        val waves = library.serverSiteWaves(
-                            identity = identity,
-                            deep = request.serverDepth == ServerDepth.DEEP,
-                            forceRetry = request.forceServerRetry ||
-                                request.refreshNative
-                        )
-                        opEligibleSites = boundSites.size +
-                            waves.sumOf { it.size }
-                        narrate("Websites: searching ${opEligibleSites} sites for ${request.meta.name}")
-                        // Browser-style discovery: one web search says which
-                        // sites actually index this title - those jump the
-                        // queue, and exact title-page hits skip site search
-                        // entirely. Hardened: ANY failure here (blocked
-                        // engine, odd result URL) degrades to the plain
-                        // wave search, never aborts the leg.
-                        val hits = runCatching {
-                            withTimeoutOrNull(WEB_DISCOVERY_TIMEOUT_MS) { websites.searchWebForTitle(siteQuery) }
-                        }.getOrNull().orEmpty()
-                        if (hits.isNotEmpty()) narrate("Web search found ${hits.size} pages for ${request.meta.name}")
-                        val byHost = runCatching {
-                            allActiveSites.associateBy { BuiltInWebsites.hostKey(it.url) }
-                        }.getOrDefault(emptyMap())
-                        val exactHosts = mutableSetOf<String>()
-                        fun exactDirectPlugins(
-                            urls: List<String>
-                        ): List<DirectLinkPlugin> = urls.mapNotNull { hit ->
-                            val host = BuiltInWebsites.hostKey(hit)
-                            val site = byHost[host] ?: return@mapNotNull null
-                            val slug = WebsiteRules.candidateSlugTitle(hit)
-                            val cand = WebsiteRules.Candidate(slug, slug, hit)
-                            if (WebsiteRules.titleScore(cand, siteQuery) < 80) {
-                                null
-                            } else {
-                                exactHosts += host
-                                DirectLinkPlugin(websites, site, hit)
-                            }
-                        }
-                        val exactPlugins = exactDirectPlugins(hits)
-                        opExactHits = exactPlugins.size
-                        val boundPlugins = boundSites.mapNotNull { site ->
-                            val binding = library.positiveBindings(identity)
-                                .firstOrNull {
-                                    it.serverKey == "site:" +
-                                        BuiltInWebsites.hostKey(site.url)
-                                } ?: return@mapNotNull null
-                            val page = binding.pageUrl ?: return@mapNotNull null
-                            opMatchedPages += page
-                            DirectLinkPlugin(websites, site, page)
-                        }
-                        boundPlugins.forEach {
-                            exactHosts += BuiltInWebsites.hostKey(it.manifest.homeUrl)
-                        }
-                        val hitHosts = runCatching {
-                            hits.map { BuiltInWebsites.hostKey(it) }.toSet()
-                        }.getOrDefault(emptySet())
-                        // Plugin engine (§48 + §51): bound pages and exact
-                        // web hits run as direct-link plugins BEFORE site
-                        // search; their hosts leave the waves for this
-                        // resolve. Then the waves run in order — FAST: two
-                        // waves of 24, stopping once 8 playable exist;
-                        // DEEP: walk them all. Every result (also misses)
-                        // is recorded via onResult.
-                        val directPlugins = boundPlugins + exactPlugins
-                        narrate("Plugin engine: ${PluginRegistry.installedCount(library.websites.value)} plugins installed; running ${directPlugins.size} exact/bound pages + ${waves.sumOf { it.size }} sites in waves for ${request.meta.name}")
-                        val pluginRequest = PluginRequest(
-                            tmdbId = identity.tmdbId,
-                            title = request.meta.name,
-                            year = identity.year.take(4),
-                            isSeries = identity.isSeries,
-                            season = identity.season.coerceAtLeast(1),
-                            episode = identity.episode.coerceAtLeast(1),
-                            siteQuery = siteQuery
-                        )
-                        fun recordSiteResult(hit: dev.nova.tv.finder.plugin.PluginHit) {
-                            val result = hit.result
-                            outcomeCount(result.outcome.name.lowercase())
-                            val host = BuiltInWebsites.hostKey(hit.plugin.homeUrl)
-                            val playable = if (result.outcome == PluginOutcome.STREAMS) {
-                                hit.streams.size
-                            } else {
-                                0
-                            }
-                            recordYield(host, result.outcome, playable)
-                            val serverKey = "site:$host"
-                            // §52: outcome-only servers keep a visible row
-                            // (the contract caveat) instead of vanishing.
-                            val outcomeRowState = when (result.outcome) {
-                                PluginOutcome.NO_MATCH, PluginOutcome.EMPTY ->
-                                    SourceEntryState.UNAVAILABLE
-                                PluginOutcome.TIMEOUT, PluginOutcome.FAILED ->
-                                    SourceEntryState.FAILED
-                                else -> null
-                            }
-                            if (outcomeRowState != null) {
-                                state.noteOutcome(
-                                    SourceEntry(
-                                        refId = serverKey,
-                                        kind = SourceEntryKind.SITE,
-                                        label = hit.plugin.name,
-                                        state = outcomeRowState,
-                                        detail = result.outcome.name.lowercase()
-                                    )
-                                )
-                            }
-                            when (result.outcome) {
-                                PluginOutcome.STREAMS -> {
-                                    result.pageUrl?.let { page ->
-                                        opMatchedPages += page
-                                        durableBinding(
-                                            serverKey, "bound", page,
-                                            result.score, 0
-                                        )
-                                    }
-                                    library.reviveBuiltinSite(hit.plugin.homeUrl)
-                                }
-                                PluginOutcome.MATCH_NO_MEDIA -> {
-                                    result.pageUrl?.let { page ->
-                                        opMatchedPages += page
-                                        durableBinding(
-                                            serverKey, "page_no_media", page,
-                                            result.score, PAGE_NO_MEDIA_TTL_MS
-                                        )
-                                    }
-                                }
-                                PluginOutcome.NO_MATCH -> durableBinding(
-                                    serverKey, "miss", ttlMs = MISS_TTL_MS
-                                )
-                                PluginOutcome.TIMEOUT -> durableBinding(
-                                    serverKey, "timeout", ttlMs = SHORT_TTL_MS
-                                )
-                                PluginOutcome.FAILED -> durableBinding(
-                                    serverKey, "failed", ttlMs = SHORT_TTL_MS
-                                )
-                                PluginOutcome.EMPTY -> durableBinding(
-                                    serverKey, "miss", ttlMs = MISS_TTL_MS
-                                )
-                                PluginOutcome.NOT_ELIGIBLE -> Unit
-                            }
-                        }
-                        try {
-                            if (directPlugins.isNotEmpty()) {
-                                opTriedSites += directPlugins.size
-                                pluginEngine.run(
-                                    plugins = directPlugins,
-                                    request = pluginRequest,
-                                    concurrency = PluginEngine.SITE_CONCURRENCY,
-                                    onHit = { hit ->
-                                        if (hit.streams.isNotEmpty()) {
-                                            state.add(hit.streams)
-                                            publish(state)
-                                        }
-                                    },
-                                    onResult = { hit -> recordSiteResult(hit) }
-                                )
-                            }
-                            publish(state)
-                            val playableServerStreams = { state.streamCount() }
-                            for ((index, wave) in waves.withIndex()) {
-                                if (index > 0 &&
-                                    request.serverDepth == ServerDepth.FAST &&
-                                    playableServerStreams() >= 8
-                                ) {
-                                    narrate("Websites: fast resolve satisfied with ${playableServerStreams()} playable server streams - later waves skipped")
-                                    break
-                                }
-                                val sitePlugins = wave
-                                    .filter {
-                                        BuiltInWebsites.hostKey(it.url) !in exactHosts
-                                    }
-                                    .map { SitePlugin(websites, it) }
-                                if (sitePlugins.isEmpty()) continue
-                                opTriedSites += sitePlugins.size
-                                narrate("Websites: wave ${index + 1}/${waves.size} - ${sitePlugins.size} sites")
-                                pluginEngine.run(
-                                    plugins = sitePlugins,
-                                    request = pluginRequest,
-                                    concurrency = PluginEngine.SITE_CONCURRENCY,
-                                    onHit = { hit ->
-                                        if (hit.streams.isNotEmpty()) {
-                                            state.add(hit.streams)
-                                            publish(state)
-                                        }
-                                    },
-                                    onResult = { hit -> recordSiteResult(hit) }
-                                )
-                                publish(state)
-                                if (request.serverDepth == ServerDepth.FAST &&
-                                    index >= 1
-                                ) break
-                            }
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            android.util.Log.w("NovaFinder", "websites plugin run failed", e)
-                        }
-                        narrate("Websites: ${state.streamCount()} servers linked for ${request.meta.name}")
-                    }
-                }
-            }
+            // §58: the saved-websites PRIMARY leg is cut this run
+            // (Streamflix wholesale — sites return in a later pass).
+            // Servers come from already-linked directs (step 0), the
+            // native fleet below, and addons merged by the caller.
             // Native TMDB-id servers (VidFast, VidLink, ...): auto-imported
             // for catalogue titles too, so server sources exist without a
             // manual Title-finder run. Each provider's directs are emitted
@@ -954,6 +713,7 @@ class SourceEngine(
                         val entries = library.nativeSweepTargets()
                             .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
                             .map { nativeServerEntry(it, request, tmdb) }
+                            .filter { !it.url.isNullOrBlank() }
                         if (entries.isNotEmpty()) {
                             state.track("Native servers") { state.add(entries) }
                             publish(state)

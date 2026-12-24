@@ -1,6 +1,7 @@
 package dev.nova.tv.finder.plugin
 
 import dev.nova.tv.data.model.Stream
+import dev.nova.tv.data.model.SubtitleRef
 import dev.nova.tv.finder.website.BuiltInWebsites
 import dev.nova.tv.finder.website.NativeProvider
 import dev.nova.tv.finder.website.NativeServers
@@ -321,10 +322,23 @@ class DirectLinkPlugin(
  * synthesis is the plugin's; cracking the embed behind it stays the
  * extractor layer's job ([extract]), wired by SourceEngine.
  */
+/**
+ * One resolved native-server hit (§58): the media URL plus the full
+ * playback headers and subtitles the Streamflix extractor returned.
+ * Replaces the old (url, referer) pair — several §58 protocols gate
+ * on Origin/Cookie/specific UA, which a bare referer dropped.
+ */
+data class NativeHit(
+    val url: String,
+    val referer: String,
+    val headers: Map<String, String> = emptyMap(),
+    val subtitles: List<SubtitleRef> = emptyList()
+)
+
 class NativeStreamPlugin(
     private val provider: NativeProvider,
-    private val extract: suspend (String) -> List<Pair<String, String>>,
-    private val toStream: (NativeProvider, String, String) -> Stream
+    private val extract: suspend (String) -> List<NativeHit>,
+    private val toStream: (NativeProvider, NativeHit) -> Stream
 ) : NovaPlugin {
 
     override val manifest = PluginManifest(
@@ -347,15 +361,16 @@ class NativeStreamPlugin(
             provider.movieMetaUrl?.invoke(tmdb, request.title, request.year, "")
                 ?: provider.movieUrl(tmdb)
         }
-        val pairs = try {
+        if (url.isBlank()) return emptyList()
+        val hits = try {
             extract(url)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             emptyList()
         }
-        return pairs.mapNotNull { (streamUrl, referer) ->
-            toStream(provider, streamUrl, referer).takeIf { it.url != null }
+        return hits.mapNotNull { hit ->
+            toStream(provider, hit).takeIf { it.url != null }
         }
     }
 

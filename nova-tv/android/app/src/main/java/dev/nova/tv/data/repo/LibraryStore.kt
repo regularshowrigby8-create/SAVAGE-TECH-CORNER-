@@ -2,6 +2,7 @@ package dev.nova.tv.data.repo
 
 import android.content.SharedPreferences
 import dev.nova.tv.data.model.MetaPreview
+import dev.nova.tv.data.model.SubtitleRef
 import dev.nova.tv.finder.CatalogueIdentity
 import dev.nova.tv.finder.DirectoryKind
 import dev.nova.tv.finder.ServerDirectoryBuilder
@@ -66,6 +67,11 @@ data class DirectSource(
     val referer: String? = null,
     /** Epoch ms of last verified import; 0 on pre-existing entries (treated stale). */
     val createdAt: Long = 0,
+    /** Full playback headers from the resolving extractor (§58);
+     *  empty on legacy imports (referer + UA are synthesized instead). */
+    val headers: Map<String, String> = emptyMap(),
+    /** Subtitles the resolving extractor carried with the media (§58). */
+    val subtitles: List<SubtitleRef> = emptyList(),
     /** Consecutive playback/probe failures since verification (§51). */
     val failures: Int = 0,
     val lastFailureAt: Long = 0

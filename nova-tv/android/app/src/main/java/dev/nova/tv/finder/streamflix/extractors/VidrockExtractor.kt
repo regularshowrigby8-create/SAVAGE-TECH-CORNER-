@@ -21,7 +21,22 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
     override val name = "Vidrock"
     override val mainUrl = "https://vidrock.net"
 
-    private val passphrase = "x7k9mPqT2rWvY8zA5bC3nF6hJ2lK4mN9"
+    companion object {
+        private const val PASSPHRASE = "x7k9mPqT2rWvY8zA5bC3nF6hJ2lK4mN9"
+
+        /** Deterministic id encryption, shared with the NativeServers
+         *  roster templates (§58) so the two encoders cannot drift. */
+        fun encodeId(data: String): String {
+            val key = PASSPHRASE.toByteArray(Charsets.UTF_8)
+            val iv = key.copyOfRange(0, 16)
+            val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+            cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), IvParameterSpec(iv))
+            val encrypted = cipher.doFinal(data.toByteArray(Charsets.UTF_8))
+            return sfB64Encode(encrypted, urlSafe = true, noPad = true)
+        }
+    }
+
+    private val passphrase = PASSPHRASE
 
     suspend fun servers(videoType: Video.Type): List<Video.Server> {
         val encoded = when (videoType) {
@@ -126,19 +141,7 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
         }
     }
 
-    private fun encryptAndEncode(data: String): String {
-        val key = passphrase.toByteArray(Charsets.UTF_8)
-        val iv = key.copyOfRange(0, 16)
-
-        val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-        val secretKey = SecretKeySpec(key, "AES")
-        val ivSpec = IvParameterSpec(iv)
-
-        cipher.init(Cipher.ENCRYPT_MODE, secretKey, ivSpec)
-        val encrypted = cipher.doFinal(data.toByteArray(Charsets.UTF_8))
-
-        return sfB64Encode(encrypted, urlSafe = true, noPad = true)
-    }
+    private fun encryptAndEncode(data: String): String = encodeId(data)
 
     data class AtlasQuality(
         val resolution: Int,

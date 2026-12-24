@@ -953,11 +953,16 @@ class NovaViewModel : ViewModel() {
         val type = if (d.isSeries) "series" else "movie"
         // Subtitles after playback starts (WuPlay SDK rule): they never delay Play.
         viewModelScope.launch {
-            val subs = if (preloadedSubtitleId == d.streamId) {
+            val addonSubs = if (preloadedSubtitleId == d.streamId) {
                 preloadedSubtitles
             } else {
                 runCatching { repository.loadSubtitles(type, d.streamId) }.getOrDefault(emptyList())
             }
+            // §58: subtitles the resolving extractor carried with the
+            // picked stream (Streamflix Video) join the ranked addon list.
+            val extractorSubs = streams[index.coerceIn(0, streams.lastIndex)].videoSubtitles
+            val subs = if (extractorSubs.isEmpty()) addonSubs
+                else dev.nova.tv.finder.rankSubtitles(addonSubs + extractorSubs)
             _state.update { st -> st.playback?.let { pb -> st.copy(playback = pb.copy(subtitles = subs)) } ?: st }
         }
     }

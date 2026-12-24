@@ -24,6 +24,11 @@ done
 copy "finder/website/ServerRegistry.kt"
 copy "finder/website/EmbedServices.kt"
 copy "finder/website/EmbedExtractors.kt"
+# §58: the Streamflix extractor corpus (registry dispatch path).
+copy "finder/streamflix/models/Video.kt"
+for f in "$SRC/finder/streamflix/extractors"/*.kt; do
+    copy "finder/streamflix/extractors/$(basename "$f")"
+done
 copy "finder/FinderRules.kt"
 copy "finder/CatalogueIdentity.kt"
 copy "finder/ServerDirectory.kt"
