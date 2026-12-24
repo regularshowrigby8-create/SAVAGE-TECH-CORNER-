@@ -424,6 +424,13 @@ class DownloadManager(
     }
 
     private fun request(job: DownloadJob): Request.Builder {
+        // OkHttp refuses non-http(s) schemes (e.g. data: patched playlists);
+        // fail the job cleanly instead of throwing IllegalArgumentException.
+        if (!job.url.startsWith("http://", ignoreCase = true) &&
+            !job.url.startsWith("https://", ignoreCase = true)
+        ) {
+            throw IOException("unsupported url scheme for download")
+        }
         val builder = Request.Builder().url(job.url).header("User-Agent", USER_AGENT)
         job.headers.forEach { (key, value) -> runCatching { builder.header(key, value) } }
         return builder

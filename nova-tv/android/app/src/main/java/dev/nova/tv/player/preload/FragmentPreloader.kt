@@ -312,7 +312,13 @@ class FragmentPreloader(
      * Returns the total, 0 when ranges work but the total is not stated, or
      * null when ranges are not supported.
      */
-    private suspend fun rangeTotal(url: String, headers: Map<String, String>): Long? = runInterruptible {
+    private suspend fun rangeTotal(url: String, headers: Map<String, String>): Long? {
+        // Non-http(s) sources (data: patched playlists) have no ranges to
+        // probe — and OkHttp refuses their schemes outright.
+        if (!url.startsWith("http://", ignoreCase = true) &&
+            !url.startsWith("https://", ignoreCase = true)
+        ) return null
+        return runInterruptible {
         val request = Request.Builder().url(url).header("Range", "bytes=0-0").header("User-Agent", userAgent)
             .apply { headers.forEach { (k, v) -> header(k, v) } }.build()
         runCatching {
@@ -321,6 +327,7 @@ class FragmentPreloader(
                 parseContentRangeTotal(response.header("Content-Range")) ?: 0L
             }
         }.getOrNull()
+        }
     }
 
     private suspend fun download(factory: OkHttpDataSource.Factory, url: String, start: Long, length: Long): Boolean {

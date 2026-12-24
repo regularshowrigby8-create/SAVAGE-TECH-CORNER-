@@ -68,6 +68,10 @@ class StreamProbe(baseClient: OkHttpClient) {
 
     suspend fun probe(stream: Stream): ProbeResult {
         val url = stream.url ?: return ProbeResult(ok = false)
+        // Patched-playlist data: URIs (VixSrc/Vixcloud) are local to the
+        // player — alive by construction, nothing to probe over HTTP.
+        if (isPatchedPlaylist(url)) return ProbeResult(ok = true, status = 200, ttfbMs = 0)
+        if (!isHttpUrl(url)) return ProbeResult(ok = false)
         val key = cacheKey(stream, url)
         cache[key]?.let { (at, result) -> if (System.currentTimeMillis() - at < CACHE_MS) return result }
         val result = withTimeoutOrNull(PROBE_TIMEOUT_MS + 1_500) { read(stream, url) } ?: ProbeResult(ok = false)
@@ -107,6 +111,8 @@ class StreamProbe(baseClient: OkHttpClient) {
 
     suspend fun lightCheck(stream: Stream): LightVerdict {
         val url = stream.url ?: return LightVerdict.DEAD
+        if (isPatchedPlaylist(url)) return LightVerdict.ALIVE
+        if (!isHttpUrl(url)) return LightVerdict.UNKNOWN
         return withContext(Dispatchers.IO) {
             runCatching {
                 val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
@@ -150,6 +156,7 @@ class StreamProbe(baseClient: OkHttpClient) {
      */
     suspend fun prewarm(stream: Stream) {
         val url = stream.url ?: return
+        if (!isHttpUrl(url)) return
         withContext(Dispatchers.IO) {
             runCatching {
                 client.newCall(request(stream, url, "bytes=0-1")).execute().close()
@@ -194,6 +201,12 @@ class StreamProbe(baseClient: OkHttpClient) {
             }
         }.getOrElse { ProbeResult(ok = false) }
     }
+
+    private fun isHttpUrl(url: String): Boolean =
+        url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
+
+    private fun isPatchedPlaylist(url: String): Boolean =
+        url.startsWith("data:application/vnd.apple.mpegurl", ignoreCase = true)
 
     private fun request(stream: Stream, url: String, range: String?): Request =
         Request.Builder().url(url).apply {
