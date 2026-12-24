@@ -640,4 +640,48 @@ class SourceEnginesTest {
         assertTrue("Wave 2 fast winner must survive even when tail task hits wave2HardCapMs", outcomes.any { it.id == "w2-ok" && it.value == "w2-ok" })
         assertTrue("Wave 1 winner must be present", outcomes.any { it.id == "fast" && it.value == "w1" })
     }
+
+    @Test
+    fun `Nuvio JS plugin runtime filters script URLs and parses only direct streams`() {
+        assertTrue(NuvioJsPluginRuntime.isAllowedScriptUrl("https://raw.githubusercontent.com/org/repo/main/providers/demo.js"))
+        assertFalse(NuvioJsPluginRuntime.isAllowedScriptUrl("http://insecure.example/demo.js"))
+        assertFalse(NuvioJsPluginRuntime.isAllowedScriptUrl("https://example.org/demo.cs3"))
+        assertFalse(NuvioJsPluginRuntime.isAllowedScriptUrl("https://example.org/torrent-provider.js"))
+        assertFalse(NuvioJsPluginRuntime.isAllowedScriptUrl("https://192.168.1.10/demo.js"))
+
+        val payload = """
+            [
+              {"name":"Demo","title":"1080p HLS","quality":"1080p","url":"https://cdn.example.org/video/master.m3u8","headers":{"Referer":"https://example.org/"}},
+              {"name":"BadMagnet","url":"magnet:?xt=urn:btih:123456"},
+              {"name":"BadAddon","url":"https://torrentio.strem.fun/stream/movie/123.json"},
+              {"name":"DirectMP4","url":"https://cdn2.example.org/film.mp4"}
+            ]
+        """.trimIndent()
+        val streams = NuvioJsPluginRuntime.parsePluginStreams(payload, "demo", "Demo Provider")
+        assertEquals(2, streams.size)
+        assertEquals("https://cdn.example.org/video/master.m3u8", streams[0].url)
+        assertEquals("https://example.org/", streams[0].behaviorHints?.proxyHeaders?.request?.get("Referer"))
+        assertEquals("website:plugin:demo", streams[0].behaviorHints?.bingeGroup)
+        assertEquals("https://cdn2.example.org/film.mp4", streams[1].url)
+    }
+
+    @Test
+    fun `orchestrator separates JS plugins from ExtractorRegistry poolCandidates`() {
+        val pool = ServerPoolEngine(capacity = 500)
+        pool.upsertAll(
+            listOf(
+                ServerPoolEngine.Entry("js1", "JS One", "https://raw.githubusercontent.com/org/r/main/providers/one.js"),
+                ServerPoolEngine.Entry("cs1", "CS One", "https://raw.githubusercontent.com/org/r/builds/One.cs3"),
+                ServerPoolEngine.Entry("dir1", "Direct One", "https://direct.example", movieUrl = "https://direct.example/movie/{tmdb}")
+            )
+        )
+        val orch = SourceEngineOrchestrator(pool = pool)
+        val js = orch.jsPluginEntries(isSeries = false)
+        assertEquals(1, js.size)
+        assertEquals("js1", js[0].id)
+
+        val candidates = orch.poolCandidates(tmdbId = 12345L, isSeries = false, season = 0, episode = 0)
+        assertEquals(1, candidates.size)
+        assertTrue(candidates[0].url!!.contains("direct.example/movie/12345"))
+    }
 }

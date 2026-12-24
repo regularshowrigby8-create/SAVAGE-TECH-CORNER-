@@ -82,6 +82,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
     RegisterContentEntry(firstRow)
     var activityOpen by rememberSaveable { mutableStateOf(true) }
     var nativeOpen by rememberSaveable { mutableStateOf(true) }
+    var reposOpen by rememberSaveable { mutableStateOf(true) }
     var builtinOpen by rememberSaveable { mutableStateOf(false) }
     var builtinShowAll by rememberSaveable { mutableStateOf(false) }
     var addedOpen by rememberSaveable { mutableStateOf(true) }
@@ -170,6 +171,61 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                             }
                             Spacer(Modifier.height(6.dp))
                             SecondaryButton("Refresh trace") { viewModel.refreshTrace() }
+                        }
+                    }
+                }
+            }
+
+            item { SectionHeader("Direct repo manifests (JS providers)", state.directRegistries.size, reposOpen) { reposOpen = !reposOpen } }
+            if (reposOpen) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "Pool: ${state.poolSize} direct entries · NO addons, NO torrents. " +
+                                "Copy any HTTPS manifest.json / repo.json URL and tap Paste manifest URL.",
+                            style = NovaType.meta
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            PrimaryButton("Paste manifest URL") {
+                                val pasted = clipboard.getText()?.text.orEmpty().trim()
+                                if (pasted.isBlank()) {
+                                    viewModel.toast("Copy an HTTPS manifest.json URL to clipboard first.")
+                                } else {
+                                    viewModel.addDirectRegistry(pasted)
+                                }
+                            }
+                            SecondaryButton("Refresh & discover repos") {
+                                viewModel.refreshDirectRegistries()
+                            }
+                        }
+                    }
+                }
+                if (state.directRegistries.isEmpty()) {
+                    item {
+                        Text(
+                            "No external direct repos added yet — paste a manifest.json URL or tap Refresh & discover repos.",
+                            style = NovaType.meta
+                        )
+                    }
+                }
+                items(state.directRegistries, key = { "reg:" + it.id }) { reg ->
+                    FocusableRow(
+                        onClick = { viewModel.removeDirectRegistry(reg.id) },
+                        trailing = { Text("Remove", style = NovaType.meta) }
+                    ) {
+                        Column {
+                            Text(
+                                "${reg.label} · ${reg.entryCount} entries",
+                                style = NovaType.body,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                if (reg.lastError.isNotBlank()) "Error: ${reg.lastError}" else reg.url,
+                                style = NovaType.meta,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }

@@ -893,6 +893,20 @@ class SourceEngine(
                 if (nativeCandidates.isNotEmpty()) {
                     launch(io) {
                         try {
+                            val jsJob = async {
+                                orchestrator.runJsPlugins(
+                                    tmdbId = tmdbForRace,
+                                    isSeries = request.meta.isSeries,
+                                    season = request.season,
+                                    episode = request.episode,
+                                    titleKey = identity.canonicalKey,
+                                    excludeIds = alreadyQueuedIds,
+                                    onValid = { ranked ->
+                                        state.add(listOf(ranked.stream))
+                                        send(state.snapshot(done = false))
+                                    }
+                                )
+                            }
                             val winners = orchestrator.raceAndValidate(
                                 entries = nativeCandidates,
                                 titleKey = identity.canonicalKey,
@@ -922,7 +936,10 @@ class SourceEngine(
                                     send(state.snapshot(done = false))
                                 }
                             )
-                            narrate("Verified ${cachedNow.size + winners.size} working server(s) for ${request.meta.name}")
+                            val jsWinners = runCatching { jsJob.await() }.getOrDefault(emptyList())
+                            val totalValid = cachedNow.size + winners.size + jsWinners.size
+                            narrate("Verified $totalValid working server(s) for ${request.meta.name}" +
+                                if (jsWinners.isNotEmpty()) " (+${jsWinners.size} via JS repos)" else "")
                         } catch (e: kotlinx.coroutines.CancellationException) {
                             throw e
                         } catch (_: Exception) {

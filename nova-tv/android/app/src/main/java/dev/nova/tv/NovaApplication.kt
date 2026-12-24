@@ -89,17 +89,29 @@ class NovaApplication : Application(), ImageLoaderFactory {
         })
     }
 
-    /** Unified 8-engine orchestrator: health circuit breakers, parallel race,
+    /** Sandboxed WebView JS runtime for user-added Nuvio direct-server manifests. */
+    val jsPluginRuntime: dev.nova.tv.finder.engines.NuvioJsPluginRuntime by lazy {
+        dev.nova.tv.finder.engines.NuvioJsPluginRuntime(
+            context = this,
+            http = http,
+            scriptCache = dev.nova.tv.finder.engines.NuvioJsPluginRuntime.FileScriptCache(
+                File(filesDir, "plugin_js_cache")
+            )
+        )
+    }
+
+    /** Unified 9-engine orchestrator: health circuit breakers, parallel race,
      *  deep HLS-segment validator, live CDN dedupe/ranker, JSON recipe pack,
-     *  expiry-aware title stream cache, 15,000-entry server pool, and
-     *  HTTPS multi-registry loader. */
+     *  expiry-aware title stream cache, 15,000-entry server pool, HTTPS
+     *  multi-registry loader, and sandboxed Nuvio JS plugin runner. */
     val sourceOrchestrator: SourceEngineOrchestrator by lazy {
         SourceEngineOrchestrator.create(
             http = http,
             healthStore = ProviderHealthEngine.FileHealthStore(File(filesDir, "provider_health.json")),
             cacheStore = TitleStreamCacheEngine.FileCacheStore(File(filesDir, "title_stream_cache.json")),
             poolStore = ServerPoolEngine.FilePoolEngineStore(File(filesDir, "server_pool_10k.json")),
-            registryStore = SourceRegistryEngine.FileRegistryStore(File(filesDir, "source_registries.json"))
+            registryStore = SourceRegistryEngine.FileRegistryStore(File(filesDir, "source_registries.json")),
+            jsRuntime = jsPluginRuntime
         )
     }
 

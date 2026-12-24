@@ -177,6 +177,10 @@ data class NovaState(
     val nativeProviders: List<NativeProvider> = emptyList(),
     /** Native servers temporarily paused by health checks / 404 strikes. */
     val deadNativeCount: Int = 0,
+    /** User-added HTTPS direct-server manifest repos (no addons/torrents). */
+    val directRegistries: List<dev.nova.tv.finder.engines.SourceRegistryEngine.RegistryRecord> = emptyList(),
+    /** Total indexed entries across all direct-server repos in the pool. */
+    val poolSize: Int = 0,
     /** m3u8s imported per title by the Title finder (removable in Sources). */
     val directSources: List<DirectSource> = emptyList(),
     /** Hardcoded embed servers currently offered (minus removed/dead). */
@@ -309,7 +313,19 @@ class NovaViewModel : ViewModel() {
             Route.MOVIES, Route.SERIES -> if (_state.value.browse[route]?.items.isNullOrEmpty()) loadBrowse(route, reset = true)
             Route.DUAL_AUDIO -> if (_state.value.dualShelves.isEmpty()) loadDualAudio()
             Route.MY_LIST -> _state.update { it.copy(myList = library.myList.value.map { t -> t.toMeta() }) }
-            Route.SOURCES -> _state.update { it.copy(addons = repository.addons.value, websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), deadNativeCount = library.deadNativeIds().size, directSources = library.directSources.value, embedServers = library.effectiveServers()) }
+            Route.SOURCES -> _state.update {
+                it.copy(
+                    addons = repository.addons.value,
+                    websites = library.userWebsites(),
+                    builtinWebsites = library.builtinWebsites(),
+                    nativeProviders = library.effectiveNativeProviders(),
+                    deadNativeCount = library.deadNativeIds().size,
+                    directRegistries = app.sourceOrchestrator.registries.listRegistries(),
+                    poolSize = app.sourceOrchestrator.pool.size,
+                    directSources = library.directSources.value,
+                    embedServers = library.effectiveServers()
+                )
+            }
             else -> Unit
         }
     }
@@ -821,17 +837,64 @@ class NovaViewModel : ViewModel() {
     /** Re-check every callable server AND refresh/discover direct-server repos (no addons, no torrents). */
     fun sweepServers() {
         AssistantMemory.record("RESOLVE", "Manual server sweep + direct-server repo refresh requested.")
+        refreshDirectRegistries()
+        resolve(refreshNative = true, serverDepth = ServerDepth.DEEP)
+    }
+
+    /** Registers and syncs an HTTPS direct-server manifest (`manifest.json` / `repo.json` / `plugins.json`). */
+    fun addDirectRegistry(rawUrl: String) {
+        val url = rawUrl.trim()
+        val added = app.sourceOrchestrator.registries.addRegistry(url)
+        if (added == null) {
+            toast("Use a public HTTPS direct-server manifest URL (no addons/torrents).")
+            return
+        }
+        toast("Syncing ${added.label}…")
         viewModelScope.launch(Dispatchers.IO) {
-            val summary = runCatching { app.sourceOrchestrator.registries.refreshAndDiscover() }.getOrNull()
-            if (summary != null) {
-                narrate(
-                    "Refreshed direct repos: ${summary.reposSynced} synced" +
-                        (if (summary.reposDiscovered > 0) " (+${summary.reposDiscovered} new)" else "") +
-                        " · +${summary.newlyAdded} servers (pool ${summary.poolTotal})"
+            val res = app.sourceOrchestrator.registries.syncOne(added.id)
+            _state.update {
+                it.copy(
+                    directRegistries = app.sourceOrchestrator.registries.listRegistries(),
+                    poolSize = app.sourceOrchestrator.pool.size
                 )
             }
+            if (res.ok) {
+                narrate("Added ${added.label}: ${res.parsedCount} entries (+${res.addedCount} new, pool ${app.sourceOrchestrator.pool.size})")
+                toast("Synced ${res.parsedCount} entries from ${added.label}")
+            } else {
+                toast("Sync failed: ${res.error.take(60)}")
+            }
         }
-        resolve(refreshNative = true, serverDepth = ServerDepth.DEEP)
+    }
+
+    fun removeDirectRegistry(id: String) {
+        app.sourceOrchestrator.registries.removeRegistry(id)
+        _state.update {
+            it.copy(
+                directRegistries = app.sourceOrchestrator.registries.listRegistries(),
+                poolSize = app.sourceOrchestrator.pool.size
+            )
+        }
+    }
+
+    /** Discovers direct-server provider repos on GitHub and syncs all enabled repos. */
+    fun refreshDirectRegistries() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val summary = runCatching { app.sourceOrchestrator.registries.refreshAndDiscover() }.getOrNull()
+            _state.update {
+                it.copy(
+                    directRegistries = app.sourceOrchestrator.registries.listRegistries(),
+                    poolSize = app.sourceOrchestrator.pool.size
+                )
+            }
+            if (summary != null) {
+                val msg = "Synced ${summary.reposSynced} direct repos" +
+                    (if (summary.reposDiscovered > 0) " (+${summary.reposDiscovered} new)" else "") +
+                    " · +${summary.newlyAdded} servers (pool ${summary.poolTotal})"
+                narrate(msg)
+                toast(msg)
+            }
+        }
     }
 
     fun toggleSourcesSheet() {
@@ -1483,7 +1546,7 @@ class NovaViewModel : ViewModel() {
 
     fun consumeFocusRestore() = _state.update { it.copy(restoreFocusId = null) }
 
-    private fun toast(message: String) {
+    internal fun toast(message: String) {
         toastJob?.cancel()
         _state.update { it.copy(toast = message) }
         toastJob = viewModelScope.launch {

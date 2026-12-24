@@ -38,6 +38,7 @@ class SourceEngineOrchestrator(
     val titleCache: TitleStreamCacheEngine = TitleStreamCacheEngine(),
     val pool: ServerPoolEngine = ServerPoolEngine(),
     val registries: SourceRegistryEngine = SourceRegistryEngine(pool = pool),
+    val jsRuntime: NuvioJsPluginRuntime? = null,
     private val tier1DirectIds: Set<String> = DEFAULT_TIER1_DIRECT_IDS
 ) {
     /**
@@ -219,8 +220,109 @@ class SourceEngineOrchestrator(
         excludeIds = excludeIds,
         isOpen = { id -> health.isOpen(id) },
         isAbsent = { id -> titleKey.isNotBlank() && titleCache.isAbsent(titleKey, id) }
-    ).mapNotNull { entry ->
+    ).filter { entry ->
+        val path = entry.homeUrl.substringBefore('?').substringBefore('#').lowercase()
+        !path.endsWith(".js") && !path.endsWith(".cs3") && !SourceRegistryEngine.isAddonOrTorrent(entry.homeUrl)
+    }.mapNotNull { entry ->
         entry.toStreamEntry(tmdbId, isSeries, season, episode)
+    }
+
+    /** Returns enabled Nuvio-compatible `.js` provider entries to run via [jsRuntime]. */
+    fun jsPluginEntries(
+        isSeries: Boolean,
+        titleKey: String = "",
+        excludeIds: Set<String> = emptySet(),
+        maxCount: Int = MAX_JS_PLUGINS_PER_TITLE
+    ): List<ServerPoolEngine.Entry> = pool.nextBatch(
+        maxCount = maxCount * 2,
+        isSeries = isSeries,
+        excludeIds = excludeIds,
+        isOpen = { id -> health.isOpen(id) },
+        isAbsent = { id -> titleKey.isNotBlank() && titleCache.isAbsent(titleKey, id) }
+    ).filter { entry ->
+        NuvioJsPluginRuntime.isAllowedScriptUrl(entry.homeUrl)
+    }.take(maxCount)
+
+    /**
+     * Runs enabled Nuvio JS provider scripts inside [jsRuntime] concurrently,
+     * validates every emitted stream URL through [validator], deduplicates live,
+     * records pool/health telemetry, and invokes [onValid] for each survivor.
+     */
+    suspend fun runJsPlugins(
+        tmdbId: Long,
+        isSeries: Boolean,
+        season: Int,
+        episode: Int,
+        titleKey: String = "",
+        excludeIds: Set<String> = emptySet(),
+        onValid: suspend (StreamDedupeRankEngine.RankedStream) -> Unit = {}
+    ): List<StreamDedupeRankEngine.RankedStream> {
+        val rt = jsRuntime ?: return emptyList()
+        val plugins = jsPluginEntries(isSeries = isSeries, titleKey = titleKey, excludeIds = excludeIds)
+        if (plugins.isEmpty()) return emptyList()
+        val seenCanon = ConcurrentHashMap<String, Boolean>()
+        val winners = coroutineScope {
+            plugins.map { entry ->
+                async {
+                    val startNs = System.nanoTime()
+                    val emitted = runCatching {
+                        rt.runProvider(entry, tmdbId, isSeries, season, episode)
+                    }.getOrDefault(emptyList())
+                    if (emitted.isEmpty()) {
+                        pool.recordOutcome(entry.id, ok = false, latencyMs = 1_000L)
+                        return@async emptyList()
+                    }
+                    val validOut = ArrayList<StreamDedupeRankEngine.RankedStream>()
+                    for (stream in emitted) {
+                        val url = stream.url.orEmpty()
+                        val v = validator
+                        val kind = if (v != null) {
+                            when (val vr = v.validate(stream)) {
+                                is StreamValidatorEngine.Result.Valid -> vr.kind
+                                is StreamValidatorEngine.Result.Invalid -> {
+                                    DiagTrace.log("JSPLUGIN", "reject ${entry.id} reason=${vr.reason}")
+                                    continue
+                                }
+                            }
+                        } else {
+                            FinderRules.PlayableKind.HLS
+                        }
+                        val ms = ((System.nanoTime() - startNs) / 1_000_000L).coerceAtLeast(1L)
+                        val canon = StreamDedupeRankEngine.canonicalKey(url, entry.id)
+                        if (seenCanon.putIfAbsent(canon, true) != null) continue
+                        val cand = StreamDedupeRankEngine.Candidate(
+                            providerId = "js:${entry.id}",
+                            stream = stream,
+                            kind = kind,
+                            latencyMs = ms,
+                            resolutionHint = 0,
+                            healthScore = health.score("js:${entry.id}"),
+                            isDirectApi = false
+                        )
+                        val ranked = StreamDedupeRankEngine.RankedStream(
+                            providerId = "js:${entry.id}",
+                            stream = stream,
+                            kind = kind,
+                            score = StreamDedupeRankEngine.score(cand),
+                            latencyMs = ms,
+                            resolutionHint = 0,
+                            canonicalKey = canon
+                        )
+                        health.recordSuccess("js:${entry.id}", ms)
+                        pool.recordOutcome(entry.id, ok = true, latencyMs = ms)
+                        validOut.add(ranked)
+                        onValid(ranked)
+                    }
+                    validOut
+                }
+            }.awaitAll().flatten()
+        }
+        if (titleKey.isNotBlank() && winners.isNotEmpty()) {
+            titleCache.putStreams(titleKey, winners)
+        }
+        health.flush()
+        pool.flush()
+        return winners
     }
 
     /** Executes bundled JSON recipes concurrently for a title request. */
@@ -266,6 +368,7 @@ class SourceEngineOrchestrator(
 
     companion object {
         const val MAX_POOL_BATCH_PER_TITLE = 60
+        const val MAX_JS_PLUGINS_PER_TITLE = 24
 
         val DEFAULT_TIER1_DIRECT_IDS: Set<String> = setOf(
             "vixsrc", "vidrock", "vidzee", "vidzee-v6-en", "vidzee-v4-en", "vidzee-tik",
@@ -282,7 +385,8 @@ class SourceEngineOrchestrator(
             healthStore: ProviderHealthEngine.HealthStore,
             cacheStore: TitleStreamCacheEngine.CacheStore = TitleStreamCacheEngine.InMemoryCacheStore(),
             poolStore: ServerPoolEngine.PoolEngineStore = ServerPoolEngine.InMemoryPoolEngineStore(),
-            registryStore: SourceRegistryEngine.RegistryStore = SourceRegistryEngine.InMemoryRegistryStore()
+            registryStore: SourceRegistryEngine.RegistryStore = SourceRegistryEngine.InMemoryRegistryStore(),
+            jsRuntime: NuvioJsPluginRuntime? = null
         ): SourceEngineOrchestrator {
             val health = ProviderHealthEngine(store = healthStore)
             val validator = StreamValidatorEngine(http)
@@ -304,7 +408,8 @@ class SourceEngineOrchestrator(
                 recipes = recipes,
                 titleCache = titleCache,
                 pool = pool,
-                registries = registries
+                registries = registries,
+                jsRuntime = jsRuntime
             )
         }
     }
