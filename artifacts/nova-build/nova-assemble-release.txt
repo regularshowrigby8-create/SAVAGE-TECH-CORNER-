@@ -28,7 +28,6 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:processTvReleaseManifest
 > Task :app:processTvReleaseManifestForPackage
 > Task :app:javaPreCompileTvRelease FROM-CACHE
-> Task :app:mergeTvReleaseResources
 > Task :app:mergeTvReleaseArtProfile
 > Task :app:extractProguardFiles
 > Task :app:mergeTvReleaseStartupProfile
@@ -37,7 +36,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:generateTvReleaseAssets UP-TO-DATE
 > Task :app:mergeTvReleaseAssets
 > Task :app:compressTvReleaseAssets
-> Task :app:processTvReleaseResources
+> Task :app:mergeTvReleaseResources
 
 > Task :app:ensureNovaKeystore
 nova: generated development keystore at /home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/keystore/nova-release.jks
@@ -60,6 +59,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:checkMobileReleaseDuplicateClasses
 > Task :app:generateMobileReleaseBuildConfig
 > Task :app:checkMobileReleaseAarMetadata
+> Task :app:processTvReleaseResources
 > Task :app:processMobileReleaseNavigationResources FROM-CACHE
 > Task :app:compileMobileReleaseNavigationResources FROM-CACHE
 > Task :app:generateMobileReleaseResValues FROM-CACHE
@@ -97,8 +97,8 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compileTvReleaseJavaWithJavac
 > Task :app:mergeTvReleaseGeneratedProguardFiles
 > Task :app:processTvReleaseJavaRes
-> Task :app:expandTvReleaseArtProfileWildcards
 > Task :app:mergeTvReleaseJavaResource
+> Task :app:expandTvReleaseArtProfileWildcards
 > Task :app:generateTvReleaseLintVitalReportModel
 > Task :app:minifyTvReleaseWithR8
 > Task :app:lintVitalAnalyzeTvRelease
@@ -141,5 +141,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 4m 47s
+BUILD SUCCESSFUL in 5m 50s
 101 actionable tasks: 84 executed, 17 from cache
