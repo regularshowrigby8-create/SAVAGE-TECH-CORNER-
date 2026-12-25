@@ -22,9 +22,9 @@ object MrNovaRedactor {
     fun redact(input: String, maxLen: Int = 3500): String {
         if (input.isBlank()) return ""
         return input
-            .replace(SECRET_KV) { m -> "${m.groupValues[1]}=[REDACTED]" }
             .replace(BEARER, "Bearer [REDACTED]")
             .replace(DEVICE_TOKEN, "[DEVICE_TOKEN]")
+            .replace(SECRET_KV) { m -> "${m.groupValues[1]}=[REDACTED]" }
             .replace(STREAM_URL, "[STREAM_URL_REDACTED]")
             .take(maxLen)
     }
