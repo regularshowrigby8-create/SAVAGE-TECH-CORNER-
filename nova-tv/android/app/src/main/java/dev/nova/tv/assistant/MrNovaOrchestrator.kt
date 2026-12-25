@@ -22,7 +22,8 @@ class MrNovaOrchestrator(
     private val gateway: MrNovaGatewayClient?,
     private val deviceAuth: MrNovaDeviceAuth?,
     private val platform: String,
-    private val appVersion: String
+    private val appVersion: String,
+    private val keylessRouter: MrNovaKeylessRouter? = null
 ) {
     private val registerMutex = Mutex()
 
@@ -91,7 +92,8 @@ class MrNovaOrchestrator(
         context: AssistantContext,
         poolSize: Int = 0,
         directRepoCount: Int = 0,
-        traceTail: List<String> = emptyList()
+        traceTail: List<String> = emptyList(),
+        actionReport: String = ""
     ): MrNovaTurnResult {
         val query = rawQuery.trim()
         val redactedQuery = MrNovaRedactor.redact(query, maxLen = 1200)
@@ -123,7 +125,9 @@ class MrNovaOrchestrator(
             return recordTurn(runLocalPipeline(redactedQuery, context, poolSize, directRepoCount, blockedAddon = true))
         }
 
-        // Try live Supabase Edge Function gateway first (with auto-generated device token).
+        // 1) Try live Supabase Edge Function gateway FIRST (uses live keyed routes if configured on server).
+        var supabaseOnline = false
+        var supabaseProviders = emptyList<String>()
         val gw = gateway
         if (gw != null && deviceAuth != null) {
             val token = ensureDeviceToken()
@@ -135,7 +139,6 @@ class MrNovaOrchestrator(
                     atlasContext = atlasSlice
                 )
                 if (status == 401) {
-                    // Device token revoked or wiped server-side — re-register seamlessly.
                     deviceAuth.clear()
                     val renewed = ensureDeviceToken()
                     if (renewed != null) {
@@ -145,18 +148,50 @@ class MrNovaOrchestrator(
                     }
                 }
                 if (remote != null && remote.messages.isNotEmpty()) {
+                    supabaseOnline = true
+                    supabaseProviders = remote.configuredProviders
                     remote.quota?.let { latestQuota = it }
-                    latestHealth = latestHealth.copy(
-                        online = true,
-                        mode = if (remote.configuredProviders.isNotEmpty()) "live_free_routes" else "deterministic_fallback",
-                        configuredProviders = remote.configuredProviders
-                    )
-                    return recordTurn(remote)
+                    if (remote.configuredProviders.isNotEmpty() && remote.mode != "deterministic_fallback") {
+                        latestHealth = latestHealth.copy(
+                            online = true,
+                            mode = "live_free_routes",
+                            configuredProviders = remote.configuredProviders
+                        )
+                        return recordTurn(remote)
+                    }
                 }
             }
         }
 
-        // Honest local deterministic fallback — all agents still speak through the Orchestrator.
+        // 2) Zero-signup, zero-owner-key per-device-IP live LLM routing (Pollinations / LLM7 / OVH / Kilo).
+        val keyless = keylessRouter
+        if (keyless != null) {
+            val liveKeyless = keyless.runOrchestratedTurn(
+                query = redactedQuery,
+                telemetry = redactedTelemetry,
+                atlasContext = atlasSlice,
+                actionReport = MrNovaRedactor.redact(actionReport, maxLen = 1200),
+                promptOverrides = promptOverrides
+            )
+            if (liveKeyless != null && liveKeyless.messages.isNotEmpty()) {
+                latestHealth = latestHealth.copy(
+                    online = true,
+                    mode = liveKeyless.mode,
+                    configuredProviders = liveKeyless.configuredProviders
+                )
+                return recordTurn(liveKeyless)
+            }
+        }
+
+        if (supabaseOnline) {
+            latestHealth = latestHealth.copy(
+                online = true,
+                mode = "deterministic_fallback",
+                configuredProviders = supabaseProviders
+            )
+        }
+
+        // 3) Honest local deterministic fallback — all agents still speak through the Orchestrator.
         return recordTurn(runLocalPipeline(redactedQuery, context, poolSize, directRepoCount, blockedAddon = false))
     }
 

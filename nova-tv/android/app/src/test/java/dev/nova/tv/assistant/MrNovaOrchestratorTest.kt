@@ -94,4 +94,21 @@ class MrNovaOrchestratorTest {
             assertFalse("Unexpected torrent promo", entry.summary.contains("use torrent", ignoreCase = true))
         }
     }
+
+    @Test
+    fun keylessRouterHasMultipleFamiliesAndParsesAgentJson() {
+        val families = MrNovaKeylessRouter.PROVIDERS.map { it.family }.toSet()
+        assertTrue("Need diverse model families for critics", families.size >= 3)
+        val parsed = MrNovaKeylessRouter.parseAgentJson(
+            """
+            ```json
+            {"oracle":"Checking Atlas","sentinel":"No stalls","mechanic":"Try refresh","coordinator":"Done!"}
+            ```
+            """.trimIndent()
+        )
+        assertEquals("Checking Atlas", parsed["oracle"])
+        assertEquals("No stalls", parsed["sentinel"])
+        assertEquals("Try refresh", parsed["mechanic"])
+        assertEquals("Done!", parsed["coordinator"])
+    }
 }

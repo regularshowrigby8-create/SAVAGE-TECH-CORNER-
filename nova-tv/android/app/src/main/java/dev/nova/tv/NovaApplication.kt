@@ -131,13 +131,22 @@ class NovaApplication : Application(), ImageLoaderFactory {
         )
     }
 
+    /** Zero-signup, per-device-IP free LLM router (Pollinations / LLM7 / OVH / Kilo). */
+    val mrNovaKeylessRouter: MrNovaKeylessRouter by lazy {
+        MrNovaKeylessRouter(
+            baseClient = http.okHttp,
+            logger = { msg -> dev.nova.tv.data.repo.DiagTrace.log("MR_NOVA", msg) }
+        )
+    }
+
     /** 7-agent deterministic Orchestrator powering Mr. Nova on both TV and Mobile. */
     val mrNovaOrchestrator: MrNovaOrchestrator by lazy {
         MrNovaOrchestrator(
             gateway = mrNovaGateway,
             deviceAuth = mrNovaDeviceAuth,
             platform = if (packageName.contains("mobile", ignoreCase = true)) "mobile" else "tv",
-            appVersion = BuildConfig.VERSION_NAME
+            appVersion = BuildConfig.VERSION_NAME,
+            keylessRouter = mrNovaKeylessRouter
         )
     }
 

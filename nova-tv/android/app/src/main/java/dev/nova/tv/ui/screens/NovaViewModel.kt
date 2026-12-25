@@ -999,11 +999,13 @@ class NovaViewModel : ViewModel() {
         val quota = app.mrNovaOrchestrator.latestQuota
         val err = app.mrNovaOrchestrator.lastGatewayError
         val mode = when {
+            health.mode.startsWith("live_keyless") && health.configuredProviders.isNotEmpty() ->
+                "Live AI · ${health.configuredProviders.joinToString(" + ")}"
             health.online && health.configuredProviders.isNotEmpty() ->
-                "Free LLMs live (${health.configuredProviders.size})"
-            health.online -> "Supabase OK · add 1 free key"
-            !err.isNullOrBlank() -> "Offline (${err.take(28)})"
-            else -> "Connecting to Supabase…"
+                "Live AI · ${health.configuredProviders.joinToString(" + ")}"
+            health.online -> "Keyless AI ready (4 providers)"
+            !err.isNullOrBlank() -> "Keyless AI ready (offline)"
+            else -> "Keyless AI ready"
         }
         val quotaLabel = quota?.let { "${it.remaining}/${it.dailyLimit}" }.orEmpty()
         _state.update {
@@ -1319,12 +1321,17 @@ class NovaViewModel : ViewModel() {
             val planned = MrNovaActionPlanner.plan(q)
             val outcomes = if (planned.isNotEmpty()) executeMrNovaActions(q, planned) else emptyList()
 
+            val actionReportText = outcomes.joinToString("\n") {
+                "${if (it.ok) "OK" else "FAIL"} ${it.action.type.label}: ${it.summary}"
+            }
+
             val result = app.mrNovaOrchestrator.ask(
                 rawQuery = q,
                 context = ctx,
                 poolSize = poolCount,
                 directRepoCount = repoCount,
-                traceTail = traceTail
+                traceTail = traceTail,
+                actionReport = actionReportText
             )
 
             // Feed real executed Mechanic outcomes straight into the Orchestrator mailbox thread!
@@ -1358,9 +1365,12 @@ class NovaViewModel : ViewModel() {
 
             val modeLabel = when {
                 result.blocked -> "Policy veto"
-                result.configuredProviders.isNotEmpty() && result.mode != "deterministic_fallback" -> "Free LLM · ${result.mode}"
+                result.mode.startsWith("live_keyless") && result.configuredProviders.isNotEmpty() ->
+                    "Live AI · ${result.configuredProviders.joinToString(" + ")}"
+                result.configuredProviders.isNotEmpty() && result.mode != "deterministic_fallback" ->
+                    "Live AI · ${result.configuredProviders.joinToString(" + ")}"
                 outcomes.isNotEmpty() -> "Mechanic executed · ${if (result.mode == "local_deterministic") "local" else "Supabase"}"
-                else -> "Local 7-agent"
+                else -> "Local fallback (providers busy)"
             }
 
             val replyEntry = MrNovaChatEntry(
