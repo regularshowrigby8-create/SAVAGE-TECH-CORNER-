@@ -47,26 +47,26 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:writeTvDebugSigningConfigVersions
 > Task :app:preMobileDebugBuild UP-TO-DATE
 > Task :app:mergeMobileDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateMobileDebugBuildConfig
 > Task :app:mergeTvDebugJavaResource
+> Task :app:generateMobileDebugBuildConfig
 > Task :app:checkMobileDebugAarMetadata
-> Task :app:processMobileDebugNavigationResources FROM-CACHE
+> Task :app:processMobileDebugNavigationResources
 > Task :app:compileMobileDebugNavigationResources FROM-CACHE
 > Task :app:generateMobileDebugResValues FROM-CACHE
 > Task :app:mapMobileDebugSourceSetPaths
-> Task :app:generateMobileDebugResources FROM-CACHE
-> Task :app:mergeMobileDebugResources FROM-CACHE
-> Task :app:packageMobileDebugResources FROM-CACHE
-> Task :app:parseMobileDebugLocalResources FROM-CACHE
-> Task :app:createMobileDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksMobileDebug FROM-CACHE
-> Task :app:processMobileDebugMainManifest
-> Task :app:processMobileDebugManifest
-> Task :app:processMobileDebugManifestForPackage
+> Task :app:generateMobileDebugResources
 > Task :app:packageTvDebug
 > Task :app:createTvDebugApkListingFileRedirect
 > Task :app:assembleTvDebug
+> Task :app:packageMobileDebugResources
+> Task :app:parseMobileDebugLocalResources
+> Task :app:createMobileDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksMobileDebug FROM-CACHE
+> Task :app:mergeMobileDebugResources
+> Task :app:processMobileDebugMainManifest
+> Task :app:processMobileDebugManifest
 > Task :app:javaPreCompileMobileDebug FROM-CACHE
+> Task :app:processMobileDebugManifestForPackage
 > Task :app:mergeMobileDebugShaders
 > Task :app:compileMobileDebugShaders NO-SOURCE
 > Task :app:generateMobileDebugAssets UP-TO-DATE
@@ -105,5 +105,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileDebugApkListingFileRedirect
 > Task :app:assembleMobileDebug
 
-BUILD SUCCESSFUL in 1m 45s
-78 actionable tasks: 40 executed, 18 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 1m 27s
+78 actionable tasks: 45 executed, 13 from cache, 20 up-to-date
