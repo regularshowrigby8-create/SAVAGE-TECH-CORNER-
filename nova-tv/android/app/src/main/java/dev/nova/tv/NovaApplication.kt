@@ -4,6 +4,9 @@ import dev.nova.tv.player.engine.ServerPlaybackEngine
 import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import dev.nova.tv.assistant.MrNovaDeviceAuth
+import dev.nova.tv.assistant.MrNovaGatewayClient
+import dev.nova.tv.assistant.MrNovaOrchestrator
 import dev.nova.tv.data.remote.AddonClient
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.data.remote.NovaDns
@@ -115,6 +118,26 @@ class NovaApplication : Application(), ImageLoaderFactory {
         )
     }
 
+    /** Auto-generated per-device token store for Mr. Nova (zero manual key creation for 1,000+ users). */
+    val mrNovaDeviceAuth: MrNovaDeviceAuth by lazy {
+        MrNovaDeviceAuth(getSharedPreferences("mr_nova_device", MODE_PRIVATE))
+    }
+
+    /** Live Supabase Edge Function gateway client (free-only routes, zero secrets in APK). */
+    val mrNovaGateway: MrNovaGatewayClient by lazy {
+        MrNovaGatewayClient(baseClient = http.okHttp)
+    }
+
+    /** 7-agent deterministic Orchestrator powering Mr. Nova on both TV and Mobile. */
+    val mrNovaOrchestrator: MrNovaOrchestrator by lazy {
+        MrNovaOrchestrator(
+            gateway = mrNovaGateway,
+            deviceAuth = mrNovaDeviceAuth,
+            platform = if (packageName.contains("mobile", ignoreCase = true)) "mobile" else "tv",
+            appVersion = BuildConfig.VERSION_NAME
+        )
+    }
+
     /** One engine for the whole app so discovery and probes are cached across titles. */
     val engine: SourceEngine by lazy {
         SourceEngine(
@@ -169,6 +192,9 @@ class NovaApplication : Application(), ImageLoaderFactory {
             runCatching {
                 sourceOrchestrator.registries.syncAll(SourceRegistryEngine.DEFAULT_REFRESH_INTERVAL_MS)
             }
+        }
+        appScope.launch(Dispatchers.IO) {
+            runCatching { mrNovaOrchestrator.refreshGatewayMetadata() }
         }
         // Mobile-data download pauses resume by themselves back on
         // unmetered Wi-Fi (and once at launch if already on it).

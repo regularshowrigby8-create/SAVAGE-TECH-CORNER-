@@ -5,6 +5,15 @@ import dev.nova.tv.data.repo.DiagTrace
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.nova.tv.NovaApplication
+import dev.nova.tv.assistant.AgentEnvelope
+import dev.nova.tv.assistant.AgentId
+import dev.nova.tv.assistant.MrNovaActionOutcome
+import dev.nova.tv.assistant.MrNovaActionPlanner
+import dev.nova.tv.assistant.MrNovaActionType
+import dev.nova.tv.assistant.MrNovaChatEntry
+import dev.nova.tv.assistant.MrNovaConfig
+import dev.nova.tv.assistant.MrNovaPlannedAction
+import dev.nova.tv.assistant.MrNovaRedactor
 import dev.nova.tv.data.model.MetaPreview
 import dev.nova.tv.data.model.NovaAddon
 import dev.nova.tv.data.model.Stream
@@ -203,6 +212,14 @@ data class NovaState(
     val assistantLine: String? = null,
     val assistantSheetOpen: Boolean = false,
     val assistantHistory: List<Pair<String, String>> = emptyList(),
+    val mrNovaEntries: List<MrNovaChatEntry> = emptyList(),
+    val mrNovaBusy: Boolean = false,
+    val mrNovaOnline: Boolean = false,
+    val mrNovaModeLabel: String = "Local 7-agent",
+    val mrNovaQuotaLabel: String = "",
+    val mrNovaDeviceShortId: String = "",
+    val mrNovaShowAllAgents: Boolean = false,
+    val mrNovaLastUndoLabel: String? = null,
     val toast: String? = null,
     val addingWebsite: Boolean = false,
     val websiteDraft: String = "",
@@ -975,15 +992,104 @@ class NovaViewModel : ViewModel() {
         _state.update { it.copy(focusDiagnostics = false) }
     }
 
+    private var lastMrNovaUndo: Pair<String, () -> Unit>? = null
+
+    private fun refreshMrNovaMeta() {
+        val health = app.mrNovaOrchestrator.latestHealth
+        val quota = app.mrNovaOrchestrator.latestQuota
+        val mode = when {
+            health.online && health.configuredProviders.isNotEmpty() ->
+                "Free routes (${health.configuredProviders.size})"
+            health.online -> "Supabase · local agents"
+            else -> "Local 7-agent"
+        }
+        val quotaLabel = quota?.let { "${it.remaining}/${it.dailyLimit}" }.orEmpty()
+        _state.update {
+            it.copy(
+                mrNovaOnline = health.online,
+                mrNovaModeLabel = mode,
+                mrNovaQuotaLabel = quotaLabel,
+                mrNovaDeviceShortId = app.mrNovaDeviceAuth.shortId()
+            )
+        }
+    }
+
+    fun toggleMrNovaAgentFeed() {
+        _state.update { it.copy(mrNovaShowAllAgents = !it.mrNovaShowAllAgents) }
+    }
+
+    fun undoLastMrNovaAction() {
+        val pending = lastMrNovaUndo ?: return
+        lastMrNovaUndo = null
+        runCatching { pending.second.invoke() }
+        _state.update { it.copy(mrNovaLastUndoLabel = null) }
+        AssistantMemory.record("ACTIVITY", "Mr. Nova undid: ${pending.first}")
+        toast("Undone: ${pending.first}")
+    }
+
     fun openAssistant() {
         val ctx = assistantContext()
-        val greeting = AssistantBrain.greeting(ctx)
-        AssistantMemory.record("ASK", "You opened the assistant (${ctx.titleName.ifBlank { "no title open"}}).")
+        val greeting = "I'm Mr. Nova — 7 system-prompted agents behind one Orchestrator. " +
+            "Ask me to find/import a direct repo URL, fix server communication, switch DNS, flush stale caches, analyze crashes, or diagnose buffering. " +
+            "(Strict direct-server-only: no addons, no torrents.)\n\n" +
+            AssistantBrain.greeting(ctx)
+        AssistantMemory.record("ASK", "You opened Mr. Nova (${ctx.titleName.ifBlank { "no title open" }}).")
+        refreshMrNovaMeta()
+        val welcomeEntry = MrNovaChatEntry(
+            id = "welcome-${System.currentTimeMillis()}",
+            speaker = "Mr. Nova",
+            text = greeting,
+            isUser = false,
+            modeLabel = _state.value.mrNovaModeLabel,
+            agentEnvelopes = listOf(
+                AgentEnvelope(
+                    round = 1,
+                    fromAgent = AgentId.ORACLE.wireId,
+                    toAgent = "orchestrator",
+                    kind = "status",
+                    modelUsed = "local-deterministic",
+                    confidence = 0.95,
+                    body = "App Atlas loaded (Home, Browse, Sources, Player, Settings, Diagnostics)."
+                ),
+                AgentEnvelope(
+                    round = 1,
+                    fromAgent = AgentId.SENTINEL.wireId,
+                    toAgent = "orchestrator",
+                    kind = "observation",
+                    modelUsed = "local-deterministic",
+                    confidence = 0.9,
+                    body = "Monitoring ${ctx.events.size} events · pool=${_state.value.poolSize} · repos=${_state.value.directRegistries.size}."
+                ),
+                AgentEnvelope(
+                    round = 2,
+                    fromAgent = AgentId.MECHANIC.wireId,
+                    toAgent = "orchestrator",
+                    kind = "status",
+                    modelUsed = "local-deterministic",
+                    confidence = 0.92,
+                    body = "All-in-one repair hooks active: import/refresh repos, reset circuits, flush cache, switch DNS, rescan, crash analyzer, source patch queue."
+                ),
+                AgentEnvelope(
+                    round = 3,
+                    fromAgent = AgentId.COORDINATOR.wireId,
+                    toAgent = "user",
+                    kind = "synthesis",
+                    modelUsed = "local-deterministic",
+                    confidence = 0.95,
+                    body = "Ready. Toggle 'All 7 agents' above to watch every agent speak through the Orchestrator."
+                )
+            )
+        )
         _state.update {
             it.copy(
                 assistantSheetOpen = true,
-                assistantHistory = listOf("Nova Assistant" to greeting)
+                assistantHistory = listOf("Mr. Nova" to greeting),
+                mrNovaEntries = if (it.mrNovaEntries.isEmpty()) listOf(welcomeEntry) else it.mrNovaEntries
             )
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { app.mrNovaOrchestrator.refreshGatewayMetadata() }
+            refreshMrNovaMeta()
         }
     }
 
@@ -991,13 +1097,288 @@ class NovaViewModel : ViewModel() {
         _state.update { it.copy(assistantSheetOpen = false) }
     }
 
+    private suspend fun executeMrNovaActions(
+        rawQuery: String,
+        plans: List<MrNovaPlannedAction>
+    ): List<MrNovaActionOutcome> {
+        val outcomes = mutableListOf<MrNovaActionOutcome>()
+        for (plan in plans) {
+            when (plan.type) {
+                MrNovaActionType.IMPORT_DIRECT_REPO -> {
+                    val url = plan.targetUrl.orEmpty()
+                    if (MrNovaRedactor.containsAddonOrTorrent(url)) {
+                        outcomes += MrNovaActionOutcome(plan, false, "Blocked: addons/torrents are not allowed.")
+                        continue
+                    }
+                    val added = app.sourceOrchestrator.registries.addRegistry(url)
+                    if (added == null) {
+                        outcomes += MrNovaActionOutcome(plan, false, "Rejected URL (must be a public HTTPS direct-server manifest).")
+                    } else {
+                        val res = runCatching { app.sourceOrchestrator.registries.syncOne(added.id) }.getOrNull()
+                        _state.update {
+                            it.copy(
+                                directRegistries = app.sourceOrchestrator.registries.listRegistries(),
+                                poolSize = app.sourceOrchestrator.pool.size
+                            )
+                        }
+                        if (res?.ok == true) {
+                            lastMrNovaUndo = "Remove ${added.label}" to { removeDirectRegistry(added.id) }
+                            _state.update { it.copy(mrNovaLastUndoLabel = "Undo import") }
+                            outcomes += MrNovaActionOutcome(
+                                plan,
+                                true,
+                                "Imported & synced ${added.label}: ${res.parsedCount} entries (+${res.addedCount} new, pool=${app.sourceOrchestrator.pool.size}).",
+                                undoLabel = "Undo import"
+                            )
+                        } else {
+                            outcomes += MrNovaActionOutcome(
+                                plan,
+                                false,
+                                "Added ${added.label} but sync failed: ${res?.error?.take(90) ?: "network error"}."
+                            )
+                        }
+                    }
+                }
+
+                MrNovaActionType.REFRESH_DIRECT_REPOS -> {
+                    val summary = runCatching { app.sourceOrchestrator.registries.refreshAndDiscover() }.getOrNull()
+                    _state.update {
+                        it.copy(
+                            directRegistries = app.sourceOrchestrator.registries.listRegistries(),
+                            poolSize = app.sourceOrchestrator.pool.size
+                        )
+                    }
+                    if (summary != null) {
+                        outcomes += MrNovaActionOutcome(
+                            plan,
+                            true,
+                            "Synced ${summary.reposSynced} direct repos (+${summary.reposDiscovered} discovered, +${summary.newlyAdded} servers, pool=${summary.poolTotal})."
+                        )
+                    } else {
+                        outcomes += MrNovaActionOutcome(plan, false, "Direct repo discovery failed (check network/GitHub access).")
+                    }
+                }
+
+                MrNovaActionType.RESET_CIRCUITS -> {
+                    runCatching { app.sourceOrchestrator.health.reset() }
+                    outcomes += MrNovaActionOutcome(plan, true, "Reset all provider circuit breakers.")
+                }
+
+                MrNovaActionType.CLEAR_STREAM_CACHE -> {
+                    runCatching { app.sourceOrchestrator.titleCache.clear() }
+                    outcomes += MrNovaActionOutcome(plan, true, "Cleared expired stream & negative 404 caches.")
+                }
+
+                MrNovaActionType.SWITCH_DNS -> {
+                    val prev = _state.value.dns
+                    val target = DnsProvider.entries.firstOrNull {
+                        it.name.equals(plan.targetDns, ignoreCase = true)
+                    } ?: DnsProvider.CLOUDFLARE
+                    NovaDns.provider = target
+                    NovaDns.clearCache()
+                    settings.setDns(target)
+                    _state.update { it.copy(dns = target) }
+                    if (prev != target) {
+                        lastMrNovaUndo = "Restore DNS ${prev.label}" to {
+                            NovaDns.provider = prev
+                            NovaDns.clearCache()
+                            settings.setDns(prev)
+                            _state.update { s -> s.copy(dns = prev) }
+                        }
+                        _state.update { it.copy(mrNovaLastUndoLabel = "Restore DNS ${prev.label}") }
+                    }
+                    outcomes += MrNovaActionOutcome(
+                        plan,
+                        true,
+                        "Switched DNS ${prev.label} -> ${target.label} and flushed DNS cache.",
+                        undoLabel = if (prev != target) "Restore DNS ${prev.label}" else null
+                    )
+                }
+
+                MrNovaActionType.RESCAN_SOURCES -> {
+                    if (_state.value.detail != null) {
+                        viewModelScope.launch { resolve(refreshNative = true, serverDepth = ServerDepth.DEEP) }
+                        outcomes += MrNovaActionOutcome(plan, true, "Triggered deep direct-server rescan for '${_state.value.detail?.title?.name}'.")
+                    } else {
+                        outcomes += MrNovaActionOutcome(plan, true, "No title open right now — open any movie/episode to trigger live rescan.")
+                    }
+                }
+
+                MrNovaActionType.FULL_SELF_REPAIR -> {
+                    val prevDns = _state.value.dns
+                    runCatching { app.sourceOrchestrator.health.reset() }
+                    runCatching { app.sourceOrchestrator.titleCache.clear() }
+                    NovaDns.clearCache()
+                    val dnsTarget = DnsProvider.entries.firstOrNull {
+                        it.name.equals(plan.targetDns, ignoreCase = true)
+                    } ?: DnsProvider.AUTO
+                    val switchedDns = if (prevDns == DnsProvider.SYSTEM || plan.targetDns == "CLOUDFLARE" || plan.targetDns == "GOOGLE") {
+                        NovaDns.provider = dnsTarget
+                        settings.setDns(dnsTarget)
+                        _state.update { it.copy(dns = dnsTarget) }
+                        lastMrNovaUndo = "Restore DNS ${prevDns.label}" to {
+                            NovaDns.provider = prevDns
+                            NovaDns.clearCache()
+                            settings.setDns(prevDns)
+                            _state.update { s -> s.copy(dns = prevDns) }
+                        }
+                        _state.update { it.copy(mrNovaLastUndoLabel = "Restore DNS ${prevDns.label}") }
+                        "DNS ${prevDns.label} -> ${dnsTarget.label}"
+                    } else {
+                        "DNS cache flushed (${prevDns.label})"
+                    }
+                    val sync = runCatching { app.sourceOrchestrator.registries.refreshAndDiscover() }.getOrNull()
+                    _state.update {
+                        it.copy(
+                            directRegistries = app.sourceOrchestrator.registries.listRegistries(),
+                            poolSize = app.sourceOrchestrator.pool.size
+                        )
+                    }
+                    val rescanNote = if (_state.value.detail != null) {
+                        viewModelScope.launch { resolve(refreshNative = true, serverDepth = ServerDepth.DEEP) }
+                        "Rescanning '${_state.value.detail?.title?.name}'."
+                    } else {
+                        "Pool ready (${app.sourceOrchestrator.pool.size} entries)."
+                    }
+                    val repoNote = sync?.let { "${it.reposSynced} repos synced (+${it.newlyAdded} servers)." } ?: "Repo refresh skipped/offline."
+                    outcomes += MrNovaActionOutcome(
+                        plan,
+                        true,
+                        "All-in-one repair done: circuits reset, stale stream cache cleared, $switchedDns, $repoNote $rescanNote"
+                    )
+                }
+
+                MrNovaActionType.ANALYZE_CRASHES -> {
+                    val crashes = CrashLog.reports()
+                    val trace = DiagTrace.lines()
+                    _state.update { it.copy(crashes = crashes, traceLines = trace) }
+                    val latest = crashes.firstOrNull()
+                    val detail = if (latest == null) {
+                        "No persisted crashes found. Live trace has ${trace.size} lines."
+                    } else {
+                        val hint = when {
+                            latest.summary.contains("was already used", true) -> "Duplicate Compose LazyColumn key signature."
+                            latest.summary.contains("UnknownHost", true) -> "DNS resolution failure — ask me to switch DNS to Cloudflare."
+                            latest.summary.contains("OutOfMemory", true) -> "Memory pressure — reduce concurrent tasks/cache."
+                            else -> "Check Sources -> Diagnostics for full stack trace."
+                        }
+                        "Latest crash (${CrashLog.timeLabel(latest.atMs)}): ${latest.summary.take(120)}. Hint: $hint"
+                    }
+                    outcomes += MrNovaActionOutcome(plan, true, detail)
+                }
+
+                MrNovaActionType.OPEN_DIAGNOSTICS -> {
+                    viewModelScope.launch { openDiagnosticsFromBanner() }
+                    outcomes += MrNovaActionOutcome(plan, true, "Opened Sources -> Diagnostics.")
+                }
+
+                MrNovaActionType.QUEUE_SOURCE_PATCH -> {
+                    val propId = runCatching {
+                        app.mrNovaOrchestrator.queueSourcePatchProposal(
+                            title = rawQuery.take(140),
+                            rationale = "User requested code-level fix via Mr. Nova. Latest crash: ${_state.value.crashes.firstOrNull()?.summary ?: "none"}."
+                        )
+                    }.getOrNull()
+                    val msg = if (propId != null) {
+                        "Queued Source Patch proposal ($propId) in Supabase assistant_proposals for CI verification (Android APKs cannot hot-compile Kotlin on-device)."
+                    } else {
+                        "Could not reach Supabase to queue proposal right now — check connection and retry."
+                    }
+                    outcomes += MrNovaActionOutcome(plan, propId != null, msg)
+                }
+            }
+        }
+        return outcomes
+    }
+
     fun askAssistant(question: String) {
         val q = question.trim()
         if (q.isBlank()) return
-        AssistantMemory.record("ASK", "You asked the assistant: $q")
-        val answer = AssistantBrain.answer(q, assistantContext())
+        AssistantMemory.record("ASK", "You asked Mr. Nova: $q")
+        val userEntry = MrNovaChatEntry(
+            id = "u-${System.currentTimeMillis()}",
+            speaker = "You",
+            text = q,
+            isUser = true
+        )
         _state.update {
-            it.copy(assistantHistory = (it.assistantHistory + ("You" to q) + ("Nova Assistant" to answer)).takeLast(40))
+            it.copy(
+                mrNovaBusy = true,
+                assistantHistory = (it.assistantHistory + ("You" to q)).takeLast(MrNovaConfig.MAX_HISTORY_TURNS),
+                mrNovaEntries = (it.mrNovaEntries + userEntry).takeLast(MrNovaConfig.MAX_HISTORY_TURNS)
+            )
+        }
+        val ctx = assistantContext()
+        val poolCount = _state.value.poolSize
+        val repoCount = _state.value.directRegistries.size
+        val traceTail = DiagTrace.lines().takeLast(10)
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val planned = MrNovaActionPlanner.plan(q)
+            val outcomes = if (planned.isNotEmpty()) executeMrNovaActions(q, planned) else emptyList()
+
+            val result = app.mrNovaOrchestrator.ask(
+                rawQuery = q,
+                context = ctx,
+                poolSize = poolCount,
+                directRepoCount = repoCount,
+                traceTail = traceTail
+            )
+
+            // Feed real executed Mechanic outcomes straight into the Orchestrator mailbox thread!
+            val actionEnvelopes = outcomes.map { o ->
+                val env = AgentEnvelope(
+                    round = 2,
+                    fromAgent = AgentId.MECHANIC.wireId,
+                    toAgent = "orchestrator",
+                    kind = if (o.ok) "approval" else "warning",
+                    modelUsed = "local-mechanic-executor",
+                    confidence = if (o.ok) 0.98 else 0.7,
+                    body = "[${o.action.type.label}] ${o.summary}",
+                    evidenceRefs = listOf("action:${o.action.type.id}")
+                )
+                app.mrNovaOrchestrator.appendActionEnvelope(env)
+                env
+            }
+
+            val allEnvelopes = (result.messages + actionEnvelopes).sortedBy { it.round }
+            val actionSummaryBlock = if (outcomes.isNotEmpty()) {
+                outcomes.joinToString("\n") { (if (it.ok) "✓ " else "✗ ") + it.summary }
+            } else ""
+
+            val unifiedText = buildString {
+                if (actionSummaryBlock.isNotBlank()) {
+                    append(actionSummaryBlock)
+                    if (result.finalSummary.isNotBlank()) append("\n\n")
+                }
+                append(result.finalSummary)
+            }.trim()
+
+            val modeLabel = when {
+                result.blocked -> "Policy veto"
+                result.configuredProviders.isNotEmpty() && result.mode != "deterministic_fallback" -> "Free LLM · ${result.mode}"
+                outcomes.isNotEmpty() -> "Mechanic executed · ${if (result.mode == "local_deterministic") "local" else "Supabase"}"
+                else -> "Local 7-agent"
+            }
+
+            val replyEntry = MrNovaChatEntry(
+                id = "a-${System.currentTimeMillis()}",
+                speaker = "Mr. Nova",
+                text = unifiedText,
+                isUser = false,
+                modeLabel = modeLabel,
+                agentEnvelopes = allEnvelopes,
+                blocked = result.blocked
+            )
+
+            _state.update {
+                it.copy(
+                    mrNovaBusy = false,
+                    assistantHistory = (it.assistantHistory + ("Mr. Nova" to unifiedText)).takeLast(MrNovaConfig.MAX_HISTORY_TURNS),
+                    mrNovaEntries = (it.mrNovaEntries + replyEntry).takeLast(MrNovaConfig.MAX_HISTORY_TURNS)
+                )
+            }
+            refreshMrNovaMeta()
         }
     }
 

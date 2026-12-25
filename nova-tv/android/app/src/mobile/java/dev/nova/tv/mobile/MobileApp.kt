@@ -60,6 +60,7 @@ import dev.nova.tv.ui.screens.NovaViewModel
 import dev.nova.tv.ui.screens.Route
 import dev.nova.tv.ui.theme.LocalReduceMotion
 import dev.nova.tv.data.repo.CrashLog
+import dev.nova.tv.ui.components.MrNovaMobileCornerButton
 import dev.nova.tv.ui.theme.NovaPalette
 
 /** Bottom tabs. Five is the most a phone bar holds; the rest live under More. */
@@ -198,6 +199,19 @@ fun MobileApp(viewModel: NovaViewModel = viewModel()) {
                 }
             }
 
+            if (state.playback == null && state.detail == null && !state.assistantSheetOpen) {
+                MrNovaMobileCornerButton(
+                    online = state.mrNovaOnline,
+                    busy = state.mrNovaBusy,
+                    onClick = { viewModel.openAssistant() },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(end = 14.dp, bottom = 92.dp)
+                        .zIndex(4f)
+                )
+            }
+
             MobileToast(
                 message = state.toast,
                 raised = state.playback == null && state.detail == null,
@@ -205,7 +219,20 @@ fun MobileApp(viewModel: NovaViewModel = viewModel()) {
             )
 
             if (state.assistantSheetOpen) {
-                AssistantSheet(state.assistantHistory, viewModel::askAssistant, viewModel::closeAssistant)
+                AssistantSheet(
+                    entries = state.mrNovaEntries,
+                    busy = state.mrNovaBusy,
+                    online = state.mrNovaOnline,
+                    modeLabel = state.mrNovaModeLabel,
+                    quotaLabel = state.mrNovaQuotaLabel,
+                    deviceShortId = state.mrNovaDeviceShortId,
+                    showAllAgents = state.mrNovaShowAllAgents,
+                    lastUndoLabel = state.mrNovaLastUndoLabel,
+                    onToggleAgents = viewModel::toggleMrNovaAgentFeed,
+                    onUndo = viewModel::undoLastMrNovaAction,
+                    onAsk = viewModel::askAssistant,
+                    onDismiss = viewModel::closeAssistant
+                )
             }
 
             if (state.crashBanner) {

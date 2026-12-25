@@ -76,6 +76,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import dev.nova.tv.data.repo.CrashLog
 import dev.nova.tv.ui.components.AssistantSheet
+import dev.nova.tv.ui.components.MrNovaTvCornerButton
 import dev.nova.tv.ui.components.ContentEntry
 import dev.nova.tv.ui.components.FocusRestore
 import dev.nova.tv.ui.components.LocalContentEntry
@@ -161,11 +162,36 @@ fun NovaApp(viewModel: NovaViewModel = viewModel()) {
                     Box(Modifier.zIndex(3f)) { NovaPlayerHost(request = request, viewModel = viewModel) }
                 }
 
+                if (!covered && !state.assistantSheetOpen) {
+                    MrNovaTvCornerButton(
+                        online = state.mrNovaOnline,
+                        busy = state.mrNovaBusy,
+                        onClick = { viewModel.openAssistant() },
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = NovaSpace.safeVertical, end = NovaSpace.safeHorizontal)
+                            .zIndex(3f)
+                    )
+                }
+
                 Toast(state.toast, Modifier.align(Alignment.BottomCenter).zIndex(4f))
 
                 if (state.assistantSheetOpen) {
                     Box(Modifier.zIndex(5f)) {
-                        AssistantSheet(state.assistantHistory, viewModel::askAssistant, viewModel::closeAssistant)
+                        AssistantSheet(
+                            entries = state.mrNovaEntries,
+                            busy = state.mrNovaBusy,
+                            online = state.mrNovaOnline,
+                            modeLabel = state.mrNovaModeLabel,
+                            quotaLabel = state.mrNovaQuotaLabel,
+                            deviceShortId = state.mrNovaDeviceShortId,
+                            showAllAgents = state.mrNovaShowAllAgents,
+                            lastUndoLabel = state.mrNovaLastUndoLabel,
+                            onToggleAgents = viewModel::toggleMrNovaAgentFeed,
+                            onUndo = viewModel::undoLastMrNovaAction,
+                            onAsk = viewModel::askAssistant,
+                            onClose = viewModel::closeAssistant
+                        )
                     }
                 }
 

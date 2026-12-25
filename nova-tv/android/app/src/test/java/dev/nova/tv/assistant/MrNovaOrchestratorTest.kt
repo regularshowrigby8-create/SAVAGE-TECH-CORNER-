@@ -1,0 +1,97 @@
+package dev.nova.tv.assistant
+
+import dev.nova.tv.finder.AssistantContext
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MrNovaOrchestratorTest {
+
+    @Test
+    fun allSevenAgentsHaveSystemPromptsAndConstitution() {
+        assertEquals(7, AgentId.entries.size)
+        AgentId.entries.forEach { agent ->
+            val prompt = MrNovaPrompts.fullSystemPrompt(agent)
+            assertTrue("Missing constitution for $agent", prompt.contains("FREE-ONLY RULE"))
+            assertTrue("Missing no-addon rule for $agent", prompt.contains("NO ADDONS / NO TORRENTS"))
+            assertTrue("Missing role section for $agent", prompt.contains("ROLE:"))
+        }
+    }
+
+    @Test
+    fun redactorStripsSecretsTokensAndStreamUrls() {
+        val raw = "Authorization: Bearer secret123 token=abc999 key=mnv_dev_abcdef012345678901234567 https://cdn.example.com/v/master.m3u8?sig=xyz"
+        val out = MrNovaRedactor.redact(raw)
+        assertFalse(out.contains("secret123"))
+        assertFalse(out.contains("abc999"))
+        assertFalse(out.contains("mnv_dev_abcdef012345678901234567"))
+        assertFalse(out.contains("master.m3u8"))
+        assertTrue(out.contains("[STREAM_URL_REDACTED]"))
+    }
+
+    @Test
+    fun localOrchestratorVetoesAddonsAndTorrents() {
+        val orch = MrNovaOrchestrator(gateway = null, deviceAuth = null, platform = "tv", appVersion = "3.0.0")
+        val res = orch.runLocalPipeline(
+            query = "Please install a Stremio torrent addon with Real-Debrid",
+            context = AssistantContext(events = emptyList()),
+            poolSize = 0,
+            directRepoCount = 0,
+            blockedAddon = true
+        )
+        assertTrue(res.blocked)
+        assertFalse(res.verified)
+        assertTrue(res.messages.any { it.agent == AgentId.STRUCTURAL_GUARDIAN && it.kind == "veto" })
+    }
+
+    @Test
+    fun hardTaskRoutesAllSevenAgentsThroughOrchestrator() {
+        val orch = MrNovaOrchestrator(gateway = null, deviceAuth = null, platform = "mobile", appVersion = "3.0.0")
+        val res = orch.runLocalPipeline(
+            query = "Check GitHub repo manifest and Kotlin crash trace",
+            context = AssistantContext(events = emptyList()),
+            poolSize = 1200,
+            directRepoCount = 6,
+            blockedAddon = false
+        )
+        val speakers = res.messages.map { it.agent }.toSet()
+        assertEquals(AgentId.entries.toSet(), speakers)
+        assertTrue(res.verified)
+        assertFalse(res.blocked)
+        assertTrue(res.messages.last().agent == AgentId.COORDINATOR)
+    }
+
+    @Test
+    fun actionPlannerRoutesServerImportRepairDnsAndBlocksAddons() {
+        val importPlan = MrNovaActionPlanner.plan("import https://raw.githubusercontent.com/example/nuvio-providers/main/manifest.json")
+        assertEquals(listOf(MrNovaActionType.IMPORT_DIRECT_REPO), importPlan.map { it.type })
+
+        val repairPlan = MrNovaActionPlanner.plan("fix server communication")
+        assertEquals(listOf(MrNovaActionType.FULL_SELF_REPAIR), repairPlan.map { it.type })
+
+        val dnsPlan = MrNovaActionPlanner.plan("switch dns to cloudflare")
+        assertTrue(dnsPlan.any { it.type == MrNovaActionType.SWITCH_DNS && it.targetDns == "CLOUDFLARE" })
+
+        val findPlan = MrNovaActionPlanner.plan("find more servers")
+        assertTrue(findPlan.any { it.type == MrNovaActionType.REFRESH_DIRECT_REPOS })
+        assertTrue(findPlan.any { it.type == MrNovaActionType.RESET_CIRCUITS })
+
+        val crashPlan = MrNovaActionPlanner.plan("analyze crash logs")
+        assertTrue(crashPlan.any { it.type == MrNovaActionType.ANALYZE_CRASHES })
+
+        val patchPlan = MrNovaActionPlanner.plan("patch kotlin duplicate key bug")
+        assertTrue(patchPlan.any { it.type == MrNovaActionType.QUEUE_SOURCE_PATCH })
+
+        val blockedPlan = MrNovaActionPlanner.plan("import https://stremio-addons.net/manifest.json")
+        assertTrue(blockedPlan.isEmpty())
+    }
+
+    @Test
+    fun atlasCoversCoreScreensAndNeverAdvertisesAddons() {
+        assertTrue(MrNovaAtlas.compactContextFor("sources repo").contains("Sources"))
+        MrNovaAtlas.ENTRIES.forEach { entry ->
+            assertFalse("Unexpected torrent promo", entry.summary.contains("use torrent", ignoreCase = true))
+        }
+    }
+}
