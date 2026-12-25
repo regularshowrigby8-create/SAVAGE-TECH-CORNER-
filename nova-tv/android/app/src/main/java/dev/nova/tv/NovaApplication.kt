@@ -6,6 +6,7 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import dev.nova.tv.assistant.MrNovaDeviceAuth
 import dev.nova.tv.assistant.MrNovaGatewayClient
+import dev.nova.tv.assistant.MrNovaKeylessRouter
 import dev.nova.tv.assistant.MrNovaOrchestrator
 import dev.nova.tv.data.remote.AddonClient
 import dev.nova.tv.data.remote.HttpClient
