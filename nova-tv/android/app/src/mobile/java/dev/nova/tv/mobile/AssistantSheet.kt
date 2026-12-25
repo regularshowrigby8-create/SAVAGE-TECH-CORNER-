@@ -223,7 +223,9 @@ internal fun AssistantSheet(
             Spacer(Modifier.height(10.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(MOBILE_QUICK_PROMPTS, key = { idx, _ -> "qp:$idx" }) { _, q ->
-                    TextButton(onClick = { send(q) }) { Text(q) }
+                    OutlinedButton(onClick = { send(q) }) {
+                        Text(q, fontSize = 12.sp, maxLines = 1)
+                    }
                 }
             }
 

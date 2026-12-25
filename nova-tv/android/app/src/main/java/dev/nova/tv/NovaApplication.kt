@@ -125,7 +125,10 @@ class NovaApplication : Application(), ImageLoaderFactory {
 
     /** Live Supabase Edge Function gateway client (free-only routes, zero secrets in APK). */
     val mrNovaGateway: MrNovaGatewayClient by lazy {
-        MrNovaGatewayClient(baseClient = http.okHttp)
+        MrNovaGatewayClient(
+            baseClient = http.okHttp,
+            logger = { msg -> dev.nova.tv.data.repo.DiagTrace.log("MR_NOVA", msg) }
+        )
     }
 
     /** 7-agent deterministic Orchestrator powering Mr. Nova on both TV and Mobile. */

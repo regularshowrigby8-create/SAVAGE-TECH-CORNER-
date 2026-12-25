@@ -997,11 +997,13 @@ class NovaViewModel : ViewModel() {
     private fun refreshMrNovaMeta() {
         val health = app.mrNovaOrchestrator.latestHealth
         val quota = app.mrNovaOrchestrator.latestQuota
+        val err = app.mrNovaOrchestrator.lastGatewayError
         val mode = when {
             health.online && health.configuredProviders.isNotEmpty() ->
-                "Free routes (${health.configuredProviders.size})"
-            health.online -> "Supabase · local agents"
-            else -> "Local 7-agent"
+                "Free LLMs live (${health.configuredProviders.size})"
+            health.online -> "Supabase OK · add 1 free key"
+            !err.isNullOrBlank() -> "Offline (${err.take(28)})"
+            else -> "Connecting to Supabase…"
         }
         val quotaLabel = quota?.let { "${it.remaining}/${it.dailyLimit}" }.orEmpty()
         _state.update {

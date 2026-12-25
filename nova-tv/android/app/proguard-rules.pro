@@ -35,6 +35,10 @@
 -keepclassmembers class dev.nova.tv.data.model.** {
     synthetic <init>(...);
 }
+-keep class dev.nova.tv.assistant.** { *; }
+-keepclassmembers class dev.nova.tv.assistant.** {
+    synthetic <init>(...);
+}
 -keepclassmembers,allowobfuscation class * implements kotlinx.serialization.KSerializer {
     <init>(...);
 }

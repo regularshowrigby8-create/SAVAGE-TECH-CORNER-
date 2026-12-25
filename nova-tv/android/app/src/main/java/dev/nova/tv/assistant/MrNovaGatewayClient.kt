@@ -17,8 +17,13 @@ import java.util.concurrent.TimeUnit
  */
 class MrNovaGatewayClient(
     baseClient: OkHttpClient,
-    private val baseUrl: String = MrNovaConfig.GATEWAY_BASE_URL
+    private val baseUrl: String = MrNovaConfig.GATEWAY_BASE_URL,
+    private val logger: (String) -> Unit = {}
 ) {
+    @Volatile
+    var lastError: String? = null
+        private set
+
     private val client: OkHttpClient = baseClient.newBuilder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(28, TimeUnit.SECONDS)
@@ -114,9 +119,15 @@ class MrNovaGatewayClient(
     fun health(): GatewayHealth? = runCatching {
         val req = Request.Builder().url("$baseUrl/health").get().build()
         client.newCall(req).execute().use { res ->
-            if (!res.isSuccessful) return null
+            if (!res.isSuccessful) {
+                lastError = "health HTTP ${res.code}"
+                logger("health failed HTTP ${res.code}")
+                return null
+            }
             val body = res.body?.string().orEmpty()
             val w = json.decodeFromString<HealthWire>(body)
+            lastError = null
+            logger("health ok mode=${w.mode} providers=${w.configuredProviders.size}")
             GatewayHealth(
                 online = w.ok,
                 mode = w.mode,
@@ -125,6 +136,9 @@ class MrNovaGatewayClient(
                 agents = w.agents
             )
         }
+    }.onFailure { err ->
+        lastError = "${err.javaClass.simpleName}: ${err.message?.take(60) ?: "error"}"
+        logger("health exception: $lastError")
     }.getOrNull()
 
     fun registerDevice(platform: String, appVersion: String): MrNovaDeviceCredentials? = runCatching {
@@ -134,16 +148,29 @@ class MrNovaGatewayClient(
             .post(payload.toRequestBody(jsonMedia))
             .build()
         client.newCall(req).execute().use { res ->
-            if (!res.isSuccessful) return null
+            if (!res.isSuccessful) {
+                lastError = "register HTTP ${res.code}"
+                logger("register-device failed HTTP ${res.code}")
+                return null
+            }
             val body = res.body?.string().orEmpty()
             val w = json.decodeFromString<RegisterRes>(body)
-            if (!w.ok || w.deviceToken.isBlank() || w.deviceId.isBlank()) return null
+            if (!w.ok || w.deviceToken.isBlank() || w.deviceId.isBlank()) {
+                lastError = "register invalid body"
+                logger("register-device invalid body")
+                return null
+            }
+            lastError = null
+            logger("register-device ok id=${w.deviceId.take(8)}")
             MrNovaDeviceCredentials(
                 deviceId = w.deviceId,
                 deviceToken = w.deviceToken,
                 dailyLimit = w.dailyLimit
             )
         }
+    }.onFailure { err ->
+        lastError = "${err.javaClass.simpleName}: ${err.message?.take(60) ?: "error"}"
+        logger("register-device exception: $lastError")
     }.getOrNull()
 
     fun fetchPrompts(): Map<String, String> = runCatching {
@@ -214,10 +241,20 @@ class MrNovaGatewayClient(
         return runCatching {
             client.newCall(req).execute().use { res ->
                 val code = res.code
-                if (!res.isSuccessful) return code to null
+                if (!res.isSuccessful) {
+                    lastError = "ask HTTP $code"
+                    logger("ask failed HTTP $code")
+                    return code to null
+                }
                 val body = res.body?.string().orEmpty()
                 val w = json.decodeFromString<AskRes>(body)
-                if (!w.ok) return code to null
+                if (!w.ok) {
+                    lastError = "ask ok=false"
+                    logger("ask ok=false")
+                    return code to null
+                }
+                lastError = null
+                logger("ask ok mode=${w.mode} providers=${w.configuredProviders.size} msgs=${w.messages.size}")
                 val envelopes = w.messages.map { m ->
                     AgentEnvelope(
                         round = m.round,
@@ -252,6 +289,10 @@ class MrNovaGatewayClient(
                     quota = quota
                 )
             }
-        }.getOrElse { -1 to null }
+        }.getOrElse { err ->
+            lastError = "${err.javaClass.simpleName}: ${err.message?.take(60) ?: "error"}"
+            logger("ask exception: $lastError")
+            -1 to null
+        }
     }
 }

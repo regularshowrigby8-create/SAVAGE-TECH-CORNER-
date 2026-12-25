@@ -42,6 +42,9 @@ class MrNovaOrchestrator(
     var mailboxHistory: List<AgentEnvelope> = emptyList()
         private set
 
+    val lastGatewayError: String?
+        get() = gateway?.lastError
+
     fun activeSystemPrompt(agent: AgentId): String =
         MrNovaPrompts.fullSystemPrompt(agent, promptOverrides)
 

@@ -39,15 +39,13 @@ object AssistantBrain {
     )
 
     fun greeting(ctx: AssistantContext): String {
-        val last = ctx.events.lastOrNull()?.message
+        val last = ctx.events.lastOrNull { it.tag != "ASK" }?.message
         val head = if (ctx.titleName.isNotBlank()) {
-            "I'm watching ${ctx.titleName} with you - ${ctx.serverCount} server(s) and " +
-                "${ctx.addonCount} addon source(s) on the board right now."
+            "I'm watching ${ctx.titleName} with you — ${ctx.serverCount} direct server(s) on the board."
         } else {
-            "I've been logging every extraction, resolve and playback event. " +
-                "Ask me for diagnostics, suggestions, or how sources are wired."
+            "Try a direct action: 'fix server communication', 'refresh repos', 'switch DNS to Cloudflare', 'analyze crashes', or paste an HTTPS Nuvio JS manifest URL."
         }
-        return if (!last.isNullOrBlank()) "$head\n\nLast thing that happened: $last" else head
+        return if (!last.isNullOrBlank()) "$head\n\nLast event: $last" else head
     }
 
     fun answer(question: String, ctx: AssistantContext): String {
@@ -184,12 +182,13 @@ object AssistantBrain {
     }
 
     private fun fallback(ctx: AssistantContext): String {
-        val last = ctx.events.lastOrNull()?.message
+        val last = ctx.events.lastOrNull { it.tag != "ASK" }?.message
         val sb = StringBuilder(
-            "I read the full event log - ${ctx.events.size} actions recorded this session. " +
-                "I can run diagnostics, suggest sources, explain wiring, buffering, or the plot."
+            "Ask me something specific so my 7 agents can act: " +
+                "'fix server communication', 'find more servers', 'switch DNS to Cloudflare', " +
+                "'analyze crashes', 'import https://.../manifest.json', or 'run diagnostics'."
         )
-        if (last != null) sb.append("\n\nRight now: $last")
+        if (last != null) sb.append("\n\nLatest app event: $last")
         return sb.toString()
     }
 }
