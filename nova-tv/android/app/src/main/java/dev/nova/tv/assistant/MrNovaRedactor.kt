@@ -17,7 +17,7 @@ object MrNovaRedactor {
 
     /** Hard indicators that are never safe in input or output. */
     private val HARD_ADDON_TORRENT_PATTERN = Regex(
-        """\b(magnet:|infohash|real-?debrid|alldebrid|premiumize|torbox|piratebay|1337x|rarbg|yts|nyaa|stremio-addons\.net|api\.strem\.io)\b""",
+        """(magnet:\?|\b(?:infohash|real-?debrid|alldebrid|premiumize|torbox|piratebay|1337x|rarbg|yts|nyaa|stremio-addons\.net|api\.strem\.io)\b)""",
         RegexOption.IGNORE_CASE
     )
 

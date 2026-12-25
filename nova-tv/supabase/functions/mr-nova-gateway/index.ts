@@ -28,7 +28,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: false },
 });
 
-const HARD_ADDON_TORRENT_RE = /\b(magnet:|infohash|real-?debrid|alldebrid|premiumize|torbox|piratebay|1337x|rarbg|yts|nyaa|stremio-addons\.net|api\.strem\.io)\b/i;
+const HARD_ADDON_TORRENT_RE = /(magnet:\?|\b(?:infohash|real-?debrid|alldebrid|premiumize|torbox|piratebay|1337x|rarbg|yts|nyaa|stremio-addons\.net|api\.strem\.io)\b)/i;
 const SOFT_ADDON_TORRENT_RE = /\b(stremio|addons?|torrents?|p2p|debrid)\b/i;
 const NEGATION_CLAUSE_RE = /\b(no|never|not|without|strictly\s+direct|direct[- ]server[- ]only|blocked?|forbid(?:den)?|cannot|can't|zero|excludes?|excluded|disallow(?:ed)?|refus(?:e|ed)|filter(?:ed)?|unsafe|veto(?:ed)?|policy|free[- ]only)\b/i;
 const URL_RE = /https?:\/\/[^\s"'<>)\]]+/gi;
