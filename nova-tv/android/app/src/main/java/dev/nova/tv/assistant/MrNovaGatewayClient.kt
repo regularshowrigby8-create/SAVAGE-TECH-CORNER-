@@ -43,8 +43,10 @@ class MrNovaGatewayClient(
         val ok: Boolean = false,
         val mode: String = "deterministic_fallback",
         @SerialName("configured_providers") val configuredProviders: List<String> = emptyList(),
+        @SerialName("configured_models") val configuredModels: List<String> = emptyList(),
         @SerialName("total_free_routes") val totalFreeRoutes: Int = 0,
-        val agents: Int = 7
+        val agents: Int = 7,
+        @SerialName("server_time") val serverTime: String = ""
     )
 
     @Serializable
@@ -117,7 +119,11 @@ class MrNovaGatewayClient(
     )
 
     fun health(): GatewayHealth? = runCatching {
-        val req = Request.Builder().url("$baseUrl/health").get().build()
+        val req = Request.Builder()
+            .url("$baseUrl/health")
+            .header("apikey", MrNovaConfig.PUBLISHABLE_KEY)
+            .get()
+            .build()
         client.newCall(req).execute().use { res ->
             if (!res.isSuccessful) {
                 lastError = "health HTTP ${res.code}"
@@ -132,8 +138,10 @@ class MrNovaGatewayClient(
                 online = w.ok,
                 mode = w.mode,
                 configuredProviders = w.configuredProviders,
+                configuredModels = w.configuredModels,
                 totalFreeRoutes = w.totalFreeRoutes,
-                agents = w.agents
+                agents = w.agents,
+                serverTime = w.serverTime
             )
         }
     }.onFailure { err ->
@@ -145,6 +153,7 @@ class MrNovaGatewayClient(
         val payload = json.encodeToString(RegisterReq(platform, appVersion))
         val req = Request.Builder()
             .url("$baseUrl/register-device")
+            .header("apikey", MrNovaConfig.PUBLISHABLE_KEY)
             .post(payload.toRequestBody(jsonMedia))
             .build()
         client.newCall(req).execute().use { res ->
@@ -174,7 +183,11 @@ class MrNovaGatewayClient(
     }.getOrNull()
 
     fun fetchPrompts(): Map<String, String> = runCatching {
-        val req = Request.Builder().url("$baseUrl/prompts").get().build()
+        val req = Request.Builder()
+            .url("$baseUrl/prompts")
+            .header("apikey", MrNovaConfig.PUBLISHABLE_KEY)
+            .get()
+            .build()
         client.newCall(req).execute().use { res ->
             if (!res.isSuccessful) return emptyMap()
             val body = res.body?.string().orEmpty()
@@ -216,6 +229,7 @@ class MrNovaGatewayClient(
         )
         val req = Request.Builder()
             .url("$baseUrl/proposals")
+            .header("apikey", MrNovaConfig.PUBLISHABLE_KEY)
             .header(MrNovaConfig.DEVICE_HEADER, deviceToken)
             .post(payload.toRequestBody(jsonMedia))
             .build()
@@ -235,6 +249,7 @@ class MrNovaGatewayClient(
         val payload = json.encodeToString(AskReq(query = query, telemetry = telemetry, atlasContext = atlasContext))
         val req = Request.Builder()
             .url("$baseUrl/ask")
+            .header("apikey", MrNovaConfig.PUBLISHABLE_KEY)
             .header(MrNovaConfig.DEVICE_HEADER, deviceToken)
             .post(payload.toRequestBody(jsonMedia))
             .build()

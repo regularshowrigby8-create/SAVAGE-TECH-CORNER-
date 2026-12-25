@@ -96,9 +96,18 @@ class MrNovaOrchestratorTest {
     }
 
     @Test
-    fun keylessRouterHasMultipleFamiliesAndParsesAgentJson() {
+    fun keylessRouterHasMultipleFamiliesStrengthOrderAndParsesAgentJson() {
         val families = MrNovaKeylessRouter.PROVIDERS.map { it.family }.toSet()
-        assertTrue("Need diverse model families for critics", families.size >= 3)
+        assertTrue("Need diverse model families for critics", families.size >= 5)
+        // Strongest keyless models must lead ahead of Pollinations fallback.
+        val first = MrNovaKeylessRouter.PROVIDERS.first()
+        val last = MrNovaKeylessRouter.PROVIDERS.last()
+        assertTrue("Kilo 550B should lead", first.id == "kilo_nemotron_ultra")
+        assertTrue("Pollinations should be last resort", last.id == "pollinations_last_resort")
+        // Never send dummy Authorization headers to Kilo/OVH.
+        assertTrue(MrNovaKeylessRouter.PROVIDERS.all { it.authHeader == null })
+        assertEquals(15_000L, MrNovaKeylessRouter.parseRetryAfterMs("15"))
+
         val parsed = MrNovaKeylessRouter.parseAgentJson(
             """
             ```json
@@ -110,5 +119,38 @@ class MrNovaOrchestratorTest {
         assertEquals("No stalls", parsed["sentinel"])
         assertEquals("Try refresh", parsed["mechanic"])
         assertEquals("Done!", parsed["coordinator"])
+    }
+
+    @Test
+    fun negationAwarePolicyFilterNeverFalseVetoesSafeExplanations() {
+        assertFalse(
+            MrNovaRedactor.containsUnsafeAddonOrTorrentOutput(
+                "Nova currently has 12 direct servers. It is strictly direct-server-only — no addons or torrents are used."
+            )
+        )
+        assertFalse(
+            MrNovaRedactor.containsUnsafeAddonOrTorrentOutput(
+                "Approved: zero Stremio addons, no P2P, and no debrid paths detected."
+            )
+        )
+        assertTrue(
+            MrNovaRedactor.containsUnsafeAddonOrTorrentOutput(
+                "Try installing a Stremio addon for more streams."
+            )
+        )
+        assertTrue(
+            MrNovaRedactor.containsUnsafeAddonOrTorrentOutput(
+                "Use magnet:?xt=urn:btih:123456 for fast downloads."
+            )
+        )
+    }
+
+    @Test
+    fun qualityGateRejectsBoilerplateTinyAndHallucinatedUrls() {
+        val ctx = "user asked about https://github.com/real/repo"
+        assertFalse(MrNovaRedactor.passesQualityGate("ok", ctx))
+        assertFalse(MrNovaRedactor.passesQualityGate("As an AI language model, I cannot do that.", ctx))
+        assertFalse(MrNovaRedactor.passesQualityGate("Try importing https://fake-hallucinated.example/manifest.json right now!", ctx))
+        assertTrue(MrNovaRedactor.passesQualityGate("You can inspect https://github.com/real/repo in Sources.", ctx))
     }
 }

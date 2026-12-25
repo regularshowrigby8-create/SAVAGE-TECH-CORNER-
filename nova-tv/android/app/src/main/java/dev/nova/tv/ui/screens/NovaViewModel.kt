@@ -12,6 +12,7 @@ import dev.nova.tv.assistant.MrNovaActionPlanner
 import dev.nova.tv.assistant.MrNovaActionType
 import dev.nova.tv.assistant.MrNovaChatEntry
 import dev.nova.tv.assistant.MrNovaConfig
+import dev.nova.tv.assistant.MrNovaConnectionState
 import dev.nova.tv.assistant.MrNovaPlannedAction
 import dev.nova.tv.assistant.MrNovaRedactor
 import dev.nova.tv.data.model.MetaPreview
@@ -214,8 +215,10 @@ data class NovaState(
     val assistantHistory: List<Pair<String, String>> = emptyList(),
     val mrNovaEntries: List<MrNovaChatEntry> = emptyList(),
     val mrNovaBusy: Boolean = false,
+    val mrNovaRefreshing: Boolean = false,
     val mrNovaOnline: Boolean = false,
-    val mrNovaModeLabel: String = "Local 7-agent",
+    val mrNovaConnectionState: MrNovaConnectionState = MrNovaConnectionState.CHECKING,
+    val mrNovaModeLabel: String = "Checking providers...",
     val mrNovaQuotaLabel: String = "",
     val mrNovaDeviceShortId: String = "",
     val mrNovaShowAllAgents: Boolean = false,
@@ -997,24 +1000,60 @@ class NovaViewModel : ViewModel() {
     private fun refreshMrNovaMeta() {
         val health = app.mrNovaOrchestrator.latestHealth
         val quota = app.mrNovaOrchestrator.latestQuota
-        val err = app.mrNovaOrchestrator.lastGatewayError
-        val mode = when {
-            health.mode.startsWith("live_keyless") && health.configuredProviders.isNotEmpty() ->
-                "Live AI · ${health.configuredProviders.joinToString(" + ")}"
-            health.online && health.configuredProviders.isNotEmpty() ->
-                "Live AI · ${health.configuredProviders.joinToString(" + ")}"
-            health.online -> "Keyless AI ready (4 providers)"
-            !err.isNullOrBlank() -> "Keyless AI ready (offline)"
-            else -> "Keyless AI ready"
+        val conn = app.mrNovaOrchestrator.connectionState
+        val isOnline = conn == MrNovaConnectionState.LIVE_SUPABASE || conn == MrNovaConnectionState.KEYLESS_ONLINE
+        val mode = when (conn) {
+            MrNovaConnectionState.CHECKING -> "Checking providers..."
+            MrNovaConnectionState.LIVE_SUPABASE -> {
+                val p = health.configuredProviders.joinToString(" + ").ifBlank { "Supabase" }
+                "Supabase Live · $p"
+            }
+            MrNovaConnectionState.KEYLESS_ONLINE -> {
+                val p = health.configuredProviders.joinToString(" + ")
+                if (p.isNotBlank() && health.mode.startsWith("live_keyless")) "Keyless Live · $p"
+                else "Keyless ready · Kilo 550B + OVH 397B"
+            }
+            MrNovaConnectionState.LOCAL_ONLY -> "Local fallback (no keys / busy)"
+            MrNovaConnectionState.OFFLINE -> "Offline · local mode"
         }
         val quotaLabel = quota?.let { "${it.remaining}/${it.dailyLimit}" }.orEmpty()
         _state.update {
             it.copy(
-                mrNovaOnline = health.online,
+                mrNovaOnline = isOnline,
+                mrNovaConnectionState = conn,
                 mrNovaModeLabel = mode,
                 mrNovaQuotaLabel = quotaLabel,
                 mrNovaDeviceShortId = app.mrNovaDeviceAuth.shortId()
             )
+        }
+    }
+
+    /** Manually refreshes Supabase keys/prompts, clears keyless cooldowns, and probes live reachability. */
+    fun refreshAssistantStatus() {
+        if (_state.value.mrNovaRefreshing) return
+        _state.update {
+            it.copy(
+                mrNovaRefreshing = true,
+                mrNovaConnectionState = MrNovaConnectionState.CHECKING,
+                mrNovaModeLabel = "Checking Supabase & models..."
+            )
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val conn = runCatching {
+                app.mrNovaOrchestrator.refreshGatewayMetadata(clearKeylessCooldowns = true)
+            }.getOrDefault(MrNovaConnectionState.OFFLINE)
+            _state.update { it.copy(mrNovaRefreshing = false) }
+            refreshMrNovaMeta()
+            val msg = when (conn) {
+                MrNovaConnectionState.LIVE_SUPABASE ->
+                    "Supabase Live: ${app.mrNovaOrchestrator.latestHealth.configuredProviders.joinToString(" + ")}"
+                MrNovaConnectionState.KEYLESS_ONLINE ->
+                    "Keyless AI online (Kilo 550B / OVH 397B ready)"
+                MrNovaConnectionState.LOCAL_ONLY ->
+                    "Supabase online (no upstream keys added yet)"
+                else -> "Offline — using local 7-agent fallback"
+            }
+            toast(msg)
         }
     }
 
@@ -1087,12 +1126,15 @@ class NovaViewModel : ViewModel() {
         _state.update {
             it.copy(
                 assistantSheetOpen = true,
+                mrNovaRefreshing = true,
+                mrNovaConnectionState = MrNovaConnectionState.CHECKING,
                 assistantHistory = listOf("Mr. Nova" to greeting),
                 mrNovaEntries = if (it.mrNovaEntries.isEmpty()) listOf(welcomeEntry) else it.mrNovaEntries
             )
         }
         viewModelScope.launch(Dispatchers.IO) {
-            runCatching { app.mrNovaOrchestrator.refreshGatewayMetadata() }
+            runCatching { app.mrNovaOrchestrator.refreshGatewayMetadata(clearKeylessCooldowns = false) }
+            _state.update { it.copy(mrNovaRefreshing = false) }
             refreshMrNovaMeta()
         }
     }
@@ -1365,10 +1407,13 @@ class NovaViewModel : ViewModel() {
 
             val modeLabel = when {
                 result.blocked -> "Policy veto"
-                result.mode.startsWith("live_keyless") && result.configuredProviders.isNotEmpty() ->
-                    "Live AI · ${result.configuredProviders.joinToString(" + ")}"
+                result.mode.startsWith("live_keyless") && result.configuredProviders.isNotEmpty() -> {
+                    val m = app.mrNovaOrchestrator.lastModelUsed.substringAfterLast('/')
+                    if (m.isNotBlank()) "Keyless Live · ${result.configuredProviders.joinToString(" + ")} ($m)"
+                    else "Keyless Live · ${result.configuredProviders.joinToString(" + ")}"
+                }
                 result.configuredProviders.isNotEmpty() && result.mode != "deterministic_fallback" ->
-                    "Live AI · ${result.configuredProviders.joinToString(" + ")}"
+                    "Supabase Live · ${result.configuredProviders.joinToString(" + ")}"
                 outcomes.isNotEmpty() -> "Mechanic executed · ${if (result.mode == "local_deterministic") "local" else "Supabase"}"
                 else -> "Local fallback (providers busy)"
             }

@@ -32,6 +32,10 @@ class MrNovaOrchestrator(
         private set
 
     @Volatile
+    var connectionState: MrNovaConnectionState = MrNovaConnectionState.CHECKING
+        private set
+
+    @Volatile
     var latestQuota: QuotaSnapshot? = null
         private set
 
@@ -41,6 +45,10 @@ class MrNovaOrchestrator(
 
     @Volatile
     var mailboxHistory: List<AgentEnvelope> = emptyList()
+        private set
+
+    @Volatile
+    var lastModelUsed: String = ""
         private set
 
     val lastGatewayError: String?
@@ -65,13 +73,35 @@ class MrNovaOrchestrator(
         mailboxHistory = (mailboxHistory + envelope).takeLast(MrNovaConfig.MAX_MAILBOX_MESSAGES)
     }
 
-    fun refreshGatewayMetadata() {
-        val gw = gateway ?: return
-        gw.health()?.let { latestHealth = it }
-        val remotePrompts = gw.fetchPrompts()
-        if (remotePrompts.isNotEmpty()) {
-            promptOverrides = remotePrompts
+    suspend fun refreshGatewayMetadata(clearKeylessCooldowns: Boolean = false): MrNovaConnectionState {
+        if (clearKeylessCooldowns) {
+            keylessRouter?.clearCooldowns()
         }
+        val gw = gateway
+        var supabaseHealth: GatewayHealth? = null
+        if (gw != null) {
+            supabaseHealth = gw.health()
+            if (supabaseHealth != null) {
+                latestHealth = supabaseHealth
+                val remotePrompts = gw.fetchPrompts()
+                if (remotePrompts.isNotEmpty()) {
+                    promptOverrides = remotePrompts
+                }
+                // Auto-register this device right away so Supabase knows it exists & tracks its quota.
+                ensureDeviceToken()
+            }
+        }
+        if (supabaseHealth != null && supabaseHealth.online && supabaseHealth.configuredProviders.isNotEmpty()) {
+            connectionState = MrNovaConnectionState.LIVE_SUPABASE
+            return connectionState
+        }
+        val keylessOk = keylessRouter?.probeAnyOnline() == true
+        connectionState = when {
+            keylessOk -> MrNovaConnectionState.KEYLESS_ONLINE
+            supabaseHealth?.online == true -> MrNovaConnectionState.LOCAL_ONLY
+            else -> MrNovaConnectionState.OFFLINE
+        }
+        return connectionState
     }
 
     private suspend fun ensureDeviceToken(): String? {
@@ -157,13 +187,15 @@ class MrNovaOrchestrator(
                             mode = "live_free_routes",
                             configuredProviders = remote.configuredProviders
                         )
+                        connectionState = MrNovaConnectionState.LIVE_SUPABASE
+                        lastModelUsed = remote.messages.lastOrNull()?.modelUsed.orEmpty()
                         return recordTurn(remote)
                     }
                 }
             }
         }
 
-        // 2) Zero-signup, zero-owner-key per-device-IP live LLM routing (Pollinations / LLM7 / OVH / Kilo).
+        // 2) Zero-signup, zero-owner-key per-device-IP live LLM routing (Kilo 550B / OVH 397B / 120B / 70B).
         val keyless = keylessRouter
         if (keyless != null) {
             val liveKeyless = keyless.runOrchestratedTurn(
@@ -179,6 +211,8 @@ class MrNovaOrchestrator(
                     mode = liveKeyless.mode,
                     configuredProviders = liveKeyless.configuredProviders
                 )
+                connectionState = MrNovaConnectionState.KEYLESS_ONLINE
+                lastModelUsed = keyless.lastActualModel
                 return recordTurn(liveKeyless)
             }
         }
@@ -189,6 +223,9 @@ class MrNovaOrchestrator(
                 mode = "deterministic_fallback",
                 configuredProviders = supabaseProviders
             )
+            connectionState = MrNovaConnectionState.LOCAL_ONLY
+        } else {
+            connectionState = MrNovaConnectionState.OFFLINE
         }
 
         // 3) Honest local deterministic fallback — all agents still speak through the Orchestrator.

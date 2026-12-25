@@ -14,10 +14,20 @@ import kotlinx.serialization.Serializable
 object MrNovaConfig {
     /** Live Supabase Edge Function gateway deployed in project wqofotkiajukweuxbamq (eu-west-1). */
     const val GATEWAY_BASE_URL: String = "https://wqofotkiajukweuxbamq.supabase.co/functions/v1/mr-nova-gateway"
+    /** Public APK-safe Supabase publishable key (sent on apikey header; zero upstream secrets). */
+    const val PUBLISHABLE_KEY: String = "sb_publishable_9yTjUIwE9fXsUumCez8BLg_dRz_M0I8"
     const val DEVICE_HEADER: String = "X-Mr-Nova-Device"
     const val DAILY_QUOTA_FALLBACK: Int = 40
     const val MAX_HISTORY_TURNS: Int = 40
     const val MAX_MAILBOX_MESSAGES: Int = 80
+}
+
+enum class MrNovaConnectionState {
+    CHECKING,
+    LIVE_SUPABASE,
+    KEYLESS_ONLINE,
+    LOCAL_ONLY,
+    OFFLINE
 }
 
 enum class AgentId(
@@ -114,8 +124,10 @@ data class GatewayHealth(
     val online: Boolean = false,
     val mode: String = "local",
     val configuredProviders: List<String> = emptyList(),
+    val configuredModels: List<String> = emptyList(),
     val totalFreeRoutes: Int = 0,
-    val agents: Int = 7
+    val agents: Int = 7,
+    val serverTime: String = ""
 )
 
 data class MrNovaDeviceCredentials(
