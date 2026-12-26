@@ -30,8 +30,8 @@ object MrNovaAtlas {
         AtlasEntry(
             id = "atlas:sources",
             screen = "Sources",
-            keywords = listOf("source", "server", "repo", "manifest", "registry", "plugin", "js", "nuvio", "pool", "diagnostics", "trace", "log", "refresh"),
-            summary = "Sources manages direct-server repo manifests (Nuvio JS getStreams providers), the 15,000-entry direct server pool, paste-a-link extraction, and Diagnostics (crash reports + live REGISTRY/PLAYBACK trace logs)."
+            keywords = listOf("source", "server", "repo", "manifest", "registry", "plugin", "js", "nuvio", "pool", "diagnostics", "trace", "log", "refresh", "website", "site", "import", "add"),
+            summary = "Sources manages direct-server repo manifests (Nuvio JS getStreams providers), the 15,000-entry direct server pool, user-added websites (Sources -> Added by you -> Websites, or via Mr. Nova chat with any non-addon/non-torrent HTTPS URL or domain — no repo entry required), paste-a-link extraction, and Diagnostics (crash reports + live REGISTRY/PLAYBACK trace logs)."
         ),
         AtlasEntry(
             id = "atlas:player",
@@ -55,7 +55,7 @@ object MrNovaAtlas {
             id = "atlas:policy",
             screen = "Direct-Server-Only Policy",
             keywords = listOf("policy", "free", "safe", "rules", "direct"),
-            summary = "Nova only uses direct HTTP/HLS/DASH servers and sandboxed Nuvio JS getStreams providers. Addons, torrents, magnets, and debrid are strictly excluded."
+            summary = "Nova only uses direct HTTP/HLS/DASH servers, user-added websites (Sources -> Added by you -> Websites), and sandboxed Nuvio JS getStreams providers. Addons, torrents, magnets, and debrid are strictly excluded."
         )
     )
 

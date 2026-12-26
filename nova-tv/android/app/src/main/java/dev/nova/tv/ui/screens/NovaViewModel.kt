@@ -1237,6 +1237,36 @@ class NovaViewModel : ViewModel() {
                     }
                 }
 
+                MrNovaActionType.IMPORT_WEBSITE -> {
+                    val raw = plan.targetUrl.orEmpty()
+                    val normalized = WebsiteInput.normaliseInput(raw)
+                    if (MrNovaRedactor.containsAddonOrTorrent(normalized)) {
+                        outcomes += MrNovaActionOutcome(plan, false, "Blocked: addons/torrents are not allowed.")
+                        continue
+                    }
+                    if (!dev.nova.tv.finder.engines.SourceRegistryEngine.isAllowedRegistryUrl(normalized)) {
+                        outcomes += MrNovaActionOutcome(plan, false, "Rejected URL (must be a public HTTPS website).")
+                        continue
+                    }
+                    val label = hostOfLabel(normalized).ifBlank { normalized }
+                    val templates = WebsiteRules.commonSearchTemplates(normalized).take(4)
+                    val site = SavedWebsite(url = normalized, name = label, templates = templates)
+                    library.addWebsite(site)
+                    lastMrNovaUndo = "Remove $label" to { removeWebsite(normalized) }
+                    _state.update {
+                        it.copy(
+                            websites = library.userWebsites(),
+                            mrNovaLastUndoLabel = "Undo add"
+                        )
+                    }
+                    outcomes += MrNovaActionOutcome(
+                        plan,
+                        true,
+                        "Added $label to Sources -> Added by you -> Websites (${templates.size} search templates). Compatibility depends on whether the site serves a playable HTTP/HLS/DASH stream.",
+                        undoLabel = "Undo add"
+                    )
+                }
+
                 MrNovaActionType.REFRESH_DIRECT_REPOS -> {
                     val summary = runCatching { app.sourceOrchestrator.registries.refreshAndDiscover() }.getOrNull()
                     _state.update {
@@ -1761,7 +1791,8 @@ class NovaViewModel : ViewModel() {
         viewModelScope.launch {
             // §58: no live site profiler — save a bare entry from the draft.
             val target = WebsiteInput.normaliseInput(draft)
-            val site = SavedWebsite(url = target, name = hostOfLabel(target).ifBlank { target }, templates = emptyList())
+            val templates = WebsiteRules.commonSearchTemplates(target).take(4)
+            val site = SavedWebsite(url = target, name = hostOfLabel(target).ifBlank { target }, templates = templates)
             library.addWebsite(site)
             _state.update { it.copy(websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
             toast("Added ${site.name}")

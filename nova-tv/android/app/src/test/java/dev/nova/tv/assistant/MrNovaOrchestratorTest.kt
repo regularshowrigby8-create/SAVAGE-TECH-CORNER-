@@ -67,6 +67,17 @@ class MrNovaOrchestratorTest {
         val importPlan = MrNovaActionPlanner.plan("import https://raw.githubusercontent.com/example/nuvio-providers/main/manifest.json")
         assertEquals(listOf(MrNovaActionType.IMPORT_DIRECT_REPO), importPlan.map { it.type })
 
+        val websiteBarePlan = MrNovaActionPlanner.plan("import servers from example.tv")
+        assertEquals(listOf(MrNovaActionType.IMPORT_WEBSITE), websiteBarePlan.map { it.type })
+        assertEquals("https://example.tv/", websiteBarePlan.first().targetUrl)
+
+        val websiteUrlPlan = MrNovaActionPlanner.plan("add website https://example.org")
+        assertEquals(listOf(MrNovaActionType.IMPORT_WEBSITE), websiteUrlPlan.map { it.type })
+        assertEquals("https://example.org", websiteUrlPlan.first().targetUrl)
+
+        val blockedWebsitePlan = MrNovaActionPlanner.plan("import servers from stremio-addons.net")
+        assertTrue(blockedWebsitePlan.isEmpty())
+
         val repairPlan = MrNovaActionPlanner.plan("fix server communication")
         assertEquals(listOf(MrNovaActionType.FULL_SELF_REPAIR), repairPlan.map { it.type })
 

@@ -11,6 +11,7 @@ enum class MrNovaActionType(
     val permission: PermissionLevel
 ) {
     IMPORT_DIRECT_REPO("import_direct_repo", "Import & sync direct repo", ChangeZone.AMBER, PermissionLevel.L2),
+    IMPORT_WEBSITE("import_website", "Add website to user sources", ChangeZone.AMBER, PermissionLevel.L2),
     REFRESH_DIRECT_REPOS("refresh_direct_repos", "Discover & sync direct repos", ChangeZone.GREEN, PermissionLevel.L1),
     RESCAN_SOURCES("rescan_sources", "Rescan direct servers", ChangeZone.GREEN, PermissionLevel.L1),
     RESET_CIRCUITS("reset_circuits", "Reset provider circuit breakers", ChangeZone.GREEN, PermissionLevel.L1),
@@ -46,9 +47,39 @@ data class MrNovaActionOutcome(
 object MrNovaActionPlanner {
 
     private val URL_RE = Regex("""https://[^\s"'<>]+""", RegexOption.IGNORE_CASE)
+    private val BARE_DOMAIN_RE = Regex(
+        """\b((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,12})\b""",
+        RegexOption.IGNORE_CASE
+    )
+    private val NON_DOMAIN_TLDS = setOf(
+        "json", "kt", "kts", "java", "js", "ts", "xml", "txt", "log", "md",
+        "png", "jpg", "jpeg", "webp", "svg", "mp4", "mp3", "m3u8", "mpd",
+        "cs3", "apk", "dex", "zip", "html", "htm", "css", "py", "sh", "gz", "vfm"
+    )
 
     fun extractHttpsUrl(text: String): String? =
         URL_RE.find(text)?.value?.trimEnd('.', ',', ';', ')', ']')
+
+    fun extractWebsiteUrl(text: String): String? {
+        extractHttpsUrl(text)?.let { return it }
+        val lower = text.lowercase()
+        val hasImportCue = lower.contains("import") || lower.contains("add") ||
+            lower.contains("from") || lower.contains("site") || lower.contains("website") ||
+            lower.contains("server")
+        if (!hasImportCue) return null
+        val match = BARE_DOMAIN_RE.findAll(text)
+            .map { it.groupValues[1].trimEnd('.', ',', ';', ')', ']').lowercase() }
+            .firstOrNull { domain ->
+                val tld = domain.substringAfterLast('.')
+                tld !in NON_DOMAIN_TLDS && !domain.startsWith("www.") || (tld !in NON_DOMAIN_TLDS && domain.count { it == '.' } >= 2)
+            } ?: return null
+        return "https://$match/"
+    }
+
+    private fun isManifestLike(url: String, lowerQuery: String): Boolean =
+        url.contains("manifest.json", true) || url.contains("repo.json", true) || url.contains("plugins.json", true) ||
+            lowerQuery.contains("repo") || lowerQuery.contains("manifest") || lowerQuery.contains("plugin") ||
+            url.substringBefore('?').endsWith(".json", true) || url.substringBefore('?').endsWith(".js", true)
 
     fun plan(rawQuery: String): List<MrNovaPlannedAction> {
         val q = rawQuery.trim()
@@ -59,7 +90,7 @@ object MrNovaActionPlanner {
 
         // 1. Direct HTTPS repo manifest import from a single prompt
         val url = extractHttpsUrl(q)
-        if (url != null && (
+        if (url != null && isManifestLike(url, lower) && (
                 lower.contains("import") || lower.contains("add") || lower.contains("sync") ||
                     lower.contains("repo") || lower.contains("manifest") || lower.contains("plugin") ||
                     url.contains("manifest.json", true) || url.contains("repo.json", true) || url.contains("plugins.json", true)
@@ -70,6 +101,22 @@ object MrNovaActionPlanner {
                 targetUrl = url,
                 rationale = "Import and live-sync the HTTPS direct-server manifest into Nova's pool.",
                 rollbackHint = "Remove the newly added registry from Sources -> Direct repo manifests."
+            )
+            return actions
+        }
+
+        // 1b. User-supplied website / bare domain import (no repo entry required; excludes addons/torrents)
+        val siteUrl = extractWebsiteUrl(q)
+        if (siteUrl != null && !isManifestLike(siteUrl, lower) && (
+                lower.contains("import") || lower.contains("add") || lower.contains("use") ||
+                    lower.contains("save") || lower.contains("website") || lower.contains("site")
+                )
+        ) {
+            actions += MrNovaPlannedAction(
+                type = MrNovaActionType.IMPORT_WEBSITE,
+                targetUrl = siteUrl,
+                rationale = "Add the user-supplied website to Sources -> Added by you -> Websites with default search templates.",
+                rollbackHint = "Remove the website from Sources -> Added by you -> Websites (or tap Undo)."
             )
             return actions
         }
