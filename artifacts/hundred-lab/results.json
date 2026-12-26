@@ -13,7 +13,7 @@
       "name": "VixSrc",
       "title": "inception",
       "status": 200,
-      "ms": 190,
+      "ms": 271,
       "bytes": 118,
       "cls": "LIVE_JSON_API"
     },
@@ -22,7 +22,7 @@
       "name": "VixSrc",
       "title": "interstellar",
       "status": 200,
-      "ms": 200,
+      "ms": 272,
       "bytes": 122,
       "cls": "LIVE_JSON_API"
     },
@@ -31,7 +31,7 @@
       "name": "VixSrc",
       "title": "silo",
       "status": 200,
-      "ms": 187,
+      "ms": 259,
       "bytes": 147,
       "cls": "LIVE_JSON_API"
     },
@@ -40,7 +40,7 @@
       "name": "VixSrc",
       "title": "breakingbad",
       "status": 200,
-      "ms": 183,
+      "ms": 275,
       "bytes": 143,
       "cls": "LIVE_JSON_API"
     },
@@ -49,7 +49,7 @@
       "name": "VixSrc",
       "title": "rezero",
       "status": 404,
-      "ms": 195,
+      "ms": 274,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -58,7 +58,7 @@
       "name": "VidLink",
       "title": "inception",
       "status": 200,
-      "ms": 317,
+      "ms": 761,
       "bytes": 96230,
       "cls": "LIVE_200_SPA"
     },
@@ -67,7 +67,7 @@
       "name": "VidLink",
       "title": "interstellar",
       "status": 200,
-      "ms": 223,
+      "ms": 430,
       "bytes": 47336,
       "cls": "LIVE_200_SPA"
     },
@@ -76,7 +76,7 @@
       "name": "VidLink",
       "title": "silo",
       "status": 200,
-      "ms": 265,
+      "ms": 417,
       "bytes": 20122,
       "cls": "LIVE_200_SPA"
     },
@@ -85,7 +85,7 @@
       "name": "VidLink",
       "title": "breakingbad",
       "status": 200,
-      "ms": 298,
+      "ms": 508,
       "bytes": 20138,
       "cls": "LIVE_200_SPA"
     },
@@ -94,7 +94,7 @@
       "name": "VidLink",
       "title": "rezero",
       "status": 200,
-      "ms": 235,
+      "ms": 338,
       "bytes": 19920,
       "cls": "LIVE_200_SPA"
     },
@@ -103,7 +103,7 @@
       "name": "VidRock",
       "title": "inception",
       "status": 200,
-      "ms": 347,
+      "ms": 441,
       "bytes": 2132,
       "cls": "LIVE_JSON_API"
     },
@@ -112,7 +112,7 @@
       "name": "VidRock",
       "title": "interstellar",
       "status": 200,
-      "ms": 343,
+      "ms": 901,
       "bytes": 2189,
       "cls": "LIVE_JSON_API"
     },
@@ -121,7 +121,7 @@
       "name": "VidRock",
       "title": "silo",
       "status": 200,
-      "ms": 331,
+      "ms": 871,
       "bytes": 1658,
       "cls": "LIVE_JSON_API"
     },
@@ -130,7 +130,7 @@
       "name": "VidRock",
       "title": "breakingbad",
       "status": 200,
-      "ms": 332,
+      "ms": 405,
       "bytes": 2019,
       "cls": "LIVE_JSON_API"
     },
@@ -139,7 +139,7 @@
       "name": "VidRock",
       "title": "rezero",
       "status": 200,
-      "ms": 334,
+      "ms": 404,
       "bytes": 1605,
       "cls": "LIVE_JSON_API"
     },
@@ -148,7 +148,7 @@
       "name": "Vidzee (dcloud)",
       "title": "inception",
       "status": 200,
-      "ms": 183,
+      "ms": 215,
       "bytes": 137,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -157,7 +157,7 @@
       "name": "Vidzee (dcloud)",
       "title": "interstellar",
       "status": 200,
-      "ms": 400,
+      "ms": 363,
       "bytes": 137,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -166,7 +166,7 @@
       "name": "Vidzee (dcloud)",
       "title": "silo",
       "status": 200,
-      "ms": 388,
+      "ms": 367,
       "bytes": 134,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -175,7 +175,7 @@
       "name": "Vidzee (dcloud)",
       "title": "breakingbad",
       "status": 200,
-      "ms": 313,
+      "ms": 220,
       "bytes": 134,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -184,7 +184,7 @@
       "name": "Vidzee (dcloud)",
       "title": "rezero",
       "status": 502,
-      "ms": 631,
+      "ms": 607,
       "bytes": 0,
       "cls": "ORIGIN_5XX"
     },
@@ -193,7 +193,7 @@
       "name": "Vidzee (tik)",
       "title": "inception",
       "status": 502,
-      "ms": 569,
+      "ms": 414,
       "bytes": 0,
       "cls": "ORIGIN_5XX"
     },
@@ -202,7 +202,7 @@
       "name": "Vidzee (tik)",
       "title": "interstellar",
       "status": 502,
-      "ms": 410,
+      "ms": 426,
       "bytes": 0,
       "cls": "ORIGIN_5XX"
     },
@@ -211,7 +211,7 @@
       "name": "Vidzee (tik)",
       "title": "silo",
       "status": 200,
-      "ms": 192,
+      "ms": 326,
       "bytes": 133,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -220,7 +220,7 @@
       "name": "Vidzee (tik)",
       "title": "breakingbad",
       "status": 200,
-      "ms": 170,
+      "ms": 220,
       "bytes": 133,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -229,7 +229,7 @@
       "name": "Vidzee (tik)",
       "title": "rezero",
       "status": 502,
-      "ms": 392,
+      "ms": 424,
       "bytes": 0,
       "cls": "ORIGIN_5XX"
     },
@@ -238,7 +238,7 @@
       "name": "Vidzee (v6 EN)",
       "title": "inception",
       "status": 200,
-      "ms": 406,
+      "ms": 389,
       "bytes": 239,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -247,7 +247,7 @@
       "name": "Vidzee (v6 EN)",
       "title": "interstellar",
       "status": 200,
-      "ms": 162,
+      "ms": 380,
       "bytes": 270,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -256,7 +256,7 @@
       "name": "Vidzee (v6 EN)",
       "title": "silo",
       "status": 200,
-      "ms": 274,
+      "ms": 343,
       "bytes": 262,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -265,7 +265,7 @@
       "name": "Vidzee (v6 EN)",
       "title": "breakingbad",
       "status": 200,
-      "ms": 334,
+      "ms": 200,
       "bytes": 270,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -274,7 +274,7 @@
       "name": "Vidzee (v6 EN)",
       "title": "rezero",
       "status": 404,
-      "ms": 302,
+      "ms": 194,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -283,16 +283,16 @@
       "name": "Vidzee (v4 EN)",
       "title": "inception",
       "status": 200,
-      "ms": 304,
-      "bytes": 441,
-      "cls": "DIRECT_MEDIA_OK"
+      "ms": 368,
+      "bytes": 81,
+      "cls": "LIVE_JSON_API"
     },
     {
       "id": "vidzee-v4-en",
       "name": "Vidzee (v4 EN)",
       "title": "interstellar",
       "status": 200,
-      "ms": 306,
+      "ms": 374,
       "bytes": 441,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -300,17 +300,17 @@
       "id": "vidzee-v4-en",
       "name": "Vidzee (v4 EN)",
       "title": "silo",
-      "status": 200,
-      "ms": 296,
-      "bytes": 442,
-      "cls": "DIRECT_MEDIA_OK"
+      "status": 502,
+      "ms": 453,
+      "bytes": 0,
+      "cls": "ORIGIN_5XX"
     },
     {
       "id": "vidzee-v4-en",
       "name": "Vidzee (v4 EN)",
       "title": "breakingbad",
       "status": 200,
-      "ms": 298,
+      "ms": 189,
       "bytes": 442,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -319,7 +319,7 @@
       "name": "Vidzee (v4 EN)",
       "title": "rezero",
       "status": 502,
-      "ms": 390,
+      "ms": 448,
       "bytes": 0,
       "cls": "ORIGIN_5XX"
     },
@@ -328,7 +328,7 @@
       "name": "2Embed",
       "title": "inception",
       "status": 200,
-      "ms": 710,
+      "ms": 1041,
       "bytes": 14743,
       "cls": "LIVE_200_SPA"
     },
@@ -337,7 +337,7 @@
       "name": "2Embed",
       "title": "interstellar",
       "status": 200,
-      "ms": 725,
+      "ms": 1019,
       "bytes": 14755,
       "cls": "LIVE_200_SPA"
     },
@@ -346,7 +346,7 @@
       "name": "2Embed",
       "title": "silo",
       "status": 200,
-      "ms": 756,
+      "ms": 1034,
       "bytes": 14683,
       "cls": "LIVE_200_SPA"
     },
@@ -355,7 +355,7 @@
       "name": "2Embed",
       "title": "breakingbad",
       "status": 200,
-      "ms": 708,
+      "ms": 965,
       "bytes": 14690,
       "cls": "LIVE_200_SPA"
     },
@@ -364,7 +364,7 @@
       "name": "2Embed",
       "title": "rezero",
       "status": 200,
-      "ms": 722,
+      "ms": 1000,
       "bytes": 14853,
       "cls": "LIVE_200_SPA"
     },
@@ -373,7 +373,7 @@
       "name": "MultiEmbed",
       "title": "inception",
       "status": 200,
-      "ms": 241,
+      "ms": 410,
       "bytes": 235,
       "cls": "LIVE_200_SPA"
     },
@@ -382,7 +382,7 @@
       "name": "MultiEmbed",
       "title": "interstellar",
       "status": 200,
-      "ms": 237,
+      "ms": 378,
       "bytes": 235,
       "cls": "LIVE_200_SPA"
     },
@@ -391,7 +391,7 @@
       "name": "MultiEmbed",
       "title": "silo",
       "status": 200,
-      "ms": 206,
+      "ms": 353,
       "bytes": 235,
       "cls": "LIVE_200_SPA"
     },
@@ -400,7 +400,7 @@
       "name": "MultiEmbed",
       "title": "breakingbad",
       "status": 200,
-      "ms": 210,
+      "ms": 367,
       "bytes": 235,
       "cls": "LIVE_200_SPA"
     },
@@ -409,7 +409,7 @@
       "name": "MultiEmbed",
       "title": "rezero",
       "status": 200,
-      "ms": 206,
+      "ms": 355,
       "bytes": 235,
       "cls": "LIVE_200_SPA"
     },
@@ -418,7 +418,7 @@
       "name": "WolfTV",
       "title": "inception",
       "status": 200,
-      "ms": 1138,
+      "ms": 1814,
       "bytes": 274658,
       "cls": "LIVE_200_SPA"
     },
@@ -427,7 +427,7 @@
       "name": "WolfTV",
       "title": "interstellar",
       "status": 200,
-      "ms": 1154,
+      "ms": 1882,
       "bytes": 210028,
       "cls": "LIVE_200_SPA"
     },
@@ -436,7 +436,7 @@
       "name": "WolfTV",
       "title": "silo",
       "status": 404,
-      "ms": 526,
+      "ms": 887,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -445,7 +445,7 @@
       "name": "WolfTV",
       "title": "breakingbad",
       "status": 404,
-      "ms": 524,
+      "ms": 877,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -454,7 +454,7 @@
       "name": "WolfTV",
       "title": "rezero",
       "status": 404,
-      "ms": 479,
+      "ms": 876,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -463,7 +463,7 @@
       "name": "Reelix",
       "title": "inception",
       "status": 200,
-      "ms": 507,
+      "ms": 959,
       "bytes": 209002,
       "cls": "LIVE_200_SPA"
     },
@@ -472,7 +472,7 @@
       "name": "Reelix",
       "title": "interstellar",
       "status": 200,
-      "ms": 584,
+      "ms": 915,
       "bytes": 206964,
       "cls": "LIVE_200_SPA"
     },
@@ -481,7 +481,7 @@
       "name": "Reelix",
       "title": "silo",
       "status": 404,
-      "ms": 235,
+      "ms": 476,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -490,7 +490,7 @@
       "name": "Reelix",
       "title": "breakingbad",
       "status": 404,
-      "ms": 221,
+      "ms": 384,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -499,7 +499,7 @@
       "name": "Reelix",
       "title": "rezero",
       "status": 404,
-      "ms": 247,
+      "ms": 429,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -508,8 +508,8 @@
       "name": "ArrowTV",
       "title": "inception",
       "status": 200,
-      "ms": 81,
-      "bytes": 65620,
+      "ms": 481,
+      "bytes": 65884,
       "cls": "LIVE_200_SPA"
     },
     {
@@ -517,7 +517,7 @@
       "name": "ArrowTV",
       "title": "interstellar",
       "status": 200,
-      "ms": 339,
+      "ms": 70,
       "bytes": 65888,
       "cls": "LIVE_200_SPA"
     },
@@ -526,7 +526,7 @@
       "name": "ArrowTV",
       "title": "silo",
       "status": 404,
-      "ms": 67,
+      "ms": 433,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -535,7 +535,7 @@
       "name": "ArrowTV",
       "title": "breakingbad",
       "status": 404,
-      "ms": 473,
+      "ms": 424,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -544,7 +544,7 @@
       "name": "ArrowTV",
       "title": "rezero",
       "status": 404,
-      "ms": 312,
+      "ms": 429,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -553,7 +553,7 @@
       "name": "SnugTV",
       "title": "inception",
       "status": 200,
-      "ms": 41,
+      "ms": 237,
       "bytes": 23282,
       "cls": "LIVE_200_SPA"
     },
@@ -562,7 +562,7 @@
       "name": "SnugTV",
       "title": "interstellar",
       "status": 200,
-      "ms": 142,
+      "ms": 200,
       "bytes": 23302,
       "cls": "LIVE_200_SPA"
     },
@@ -571,8 +571,8 @@
       "name": "SnugTV",
       "title": "silo",
       "status": 200,
-      "ms": 142,
-      "bytes": 24295,
+      "ms": 227,
+      "bytes": 24338,
       "cls": "LIVE_200_SPA"
     },
     {
@@ -580,8 +580,8 @@
       "name": "SnugTV",
       "title": "breakingbad",
       "status": 200,
-      "ms": 147,
-      "bytes": 24364,
+      "ms": 204,
+      "bytes": 24321,
       "cls": "LIVE_200_SPA"
     },
     {
@@ -589,7 +589,7 @@
       "name": "SnugTV",
       "title": "rezero",
       "status": 200,
-      "ms": 164,
+      "ms": 213,
       "bytes": 24511,
       "cls": "LIVE_200_SPA"
     },
@@ -598,7 +598,7 @@
       "name": "VidNest",
       "title": "inception",
       "status": 200,
-      "ms": 176,
+      "ms": 371,
       "bytes": 16315,
       "cls": "LIVE_200_SPA"
     },
@@ -607,7 +607,7 @@
       "name": "VidNest",
       "title": "interstellar",
       "status": 200,
-      "ms": 276,
+      "ms": 364,
       "bytes": 16318,
       "cls": "LIVE_200_SPA"
     },
@@ -616,7 +616,7 @@
       "name": "VidNest",
       "title": "silo",
       "status": 200,
-      "ms": 274,
+      "ms": 316,
       "bytes": 17346,
       "cls": "LIVE_200_SPA"
     },
@@ -625,7 +625,7 @@
       "name": "VidNest",
       "title": "breakingbad",
       "status": 200,
-      "ms": 164,
+      "ms": 288,
       "bytes": 17340,
       "cls": "LIVE_200_SPA"
     },
@@ -634,7 +634,7 @@
       "name": "VidNest",
       "title": "rezero",
       "status": 200,
-      "ms": 160,
+      "ms": 258,
       "bytes": 17343,
       "cls": "LIVE_200_SPA"
     },
@@ -643,7 +643,7 @@
       "name": "Flixer",
       "title": "inception",
       "status": 200,
-      "ms": 689,
+      "ms": 997,
       "bytes": 42712,
       "cls": "LIVE_200_SPA"
     },
@@ -652,7 +652,7 @@
       "name": "Flixer",
       "title": "interstellar",
       "status": 200,
-      "ms": 634,
+      "ms": 1160,
       "bytes": 42304,
       "cls": "LIVE_200_SPA"
     },
@@ -661,7 +661,7 @@
       "name": "Flixer",
       "title": "silo",
       "status": 200,
-      "ms": 694,
+      "ms": 1149,
       "bytes": 41855,
       "cls": "LIVE_200_SPA"
     },
@@ -670,7 +670,7 @@
       "name": "Flixer",
       "title": "breakingbad",
       "status": 200,
-      "ms": 664,
+      "ms": 959,
       "bytes": 42379,
       "cls": "LIVE_200_SPA"
     },
@@ -679,7 +679,7 @@
       "name": "Flixer",
       "title": "rezero",
       "status": 200,
-      "ms": 734,
+      "ms": 962,
       "bytes": 44033,
       "cls": "LIVE_200_SPA"
     },
@@ -688,7 +688,7 @@
       "name": "Mapple",
       "title": "inception",
       "status": 200,
-      "ms": 370,
+      "ms": 205,
       "bytes": 117432,
       "cls": "LIVE_200_SPA"
     },
@@ -697,7 +697,7 @@
       "name": "Mapple",
       "title": "interstellar",
       "status": 200,
-      "ms": 356,
+      "ms": 215,
       "bytes": 126126,
       "cls": "LIVE_200_SPA"
     },
@@ -706,7 +706,7 @@
       "name": "Mapple",
       "title": "silo",
       "status": 200,
-      "ms": 164,
+      "ms": 640,
       "bytes": 179963,
       "cls": "LIVE_200_SPA"
     },
@@ -715,7 +715,7 @@
       "name": "Mapple",
       "title": "breakingbad",
       "status": 200,
-      "ms": 226,
+      "ms": 1049,
       "bytes": 167962,
       "cls": "LIVE_200_SPA"
     },
@@ -724,7 +724,7 @@
       "name": "Mapple",
       "title": "rezero",
       "status": 200,
-      "ms": 304,
+      "ms": 1211,
       "bytes": 186346,
       "cls": "LIVE_200_SPA"
     },
@@ -733,7 +733,7 @@
       "name": "VidSrc.su",
       "title": "inception",
       "status": 200,
-      "ms": 377,
+      "ms": 656,
       "bytes": 3606,
       "cls": "LIVE_200_SPA"
     },
@@ -742,7 +742,7 @@
       "name": "VidSrc.su",
       "title": "interstellar",
       "status": 200,
-      "ms": 448,
+      "ms": 667,
       "bytes": 3606,
       "cls": "LIVE_200_SPA"
     },
@@ -751,7 +751,7 @@
       "name": "VidSrc.su",
       "title": "silo",
       "status": 200,
-      "ms": 439,
+      "ms": 644,
       "bytes": 3606,
       "cls": "LIVE_200_SPA"
     },
@@ -760,7 +760,7 @@
       "name": "VidSrc.su",
       "title": "breakingbad",
       "status": 200,
-      "ms": 428,
+      "ms": 626,
       "bytes": 3606,
       "cls": "LIVE_200_SPA"
     },
@@ -769,7 +769,7 @@
       "name": "VidSrc.su",
       "title": "rezero",
       "status": 200,
-      "ms": 280,
+      "ms": 623,
       "bytes": 3606,
       "cls": "LIVE_200_SPA"
     },
@@ -778,7 +778,7 @@
       "name": "VidSrc.me",
       "title": "inception",
       "status": 200,
-      "ms": 339,
+      "ms": 943,
       "bytes": 16246,
       "cls": "LIVE_200_SPA"
     },
@@ -787,7 +787,7 @@
       "name": "VidSrc.me",
       "title": "interstellar",
       "status": 200,
-      "ms": 313,
+      "ms": 861,
       "bytes": 16247,
       "cls": "LIVE_200_SPA"
     },
@@ -796,7 +796,7 @@
       "name": "VidSrc.me",
       "title": "silo",
       "status": 200,
-      "ms": 302,
+      "ms": 748,
       "bytes": 16271,
       "cls": "LIVE_200_SPA"
     },
@@ -805,7 +805,7 @@
       "name": "VidSrc.me",
       "title": "breakingbad",
       "status": 200,
-      "ms": 285,
+      "ms": 776,
       "bytes": 16269,
       "cls": "LIVE_200_SPA"
     },
@@ -814,7 +814,7 @@
       "name": "VidSrc.me",
       "title": "rezero",
       "status": 200,
-      "ms": 268,
+      "ms": 775,
       "bytes": 16270,
       "cls": "LIVE_200_SPA"
     },
@@ -823,7 +823,7 @@
       "name": "VidSrc.to",
       "title": "inception",
       "status": 200,
-      "ms": 283,
+      "ms": 457,
       "bytes": 1902,
       "cls": "LIVE_200_SPA"
     },
@@ -832,7 +832,7 @@
       "name": "VidSrc.to",
       "title": "interstellar",
       "status": 200,
-      "ms": 269,
+      "ms": 447,
       "bytes": 1903,
       "cls": "LIVE_200_SPA"
     },
@@ -841,7 +841,7 @@
       "name": "VidSrc.to",
       "title": "silo",
       "status": 200,
-      "ms": 273,
+      "ms": 458,
       "bytes": 1894,
       "cls": "LIVE_200_SPA"
     },
@@ -850,7 +850,7 @@
       "name": "VidSrc.to",
       "title": "breakingbad",
       "status": 200,
-      "ms": 256,
+      "ms": 443,
       "bytes": 1892,
       "cls": "LIVE_200_SPA"
     },
@@ -859,7 +859,7 @@
       "name": "VidSrc.to",
       "title": "rezero",
       "status": 200,
-      "ms": 257,
+      "ms": 457,
       "bytes": 1893,
       "cls": "LIVE_200_SPA"
     },
@@ -868,7 +868,7 @@
       "name": "VidSrc.sh",
       "title": "inception",
       "status": 200,
-      "ms": 208,
+      "ms": 708,
       "bytes": 16246,
       "cls": "LIVE_200_SPA"
     },
@@ -877,7 +877,7 @@
       "name": "VidSrc.sh",
       "title": "interstellar",
       "status": 200,
-      "ms": 118,
+      "ms": 693,
       "bytes": 16247,
       "cls": "LIVE_200_SPA"
     },
@@ -886,7 +886,7 @@
       "name": "VidSrc.sh",
       "title": "silo",
       "status": 200,
-      "ms": 284,
+      "ms": 661,
       "bytes": 16271,
       "cls": "LIVE_200_SPA"
     },
@@ -895,7 +895,7 @@
       "name": "VidSrc.sh",
       "title": "breakingbad",
       "status": 200,
-      "ms": 214,
+      "ms": 489,
       "bytes": 16269,
       "cls": "LIVE_200_SPA"
     },
@@ -904,7 +904,7 @@
       "name": "VidSrc.sh",
       "title": "rezero",
       "status": 200,
-      "ms": 192,
+      "ms": 475,
       "bytes": 16270,
       "cls": "LIVE_200_SPA"
     },
@@ -913,7 +913,7 @@
       "name": "VidSrc.pm",
       "title": "inception",
       "status": 200,
-      "ms": 659,
+      "ms": 1254,
       "bytes": 68824,
       "cls": "LIVE_200_SPA"
     },
@@ -922,7 +922,7 @@
       "name": "VidSrc.pm",
       "title": "interstellar",
       "status": 200,
-      "ms": 611,
+      "ms": 1240,
       "bytes": 68824,
       "cls": "LIVE_200_SPA"
     },
@@ -931,7 +931,7 @@
       "name": "VidSrc.pm",
       "title": "silo",
       "status": 200,
-      "ms": 473,
+      "ms": 1237,
       "bytes": 68824,
       "cls": "LIVE_200_SPA"
     },
@@ -940,7 +940,7 @@
       "name": "VidSrc.pm",
       "title": "breakingbad",
       "status": 200,
-      "ms": 586,
+      "ms": 1235,
       "bytes": 68824,
       "cls": "LIVE_200_SPA"
     },
@@ -949,7 +949,7 @@
       "name": "VidSrc.pm",
       "title": "rezero",
       "status": 200,
-      "ms": 428,
+      "ms": 1231,
       "bytes": 68824,
       "cls": "LIVE_200_SPA"
     },
@@ -958,7 +958,7 @@
       "name": "VsEmbed",
       "title": "inception",
       "status": 200,
-      "ms": 323,
+      "ms": 641,
       "bytes": 16246,
       "cls": "LIVE_200_SPA"
     },
@@ -967,7 +967,7 @@
       "name": "VsEmbed",
       "title": "interstellar",
       "status": 200,
-      "ms": 419,
+      "ms": 722,
       "bytes": 16247,
       "cls": "LIVE_200_SPA"
     },
@@ -976,7 +976,7 @@
       "name": "VsEmbed",
       "title": "silo",
       "status": 200,
-      "ms": 506,
+      "ms": 722,
       "bytes": 16271,
       "cls": "LIVE_200_SPA"
     },
@@ -985,7 +985,7 @@
       "name": "VsEmbed",
       "title": "breakingbad",
       "status": 200,
-      "ms": 316,
+      "ms": 653,
       "bytes": 16269,
       "cls": "LIVE_200_SPA"
     },
@@ -994,7 +994,7 @@
       "name": "VsEmbed",
       "title": "rezero",
       "status": 200,
-      "ms": 301,
+      "ms": 545,
       "bytes": 16270,
       "cls": "LIVE_200_SPA"
     },
@@ -1003,7 +1003,7 @@
       "name": "111Flix",
       "title": "inception",
       "status": 200,
-      "ms": 44,
+      "ms": 244,
       "bytes": 27057,
       "cls": "LIVE_200_SPA"
     },
@@ -1012,7 +1012,7 @@
       "name": "111Flix",
       "title": "interstellar",
       "status": 200,
-      "ms": 240,
+      "ms": 237,
       "bytes": 27062,
       "cls": "LIVE_200_SPA"
     },
@@ -1021,7 +1021,7 @@
       "name": "111Flix",
       "title": "silo",
       "status": 200,
-      "ms": 32,
+      "ms": 211,
       "bytes": 31241,
       "cls": "LIVE_200_SPA"
     },
@@ -1030,7 +1030,7 @@
       "name": "111Flix",
       "title": "breakingbad",
       "status": 200,
-      "ms": 224,
+      "ms": 191,
       "bytes": 31231,
       "cls": "LIVE_200_SPA"
     },
@@ -1039,7 +1039,7 @@
       "name": "111Flix",
       "title": "rezero",
       "status": 200,
-      "ms": 230,
+      "ms": 205,
       "bytes": 31236,
       "cls": "LIVE_200_SPA"
     },
@@ -1048,7 +1048,7 @@
       "name": "Catflix",
       "title": "inception",
       "status": 200,
-      "ms": 206,
+      "ms": 284,
       "bytes": 24535,
       "cls": "LIVE_200_SPA"
     },
@@ -1057,7 +1057,7 @@
       "name": "Catflix",
       "title": "interstellar",
       "status": 200,
-      "ms": 195,
+      "ms": 285,
       "bytes": 24535,
       "cls": "LIVE_200_SPA"
     },
@@ -1066,7 +1066,7 @@
       "name": "Catflix",
       "title": "silo",
       "status": 200,
-      "ms": 187,
+      "ms": 286,
       "bytes": 24535,
       "cls": "LIVE_200_SPA"
     },
@@ -1075,7 +1075,7 @@
       "name": "Catflix",
       "title": "breakingbad",
       "status": 200,
-      "ms": 164,
+      "ms": 275,
       "bytes": 24535,
       "cls": "LIVE_200_SPA"
     },
@@ -1084,7 +1084,7 @@
       "name": "Catflix",
       "title": "rezero",
       "status": 200,
-      "ms": 180,
+      "ms": 265,
       "bytes": 24535,
       "cls": "LIVE_200_SPA"
     },
@@ -1093,7 +1093,7 @@
       "name": "VidRock RU",
       "title": "inception",
       "status": 200,
-      "ms": 651,
+      "ms": 1005,
       "bytes": 6990,
       "cls": "LIVE_200_SPA"
     },
@@ -1102,7 +1102,7 @@
       "name": "VidRock RU",
       "title": "interstellar",
       "status": 200,
-      "ms": 595,
+      "ms": 966,
       "bytes": 6990,
       "cls": "LIVE_200_SPA"
     },
@@ -1111,7 +1111,7 @@
       "name": "VidRock RU",
       "title": "silo",
       "status": 200,
-      "ms": 595,
+      "ms": 928,
       "bytes": 6990,
       "cls": "LIVE_200_SPA"
     },
@@ -1120,7 +1120,7 @@
       "name": "VidRock RU",
       "title": "breakingbad",
       "status": 200,
-      "ms": 649,
+      "ms": 887,
       "bytes": 6990,
       "cls": "LIVE_200_SPA"
     },
@@ -1129,7 +1129,7 @@
       "name": "VidRock RU",
       "title": "rezero",
       "status": 200,
-      "ms": 540,
+      "ms": 908,
       "bytes": 6990,
       "cls": "LIVE_200_SPA"
     },
@@ -1137,17 +1137,17 @@
       "id": "pstream",
       "name": "PStream",
       "title": "inception",
-      "status": 200,
-      "ms": 130,
-      "bytes": 5254,
-      "cls": "LIVE_200_SPA"
+      "status": 0,
+      "ms": 289,
+      "bytes": 0,
+      "cls": "CONN_OR_TIMEOUT"
     },
     {
       "id": "pstream",
       "name": "PStream",
       "title": "interstellar",
       "status": 200,
-      "ms": 117,
+      "ms": 261,
       "bytes": 5255,
       "cls": "LIVE_200_SPA"
     },
@@ -1155,26 +1155,26 @@
       "id": "pstream",
       "name": "PStream",
       "title": "silo",
-      "status": 200,
-      "ms": 39,
-      "bytes": 5260,
-      "cls": "LIVE_200_SPA"
+      "status": 0,
+      "ms": 240,
+      "bytes": 0,
+      "cls": "CONN_OR_TIMEOUT"
     },
     {
       "id": "pstream",
       "name": "PStream",
       "title": "breakingbad",
-      "status": 200,
-      "ms": 137,
-      "bytes": 5258,
-      "cls": "LIVE_200_SPA"
+      "status": 0,
+      "ms": 223,
+      "bytes": 0,
+      "cls": "CONN_OR_TIMEOUT"
     },
     {
       "id": "pstream",
       "name": "PStream",
       "title": "rezero",
       "status": 200,
-      "ms": 125,
+      "ms": 321,
       "bytes": 5259,
       "cls": "LIVE_200_SPA"
     },
@@ -1183,7 +1183,7 @@
       "name": "111movies",
       "title": "inception",
       "status": 0,
-      "ms": 61,
+      "ms": 323,
       "bytes": 0,
       "cls": "CONN_OR_TIMEOUT"
     },
@@ -1192,7 +1192,7 @@
       "name": "111movies",
       "title": "interstellar",
       "status": 0,
-      "ms": 61,
+      "ms": 283,
       "bytes": 0,
       "cls": "CONN_OR_TIMEOUT"
     },
@@ -1201,8 +1201,8 @@
       "name": "111movies",
       "title": "silo",
       "status": 200,
-      "ms": 58,
-      "bytes": 5225,
+      "ms": 249,
+      "bytes": 5221,
       "cls": "LIVE_200_SPA"
     },
     {
@@ -1210,7 +1210,7 @@
       "name": "111movies",
       "title": "breakingbad",
       "status": 0,
-      "ms": 59,
+      "ms": 217,
       "bytes": 0,
       "cls": "CONN_OR_TIMEOUT"
     },
@@ -1218,17 +1218,17 @@
       "id": "111movies",
       "name": "111movies",
       "title": "rezero",
-      "status": 0,
-      "ms": 57,
-      "bytes": 0,
-      "cls": "CONN_OR_TIMEOUT"
+      "status": 200,
+      "ms": 212,
+      "bytes": 5220,
+      "cls": "LIVE_200_SPA"
     },
     {
       "id": "vidbox",
       "name": "VidBox",
       "title": "inception",
       "status": 200,
-      "ms": 687,
+      "ms": 997,
       "bytes": 184122,
       "cls": "LIVE_200_SPA"
     },
@@ -1237,7 +1237,7 @@
       "name": "VidBox",
       "title": "interstellar",
       "status": 200,
-      "ms": 693,
+      "ms": 966,
       "bytes": 185141,
       "cls": "LIVE_200_SPA"
     },
@@ -1246,7 +1246,7 @@
       "name": "VidBox",
       "title": "silo",
       "status": 404,
-      "ms": 611,
+      "ms": 842,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -1255,7 +1255,7 @@
       "name": "VidBox",
       "title": "breakingbad",
       "status": 404,
-      "ms": 656,
+      "ms": 887,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -1264,7 +1264,7 @@
       "name": "VidBox",
       "title": "rezero",
       "status": 404,
-      "ms": 565,
+      "ms": 867,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -1273,7 +1273,7 @@
       "name": "AnyEmbed",
       "title": "inception",
       "status": 200,
-      "ms": 69,
+      "ms": 112,
       "bytes": 3913,
       "cls": "LIVE_200_SPA"
     },
@@ -1282,7 +1282,7 @@
       "name": "AnyEmbed",
       "title": "interstellar",
       "status": 200,
-      "ms": 62,
+      "ms": 118,
       "bytes": 3913,
       "cls": "LIVE_200_SPA"
     },
@@ -1291,7 +1291,7 @@
       "name": "AnyEmbed",
       "title": "silo",
       "status": 200,
-      "ms": 74,
+      "ms": 114,
       "bytes": 3913,
       "cls": "LIVE_200_SPA"
     },
@@ -1300,7 +1300,7 @@
       "name": "AnyEmbed",
       "title": "breakingbad",
       "status": 200,
-      "ms": 75,
+      "ms": 106,
       "bytes": 3913,
       "cls": "LIVE_200_SPA"
     },
@@ -1309,7 +1309,7 @@
       "name": "AnyEmbed",
       "title": "rezero",
       "status": 200,
-      "ms": 102,
+      "ms": 104,
       "bytes": 3913,
       "cls": "LIVE_200_SPA"
     },
@@ -1318,7 +1318,7 @@
       "name": "Nontongo",
       "title": "inception",
       "status": 200,
-      "ms": 610,
+      "ms": 1070,
       "bytes": 133484,
       "cls": "LIVE_200_SPA"
     },
@@ -1327,7 +1327,7 @@
       "name": "Nontongo",
       "title": "interstellar",
       "status": 200,
-      "ms": 805,
+      "ms": 1033,
       "bytes": 133521,
       "cls": "LIVE_200_SPA"
     },
@@ -1336,7 +1336,7 @@
       "name": "Nontongo",
       "title": "silo",
       "status": 200,
-      "ms": 694,
+      "ms": 647,
       "bytes": 133553,
       "cls": "LIVE_200_SPA"
     },
@@ -1345,7 +1345,7 @@
       "name": "Nontongo",
       "title": "breakingbad",
       "status": 200,
-      "ms": 683,
+      "ms": 963,
       "bytes": 133554,
       "cls": "LIVE_200_SPA"
     },
@@ -1354,7 +1354,7 @@
       "name": "Nontongo",
       "title": "rezero",
       "status": 200,
-      "ms": 591,
+      "ms": 946,
       "bytes": 134102,
       "cls": "LIVE_200_SPA"
     },
@@ -1362,17 +1362,17 @@
       "id": "vidjoy",
       "name": "VidJoy",
       "title": "inception",
-      "status": 200,
-      "ms": 443,
-      "bytes": 489,
-      "cls": "LIVE_200_SPA"
+      "status": 401,
+      "ms": 837,
+      "bytes": 0,
+      "cls": "OTHER_401"
     },
     {
       "id": "vidjoy",
       "name": "VidJoy",
       "title": "interstellar",
       "status": 200,
-      "ms": 443,
+      "ms": 412,
       "bytes": 490,
       "cls": "LIVE_200_SPA"
     },
@@ -1381,7 +1381,7 @@
       "name": "VidJoy",
       "title": "silo",
       "status": 200,
-      "ms": 444,
+      "ms": 412,
       "bytes": 491,
       "cls": "LIVE_200_SPA"
     },
@@ -1390,7 +1390,7 @@
       "name": "VidJoy",
       "title": "breakingbad",
       "status": 200,
-      "ms": 417,
+      "ms": 410,
       "bytes": 489,
       "cls": "LIVE_200_SPA"
     },
@@ -1398,17 +1398,17 @@
       "id": "vidjoy",
       "name": "VidJoy",
       "title": "rezero",
-      "status": 401,
-      "ms": 960,
-      "bytes": 0,
-      "cls": "OTHER_401"
+      "status": 200,
+      "ms": 408,
+      "bytes": 490,
+      "cls": "LIVE_200_SPA"
     },
     {
       "id": "vidsrc-rip",
       "name": "VidSrc.rip",
       "title": "inception",
       "status": 0,
-      "ms": 500,
+      "ms": 694,
       "bytes": 0,
       "cls": "CONN_OR_TIMEOUT"
     },
@@ -1417,7 +1417,7 @@
       "name": "VidSrc.rip",
       "title": "interstellar",
       "status": 200,
-      "ms": 495,
+      "ms": 684,
       "bytes": 5222,
       "cls": "LIVE_200_SPA"
     },
@@ -1425,17 +1425,17 @@
       "id": "vidsrc-rip",
       "name": "VidSrc.rip",
       "title": "silo",
-      "status": 0,
-      "ms": 489,
-      "bytes": 0,
-      "cls": "CONN_OR_TIMEOUT"
+      "status": 200,
+      "ms": 687,
+      "bytes": 5227,
+      "cls": "LIVE_200_SPA"
     },
     {
       "id": "vidsrc-rip",
       "name": "VidSrc.rip",
       "title": "breakingbad",
       "status": 200,
-      "ms": 485,
+      "ms": 366,
       "bytes": 5221,
       "cls": "LIVE_200_SPA"
     },
@@ -1443,17 +1443,17 @@
       "id": "vidsrc-rip",
       "name": "VidSrc.rip",
       "title": "rezero",
-      "status": 0,
-      "ms": 400,
-      "bytes": 0,
-      "cls": "CONN_OR_TIMEOUT"
+      "status": 200,
+      "ms": 385,
+      "bytes": 5222,
+      "cls": "LIVE_200_SPA"
     },
     {
       "id": "pressplayz",
       "name": "PressPlay",
       "title": "inception",
       "status": 200,
-      "ms": 1175,
+      "ms": 775,
       "bytes": 251773,
       "cls": "LIVE_200_SPA"
     },
@@ -1462,7 +1462,7 @@
       "name": "PressPlay",
       "title": "interstellar",
       "status": 200,
-      "ms": 2645,
+      "ms": 2749,
       "bytes": 250594,
       "cls": "LIVE_200_SPA"
     },
@@ -1471,7 +1471,7 @@
       "name": "PressPlay",
       "title": "silo",
       "status": 200,
-      "ms": 951,
+      "ms": 1121,
       "bytes": 545350,
       "cls": "LIVE_200_SPA"
     },
@@ -1480,7 +1480,7 @@
       "name": "PressPlay",
       "title": "breakingbad",
       "status": 200,
-      "ms": 1027,
+      "ms": 885,
       "bytes": 462058,
       "cls": "LIVE_200_SPA"
     },
@@ -1489,8 +1489,8 @@
       "name": "PressPlay",
       "title": "rezero",
       "status": 200,
-      "ms": 2411,
-      "bytes": 85028,
+      "ms": 2946,
+      "bytes": 84882,
       "cls": "LIVE_200_SPA"
     },
     {
@@ -1498,7 +1498,7 @@
       "name": "SweetFox",
       "title": "inception",
       "status": 200,
-      "ms": 417,
+      "ms": 658,
       "bytes": 8377,
       "cls": "LIVE_200_SPA"
     },
@@ -1507,7 +1507,7 @@
       "name": "SweetFox",
       "title": "interstellar",
       "status": 200,
-      "ms": 316,
+      "ms": 394,
       "bytes": 8305,
       "cls": "LIVE_200_SPA"
     },
@@ -1516,7 +1516,7 @@
       "name": "SweetFox",
       "title": "silo",
       "status": 200,
-      "ms": 295,
+      "ms": 338,
       "bytes": 8209,
       "cls": "LIVE_200_SPA"
     },
@@ -1525,7 +1525,7 @@
       "name": "SweetFox",
       "title": "breakingbad",
       "status": 200,
-      "ms": 230,
+      "ms": 637,
       "bytes": 8272,
       "cls": "LIVE_200_SPA"
     },
@@ -1534,7 +1534,7 @@
       "name": "SweetFox",
       "title": "rezero",
       "status": 200,
-      "ms": 432,
+      "ms": 605,
       "bytes": 8465,
       "cls": "LIVE_200_SPA"
     },
@@ -1543,7 +1543,7 @@
       "name": "CorsFlix",
       "title": "inception",
       "status": 200,
-      "ms": 73,
+      "ms": 232,
       "bytes": 43515,
       "cls": "LIVE_200_SPA"
     },
@@ -1552,7 +1552,7 @@
       "name": "CorsFlix",
       "title": "interstellar",
       "status": 200,
-      "ms": 171,
+      "ms": 193,
       "bytes": 43522,
       "cls": "LIVE_200_SPA"
     },
@@ -1561,7 +1561,7 @@
       "name": "CorsFlix",
       "title": "silo",
       "status": 200,
-      "ms": 169,
+      "ms": 186,
       "bytes": 43543,
       "cls": "LIVE_200_SPA"
     },
@@ -1570,7 +1570,7 @@
       "name": "CorsFlix",
       "title": "breakingbad",
       "status": 200,
-      "ms": 148,
+      "ms": 207,
       "bytes": 43531,
       "cls": "LIVE_200_SPA"
     },
@@ -1579,7 +1579,7 @@
       "name": "CorsFlix",
       "title": "rezero",
       "status": 200,
-      "ms": 167,
+      "ms": 201,
       "bytes": 43536,
       "cls": "LIVE_200_SPA"
     },
@@ -1588,7 +1588,7 @@
       "name": "Hexa",
       "title": "inception",
       "status": 200,
-      "ms": 563,
+      "ms": 567,
       "bytes": 7427,
       "cls": "LIVE_200_SPA"
     },
@@ -1597,7 +1597,7 @@
       "name": "Hexa",
       "title": "interstellar",
       "status": 200,
-      "ms": 402,
+      "ms": 735,
       "bytes": 7115,
       "cls": "LIVE_200_SPA"
     },
@@ -1606,7 +1606,7 @@
       "name": "Hexa",
       "title": "silo",
       "status": 200,
-      "ms": 547,
+      "ms": 527,
       "bytes": 6738,
       "cls": "LIVE_200_SPA"
     },
@@ -1615,7 +1615,7 @@
       "name": "Hexa",
       "title": "breakingbad",
       "status": 200,
-      "ms": 423,
+      "ms": 514,
       "bytes": 7158,
       "cls": "LIVE_200_SPA"
     },
@@ -1624,7 +1624,7 @@
       "name": "Hexa",
       "title": "rezero",
       "status": 200,
-      "ms": 621,
+      "ms": 704,
       "bytes": 8478,
       "cls": "LIVE_200_SPA"
     },
@@ -1633,7 +1633,7 @@
       "name": "Reeflix",
       "title": "inception",
       "status": 200,
-      "ms": 578,
+      "ms": 554,
       "bytes": 23365,
       "cls": "LIVE_200_SPA"
     },
@@ -1642,7 +1642,7 @@
       "name": "Reeflix",
       "title": "interstellar",
       "status": 200,
-      "ms": 571,
+      "ms": 489,
       "bytes": 23367,
       "cls": "LIVE_200_SPA"
     },
@@ -1651,7 +1651,7 @@
       "name": "Reeflix",
       "title": "silo",
       "status": 404,
-      "ms": 327,
+      "ms": 381,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -1660,7 +1660,7 @@
       "name": "Reeflix",
       "title": "breakingbad",
       "status": 404,
-      "ms": 486,
+      "ms": 509,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -1669,7 +1669,7 @@
       "name": "Reeflix",
       "title": "rezero",
       "status": 404,
-      "ms": 495,
+      "ms": 332,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -1678,7 +1678,7 @@
       "name": "Lightflix",
       "title": "inception",
       "status": 200,
-      "ms": 695,
+      "ms": 743,
       "bytes": 111265,
       "cls": "LIVE_200_SPA"
     },
@@ -1687,7 +1687,7 @@
       "name": "Lightflix",
       "title": "interstellar",
       "status": 200,
-      "ms": 675,
+      "ms": 878,
       "bytes": 110197,
       "cls": "LIVE_200_SPA"
     },
@@ -1696,7 +1696,7 @@
       "name": "Lightflix",
       "title": "silo",
       "status": 200,
-      "ms": 781,
+      "ms": 1046,
       "bytes": 193951,
       "cls": "LIVE_200_SPA"
     },
@@ -1705,7 +1705,7 @@
       "name": "Lightflix",
       "title": "breakingbad",
       "status": 200,
-      "ms": 739,
+      "ms": 772,
       "bytes": 182354,
       "cls": "LIVE_200_SPA"
     },
@@ -1714,7 +1714,7 @@
       "name": "Lightflix",
       "title": "rezero",
       "status": 200,
-      "ms": 1295,
+      "ms": 1082,
       "bytes": 201765,
       "cls": "LIVE_200_SPA"
     },
@@ -1723,7 +1723,7 @@
       "name": "Reelby",
       "title": "inception",
       "status": 200,
-      "ms": 1611,
+      "ms": 1107,
       "bytes": 133290,
       "cls": "LIVE_200_SPA"
     },
@@ -1732,7 +1732,7 @@
       "name": "Reelby",
       "title": "interstellar",
       "status": 200,
-      "ms": 1648,
+      "ms": 879,
       "bytes": 127766,
       "cls": "LIVE_200_SPA"
     },
@@ -1741,7 +1741,7 @@
       "name": "Reelby",
       "title": "silo",
       "status": 404,
-      "ms": 1528,
+      "ms": 867,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -1750,7 +1750,7 @@
       "name": "Reelby",
       "title": "breakingbad",
       "status": 404,
-      "ms": 1515,
+      "ms": 795,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -1759,7 +1759,7 @@
       "name": "Reelby",
       "title": "rezero",
       "status": 404,
-      "ms": 1485,
+      "ms": 774,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -1768,7 +1768,7 @@
       "name": "ZXCSTREAM",
       "title": "inception",
       "status": 200,
-      "ms": 372,
+      "ms": 620,
       "bytes": 31470,
       "cls": "LIVE_200_SPA"
     },
@@ -1777,7 +1777,7 @@
       "name": "ZXCSTREAM",
       "title": "interstellar",
       "status": 200,
-      "ms": 332,
+      "ms": 615,
       "bytes": 31473,
       "cls": "LIVE_200_SPA"
     },
@@ -1786,7 +1786,7 @@
       "name": "ZXCSTREAM",
       "title": "silo",
       "status": 200,
-      "ms": 345,
+      "ms": 600,
       "bytes": 31505,
       "cls": "LIVE_200_SPA"
     },
@@ -1795,7 +1795,7 @@
       "name": "ZXCSTREAM",
       "title": "breakingbad",
       "status": 200,
-      "ms": 323,
+      "ms": 589,
       "bytes": 31486,
       "cls": "LIVE_200_SPA"
     },
@@ -1804,7 +1804,7 @@
       "name": "ZXCSTREAM",
       "title": "rezero",
       "status": 200,
-      "ms": 332,
+      "ms": 563,
       "bytes": 31489,
       "cls": "LIVE_200_SPA"
     },
@@ -1813,7 +1813,7 @@
       "name": "Stellar",
       "title": "inception",
       "status": 200,
-      "ms": 1692,
+      "ms": 1157,
       "bytes": 111071,
       "cls": "LIVE_200_SPA"
     },
@@ -1822,7 +1822,7 @@
       "name": "Stellar",
       "title": "interstellar",
       "status": 200,
-      "ms": 1602,
+      "ms": 1002,
       "bytes": 110629,
       "cls": "LIVE_200_SPA"
     },
@@ -1831,7 +1831,7 @@
       "name": "Stellar",
       "title": "silo",
       "status": 200,
-      "ms": 652,
+      "ms": 675,
       "bytes": 110533,
       "cls": "LIVE_200_SPA"
     },
@@ -1840,7 +1840,7 @@
       "name": "Stellar",
       "title": "breakingbad",
       "status": 200,
-      "ms": 638,
+      "ms": 952,
       "bytes": 111155,
       "cls": "LIVE_200_SPA"
     },
@@ -1849,7 +1849,7 @@
       "name": "Stellar",
       "title": "rezero",
       "status": 200,
-      "ms": 973,
+      "ms": 794,
       "bytes": 112701,
       "cls": "LIVE_200_SPA"
     },
@@ -1858,7 +1858,7 @@
       "name": "Kaizoku",
       "title": "inception",
       "status": 200,
-      "ms": 593,
+      "ms": 1015,
       "bytes": 84030,
       "cls": "LIVE_200_SPA"
     },
@@ -1867,7 +1867,7 @@
       "name": "Kaizoku",
       "title": "interstellar",
       "status": 200,
-      "ms": 825,
+      "ms": 989,
       "bytes": 80864,
       "cls": "LIVE_200_SPA"
     },
@@ -1876,7 +1876,7 @@
       "name": "Kaizoku",
       "title": "silo",
       "status": 404,
-      "ms": 411,
+      "ms": 908,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -1885,7 +1885,7 @@
       "name": "Kaizoku",
       "title": "breakingbad",
       "status": 404,
-      "ms": 534,
+      "ms": 909,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -1894,7 +1894,7 @@
       "name": "Kaizoku",
       "title": "rezero",
       "status": 404,
-      "ms": 245,
+      "ms": 923,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -1903,7 +1903,7 @@
       "name": "Willow",
       "title": "inception",
       "status": 200,
-      "ms": 779,
+      "ms": 12141,
       "bytes": 32523,
       "cls": "LIVE_200_SPA"
     },
@@ -1912,7 +1912,7 @@
       "name": "Willow",
       "title": "interstellar",
       "status": 200,
-      "ms": 783,
+      "ms": 12129,
       "bytes": 32530,
       "cls": "LIVE_200_SPA"
     },
@@ -1921,7 +1921,7 @@
       "name": "Willow",
       "title": "silo",
       "status": 200,
-      "ms": 726,
+      "ms": 12041,
       "bytes": 32600,
       "cls": "LIVE_200_SPA"
     },
@@ -1930,7 +1930,7 @@
       "name": "Willow",
       "title": "breakingbad",
       "status": 200,
-      "ms": 843,
+      "ms": 12007,
       "bytes": 32586,
       "cls": "LIVE_200_SPA"
     },
@@ -1939,7 +1939,7 @@
       "name": "Willow",
       "title": "rezero",
       "status": 200,
-      "ms": 821,
+      "ms": 11959,
       "bytes": 32593,
       "cls": "LIVE_200_SPA"
     },
@@ -1948,7 +1948,7 @@
       "name": "Nxsha",
       "title": "inception",
       "status": 200,
-      "ms": 198,
+      "ms": 312,
       "bytes": 75501,
       "cls": "LIVE_200_SPA"
     },
@@ -1957,8 +1957,8 @@
       "name": "Nxsha",
       "title": "interstellar",
       "status": 200,
-      "ms": 198,
-      "bytes": 76793,
+      "ms": 769,
+      "bytes": 75518,
       "cls": "LIVE_200_SPA"
     },
     {
@@ -1966,7 +1966,7 @@
       "name": "Nxsha",
       "title": "silo",
       "status": 200,
-      "ms": 202,
+      "ms": 764,
       "bytes": 75773,
       "cls": "LIVE_200_SPA"
     },
@@ -1975,7 +1975,7 @@
       "name": "Nxsha",
       "title": "breakingbad",
       "status": 200,
-      "ms": 150,
+      "ms": 294,
       "bytes": 75811,
       "cls": "LIVE_200_SPA"
     },
@@ -1984,7 +1984,7 @@
       "name": "Nxsha",
       "title": "rezero",
       "status": 200,
-      "ms": 446,
+      "ms": 236,
       "bytes": 75984,
       "cls": "LIVE_200_SPA"
     },
@@ -1993,7 +1993,7 @@
       "name": "Bikiniflix",
       "title": "inception",
       "status": 200,
-      "ms": 359,
+      "ms": 374,
       "bytes": 4963,
       "cls": "LIVE_200_SPA"
     },
@@ -2002,7 +2002,7 @@
       "name": "Bikiniflix",
       "title": "interstellar",
       "status": 200,
-      "ms": 600,
+      "ms": 352,
       "bytes": 4894,
       "cls": "LIVE_200_SPA"
     },
@@ -2011,7 +2011,7 @@
       "name": "Bikiniflix",
       "title": "silo",
       "status": 404,
-      "ms": 280,
+      "ms": 393,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2020,7 +2020,7 @@
       "name": "Bikiniflix",
       "title": "breakingbad",
       "status": 404,
-      "ms": 352,
+      "ms": 388,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2029,7 +2029,7 @@
       "name": "Bikiniflix",
       "title": "rezero",
       "status": 404,
-      "ms": 261,
+      "ms": 350,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2038,7 +2038,7 @@
       "name": "Kinora",
       "title": "inception",
       "status": 200,
-      "ms": 737,
+      "ms": 604,
       "bytes": 10942,
       "cls": "LIVE_200_SPA"
     },
@@ -2047,7 +2047,7 @@
       "name": "Kinora",
       "title": "interstellar",
       "status": 200,
-      "ms": 1569,
+      "ms": 621,
       "bytes": 10651,
       "cls": "LIVE_200_SPA"
     },
@@ -2056,7 +2056,7 @@
       "name": "Kinora",
       "title": "silo",
       "status": 200,
-      "ms": 1525,
+      "ms": 545,
       "bytes": 11000,
       "cls": "LIVE_200_SPA"
     },
@@ -2065,7 +2065,7 @@
       "name": "Kinora",
       "title": "breakingbad",
       "status": 200,
-      "ms": 363,
+      "ms": 560,
       "bytes": 11035,
       "cls": "LIVE_200_SPA"
     },
@@ -2074,7 +2074,7 @@
       "name": "Kinora",
       "title": "rezero",
       "status": 200,
-      "ms": 1646,
+      "ms": 622,
       "bytes": 11257,
       "cls": "LIVE_200_SPA"
     },
@@ -2083,7 +2083,7 @@
       "name": "M4uHD",
       "title": "inception",
       "status": 200,
-      "ms": 565,
+      "ms": 678,
       "bytes": 15900,
       "cls": "LIVE_200_SPA"
     },
@@ -2092,7 +2092,7 @@
       "name": "M4uHD",
       "title": "interstellar",
       "status": 200,
-      "ms": 823,
+      "ms": 769,
       "bytes": 15900,
       "cls": "LIVE_200_SPA"
     },
@@ -2101,7 +2101,7 @@
       "name": "M4uHD",
       "title": "silo",
       "status": 200,
-      "ms": 556,
+      "ms": 644,
       "bytes": 15900,
       "cls": "LIVE_200_SPA"
     },
@@ -2110,7 +2110,7 @@
       "name": "M4uHD",
       "title": "breakingbad",
       "status": 200,
-      "ms": 729,
+      "ms": 638,
       "bytes": 15900,
       "cls": "LIVE_200_SPA"
     },
@@ -2119,7 +2119,7 @@
       "name": "M4uHD",
       "title": "rezero",
       "status": 200,
-      "ms": 573,
+      "ms": 730,
       "bytes": 15900,
       "cls": "LIVE_200_SPA"
     },
@@ -2128,7 +2128,7 @@
       "name": "LookMovie",
       "title": "inception",
       "status": 200,
-      "ms": 1374,
+      "ms": 1744,
       "bytes": 25474,
       "cls": "LIVE_200_SPA"
     },
@@ -2137,7 +2137,7 @@
       "name": "LookMovie",
       "title": "interstellar",
       "status": 200,
-      "ms": 1347,
+      "ms": 1724,
       "bytes": 25474,
       "cls": "LIVE_200_SPA"
     },
@@ -2146,7 +2146,7 @@
       "name": "LookMovie",
       "title": "silo",
       "status": 200,
-      "ms": 1340,
+      "ms": 1716,
       "bytes": 25474,
       "cls": "LIVE_200_SPA"
     },
@@ -2155,7 +2155,7 @@
       "name": "LookMovie",
       "title": "breakingbad",
       "status": 200,
-      "ms": 1316,
+      "ms": 1715,
       "bytes": 25474,
       "cls": "LIVE_200_SPA"
     },
@@ -2164,7 +2164,7 @@
       "name": "LookMovie",
       "title": "rezero",
       "status": 200,
-      "ms": 1287,
+      "ms": 1680,
       "bytes": 25474,
       "cls": "LIVE_200_SPA"
     },
@@ -2173,7 +2173,7 @@
       "name": "1Tube",
       "title": "inception",
       "status": 200,
-      "ms": 1010,
+      "ms": 426,
       "bytes": 47015,
       "cls": "LIVE_200_SPA"
     },
@@ -2182,7 +2182,7 @@
       "name": "1Tube",
       "title": "interstellar",
       "status": 200,
-      "ms": 856,
+      "ms": 405,
       "bytes": 47018,
       "cls": "LIVE_200_SPA"
     },
@@ -2191,7 +2191,7 @@
       "name": "1Tube",
       "title": "silo",
       "status": 200,
-      "ms": 1109,
+      "ms": 569,
       "bytes": 49261,
       "cls": "LIVE_200_SPA"
     },
@@ -2200,7 +2200,7 @@
       "name": "1Tube",
       "title": "breakingbad",
       "status": 200,
-      "ms": 1130,
+      "ms": 690,
       "bytes": 49247,
       "cls": "LIVE_200_SPA"
     },
@@ -2209,7 +2209,7 @@
       "name": "1Tube",
       "title": "rezero",
       "status": 200,
-      "ms": 863,
+      "ms": 744,
       "bytes": 49254,
       "cls": "LIVE_200_SPA"
     },
@@ -2218,7 +2218,7 @@
       "name": "Primeshows",
       "title": "inception",
       "status": 200,
-      "ms": 298,
+      "ms": 294,
       "bytes": 16903,
       "cls": "LIVE_200_SPA"
     },
@@ -2227,7 +2227,7 @@
       "name": "Primeshows",
       "title": "interstellar",
       "status": 200,
-      "ms": 371,
+      "ms": 248,
       "bytes": 16906,
       "cls": "LIVE_200_SPA"
     },
@@ -2236,7 +2236,7 @@
       "name": "Primeshows",
       "title": "silo",
       "status": 404,
-      "ms": 286,
+      "ms": 221,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2245,7 +2245,7 @@
       "name": "Primeshows",
       "title": "breakingbad",
       "status": 404,
-      "ms": 224,
+      "ms": 333,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2254,7 +2254,7 @@
       "name": "Primeshows",
       "title": "rezero",
       "status": 404,
-      "ms": 292,
+      "ms": 288,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2263,7 +2263,7 @@
       "name": "YouShows",
       "title": "inception",
       "status": 200,
-      "ms": 383,
+      "ms": 572,
       "bytes": 35496,
       "cls": "LIVE_200_SPA"
     },
@@ -2272,7 +2272,7 @@
       "name": "YouShows",
       "title": "interstellar",
       "status": 200,
-      "ms": 397,
+      "ms": 575,
       "bytes": 34947,
       "cls": "LIVE_200_SPA"
     },
@@ -2281,7 +2281,7 @@
       "name": "YouShows",
       "title": "silo",
       "status": 404,
-      "ms": 313,
+      "ms": 590,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2290,7 +2290,7 @@
       "name": "YouShows",
       "title": "breakingbad",
       "status": 404,
-      "ms": 314,
+      "ms": 466,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2299,7 +2299,7 @@
       "name": "YouShows",
       "title": "rezero",
       "status": 404,
-      "ms": 311,
+      "ms": 448,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2308,7 +2308,7 @@
       "name": "CandleStream",
       "title": "inception",
       "status": 200,
-      "ms": 109,
+      "ms": 220,
       "bytes": 12301,
       "cls": "LIVE_200_SPA"
     },
@@ -2317,7 +2317,7 @@
       "name": "CandleStream",
       "title": "interstellar",
       "status": 200,
-      "ms": 168,
+      "ms": 257,
       "bytes": 12216,
       "cls": "LIVE_200_SPA"
     },
@@ -2326,7 +2326,7 @@
       "name": "CandleStream",
       "title": "silo",
       "status": 200,
-      "ms": 97,
+      "ms": 185,
       "bytes": 12223,
       "cls": "LIVE_200_SPA"
     },
@@ -2335,7 +2335,7 @@
       "name": "CandleStream",
       "title": "breakingbad",
       "status": 200,
-      "ms": 127,
+      "ms": 166,
       "bytes": 12327,
       "cls": "LIVE_200_SPA"
     },
@@ -2344,7 +2344,7 @@
       "name": "CandleStream",
       "title": "rezero",
       "status": 200,
-      "ms": 100,
+      "ms": 166,
       "bytes": 12500,
       "cls": "LIVE_200_SPA"
     },
@@ -2353,7 +2353,7 @@
       "name": "CinebyTV",
       "title": "inception",
       "status": 200,
-      "ms": 179,
+      "ms": 677,
       "bytes": 20839,
       "cls": "LIVE_200_SPA"
     },
@@ -2362,7 +2362,7 @@
       "name": "CinebyTV",
       "title": "interstellar",
       "status": 200,
-      "ms": 161,
+      "ms": 389,
       "bytes": 20843,
       "cls": "LIVE_200_SPA"
     },
@@ -2371,7 +2371,7 @@
       "name": "CinebyTV",
       "title": "silo",
       "status": 404,
-      "ms": 314,
+      "ms": 224,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2380,7 +2380,7 @@
       "name": "CinebyTV",
       "title": "breakingbad",
       "status": 404,
-      "ms": 351,
+      "ms": 236,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2389,7 +2389,7 @@
       "name": "CinebyTV",
       "title": "rezero",
       "status": 404,
-      "ms": 135,
+      "ms": 317,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2398,7 +2398,7 @@
       "name": "Meowly",
       "title": "inception",
       "status": 200,
-      "ms": 1337,
+      "ms": 1455,
       "bytes": 417605,
       "cls": "LIVE_200_SPA"
     },
@@ -2407,8 +2407,8 @@
       "name": "Meowly",
       "title": "interstellar",
       "status": 200,
-      "ms": 1269,
-      "bytes": 386462,
+      "ms": 1413,
+      "bytes": 385896,
       "cls": "LIVE_200_SPA"
     },
     {
@@ -2416,7 +2416,7 @@
       "name": "Meowly",
       "title": "silo",
       "status": 404,
-      "ms": 738,
+      "ms": 957,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2425,7 +2425,7 @@
       "name": "Meowly",
       "title": "breakingbad",
       "status": 404,
-      "ms": 743,
+      "ms": 952,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2434,7 +2434,7 @@
       "name": "Meowly",
       "title": "rezero",
       "status": 404,
-      "ms": 865,
+      "ms": 936,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2443,7 +2443,7 @@
       "name": "RetroStrange",
       "title": "inception",
       "status": 200,
-      "ms": 3356,
+      "ms": 5847,
       "bytes": 83908,
       "cls": "LIVE_200_SPA"
     },
@@ -2452,7 +2452,7 @@
       "name": "RetroStrange",
       "title": "interstellar",
       "status": 200,
-      "ms": 3158,
+      "ms": 6886,
       "bytes": 83908,
       "cls": "LIVE_200_SPA"
     },
@@ -2461,7 +2461,7 @@
       "name": "RetroStrange",
       "title": "silo",
       "status": 404,
-      "ms": 1629,
+      "ms": 3224,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2470,7 +2470,7 @@
       "name": "RetroStrange",
       "title": "breakingbad",
       "status": 404,
-      "ms": 1697,
+      "ms": 3934,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2479,7 +2479,7 @@
       "name": "RetroStrange",
       "title": "rezero",
       "status": 404,
-      "ms": 1518,
+      "ms": 3164,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -2488,7 +2488,7 @@
       "name": "odysee",
       "title": "inception",
       "status": 200,
-      "ms": 1873,
+      "ms": 1022,
       "bytes": 14079,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -2497,7 +2497,7 @@
       "name": "odysee",
       "title": "interstellar",
       "status": 200,
-      "ms": 453,
+      "ms": 464,
       "bytes": 14079,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -2506,7 +2506,7 @@
       "name": "odysee",
       "title": "silo",
       "status": 200,
-      "ms": 378,
+      "ms": 468,
       "bytes": 14079,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -2515,7 +2515,7 @@
       "name": "odysee",
       "title": "breakingbad",
       "status": 200,
-      "ms": 309,
+      "ms": 382,
       "bytes": 14079,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -2524,7 +2524,7 @@
       "name": "odysee",
       "title": "rezero",
       "status": 200,
-      "ms": 248,
+      "ms": 371,
       "bytes": 14079,
       "cls": "DIRECT_MEDIA_OK"
     },
@@ -2533,7 +2533,7 @@
       "name": "HomeMovies101",
       "title": "inception",
       "status": 200,
-      "ms": 919,
+      "ms": 1152,
       "bytes": 4093,
       "cls": "LIVE_200_SPA"
     },
@@ -2542,7 +2542,7 @@
       "name": "HomeMovies101",
       "title": "interstellar",
       "status": 200,
-      "ms": 879,
+      "ms": 1077,
       "bytes": 4097,
       "cls": "LIVE_200_SPA"
     },
@@ -2551,7 +2551,7 @@
       "name": "HomeMovies101",
       "title": "silo",
       "status": 200,
-      "ms": 829,
+      "ms": 941,
       "bytes": 4101,
       "cls": "LIVE_200_SPA"
     },
@@ -2560,7 +2560,7 @@
       "name": "HomeMovies101",
       "title": "breakingbad",
       "status": 200,
-      "ms": 688,
+      "ms": 841,
       "bytes": 4093,
       "cls": "LIVE_200_SPA"
     },
@@ -2569,7 +2569,7 @@
       "name": "HomeMovies101",
       "title": "rezero",
       "status": 200,
-      "ms": 603,
+      "ms": 902,
       "bytes": 4097,
       "cls": "LIVE_200_SPA"
     },
@@ -2578,7 +2578,7 @@
       "name": "Dramahood",
       "title": "inception",
       "status": 200,
-      "ms": 10162,
+      "ms": 9130,
       "bytes": 46689,
       "cls": "LIVE_200_SPA"
     },
@@ -2587,7 +2587,7 @@
       "name": "Dramahood",
       "title": "interstellar",
       "status": 200,
-      "ms": 6498,
+      "ms": 9920,
       "bytes": 46689,
       "cls": "LIVE_200_SPA"
     },
@@ -2596,7 +2596,7 @@
       "name": "Dramahood",
       "title": "silo",
       "status": 200,
-      "ms": 10131,
+      "ms": 10016,
       "bytes": 47687,
       "cls": "LIVE_200_SPA"
     },
@@ -2605,7 +2605,7 @@
       "name": "Dramahood",
       "title": "breakingbad",
       "status": 200,
-      "ms": 10507,
+      "ms": 5552,
       "bytes": 47687,
       "cls": "LIVE_200_SPA"
     },
@@ -2614,7 +2614,7 @@
       "name": "Dramahood",
       "title": "rezero",
       "status": 200,
-      "ms": 9965,
+      "ms": 5552,
       "bytes": 47687,
       "cls": "LIVE_200_SPA"
     },
@@ -2623,7 +2623,7 @@
       "name": "Wu Tang Collection",
       "title": "inception",
       "status": 200,
-      "ms": 108,
+      "ms": 544,
       "bytes": 8080,
       "cls": "LIVE_200_SPA"
     },
@@ -2632,7 +2632,7 @@
       "name": "Wu Tang Collection",
       "title": "interstellar",
       "status": 200,
-      "ms": 128,
+      "ms": 549,
       "bytes": 8096,
       "cls": "LIVE_200_SPA"
     },
@@ -2641,70 +2641,70 @@
       "name": "Wu Tang Collection",
       "title": "silo",
       "status": 404,
-      "ms": 77,
-      "bytes": 0,
-      "cls": "HTTP_404"
-    },
-    {
-      "id": "thewutangcollection",
-      "name": "Wu Tang Collection",
-      "title": "breakingbad",
-      "status": 404,
-      "ms": 103,
-      "bytes": 0,
-      "cls": "HTTP_404"
-    },
-    {
-      "id": "thewutangcollection",
-      "name": "Wu Tang Collection",
-      "title": "rezero",
-      "status": 404,
-      "ms": 98,
-      "bytes": 0,
-      "cls": "HTTP_404"
-    },
-    {
-      "id": "atlantic",
-      "name": "Atlantic",
-      "title": "inception",
-      "status": 200,
-      "ms": 597,
-      "bytes": 7543,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "atlantic",
-      "name": "Atlantic",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 552,
-      "bytes": 7543,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "atlantic",
-      "name": "Atlantic",
-      "title": "silo",
-      "status": 200,
-      "ms": 543,
-      "bytes": 7543,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "atlantic",
-      "name": "Atlantic",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 532,
-      "bytes": 7543,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "atlantic",
-      "name": "Atlantic",
-      "title": "rezero",
-      "status": 200,
       "ms": 504,
+      "bytes": 0,
+      "cls": "HTTP_404"
+    },
+    {
+      "id": "thewutangcollection",
+      "name": "Wu Tang Collection",
+      "title": "breakingbad",
+      "status": 404,
+      "ms": 487,
+      "bytes": 0,
+      "cls": "HTTP_404"
+    },
+    {
+      "id": "thewutangcollection",
+      "name": "Wu Tang Collection",
+      "title": "rezero",
+      "status": 404,
+      "ms": 487,
+      "bytes": 0,
+      "cls": "HTTP_404"
+    },
+    {
+      "id": "atlantic",
+      "name": "Atlantic",
+      "title": "inception",
+      "status": 200,
+      "ms": 939,
+      "bytes": 7543,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "atlantic",
+      "name": "Atlantic",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 764,
+      "bytes": 7543,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "atlantic",
+      "name": "Atlantic",
+      "title": "silo",
+      "status": 200,
+      "ms": 715,
+      "bytes": 7543,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "atlantic",
+      "name": "Atlantic",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 731,
+      "bytes": 7543,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "atlantic",
+      "name": "Atlantic",
+      "title": "rezero",
+      "status": 200,
+      "ms": 702,
       "bytes": 7543,
       "cls": "LIVE_200_SPA"
     },
@@ -2713,7 +2713,7 @@
       "name": "fprime",
       "title": "inception",
       "status": 200,
-      "ms": 331,
+      "ms": 500,
       "bytes": 5538,
       "cls": "LIVE_200_SPA"
     },
@@ -2722,7 +2722,7 @@
       "name": "fprime",
       "title": "interstellar",
       "status": 200,
-      "ms": 354,
+      "ms": 495,
       "bytes": 5538,
       "cls": "LIVE_200_SPA"
     },
@@ -2731,7 +2731,7 @@
       "name": "fprime",
       "title": "silo",
       "status": 200,
-      "ms": 331,
+      "ms": 492,
       "bytes": 5538,
       "cls": "LIVE_200_SPA"
     },
@@ -2739,242 +2739,242 @@
       "id": "fprime",
       "name": "fprime",
       "title": "breakingbad",
-      "status": 200,
-      "ms": 309,
-      "bytes": 5538,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "fprime",
-      "name": "fprime",
-      "title": "rezero",
-      "status": 200,
-      "ms": 205,
-      "bytes": 5538,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flystream",
-      "name": "FlyStream",
-      "title": "inception",
-      "status": 200,
-      "ms": 357,
-      "bytes": 8589,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flystream",
-      "name": "FlyStream",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 346,
-      "bytes": 8590,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flystream",
-      "name": "FlyStream",
-      "title": "silo",
-      "status": 200,
-      "ms": 327,
-      "bytes": 8590,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flystream",
-      "name": "FlyStream",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 384,
-      "bytes": 8590,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flystream",
-      "name": "FlyStream",
-      "title": "rezero",
-      "status": 200,
-      "ms": 319,
-      "bytes": 8590,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinelite",
-      "name": "CineLite",
-      "title": "inception",
-      "status": 200,
-      "ms": 496,
-      "bytes": 12199,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinelite",
-      "name": "CineLite",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 431,
-      "bytes": 12199,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinelite",
-      "name": "CineLite",
-      "title": "silo",
-      "status": 200,
-      "ms": 423,
-      "bytes": 12199,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinelite",
-      "name": "CineLite",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 415,
-      "bytes": 12199,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinelite",
-      "name": "CineLite",
-      "title": "rezero",
-      "status": 200,
-      "ms": 392,
-      "bytes": 12199,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "vivarium",
-      "name": "Vivarium",
-      "title": "inception",
-      "status": 200,
-      "ms": 450,
-      "bytes": 7680,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "vivarium",
-      "name": "Vivarium",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 460,
-      "bytes": 7680,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "vivarium",
-      "name": "Vivarium",
-      "title": "silo",
-      "status": 200,
-      "ms": 442,
-      "bytes": 7680,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "vivarium",
-      "name": "Vivarium",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 442,
-      "bytes": 7680,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "vivarium",
-      "name": "Vivarium",
-      "title": "rezero",
-      "status": 200,
-      "ms": 447,
-      "bytes": 7680,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "sinya",
-      "name": "Sinya",
-      "title": "inception",
-      "status": 200,
-      "ms": 464,
-      "bytes": 8044,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "sinya",
-      "name": "Sinya",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 419,
-      "bytes": 8044,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "sinya",
-      "name": "Sinya",
-      "title": "silo",
-      "status": 200,
-      "ms": 422,
-      "bytes": 8044,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "sinya",
-      "name": "Sinya",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 418,
-      "bytes": 8044,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "sinya",
-      "name": "Sinya",
-      "title": "rezero",
-      "status": 200,
-      "ms": 346,
-      "bytes": 8044,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinejoy",
-      "name": "Cinejoy",
-      "title": "inception",
-      "status": 200,
-      "ms": 372,
-      "bytes": 5772,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinejoy",
-      "name": "Cinejoy",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 340,
-      "bytes": 5772,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinejoy",
-      "name": "Cinejoy",
-      "title": "silo",
-      "status": 200,
-      "ms": 270,
-      "bytes": 5772,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinejoy",
-      "name": "Cinejoy",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 268,
-      "bytes": 5772,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinejoy",
-      "name": "Cinejoy",
-      "title": "rezero",
       "status": 200,
       "ms": 462,
+      "bytes": 5538,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "fprime",
+      "name": "fprime",
+      "title": "rezero",
+      "status": 200,
+      "ms": 465,
+      "bytes": 5538,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flystream",
+      "name": "FlyStream",
+      "title": "inception",
+      "status": 200,
+      "ms": 394,
+      "bytes": 8590,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flystream",
+      "name": "FlyStream",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 390,
+      "bytes": 8590,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flystream",
+      "name": "FlyStream",
+      "title": "silo",
+      "status": 200,
+      "ms": 352,
+      "bytes": 8590,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flystream",
+      "name": "FlyStream",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 372,
+      "bytes": 8590,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flystream",
+      "name": "FlyStream",
+      "title": "rezero",
+      "status": 200,
+      "ms": 365,
+      "bytes": 8590,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinelite",
+      "name": "CineLite",
+      "title": "inception",
+      "status": 200,
+      "ms": 775,
+      "bytes": 12199,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinelite",
+      "name": "CineLite",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 714,
+      "bytes": 12199,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinelite",
+      "name": "CineLite",
+      "title": "silo",
+      "status": 200,
+      "ms": 724,
+      "bytes": 12199,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinelite",
+      "name": "CineLite",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 706,
+      "bytes": 12199,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinelite",
+      "name": "CineLite",
+      "title": "rezero",
+      "status": 200,
+      "ms": 709,
+      "bytes": 12199,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "vivarium",
+      "name": "Vivarium",
+      "title": "inception",
+      "status": 200,
+      "ms": 733,
+      "bytes": 7680,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "vivarium",
+      "name": "Vivarium",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 554,
+      "bytes": 7680,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "vivarium",
+      "name": "Vivarium",
+      "title": "silo",
+      "status": 200,
+      "ms": 560,
+      "bytes": 7680,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "vivarium",
+      "name": "Vivarium",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 548,
+      "bytes": 7680,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "vivarium",
+      "name": "Vivarium",
+      "title": "rezero",
+      "status": 200,
+      "ms": 565,
+      "bytes": 7680,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "sinya",
+      "name": "Sinya",
+      "title": "inception",
+      "status": 200,
+      "ms": 782,
+      "bytes": 8044,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "sinya",
+      "name": "Sinya",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 636,
+      "bytes": 8044,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "sinya",
+      "name": "Sinya",
+      "title": "silo",
+      "status": 200,
+      "ms": 611,
+      "bytes": 8044,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "sinya",
+      "name": "Sinya",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 228,
+      "bytes": 8044,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "sinya",
+      "name": "Sinya",
+      "title": "rezero",
+      "status": 200,
+      "ms": 222,
+      "bytes": 8043,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinejoy",
+      "name": "Cinejoy",
+      "title": "inception",
+      "status": 200,
+      "ms": 598,
+      "bytes": 5772,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinejoy",
+      "name": "Cinejoy",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 602,
+      "bytes": 5772,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinejoy",
+      "name": "Cinejoy",
+      "title": "silo",
+      "status": 200,
+      "ms": 590,
+      "bytes": 5772,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinejoy",
+      "name": "Cinejoy",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 563,
+      "bytes": 5772,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinejoy",
+      "name": "Cinejoy",
+      "title": "rezero",
+      "status": 200,
+      "ms": 571,
       "bytes": 5772,
       "cls": "LIVE_200_SPA"
     },
@@ -2983,8 +2983,8 @@
       "name": "Sleepy",
       "title": "inception",
       "status": 200,
-      "ms": 129,
-      "bytes": 11584,
+      "ms": 518,
+      "bytes": 11659,
       "cls": "LIVE_200_SPA"
     },
     {
@@ -2992,8 +2992,8 @@
       "name": "Sleepy",
       "title": "interstellar",
       "status": 200,
-      "ms": 119,
-      "bytes": 11584,
+      "ms": 513,
+      "bytes": 11659,
       "cls": "LIVE_200_SPA"
     },
     {
@@ -3001,8 +3001,8 @@
       "name": "Sleepy",
       "title": "silo",
       "status": 200,
-      "ms": 139,
-      "bytes": 11584,
+      "ms": 494,
+      "bytes": 11659,
       "cls": "LIVE_200_SPA"
     },
     {
@@ -3010,8 +3010,8 @@
       "name": "Sleepy",
       "title": "breakingbad",
       "status": 200,
-      "ms": 115,
-      "bytes": 11584,
+      "ms": 465,
+      "bytes": 11659,
       "cls": "LIVE_200_SPA"
     },
     {
@@ -3019,61 +3019,61 @@
       "name": "Sleepy",
       "title": "rezero",
       "status": 200,
-      "ms": 103,
-      "bytes": 11584,
+      "ms": 470,
+      "bytes": 11659,
       "cls": "LIVE_200_SPA"
     },
     {
       "id": "meowtv",
       "name": "MeowTV",
       "title": "inception",
+      "status": 200,
+      "ms": 532,
+      "bytes": 4903,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "meowtv",
+      "name": "MeowTV",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 374,
+      "bytes": 4903,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "meowtv",
+      "name": "MeowTV",
+      "title": "silo",
+      "status": 200,
+      "ms": 475,
+      "bytes": 4903,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "meowtv",
+      "name": "MeowTV",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 368,
+      "bytes": 4903,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "meowtv",
+      "name": "MeowTV",
+      "title": "rezero",
       "status": 200,
       "ms": 337,
       "bytes": 4903,
       "cls": "LIVE_200_SPA"
     },
     {
-      "id": "meowtv",
-      "name": "MeowTV",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 327,
-      "bytes": 4903,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "meowtv",
-      "name": "MeowTV",
-      "title": "silo",
-      "status": 200,
-      "ms": 319,
-      "bytes": 4903,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "meowtv",
-      "name": "MeowTV",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 282,
-      "bytes": 4903,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "meowtv",
-      "name": "MeowTV",
-      "title": "rezero",
-      "status": 200,
-      "ms": 287,
-      "bytes": 4903,
-      "cls": "LIVE_200_SPA"
-    },
-    {
       "id": "flickystream",
       "name": "FlickyStream",
       "title": "inception",
       "status": 200,
-      "ms": 172,
+      "ms": 388,
       "bytes": 4691,
       "cls": "LIVE_200_SPA"
     },
@@ -3082,7 +3082,7 @@
       "name": "FlickyStream",
       "title": "interstellar",
       "status": 200,
-      "ms": 242,
+      "ms": 344,
       "bytes": 4691,
       "cls": "LIVE_200_SPA"
     },
@@ -3091,7 +3091,7 @@
       "name": "FlickyStream",
       "title": "silo",
       "status": 200,
-      "ms": 252,
+      "ms": 336,
       "bytes": 4691,
       "cls": "LIVE_200_SPA"
     },
@@ -3100,7 +3100,7 @@
       "name": "FlickyStream",
       "title": "breakingbad",
       "status": 200,
-      "ms": 252,
+      "ms": 342,
       "bytes": 4691,
       "cls": "LIVE_200_SPA"
     },
@@ -3109,7 +3109,7 @@
       "name": "FlickyStream",
       "title": "rezero",
       "status": 200,
-      "ms": 246,
+      "ms": 340,
       "bytes": 4691,
       "cls": "LIVE_200_SPA"
     },
@@ -3118,7 +3118,7 @@
       "name": "dulo",
       "title": "inception",
       "status": 200,
-      "ms": 458,
+      "ms": 738,
       "bytes": 55759,
       "cls": "LIVE_200_SPA"
     },
@@ -3127,7 +3127,7 @@
       "name": "dulo",
       "title": "interstellar",
       "status": 200,
-      "ms": 348,
+      "ms": 736,
       "bytes": 55759,
       "cls": "LIVE_200_SPA"
     },
@@ -3136,7 +3136,7 @@
       "name": "dulo",
       "title": "silo",
       "status": 200,
-      "ms": 357,
+      "ms": 668,
       "bytes": 55759,
       "cls": "LIVE_200_SPA"
     },
@@ -3145,7 +3145,7 @@
       "name": "dulo",
       "title": "breakingbad",
       "status": 200,
-      "ms": 475,
+      "ms": 695,
       "bytes": 55759,
       "cls": "LIVE_200_SPA"
     },
@@ -3154,7 +3154,7 @@
       "name": "dulo",
       "title": "rezero",
       "status": 200,
-      "ms": 443,
+      "ms": 772,
       "bytes": 55759,
       "cls": "LIVE_200_SPA"
     },
@@ -3163,7 +3163,7 @@
       "name": "Spacedom",
       "title": "inception",
       "status": 200,
-      "ms": 145,
+      "ms": 121,
       "bytes": 4549,
       "cls": "LIVE_200_SPA"
     },
@@ -3172,7 +3172,7 @@
       "name": "Spacedom",
       "title": "interstellar",
       "status": 200,
-      "ms": 144,
+      "ms": 89,
       "bytes": 4549,
       "cls": "LIVE_200_SPA"
     },
@@ -3180,35 +3180,35 @@
       "id": "spacedom",
       "name": "Spacedom",
       "title": "silo",
+      "status": 200,
+      "ms": 78,
+      "bytes": 4549,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "spacedom",
+      "name": "Spacedom",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 80,
+      "bytes": 4549,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "spacedom",
+      "name": "Spacedom",
+      "title": "rezero",
       "status": 200,
       "ms": 79,
       "bytes": 4549,
       "cls": "LIVE_200_SPA"
     },
     {
-      "id": "spacedom",
-      "name": "Spacedom",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 82,
-      "bytes": 4549,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "spacedom",
-      "name": "Spacedom",
-      "title": "rezero",
-      "status": 200,
-      "ms": 65,
-      "bytes": 4549,
-      "cls": "LIVE_200_SPA"
-    },
-    {
       "id": "cuebox",
       "name": "Cuebox",
       "title": "inception",
       "status": 200,
-      "ms": 1132,
+      "ms": 891,
       "bytes": 71577,
       "cls": "LIVE_200_SPA"
     },
@@ -3217,7 +3217,7 @@
       "name": "Cuebox",
       "title": "interstellar",
       "status": 200,
-      "ms": 1130,
+      "ms": 850,
       "bytes": 71577,
       "cls": "LIVE_200_SPA"
     },
@@ -3226,7 +3226,7 @@
       "name": "Cuebox",
       "title": "silo",
       "status": 404,
-      "ms": 295,
+      "ms": 369,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -3235,7 +3235,7 @@
       "name": "Cuebox",
       "title": "breakingbad",
       "status": 404,
-      "ms": 289,
+      "ms": 426,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -3244,7 +3244,7 @@
       "name": "Cuebox",
       "title": "rezero",
       "status": 404,
-      "ms": 277,
+      "ms": 386,
       "bytes": 0,
       "cls": "HTTP_404"
     },
@@ -3253,7 +3253,7 @@
       "name": "Movie Night",
       "title": "inception",
       "status": 200,
-      "ms": 273,
+      "ms": 375,
       "bytes": 5596,
       "cls": "LIVE_200_SPA"
     },
@@ -3262,7 +3262,7 @@
       "name": "Movie Night",
       "title": "interstellar",
       "status": 200,
-      "ms": 485,
+      "ms": 375,
       "bytes": 5596,
       "cls": "LIVE_200_SPA"
     },
@@ -3271,7 +3271,7 @@
       "name": "Movie Night",
       "title": "silo",
       "status": 200,
-      "ms": 480,
+      "ms": 375,
       "bytes": 5596,
       "cls": "LIVE_200_SPA"
     },
@@ -3280,7 +3280,7 @@
       "name": "Movie Night",
       "title": "breakingbad",
       "status": 200,
-      "ms": 469,
+      "ms": 698,
       "bytes": 5596,
       "cls": "LIVE_200_SPA"
     },
@@ -3289,7 +3289,7 @@
       "name": "Movie Night",
       "title": "rezero",
       "status": 200,
-      "ms": 507,
+      "ms": 369,
       "bytes": 5596,
       "cls": "LIVE_200_SPA"
     },
@@ -3298,7 +3298,7 @@
       "name": "SvStream",
       "title": "inception",
       "status": 200,
-      "ms": 413,
+      "ms": 592,
       "bytes": 11625,
       "cls": "LIVE_200_SPA"
     },
@@ -3307,7 +3307,7 @@
       "name": "SvStream",
       "title": "interstellar",
       "status": 200,
-      "ms": 514,
+      "ms": 648,
       "bytes": 11625,
       "cls": "LIVE_200_SPA"
     },
@@ -3316,7 +3316,7 @@
       "name": "SvStream",
       "title": "silo",
       "status": 200,
-      "ms": 465,
+      "ms": 600,
       "bytes": 11625,
       "cls": "LIVE_200_SPA"
     },
@@ -3325,7 +3325,7 @@
       "name": "SvStream",
       "title": "breakingbad",
       "status": 200,
-      "ms": 388,
+      "ms": 579,
       "bytes": 11625,
       "cls": "LIVE_200_SPA"
     },
@@ -3334,7 +3334,7 @@
       "name": "SvStream",
       "title": "rezero",
       "status": 200,
-      "ms": 468,
+      "ms": 305,
       "bytes": 11625,
       "cls": "LIVE_200_SPA"
     },
@@ -3343,43 +3343,43 @@
       "name": "Shrooms",
       "title": "inception",
       "status": 200,
-      "ms": 512,
+      "ms": 503,
+      "bytes": 5270,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "shrooms",
+      "name": "Shrooms",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 459,
       "bytes": 5268,
       "cls": "LIVE_200_SPA"
     },
     {
       "id": "shrooms",
       "name": "Shrooms",
-      "title": "interstellar",
+      "title": "silo",
       "status": 200,
-      "ms": 452,
+      "ms": 860,
+      "bytes": 5268,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "shrooms",
+      "name": "Shrooms",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 790,
       "bytes": 5260,
       "cls": "LIVE_200_SPA"
     },
     {
       "id": "shrooms",
       "name": "Shrooms",
-      "title": "silo",
-      "status": 200,
-      "ms": 429,
-      "bytes": 5262,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "shrooms",
-      "name": "Shrooms",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 418,
-      "bytes": 5268,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "shrooms",
-      "name": "Shrooms",
       "title": "rezero",
       "status": 200,
-      "ms": 413,
+      "ms": 815,
       "bytes": 5270,
       "cls": "LIVE_200_SPA"
     },
@@ -3388,7 +3388,7 @@
       "name": "Bowd",
       "title": "inception",
       "status": 200,
-      "ms": 971,
+      "ms": 1182,
       "bytes": 183910,
       "cls": "LIVE_200_SPA"
     },
@@ -3397,7 +3397,7 @@
       "name": "Bowd",
       "title": "interstellar",
       "status": 200,
-      "ms": 962,
+      "ms": 1152,
       "bytes": 183910,
       "cls": "LIVE_200_SPA"
     },
@@ -3406,7 +3406,7 @@
       "name": "Bowd",
       "title": "silo",
       "status": 200,
-      "ms": 975,
+      "ms": 1169,
       "bytes": 183910,
       "cls": "LIVE_200_SPA"
     },
@@ -3415,7 +3415,7 @@
       "name": "Bowd",
       "title": "breakingbad",
       "status": 200,
-      "ms": 962,
+      "ms": 1181,
       "bytes": 183910,
       "cls": "LIVE_200_SPA"
     },
@@ -3424,7 +3424,7 @@
       "name": "Bowd",
       "title": "rezero",
       "status": 200,
-      "ms": 949,
+      "ms": 1190,
       "bytes": 183910,
       "cls": "LIVE_200_SPA"
     },
@@ -3433,7 +3433,7 @@
       "name": "VidPlay",
       "title": "inception",
       "status": 200,
-      "ms": 68,
+      "ms": 217,
       "bytes": 5691,
       "cls": "LIVE_200_SPA"
     },
@@ -3441,242 +3441,242 @@
       "id": "vidplay",
       "name": "VidPlay",
       "title": "interstellar",
+      "status": 200,
+      "ms": 189,
+      "bytes": 5691,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "vidplay",
+      "name": "VidPlay",
+      "title": "silo",
+      "status": 200,
+      "ms": 168,
+      "bytes": 5691,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "vidplay",
+      "name": "VidPlay",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 160,
+      "bytes": 5691,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "vidplay",
+      "name": "VidPlay",
+      "title": "rezero",
+      "status": 200,
+      "ms": 159,
+      "bytes": 5691,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cineruv",
+      "name": "cineruv",
+      "title": "inception",
+      "status": 200,
+      "ms": 343,
+      "bytes": 3886,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cineruv",
+      "name": "cineruv",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 222,
+      "bytes": 3886,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cineruv",
+      "name": "cineruv",
+      "title": "silo",
+      "status": 200,
+      "ms": 577,
+      "bytes": 3886,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cineruv",
+      "name": "cineruv",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 255,
+      "bytes": 3886,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cineruv",
+      "name": "cineruv",
+      "title": "rezero",
+      "status": 200,
+      "ms": 530,
+      "bytes": 3886,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinebros",
+      "name": "CineBros",
+      "title": "inception",
+      "status": 200,
+      "ms": 432,
+      "bytes": 6153,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinebros",
+      "name": "CineBros",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 459,
+      "bytes": 6153,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinebros",
+      "name": "CineBros",
+      "title": "silo",
+      "status": 200,
+      "ms": 440,
+      "bytes": 6153,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinebros",
+      "name": "CineBros",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 240,
+      "bytes": 6153,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinebros",
+      "name": "CineBros",
+      "title": "rezero",
+      "status": 200,
+      "ms": 419,
+      "bytes": 6153,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cyneva",
+      "name": "Cyneva",
+      "title": "inception",
+      "status": 200,
+      "ms": 341,
+      "bytes": 4263,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cyneva",
+      "name": "Cyneva",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 317,
+      "bytes": 4263,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cyneva",
+      "name": "Cyneva",
+      "title": "silo",
+      "status": 200,
+      "ms": 392,
+      "bytes": 4263,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cyneva",
+      "name": "Cyneva",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 372,
+      "bytes": 4263,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cyneva",
+      "name": "Cyneva",
+      "title": "rezero",
+      "status": 200,
+      "ms": 370,
+      "bytes": 4263,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "framextv",
+      "name": "frameXTV",
+      "title": "inception",
+      "status": 200,
+      "ms": 93,
+      "bytes": 3345,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "framextv",
+      "name": "frameXTV",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 113,
+      "bytes": 3345,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "framextv",
+      "name": "frameXTV",
+      "title": "silo",
+      "status": 200,
+      "ms": 66,
+      "bytes": 3345,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "framextv",
+      "name": "frameXTV",
+      "title": "breakingbad",
       "status": 200,
       "ms": 60,
-      "bytes": 5691,
+      "bytes": 3345,
       "cls": "LIVE_200_SPA"
     },
     {
-      "id": "vidplay",
-      "name": "VidPlay",
-      "title": "silo",
-      "status": 200,
-      "ms": 73,
-      "bytes": 5691,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "vidplay",
-      "name": "VidPlay",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 63,
-      "bytes": 5691,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "vidplay",
-      "name": "VidPlay",
+      "id": "framextv",
+      "name": "frameXTV",
       "title": "rezero",
       "status": 200,
-      "ms": 53,
-      "bytes": 5691,
+      "ms": 44,
+      "bytes": 3345,
       "cls": "LIVE_200_SPA"
     },
     {
-      "id": "cineruv",
-      "name": "cineruv",
+      "id": "movienerds",
+      "name": "MovieNerds",
       "title": "inception",
       "status": 200,
-      "ms": 63,
-      "bytes": 3886,
+      "ms": 301,
+      "bytes": 2379,
       "cls": "LIVE_200_SPA"
     },
     {
-      "id": "cineruv",
-      "name": "cineruv",
+      "id": "movienerds",
+      "name": "MovieNerds",
       "title": "interstellar",
       "status": 200,
-      "ms": 54,
-      "bytes": 3886,
+      "ms": 347,
+      "bytes": 2379,
       "cls": "LIVE_200_SPA"
     },
     {
-      "id": "cineruv",
-      "name": "cineruv",
-      "title": "silo",
-      "status": 200,
-      "ms": 269,
-      "bytes": 3886,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cineruv",
-      "name": "cineruv",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 46,
-      "bytes": 3886,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cineruv",
-      "name": "cineruv",
-      "title": "rezero",
-      "status": 200,
-      "ms": 289,
-      "bytes": 3886,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinebros",
-      "name": "CineBros",
-      "title": "inception",
-      "status": 200,
-      "ms": 324,
-      "bytes": 6153,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinebros",
-      "name": "CineBros",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 322,
-      "bytes": 6153,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinebros",
-      "name": "CineBros",
+      "id": "movienerds",
+      "name": "MovieNerds",
       "title": "silo",
       "status": 200,
       "ms": 285,
-      "bytes": 6153,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinebros",
-      "name": "CineBros",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 183,
-      "bytes": 6153,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinebros",
-      "name": "CineBros",
-      "title": "rezero",
-      "status": 200,
-      "ms": 298,
-      "bytes": 6153,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cyneva",
-      "name": "Cyneva",
-      "title": "inception",
-      "status": 200,
-      "ms": 56,
-      "bytes": 4263,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cyneva",
-      "name": "Cyneva",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 62,
-      "bytes": 4263,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cyneva",
-      "name": "Cyneva",
-      "title": "silo",
-      "status": 200,
-      "ms": 33,
-      "bytes": 4263,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cyneva",
-      "name": "Cyneva",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 199,
-      "bytes": 4263,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cyneva",
-      "name": "Cyneva",
-      "title": "rezero",
-      "status": 200,
-      "ms": 33,
-      "bytes": 4263,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "framextv",
-      "name": "frameXTV",
-      "title": "inception",
-      "status": 200,
-      "ms": 100,
-      "bytes": 3345,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "framextv",
-      "name": "frameXTV",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 122,
-      "bytes": 3345,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "framextv",
-      "name": "frameXTV",
-      "title": "silo",
-      "status": 200,
-      "ms": 83,
-      "bytes": 3345,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "framextv",
-      "name": "frameXTV",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 70,
-      "bytes": 3345,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "framextv",
-      "name": "frameXTV",
-      "title": "rezero",
-      "status": 200,
-      "ms": 46,
-      "bytes": 3345,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "movienerds",
-      "name": "MovieNerds",
-      "title": "inception",
-      "status": 200,
-      "ms": 43,
-      "bytes": 2379,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "movienerds",
-      "name": "MovieNerds",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 38,
-      "bytes": 2379,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "movienerds",
-      "name": "MovieNerds",
-      "title": "silo",
-      "status": 200,
-      "ms": 39,
       "bytes": 2379,
       "cls": "LIVE_200_SPA"
     },
@@ -3685,7 +3685,7 @@
       "name": "MovieNerds",
       "title": "breakingbad",
       "status": 200,
-      "ms": 45,
+      "ms": 242,
       "bytes": 2379,
       "cls": "LIVE_200_SPA"
     },
@@ -3694,7 +3694,7 @@
       "name": "MovieNerds",
       "title": "rezero",
       "status": 200,
-      "ms": 33,
+      "ms": 271,
       "bytes": 2379,
       "cls": "LIVE_200_SPA"
     },
@@ -3703,7 +3703,7 @@
       "name": "Smashystream",
       "title": "inception",
       "status": 200,
-      "ms": 308,
+      "ms": 517,
       "bytes": 2515,
       "cls": "LIVE_200_SPA"
     },
@@ -3712,7 +3712,7 @@
       "name": "Smashystream",
       "title": "interstellar",
       "status": 200,
-      "ms": 298,
+      "ms": 506,
       "bytes": 2515,
       "cls": "LIVE_200_SPA"
     },
@@ -3721,7 +3721,7 @@
       "name": "Smashystream",
       "title": "silo",
       "status": 200,
-      "ms": 289,
+      "ms": 500,
       "bytes": 2515,
       "cls": "LIVE_200_SPA"
     },
@@ -3730,7 +3730,7 @@
       "name": "Smashystream",
       "title": "breakingbad",
       "status": 200,
-      "ms": 289,
+      "ms": 494,
       "bytes": 2515,
       "cls": "LIVE_200_SPA"
     },
@@ -3739,7 +3739,7 @@
       "name": "Smashystream",
       "title": "rezero",
       "status": 200,
-      "ms": 286,
+      "ms": 572,
       "bytes": 2515,
       "cls": "LIVE_200_SPA"
     },
@@ -3748,7 +3748,7 @@
       "name": "Basement",
       "title": "inception",
       "status": 200,
-      "ms": 142,
+      "ms": 144,
       "bytes": 13546,
       "cls": "LIVE_200_SPA"
     },
@@ -3756,440 +3756,440 @@
       "id": "basementx",
       "name": "Basement",
       "title": "interstellar",
-      "status": 200,
-      "ms": 136,
-      "bytes": 13546,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "basementx",
-      "name": "Basement",
-      "title": "silo",
-      "status": 200,
-      "ms": 127,
-      "bytes": 13546,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "basementx",
-      "name": "Basement",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 92,
-      "bytes": 13546,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "basementx",
-      "name": "Basement",
-      "title": "rezero",
-      "status": 200,
-      "ms": 205,
-      "bytes": 13546,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "aether",
-      "name": "Aether",
-      "title": "inception",
-      "status": 200,
-      "ms": 455,
-      "bytes": 15661,
-      "cls": "DIRECT_MEDIA_OK"
-    },
-    {
-      "id": "aether",
-      "name": "Aether",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 462,
-      "bytes": 15661,
-      "cls": "DIRECT_MEDIA_OK"
-    },
-    {
-      "id": "aether",
-      "name": "Aether",
-      "title": "silo",
-      "status": 200,
-      "ms": 436,
-      "bytes": 15661,
-      "cls": "DIRECT_MEDIA_OK"
-    },
-    {
-      "id": "aether",
-      "name": "Aether",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 431,
-      "bytes": 15661,
-      "cls": "DIRECT_MEDIA_OK"
-    },
-    {
-      "id": "aether",
-      "name": "Aether",
-      "title": "rezero",
-      "status": 200,
-      "ms": 397,
-      "bytes": 15661,
-      "cls": "DIRECT_MEDIA_OK"
-    },
-    {
-      "id": "kdesa",
-      "name": "kstream",
-      "title": "inception",
-      "status": 200,
-      "ms": 100,
-      "bytes": 16300,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "kdesa",
-      "name": "kstream",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 89,
-      "bytes": 16300,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "kdesa",
-      "name": "kstream",
-      "title": "silo",
-      "status": 200,
-      "ms": 94,
-      "bytes": 16300,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "kdesa",
-      "name": "kstream",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 82,
-      "bytes": 16300,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "kdesa",
-      "name": "kstream",
-      "title": "rezero",
-      "status": 200,
-      "ms": 79,
-      "bytes": 16300,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinefork",
-      "name": "\u2060Cinefork",
-      "title": "inception",
-      "status": 200,
-      "ms": 354,
-      "bytes": 13082,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinefork",
-      "name": "\u2060Cinefork",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 353,
-      "bytes": 13082,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinefork",
-      "name": "\u2060Cinefork",
-      "title": "silo",
-      "status": 200,
-      "ms": 115,
-      "bytes": 13082,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinefork",
-      "name": "\u2060Cinefork",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 319,
-      "bytes": 13082,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cinefork",
-      "name": "\u2060Cinefork",
-      "title": "rezero",
-      "status": 200,
-      "ms": 317,
-      "bytes": 13082,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "fmfau",
-      "name": "\u2060FMFAU",
-      "title": "inception",
-      "status": 200,
-      "ms": 362,
-      "bytes": 15603,
-      "cls": "DIRECT_MEDIA_OK"
-    },
-    {
-      "id": "fmfau",
-      "name": "\u2060FMFAU",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 383,
-      "bytes": 15603,
-      "cls": "DIRECT_MEDIA_OK"
-    },
-    {
-      "id": "fmfau",
-      "name": "\u2060FMFAU",
-      "title": "silo",
-      "status": 200,
-      "ms": 364,
-      "bytes": 15603,
-      "cls": "DIRECT_MEDIA_OK"
-    },
-    {
-      "id": "fmfau",
-      "name": "\u2060FMFAU",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 319,
-      "bytes": 15603,
-      "cls": "DIRECT_MEDIA_OK"
-    },
-    {
-      "id": "fmfau",
-      "name": "\u2060FMFAU",
-      "title": "rezero",
-      "status": 200,
-      "ms": 154,
-      "bytes": 15603,
-      "cls": "DIRECT_MEDIA_OK"
-    },
-    {
-      "id": "streamwatch",
-      "name": "StreamWatch",
-      "title": "inception",
-      "status": 200,
-      "ms": 383,
-      "bytes": 20043,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "streamwatch",
-      "name": "StreamWatch",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 359,
-      "bytes": 20043,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "streamwatch",
-      "name": "StreamWatch",
-      "title": "silo",
-      "status": 200,
-      "ms": 367,
-      "bytes": 20043,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "streamwatch",
-      "name": "StreamWatch",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 363,
-      "bytes": 20043,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "streamwatch",
-      "name": "StreamWatch",
-      "title": "rezero",
-      "status": 200,
-      "ms": 396,
-      "bytes": 20043,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flixtrz",
-      "name": "Flixtrz",
-      "title": "inception",
-      "status": 200,
-      "ms": 350,
-      "bytes": 2310,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flixtrz",
-      "name": "Flixtrz",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 343,
-      "bytes": 2310,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flixtrz",
-      "name": "Flixtrz",
-      "title": "silo",
-      "status": 200,
-      "ms": 339,
-      "bytes": 2310,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flixtrz",
-      "name": "Flixtrz",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 340,
-      "bytes": 2310,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flixtrz",
-      "name": "Flixtrz",
-      "title": "rezero",
-      "status": 200,
-      "ms": 315,
-      "bytes": 2310,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "hydrahd",
-      "name": "HydraHD",
-      "title": "inception",
-      "status": 200,
-      "ms": 1066,
-      "bytes": 240403,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "hydrahd",
-      "name": "HydraHD",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 908,
-      "bytes": 240403,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "hydrahd",
-      "name": "HydraHD",
-      "title": "silo",
-      "status": 200,
-      "ms": 875,
-      "bytes": 240403,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "hydrahd",
-      "name": "HydraHD",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 1937,
-      "bytes": 240403,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "hydrahd",
-      "name": "HydraHD",
-      "title": "rezero",
-      "status": 200,
-      "ms": 1350,
-      "bytes": 240403,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "hdtoday",
-      "name": "HDToday",
-      "title": "inception",
-      "status": 200,
-      "ms": 199,
-      "bytes": 6919,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "hdtoday",
-      "name": "HDToday",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 221,
-      "bytes": 6919,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "hdtoday",
-      "name": "HDToday",
-      "title": "silo",
-      "status": 200,
-      "ms": 197,
-      "bytes": 6919,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "hdtoday",
-      "name": "HDToday",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 182,
-      "bytes": 6919,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "hdtoday",
-      "name": "HDToday",
-      "title": "rezero",
-      "status": 200,
-      "ms": 176,
-      "bytes": 6919,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cineshine",
-      "name": "Cineshine",
-      "title": "inception",
-      "status": 200,
-      "ms": 376,
-      "bytes": 506515,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cineshine",
-      "name": "Cineshine",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 161,
-      "bytes": 506515,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cineshine",
-      "name": "Cineshine",
-      "title": "silo",
-      "status": 200,
-      "ms": 127,
-      "bytes": 506515,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cineshine",
-      "name": "Cineshine",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 148,
-      "bytes": 506515,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cineshine",
-      "name": "Cineshine",
-      "title": "rezero",
       "status": 200,
       "ms": 113,
+      "bytes": 13546,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "basementx",
+      "name": "Basement",
+      "title": "silo",
+      "status": 200,
+      "ms": 80,
+      "bytes": 13546,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "basementx",
+      "name": "Basement",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 83,
+      "bytes": 13546,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "basementx",
+      "name": "Basement",
+      "title": "rezero",
+      "status": 200,
+      "ms": 81,
+      "bytes": 13546,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "aether",
+      "name": "Aether",
+      "title": "inception",
+      "status": 200,
+      "ms": 719,
+      "bytes": 15661,
+      "cls": "DIRECT_MEDIA_OK"
+    },
+    {
+      "id": "aether",
+      "name": "Aether",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 693,
+      "bytes": 15661,
+      "cls": "DIRECT_MEDIA_OK"
+    },
+    {
+      "id": "aether",
+      "name": "Aether",
+      "title": "silo",
+      "status": 200,
+      "ms": 652,
+      "bytes": 15661,
+      "cls": "DIRECT_MEDIA_OK"
+    },
+    {
+      "id": "aether",
+      "name": "Aether",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 646,
+      "bytes": 15661,
+      "cls": "DIRECT_MEDIA_OK"
+    },
+    {
+      "id": "aether",
+      "name": "Aether",
+      "title": "rezero",
+      "status": 200,
+      "ms": 660,
+      "bytes": 15661,
+      "cls": "DIRECT_MEDIA_OK"
+    },
+    {
+      "id": "kdesa",
+      "name": "kstream",
+      "title": "inception",
+      "status": 200,
+      "ms": 165,
+      "bytes": 16300,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "kdesa",
+      "name": "kstream",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 172,
+      "bytes": 16300,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "kdesa",
+      "name": "kstream",
+      "title": "silo",
+      "status": 200,
+      "ms": 101,
+      "bytes": 16300,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "kdesa",
+      "name": "kstream",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 93,
+      "bytes": 16300,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "kdesa",
+      "name": "kstream",
+      "title": "rezero",
+      "status": 200,
+      "ms": 141,
+      "bytes": 16300,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinefork",
+      "name": "\u2060Cinefork",
+      "title": "inception",
+      "status": 200,
+      "ms": 590,
+      "bytes": 13082,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinefork",
+      "name": "\u2060Cinefork",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 196,
+      "bytes": 13082,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinefork",
+      "name": "\u2060Cinefork",
+      "title": "silo",
+      "status": 200,
+      "ms": 190,
+      "bytes": 13082,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinefork",
+      "name": "\u2060Cinefork",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 192,
+      "bytes": 13082,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cinefork",
+      "name": "\u2060Cinefork",
+      "title": "rezero",
+      "status": 200,
+      "ms": 187,
+      "bytes": 13082,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "fmfau",
+      "name": "\u2060FMFAU",
+      "title": "inception",
+      "status": 200,
+      "ms": 642,
+      "bytes": 15603,
+      "cls": "DIRECT_MEDIA_OK"
+    },
+    {
+      "id": "fmfau",
+      "name": "\u2060FMFAU",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 558,
+      "bytes": 15603,
+      "cls": "DIRECT_MEDIA_OK"
+    },
+    {
+      "id": "fmfau",
+      "name": "\u2060FMFAU",
+      "title": "silo",
+      "status": 200,
+      "ms": 556,
+      "bytes": 15603,
+      "cls": "DIRECT_MEDIA_OK"
+    },
+    {
+      "id": "fmfau",
+      "name": "\u2060FMFAU",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 548,
+      "bytes": 15603,
+      "cls": "DIRECT_MEDIA_OK"
+    },
+    {
+      "id": "fmfau",
+      "name": "\u2060FMFAU",
+      "title": "rezero",
+      "status": 200,
+      "ms": 550,
+      "bytes": 15603,
+      "cls": "DIRECT_MEDIA_OK"
+    },
+    {
+      "id": "streamwatch",
+      "name": "StreamWatch",
+      "title": "inception",
+      "status": 200,
+      "ms": 529,
+      "bytes": 20043,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "streamwatch",
+      "name": "StreamWatch",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 309,
+      "bytes": 20043,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "streamwatch",
+      "name": "StreamWatch",
+      "title": "silo",
+      "status": 200,
+      "ms": 507,
+      "bytes": 20043,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "streamwatch",
+      "name": "StreamWatch",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 507,
+      "bytes": 20043,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "streamwatch",
+      "name": "StreamWatch",
+      "title": "rezero",
+      "status": 200,
+      "ms": 507,
+      "bytes": 20043,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flixtrz",
+      "name": "Flixtrz",
+      "title": "inception",
+      "status": 200,
+      "ms": 495,
+      "bytes": 2310,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flixtrz",
+      "name": "Flixtrz",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 537,
+      "bytes": 2310,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flixtrz",
+      "name": "Flixtrz",
+      "title": "silo",
+      "status": 200,
+      "ms": 453,
+      "bytes": 2310,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flixtrz",
+      "name": "Flixtrz",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 464,
+      "bytes": 2310,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flixtrz",
+      "name": "Flixtrz",
+      "title": "rezero",
+      "status": 200,
+      "ms": 467,
+      "bytes": 2310,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "hydrahd",
+      "name": "HydraHD",
+      "title": "inception",
+      "status": 200,
+      "ms": 1491,
+      "bytes": 240403,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "hydrahd",
+      "name": "HydraHD",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 2513,
+      "bytes": 240403,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "hydrahd",
+      "name": "HydraHD",
+      "title": "silo",
+      "status": 200,
+      "ms": 1778,
+      "bytes": 240403,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "hydrahd",
+      "name": "HydraHD",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 1785,
+      "bytes": 240403,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "hydrahd",
+      "name": "HydraHD",
+      "title": "rezero",
+      "status": 200,
+      "ms": 1500,
+      "bytes": 240403,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "hdtoday",
+      "name": "HDToday",
+      "title": "inception",
+      "status": 200,
+      "ms": 271,
+      "bytes": 6919,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "hdtoday",
+      "name": "HDToday",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 264,
+      "bytes": 6919,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "hdtoday",
+      "name": "HDToday",
+      "title": "silo",
+      "status": 200,
+      "ms": 271,
+      "bytes": 6919,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "hdtoday",
+      "name": "HDToday",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 256,
+      "bytes": 6919,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "hdtoday",
+      "name": "HDToday",
+      "title": "rezero",
+      "status": 200,
+      "ms": 227,
+      "bytes": 6919,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cineshine",
+      "name": "Cineshine",
+      "title": "inception",
+      "status": 200,
+      "ms": 186,
+      "bytes": 506515,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cineshine",
+      "name": "Cineshine",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 170,
+      "bytes": 506515,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cineshine",
+      "name": "Cineshine",
+      "title": "silo",
+      "status": 200,
+      "ms": 140,
+      "bytes": 506515,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cineshine",
+      "name": "Cineshine",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 132,
+      "bytes": 506515,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cineshine",
+      "name": "Cineshine",
+      "title": "rezero",
+      "status": 200,
+      "ms": 156,
       "bytes": 506515,
       "cls": "LIVE_200_SPA"
     },
@@ -4198,7 +4198,7 @@
       "name": "VylaTube",
       "title": "inception",
       "status": 200,
-      "ms": 175,
+      "ms": 169,
       "bytes": 99283,
       "cls": "LIVE_200_SPA"
     },
@@ -4207,7 +4207,7 @@
       "name": "VylaTube",
       "title": "interstellar",
       "status": 200,
-      "ms": 111,
+      "ms": 131,
       "bytes": 99283,
       "cls": "LIVE_200_SPA"
     },
@@ -4216,7 +4216,7 @@
       "name": "VylaTube",
       "title": "silo",
       "status": 200,
-      "ms": 120,
+      "ms": 119,
       "bytes": 99283,
       "cls": "LIVE_200_SPA"
     },
@@ -4234,7 +4234,7 @@
       "name": "VylaTube",
       "title": "rezero",
       "status": 200,
-      "ms": 148,
+      "ms": 121,
       "bytes": 99283,
       "cls": "LIVE_200_SPA"
     },
@@ -4243,7 +4243,7 @@
       "name": "CineWave",
       "title": "inception",
       "status": 200,
-      "ms": 225,
+      "ms": 176,
       "bytes": 3467,
       "cls": "LIVE_200_SPA"
     },
@@ -4252,7 +4252,7 @@
       "name": "CineWave",
       "title": "interstellar",
       "status": 200,
-      "ms": 222,
+      "ms": 167,
       "bytes": 3467,
       "cls": "LIVE_200_SPA"
     },
@@ -4261,7 +4261,7 @@
       "name": "CineWave",
       "title": "silo",
       "status": 200,
-      "ms": 218,
+      "ms": 146,
       "bytes": 3467,
       "cls": "LIVE_200_SPA"
     },
@@ -4270,7 +4270,7 @@
       "name": "CineWave",
       "title": "breakingbad",
       "status": 200,
-      "ms": 213,
+      "ms": 143,
       "bytes": 3467,
       "cls": "LIVE_200_SPA"
     },
@@ -4279,7 +4279,7 @@
       "name": "CineWave",
       "title": "rezero",
       "status": 200,
-      "ms": 199,
+      "ms": 111,
       "bytes": 3467,
       "cls": "LIVE_200_SPA"
     },
@@ -4288,7 +4288,7 @@
       "name": "Aloso",
       "title": "inception",
       "status": 200,
-      "ms": 131,
+      "ms": 254,
       "bytes": 369540,
       "cls": "LIVE_200_SPA"
     },
@@ -4297,7 +4297,7 @@
       "name": "Aloso",
       "title": "interstellar",
       "status": 200,
-      "ms": 103,
+      "ms": 247,
       "bytes": 369540,
       "cls": "LIVE_200_SPA"
     },
@@ -4306,7 +4306,7 @@
       "name": "Aloso",
       "title": "silo",
       "status": 200,
-      "ms": 142,
+      "ms": 277,
       "bytes": 369540,
       "cls": "LIVE_200_SPA"
     },
@@ -4315,7 +4315,7 @@
       "name": "Aloso",
       "title": "breakingbad",
       "status": 200,
-      "ms": 131,
+      "ms": 221,
       "bytes": 369540,
       "cls": "LIVE_200_SPA"
     },
@@ -4324,7 +4324,7 @@
       "name": "Aloso",
       "title": "rezero",
       "status": 200,
-      "ms": 75,
+      "ms": 210,
       "bytes": 369540,
       "cls": "LIVE_200_SPA"
     },
@@ -4333,7 +4333,7 @@
       "name": "Comvie",
       "title": "inception",
       "status": 200,
-      "ms": 125,
+      "ms": 179,
       "bytes": 9223,
       "cls": "LIVE_200_SPA"
     },
@@ -4342,151 +4342,151 @@
       "name": "Comvie",
       "title": "interstellar",
       "status": 200,
-      "ms": 133,
+      "ms": 147,
       "bytes": 9223,
       "cls": "LIVE_200_SPA"
     },
     {
       "id": "comvie",
       "name": "Comvie",
-      "title": "silo",
-      "status": 200,
-      "ms": 137,
-      "bytes": 9223,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "comvie",
-      "name": "Comvie",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 113,
-      "bytes": 9223,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "comvie",
-      "name": "Comvie",
-      "title": "rezero",
-      "status": 200,
-      "ms": 92,
-      "bytes": 9223,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flyflix",
-      "name": "Flyflix",
-      "title": "inception",
-      "status": 200,
-      "ms": 171,
-      "bytes": 4131,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flyflix",
-      "name": "Flyflix",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 160,
-      "bytes": 4131,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flyflix",
-      "name": "Flyflix",
-      "title": "silo",
-      "status": 200,
-      "ms": 157,
-      "bytes": 4131,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flyflix",
-      "name": "Flyflix",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 159,
-      "bytes": 4131,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "flyflix",
-      "name": "Flyflix",
-      "title": "rezero",
-      "status": 200,
-      "ms": 142,
-      "bytes": 4131,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cine-nest-nine",
-      "name": "CineNest",
-      "title": "inception",
-      "status": 200,
-      "ms": 44,
-      "bytes": 1050,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cine-nest-nine",
-      "name": "CineNest",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 31,
-      "bytes": 1050,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cine-nest-nine",
-      "name": "CineNest",
-      "title": "silo",
-      "status": 200,
-      "ms": 38,
-      "bytes": 1050,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cine-nest-nine",
-      "name": "CineNest",
-      "title": "breakingbad",
-      "status": 200,
-      "ms": 40,
-      "bytes": 1050,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "cine-nest-nine",
-      "name": "CineNest",
-      "title": "rezero",
-      "status": 200,
-      "ms": 51,
-      "bytes": 1050,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "phland",
-      "name": "Phland",
-      "title": "inception",
-      "status": 200,
-      "ms": 156,
-      "bytes": 21418,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "phland",
-      "name": "Phland",
-      "title": "interstellar",
-      "status": 200,
-      "ms": 132,
-      "bytes": 21418,
-      "cls": "LIVE_200_SPA"
-    },
-    {
-      "id": "phland",
-      "name": "Phland",
       "title": "silo",
       "status": 200,
       "ms": 140,
+      "bytes": 9223,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "comvie",
+      "name": "Comvie",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 121,
+      "bytes": 9223,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "comvie",
+      "name": "Comvie",
+      "title": "rezero",
+      "status": 200,
+      "ms": 118,
+      "bytes": 9223,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flyflix",
+      "name": "Flyflix",
+      "title": "inception",
+      "status": 200,
+      "ms": 295,
+      "bytes": 4131,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flyflix",
+      "name": "Flyflix",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 254,
+      "bytes": 4131,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flyflix",
+      "name": "Flyflix",
+      "title": "silo",
+      "status": 200,
+      "ms": 264,
+      "bytes": 4131,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flyflix",
+      "name": "Flyflix",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 237,
+      "bytes": 4131,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "flyflix",
+      "name": "Flyflix",
+      "title": "rezero",
+      "status": 200,
+      "ms": 150,
+      "bytes": 4131,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cine-nest-nine",
+      "name": "CineNest",
+      "title": "inception",
+      "status": 200,
+      "ms": 93,
+      "bytes": 1050,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cine-nest-nine",
+      "name": "CineNest",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 107,
+      "bytes": 1050,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cine-nest-nine",
+      "name": "CineNest",
+      "title": "silo",
+      "status": 200,
+      "ms": 101,
+      "bytes": 1050,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cine-nest-nine",
+      "name": "CineNest",
+      "title": "breakingbad",
+      "status": 200,
+      "ms": 68,
+      "bytes": 1050,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "cine-nest-nine",
+      "name": "CineNest",
+      "title": "rezero",
+      "status": 200,
+      "ms": 78,
+      "bytes": 1050,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "phland",
+      "name": "Phland",
+      "title": "inception",
+      "status": 200,
+      "ms": 75,
+      "bytes": 21418,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "phland",
+      "name": "Phland",
+      "title": "interstellar",
+      "status": 200,
+      "ms": 69,
+      "bytes": 21418,
+      "cls": "LIVE_200_SPA"
+    },
+    {
+      "id": "phland",
+      "name": "Phland",
+      "title": "silo",
+      "status": 200,
+      "ms": 69,
       "bytes": 21418,
       "cls": "LIVE_200_SPA"
     },
@@ -4495,7 +4495,7 @@
       "name": "Phland",
       "title": "breakingbad",
       "status": 200,
-      "ms": 125,
+      "ms": 62,
       "bytes": 21418,
       "cls": "LIVE_200_SPA"
     },
@@ -4504,7 +4504,7 @@
       "name": "Phland",
       "title": "rezero",
       "status": 200,
-      "ms": 117,
+      "ms": 52,
       "bytes": 21418,
       "cls": "LIVE_200_SPA"
     }
@@ -4523,7 +4523,7 @@
         "name": "VixSrc",
         "playable": true,
         "cdn": "vixsrc.to",
-        "sample": "https://vixsrc.to/playlist/790935?cf=1&token=dc5233ca62236056916ca6923713e896&expires=1803469170&lan"
+        "sample": "https://vixsrc.to/playlist/790935?cf=1&token=50418e0c6547ac40c6124f0da8b56329&expires=1803470547&lan"
       },
       {
         "id": "vidnest-fun",
@@ -4536,15 +4536,14 @@
         "id": "mapple",
         "name": "Mapple",
         "playable": true,
-        "cdn": "source.jordanblackwell.bid",
-        "sample": "https://source.jordanblackwell.bid/playlist/KcrHShkwoSFg8p0Hpek7zw.m3u8?e=1829088000&s=GsCs7yb7aHamh"
+        "cdn": "proxy2.jordanblackwell.bid",
+        "sample": "https://proxy2.jordanblackwell.bid/playlist/YFgQrn9yfLSy_8DAmD8UaP8jkkv4pXYn_UiyJGJDoLnui-k6yVyDQ2pE"
       },
       {
         "id": "flixer",
         "name": "Flixer",
-        "playable": true,
-        "cdn": "fuckme.dragonballzfans.xyz",
-        "sample": "https://fuckme.dragonballzfans.xyz/7d9f3a78fd68c0b8c0ab89688cc60b2e/a4d7544f06d251fe2e30018586894464"
+        "playable": false,
+        "parked": false
       },
       {
         "id": "vidsrc-su",
@@ -4552,6 +4551,26 @@
         "playable": true,
         "cdn": "fuckme.dragonballzfans.xyz",
         "sample": "https://fuckme.dragonballzfans.xyz/7d9f3a78fd68c0b8c0ab89688cc60b2e/a4d7544f06d251fe2e30018586894464"
+      },
+      {
+        "id": "anyembed",
+        "name": "AnyEmbed",
+        "playable": true,
+        "cdn": "api.anyembed.xyz",
+        "sample": "https://api.anyembed.xyz/api/proxy?url=https%3A%2F%2Fimg1.hscow.com%2Fhls_mps%2Fa67403cd9ac643c54c90"
+      },
+      {
+        "id": "vidsrc-pm",
+        "name": "VidSrc.pm",
+        "playable": true,
+        "cdn": "img1.hscow.com",
+        "sample": "https://img1.hscow.com/hls_mps/210544560/720/index_287.m3u8?Expires=1798290756&KeyName=Signature&Sig"
+      },
+      {
+        "id": "vidlink",
+        "name": "VidLink",
+        "playable": false,
+        "parked": false
       },
       {
         "id": "wolftv",
@@ -4563,8 +4582,9 @@
       {
         "id": "reelix",
         "name": "Reelix",
-        "playable": false,
-        "parked": false
+        "playable": true,
+        "cdn": "moon.goldenkite.top",
+        "sample": "https://moon.goldenkite.top/vd/czN4MEdZVFNJbldWTmlURTVPcmZmZzpRY0Q3OHVOMWl4NlBTVnc4bDFuWEhB/master.m"
       },
       {
         "id": "arrowtv",
@@ -4588,6 +4608,30 @@
       {
         "id": "vidsrc-to",
         "name": "VidSrc.to",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "vidsrc-sh",
+        "name": "VidSrc.sh",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "vsembed",
+        "name": "VsEmbed",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "2embed-online",
+        "name": "2Embed",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "multiembed",
+        "name": "MultiEmbed",
         "playable": false,
         "parked": false
       },
@@ -4622,48 +4666,102 @@
         "parked": true
       },
       {
-        "id": "vidlink",
-        "name": "VidLink",
+        "id": "nontongo",
+        "name": "Nontongo",
         "playable": false,
         "parked": false
       },
       {
-        "id": "2embed-online",
-        "name": "2Embed",
+        "id": "hexa",
+        "name": "Hexa",
         "playable": false,
         "parked": false
       },
       {
-        "id": "multiembed",
-        "name": "MultiEmbed",
+        "id": "zxcstream",
+        "name": "ZXCSTREAM",
         "playable": false,
         "parked": false
       },
       {
-        "id": "vidsrc-sh",
-        "name": "VidSrc.sh",
+        "id": "flickystream",
+        "name": "FlickyStream",
         "playable": false,
         "parked": false
       },
       {
-        "id": "vidsrc-pm",
-        "name": "VidSrc.pm",
+        "id": "smashystream",
+        "name": "Smashystream",
         "playable": true,
-        "cdn": "img1.hscow.com",
-        "sample": "https://img1.hscow.com/hls_mps/210544560/720/index_287.m3u8?Expires=1798294384&KeyName=Signature&Sig"
+        "cdn": "raw.githubusercontent.com",
+        "sample": "https://raw.githubusercontent.com/fuocy/video/master/Studio%20Project%20%E2%80%94%20Kapwing.mp4"
       },
       {
-        "id": "vsembed",
-        "name": "VsEmbed",
+        "id": "cinejoy",
+        "name": "Cinejoy",
         "playable": false,
         "parked": false
       },
       {
-        "id": "anyembed",
-        "name": "AnyEmbed",
+        "id": "meowtv",
+        "name": "MeowTV",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "hydrahd",
+        "name": "HydraHD",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "hdtoday",
+        "name": "HDToday",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "cineshine",
+        "name": "Cineshine",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "cinefork",
+        "name": "\u2060Cinefork",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "vidplay",
+        "name": "VidPlay",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "aether",
+        "name": "Aether",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "pressplayz",
+        "name": "PressPlay",
         "playable": true,
-        "cdn": "api.anyembed.xyz",
-        "sample": "https://api.anyembed.xyz/api/proxy?url=https%3A%2F%2Fimg1.hscow.com%2Fhls_mps%2Fa67403cd9ac643c54c90"
+        "cdn": "fibercdn12.lol",
+        "sample": "https://fibercdn12.lol/hls2/03/00003/jla42r9lrii1_o/master.m3u8?t=xVr-ZCAtzwjW6gOfOhp8qAt6a91O0Hp4rX"
+      },
+      {
+        "id": "lightflix",
+        "name": "Lightflix",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "stellar",
+        "name": "Stellar",
+        "playable": false,
+        "parked": false
       }
     ],
     "interstellar": [
@@ -4679,7 +4777,7 @@
         "name": "VixSrc",
         "playable": true,
         "cdn": "vixsrc.to",
-        "sample": "https://vixsrc.to/playlist/786670?cf=1&token=39410fd1e62864d2e11045d7b4705016&expires=1803469288&lan"
+        "sample": "https://vixsrc.to/playlist/786670?cf=1&token=d8997b3bf3a931d38a214733065aaf7e&expires=1803470548&lan"
       },
       {
         "id": "vidnest-fun",
@@ -4691,16 +4789,14 @@
       {
         "id": "mapple",
         "name": "Mapple",
-        "playable": true,
-        "cdn": "proxy2.jordanblackwell.bid",
-        "sample": "https://proxy2.jordanblackwell.bid/playlist/OpHBppiyg7TcdI9R2HTcwQd-LM6U7WUT9TrovuZ0EkVVJzAU7NeIDuZg"
+        "playable": false,
+        "parked": false
       },
       {
         "id": "flixer",
         "name": "Flixer",
-        "playable": true,
-        "cdn": "fuckme.dragonballzfans.xyz",
-        "sample": "https://fuckme.dragonballzfans.xyz/372364428e5fe915540e1a57a0497f37/66d94a7adf205adf20ca3e2be2467d8c"
+        "playable": false,
+        "parked": false
       },
       {
         "id": "vidsrc-su",
@@ -4708,6 +4804,26 @@
         "playable": true,
         "cdn": "fuckme.dragonballzfans.xyz",
         "sample": "https://fuckme.dragonballzfans.xyz/372364428e5fe915540e1a57a0497f37/66d94a7adf205adf20ca3e2be2467d8c"
+      },
+      {
+        "id": "anyembed",
+        "name": "AnyEmbed",
+        "playable": true,
+        "cdn": "api.anyembed.xyz",
+        "sample": "https://api.anyembed.xyz/api/proxy?url=https%3A%2F%2Fimg1.hscow.com%2Fhls_mps%2F7047aebe0ff57ab41563"
+      },
+      {
+        "id": "vidsrc-pm",
+        "name": "VidSrc.pm",
+        "playable": true,
+        "cdn": "img1.hscow.com",
+        "sample": "https://img1.hscow.com/hls_mps/7047aebe0ff57ab415638611021ace48fd1f769f/720/index_287.m3u8?Expires=1"
+      },
+      {
+        "id": "vidlink",
+        "name": "VidLink",
+        "playable": false,
+        "parked": false
       },
       {
         "id": "wolftv",
@@ -4749,6 +4865,30 @@
         "parked": false
       },
       {
+        "id": "vidsrc-sh",
+        "name": "VidSrc.sh",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "vsembed",
+        "name": "VsEmbed",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "2embed-online",
+        "name": "2Embed",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "multiembed",
+        "name": "MultiEmbed",
+        "playable": false,
+        "parked": false
+      },
+      {
         "id": "catflix",
         "name": "Catflix",
         "playable": false,
@@ -4779,48 +4919,102 @@
         "parked": true
       },
       {
-        "id": "vidlink",
-        "name": "VidLink",
+        "id": "nontongo",
+        "name": "Nontongo",
         "playable": false,
         "parked": false
       },
       {
-        "id": "2embed-online",
-        "name": "2Embed",
+        "id": "hexa",
+        "name": "Hexa",
         "playable": false,
         "parked": false
       },
       {
-        "id": "multiembed",
-        "name": "MultiEmbed",
+        "id": "zxcstream",
+        "name": "ZXCSTREAM",
         "playable": false,
         "parked": false
       },
       {
-        "id": "vidsrc-sh",
-        "name": "VidSrc.sh",
+        "id": "flickystream",
+        "name": "FlickyStream",
         "playable": false,
         "parked": false
       },
       {
-        "id": "vidsrc-pm",
-        "name": "VidSrc.pm",
+        "id": "smashystream",
+        "name": "Smashystream",
         "playable": true,
-        "cdn": "img1.hscow.com",
-        "sample": "https://img1.hscow.com/hls_mps/7047aebe0ff57ab415638611021ace48fd1f769f/720/index_287.m3u8?Expires=1"
+        "cdn": "raw.githubusercontent.com",
+        "sample": "https://raw.githubusercontent.com/fuocy/video/master/Studio%20Project%20%E2%80%94%20Kapwing.mp4"
       },
       {
-        "id": "vsembed",
-        "name": "VsEmbed",
+        "id": "cinejoy",
+        "name": "Cinejoy",
         "playable": false,
         "parked": false
       },
       {
-        "id": "anyembed",
-        "name": "AnyEmbed",
+        "id": "meowtv",
+        "name": "MeowTV",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "hydrahd",
+        "name": "HydraHD",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "hdtoday",
+        "name": "HDToday",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "cineshine",
+        "name": "Cineshine",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "cinefork",
+        "name": "\u2060Cinefork",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "vidplay",
+        "name": "VidPlay",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "aether",
+        "name": "Aether",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "pressplayz",
+        "name": "PressPlay",
         "playable": true,
-        "cdn": "api.anyembed.xyz",
-        "sample": "https://api.anyembed.xyz/api/proxy?url=https%3A%2F%2Fimg1.hscow.com%2Fhls_mps%2F7047aebe0ff57ab41563"
+        "cdn": "fibercdn12.lol",
+        "sample": "https://fibercdn12.lol/hls2/02/00006/oc08afrm7qgj_o/master.m3u8?t=7e487i-FnvIdVfHwujEvv5H1lvzVqqvk4x"
+      },
+      {
+        "id": "lightflix",
+        "name": "Lightflix",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "stellar",
+        "name": "Stellar",
+        "playable": false,
+        "parked": false
       }
     ],
     "silo": [
@@ -4836,7 +5030,7 @@
         "name": "VixSrc",
         "playable": true,
         "cdn": "vixsrc.to",
-        "sample": "https://vixsrc.to/playlist/792256?cf=1&token=b66b2d5780869b2ccf98cd905c130884&expires=1803469407&lan"
+        "sample": "https://vixsrc.to/playlist/792256?cf=1&token=d6102250fba1b0c48055de83c30fa04e&expires=1803470547&lan"
       },
       {
         "id": "vidnest-fun",
@@ -4849,8 +5043,8 @@
         "id": "mapple",
         "name": "Mapple",
         "playable": true,
-        "cdn": "source.jordanblackwell.bid",
-        "sample": "https://source.jordanblackwell.bid/playlist/3W_izC0X-bMIHg_eXeMEQw.m3u8?e=1829088000&s=ZYe3tfavUm4dl"
+        "cdn": "proxy2.jordanblackwell.bid",
+        "sample": "https://proxy2.jordanblackwell.bid/playlist/oFqQNY9KWFNzZY6tYmZ7Q49GGld5X1dGvqGCVAb52F2Nz2a9lIWj5mA8"
       },
       {
         "id": "flixer",
@@ -4865,6 +5059,27 @@
         "playable": true,
         "cdn": "fuckme.dragonballzfans.xyz",
         "sample": "https://fuckme.dragonballzfans.xyz/5947433fa21a869bdbfc61ef6c72e06a/3c255de5fd47265e0f86f72acabe03d7"
+      },
+      {
+        "id": "anyembed",
+        "name": "AnyEmbed",
+        "playable": true,
+        "cdn": "api.anyembed.xyz",
+        "sample": "https://api.anyembed.xyz/api/proxy?url=https%3A%2F%2Fimg1.hscow.com%2Fhls_mps%2Fe4bafe8cc379024873be"
+      },
+      {
+        "id": "vidsrc-pm",
+        "name": "VidSrc.pm",
+        "playable": true,
+        "cdn": "img1.hscow.com",
+        "sample": "https://img1.hscow.com/hls_mps/e4bafe8cc379024873be7260328ae815/720/index_287.m3u8?Expires=179829509"
+      },
+      {
+        "id": "vidlink",
+        "name": "VidLink",
+        "playable": true,
+        "cdn": "surge.flooderrr.store",
+        "sample": "https://surge.flooderrr.store/mp/tran-audio/20250525/new-34536258ae66115b385db5276ce96361.mp4?sign=4"
       },
       {
         "id": "wolftv",
@@ -4903,6 +5118,30 @@
         "parked": false
       },
       {
+        "id": "vidsrc-sh",
+        "name": "VidSrc.sh",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "vsembed",
+        "name": "VsEmbed",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "2embed-online",
+        "name": "2Embed",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "multiembed",
+        "name": "MultiEmbed",
+        "playable": false,
+        "parked": false
+      },
+      {
         "id": "catflix",
         "name": "Catflix",
         "playable": false,
@@ -4933,49 +5172,102 @@
         "parked": true
       },
       {
-        "id": "vidlink",
-        "name": "VidLink",
+        "id": "nontongo",
+        "name": "Nontongo",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "hexa",
+        "name": "Hexa",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "zxcstream",
+        "name": "ZXCSTREAM",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "flickystream",
+        "name": "FlickyStream",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "smashystream",
+        "name": "Smashystream",
         "playable": true,
-        "cdn": "surge.flooderrr.store",
-        "sample": "https://surge.flooderrr.store/mp/tran-audio/20250525/new-34536258ae66115b385db5276ce96361.mp4?sign=4"
+        "cdn": "raw.githubusercontent.com",
+        "sample": "https://raw.githubusercontent.com/fuocy/video/master/Studio%20Project%20%E2%80%94%20Kapwing.mp4"
       },
       {
-        "id": "2embed-online",
-        "name": "2Embed",
+        "id": "cinejoy",
+        "name": "Cinejoy",
         "playable": false,
         "parked": false
       },
       {
-        "id": "multiembed",
-        "name": "MultiEmbed",
+        "id": "meowtv",
+        "name": "MeowTV",
         "playable": false,
         "parked": false
       },
       {
-        "id": "vidsrc-sh",
-        "name": "VidSrc.sh",
+        "id": "hydrahd",
+        "name": "HydraHD",
         "playable": false,
         "parked": false
       },
       {
-        "id": "vidsrc-pm",
-        "name": "VidSrc.pm",
+        "id": "hdtoday",
+        "name": "HDToday",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "cineshine",
+        "name": "Cineshine",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "cinefork",
+        "name": "\u2060Cinefork",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "vidplay",
+        "name": "VidPlay",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "aether",
+        "name": "Aether",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "pressplayz",
+        "name": "PressPlay",
         "playable": true,
-        "cdn": "img1.hscow.com",
-        "sample": "https://img1.hscow.com/hls_mps/e4bafe8cc379024873be7260328ae815/720/index_287.m3u8?Expires=179829509"
+        "cdn": "alittlebitcdn.click",
+        "sample": "https://alittlebitcdn.click/hls2/03/00003/wr32wqwwz693_,h,x,.urlset/master.m3u8?t=xlZ3Qd6EUxPKeuMMV9"
       },
       {
-        "id": "vsembed",
-        "name": "VsEmbed",
+        "id": "lightflix",
+        "name": "Lightflix",
         "playable": false,
         "parked": false
       },
       {
-        "id": "anyembed",
-        "name": "AnyEmbed",
-        "playable": true,
-        "cdn": "api.anyembed.xyz",
-        "sample": "https://api.anyembed.xyz/api/proxy?url=https%3A%2F%2Fimg1.hscow.com%2Fhls_mps%2Fe4bafe8cc379024873be"
+        "id": "stellar",
+        "name": "Stellar",
+        "playable": false,
+        "parked": false
       }
     ],
     "breakingbad": [
@@ -4984,14 +5276,14 @@
         "name": "VidRock",
         "playable": true,
         "cdn": "cdn2.ngcloud.app",
-        "sample": "https://cdn2.ngcloud.app/tv/vlQ-B0LFWS4dJEKrdo0AeaO7qgBcacHUWwyPC44m1XE.LYxiP0sS/bigtits.m3u8"
+        "sample": "https://cdn2.ngcloud.app/tv/vlQ-B0LFWS4dJEKrdo0AeVKyjr5veMmYf_HtumQQCyg.kTN4Ds_F/bigtits.m3u8"
       },
       {
         "id": "vixsrc",
         "name": "VixSrc",
         "playable": true,
         "cdn": "vixsrc.to",
-        "sample": "https://vixsrc.to/playlist/278687?cf=1&token=80d2ebb130f8368808ff68c81f5f03f3&expires=1803469527&lan"
+        "sample": "https://vixsrc.to/playlist/278687?cf=1&token=282f4531bc2fc644afac6c8af8c63f60&expires=1803470745&lan"
       },
       {
         "id": "vidnest-fun",
@@ -5010,9 +5302,8 @@
       {
         "id": "flixer",
         "name": "Flixer",
-        "playable": true,
-        "cdn": "fuckme.dragonballzfans.xyz",
-        "sample": "https://fuckme.dragonballzfans.xyz/aa6bde16e3774addd87f5e4ed1261557/a648e6c5af3f51857578257f81c893ae"
+        "playable": false,
+        "parked": false
       },
       {
         "id": "vidsrc-su",
@@ -5020,6 +5311,27 @@
         "playable": true,
         "cdn": "fuckme.dragonballzfans.xyz",
         "sample": "https://fuckme.dragonballzfans.xyz/aa6bde16e3774addd87f5e4ed1261557/a648e6c5af3f51857578257f81c893ae"
+      },
+      {
+        "id": "anyembed",
+        "name": "AnyEmbed",
+        "playable": true,
+        "cdn": "api.anyembed.xyz",
+        "sample": "https://api.anyembed.xyz/api/proxy?url=https%3A%2F%2Fimg1.hscow.com%2Fhls_mps%2F57ba6bd962339881cd96"
+      },
+      {
+        "id": "vidsrc-pm",
+        "name": "VidSrc.pm",
+        "playable": true,
+        "cdn": "img1.hscow.com",
+        "sample": "https://img1.hscow.com/hls_mps/57ba6bd962339881cd96be7ca2b42efec15f8b8e/720/index_287.m3u8?Expires=1"
+      },
+      {
+        "id": "vidlink",
+        "name": "VidLink",
+        "playable": true,
+        "cdn": "surge.flooderrr.store",
+        "sample": "https://surge.flooderrr.store/mp/resource/h265/bf2bc2a402a6ce9825052dc9a135e11b.mp4?sign=445e272aefc"
       },
       {
         "id": "wolftv",
@@ -5058,6 +5370,30 @@
         "parked": false
       },
       {
+        "id": "vidsrc-sh",
+        "name": "VidSrc.sh",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "vsembed",
+        "name": "VsEmbed",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "2embed-online",
+        "name": "2Embed",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "multiembed",
+        "name": "MultiEmbed",
+        "playable": false,
+        "parked": false
+      },
+      {
         "id": "catflix",
         "name": "Catflix",
         "playable": false,
@@ -5088,49 +5424,102 @@
         "parked": true
       },
       {
-        "id": "vidlink",
-        "name": "VidLink",
+        "id": "nontongo",
+        "name": "Nontongo",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "hexa",
+        "name": "Hexa",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "zxcstream",
+        "name": "ZXCSTREAM",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "flickystream",
+        "name": "FlickyStream",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "smashystream",
+        "name": "Smashystream",
         "playable": true,
-        "cdn": "surge.flooderrr.store",
-        "sample": "https://surge.flooderrr.store/mp/resource/h265/bf2bc2a402a6ce9825052dc9a135e11b.mp4?sign=445e272aefc"
+        "cdn": "raw.githubusercontent.com",
+        "sample": "https://raw.githubusercontent.com/fuocy/video/master/Studio%20Project%20%E2%80%94%20Kapwing.mp4"
       },
       {
-        "id": "2embed-online",
-        "name": "2Embed",
+        "id": "cinejoy",
+        "name": "Cinejoy",
         "playable": false,
         "parked": false
       },
       {
-        "id": "multiembed",
-        "name": "MultiEmbed",
+        "id": "meowtv",
+        "name": "MeowTV",
         "playable": false,
         "parked": false
       },
       {
-        "id": "vidsrc-sh",
-        "name": "VidSrc.sh",
+        "id": "hydrahd",
+        "name": "HydraHD",
         "playable": false,
         "parked": false
       },
       {
-        "id": "vidsrc-pm",
-        "name": "VidSrc.pm",
+        "id": "hdtoday",
+        "name": "HDToday",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "cineshine",
+        "name": "Cineshine",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "cinefork",
+        "name": "\u2060Cinefork",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "vidplay",
+        "name": "VidPlay",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "aether",
+        "name": "Aether",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "pressplayz",
+        "name": "PressPlay",
         "playable": true,
         "cdn": "img1.hscow.com",
         "sample": "https://img1.hscow.com/hls_mps/57ba6bd962339881cd96be7ca2b42efec15f8b8e/720/index_287.m3u8?Expires=1"
       },
       {
-        "id": "vsembed",
-        "name": "VsEmbed",
+        "id": "lightflix",
+        "name": "Lightflix",
         "playable": false,
         "parked": false
       },
       {
-        "id": "anyembed",
-        "name": "AnyEmbed",
-        "playable": true,
-        "cdn": "api.anyembed.xyz",
-        "sample": "https://api.anyembed.xyz/api/proxy?url=https%3A%2F%2Fimg1.hscow.com%2Fhls_mps%2F57ba6bd962339881cd96"
+        "id": "stellar",
+        "name": "Stellar",
+        "playable": false,
+        "parked": false
       }
     ],
     "rezero": [
@@ -5139,7 +5528,7 @@
         "name": "VidRock",
         "playable": true,
         "cdn": "planetaryodyssey.xyz",
-        "sample": "https://planetaryodyssey.xyz/tv/4BtZp-QSClOr9FfGwJdCNwPBJaeLkzCZTf5QaxBpPc8.-ROt_vwk/bigtits.m3u8"
+        "sample": "https://planetaryodyssey.xyz/tv/4BtZp-QSClOr9FfGwJdCN05Hb4tY6Ni_RXuF-jFXH_Q.XzExm0Qc/bigtits.m3u8"
       },
       {
         "id": "vixsrc",
@@ -5150,9 +5539,8 @@
       {
         "id": "vidnest-fun",
         "name": "VidNest",
-        "playable": true,
-        "cdn": "ss-cf.ehgfdas.workers.dev",
-        "sample": "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC"
+        "playable": false,
+        "parked": false
       },
       {
         "id": "mapple",
@@ -5163,16 +5551,34 @@
       {
         "id": "flixer",
         "name": "Flixer",
-        "playable": true,
-        "cdn": "fuckme.dragonballzfans.xyz",
-        "sample": "https://fuckme.dragonballzfans.xyz/1d8c36b63f8d83f30eae08721fbe5be1/ec9980e4dddf8d765259c98bfad5a5f4"
+        "playable": false,
+        "parked": false
       },
       {
         "id": "vidsrc-su",
         "name": "VidSrc.su",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "anyembed",
+        "name": "AnyEmbed",
         "playable": true,
-        "cdn": "fuckme.dragonballzfans.xyz",
-        "sample": "https://fuckme.dragonballzfans.xyz/1d8c36b63f8d83f30eae08721fbe5be1/ec9980e4dddf8d765259c98bfad5a5f4"
+        "cdn": "api.anyembed.xyz",
+        "sample": "https://api.anyembed.xyz/api/proxy?url=https%3A%2F%2Ffree.finepulfe.xyz%2Fanimes%2Ftv%2F65942%2FS1%2"
+      },
+      {
+        "id": "vidsrc-pm",
+        "name": "VidSrc.pm",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "vidlink",
+        "name": "VidLink",
+        "playable": true,
+        "cdn": "surge.flooderrr.store",
+        "sample": "https://surge.flooderrr.store/mp/resource/9e727e6f5516e6db07a02d702a5a9e16.mp4?sign=918ba1a9e601f54d"
       },
       {
         "id": "wolftv",
@@ -5211,6 +5617,30 @@
         "parked": false
       },
       {
+        "id": "vidsrc-sh",
+        "name": "VidSrc.sh",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "vsembed",
+        "name": "VsEmbed",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "2embed-online",
+        "name": "2Embed",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "multiembed",
+        "name": "MultiEmbed",
+        "playable": false,
+        "parked": false
+      },
+      {
         "id": "catflix",
         "name": "Catflix",
         "playable": false,
@@ -5241,48 +5671,102 @@
         "parked": true
       },
       {
-        "id": "vidlink",
-        "name": "VidLink",
+        "id": "nontongo",
+        "name": "Nontongo",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "hexa",
+        "name": "Hexa",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "zxcstream",
+        "name": "ZXCSTREAM",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "flickystream",
+        "name": "FlickyStream",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "smashystream",
+        "name": "Smashystream",
         "playable": true,
-        "cdn": "surge.flooderrr.store",
-        "sample": "https://surge.flooderrr.store/mp/resource/9e727e6f5516e6db07a02d702a5a9e16.mp4?sign=918ba1a9e601f54d"
+        "cdn": "raw.githubusercontent.com",
+        "sample": "https://raw.githubusercontent.com/fuocy/video/master/Studio%20Project%20%E2%80%94%20Kapwing.mp4"
       },
       {
-        "id": "2embed-online",
-        "name": "2Embed",
+        "id": "cinejoy",
+        "name": "Cinejoy",
         "playable": false,
         "parked": false
       },
       {
-        "id": "multiembed",
-        "name": "MultiEmbed",
+        "id": "meowtv",
+        "name": "MeowTV",
         "playable": false,
         "parked": false
       },
       {
-        "id": "vidsrc-sh",
-        "name": "VidSrc.sh",
+        "id": "hydrahd",
+        "name": "HydraHD",
         "playable": false,
         "parked": false
       },
       {
-        "id": "vidsrc-pm",
-        "name": "VidSrc.pm",
+        "id": "hdtoday",
+        "name": "HDToday",
         "playable": false,
         "parked": false
       },
       {
-        "id": "vsembed",
-        "name": "VsEmbed",
+        "id": "cineshine",
+        "name": "Cineshine",
         "playable": false,
         "parked": false
       },
       {
-        "id": "anyembed",
-        "name": "AnyEmbed",
+        "id": "cinefork",
+        "name": "\u2060Cinefork",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "vidplay",
+        "name": "VidPlay",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "aether",
+        "name": "Aether",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "pressplayz",
+        "name": "PressPlay",
         "playable": true,
-        "cdn": "api.anyembed.xyz",
-        "sample": "https://api.anyembed.xyz/api/proxy?url=https%3A%2F%2Ffree.finepulfe.xyz%2Fanimes%2Ftv%2F65942%2FS1%2"
+        "cdn": "viptukutuku.lol",
+        "sample": "https://viptukutuku.lol/proxy/3PhrIvBOJQ3mo4eI0Z21F4EKG1ACSuTfMQSji_6ST2mPJHesE_rzneTPgYYWmAw6d2wzaB"
+      },
+      {
+        "id": "lightflix",
+        "name": "Lightflix",
+        "playable": false,
+        "parked": false
+      },
+      {
+        "id": "stellar",
+        "name": "Stellar",
+        "playable": false,
+        "parked": false
       }
     ]
   }
