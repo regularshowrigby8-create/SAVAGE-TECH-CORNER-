@@ -21,10 +21,10 @@ Daemon will be stopped at the end of the build
 > Task :app:mapTvDebugSourceSetPaths
 > Task :app:generateTvDebugResources
 > Task :app:packageTvDebugResources
-> Task :app:parseTvDebugLocalResources
+> Task :app:mergeTvDebugResources
 > Task :app:createTvDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTvDebug FROM-CACHE
-> Task :app:mergeTvDebugResources
+> Task :app:parseTvDebugLocalResources
 > Task :app:processTvDebugMainManifest
 > Task :app:processTvDebugManifest
 > Task :app:javaPreCompileTvDebug FROM-CACHE
@@ -41,50 +41,13 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:96:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToCompileJar
 > Task :app:bundleTvDebugClassesToRuntimeJar
+> Task :app:bundleTvDebugClassesToCompileJar
 > Task :app:processTvDebugJavaRes
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
-
 > Task :app:testTvDebugUnitTest
 
-PoolSweepCoordinatorTest > sweepsAll850EntriesWithoutTruncation FAILED
-    java.lang.AssertionError: expected:<850> but was:<832>
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.failNotEquals(Assert.java:835)
-        at org.junit.Assert.assertEquals(Assert.java:120)
-        at org.junit.Assert.assertEquals(Assert.java:146)
-        at dev.nova.tv.finder.PoolSweepCoordinatorTest$sweepsAll850EntriesWithoutTruncation$1.invokeSuspend(PoolSweepCoordinatorTest.kt:35)
-        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
-        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
-        at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
-        at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)
-        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
-        at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
-        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)
-        at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
-        at dev.nova.tv.finder.PoolSweepCoordinatorTest.sweepsAll850EntriesWithoutTruncation(PoolSweepCoordinatorTest.kt:17)
-
-SubtitleDisplayTest > displayLabelPrefersExplicitLabelThenLanguageThenFallback FAILED
-    org.junit.ComparisonFailure: expected:<S[ubtitle]> but was:<S[UBTITLE]>
-        at org.junit.Assert.assertEquals(Assert.java:117)
-        at org.junit.Assert.assertEquals(Assert.java:146)
-        at dev.nova.tv.finder.SubtitleDisplayTest.displayLabelPrefersExplicitLabelThenLanguageThenFallback(SubtitleDisplayTest.kt:19)
-
-260 tests completed, 2 failed
-
-> Task :app:testTvDebugUnitTest FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:testTvDebugUnitTest'.
-> There were failing tests. See the report at: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build/reports/tests/testTvDebugUnitTest/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 1m 9s
+BUILD SUCCESSFUL in 1m 10s
 26 actionable tasks: 21 executed, 5 from cache
