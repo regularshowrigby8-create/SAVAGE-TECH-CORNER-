@@ -46,7 +46,14 @@ object FmhySniffHosts {
         "vidsrc.me",
         "vidsrc.su",
         "vidsrc.to",
-        "arrowtv.net"
+        "arrowtv.net",
+        // 3.13.0-browser-verified: live Playwright Chromium winners + wlext/abyss chain.
+        "abyssplayer.com",
+        "short.icu",
+        "wolftv.st",
+        "reelix.ac",
+        "snugtv.one",
+        "pressplayz.top"
     )
 
     /** Additional hosts whose primary HTTP extractors fall back to WebView sniff. */

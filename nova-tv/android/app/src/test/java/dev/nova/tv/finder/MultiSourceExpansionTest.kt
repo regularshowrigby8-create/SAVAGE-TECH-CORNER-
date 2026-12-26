@@ -16,8 +16,8 @@ class MultiSourceExpansionTest {
     @Test
     fun allTenNewEnglishSourcesAreWiredAndMatched() {
         val activeIds = listOf(
-            "111flix", "vidqueen", "vidfast", "xprime", "afterdusk",
-            "embed-su", "vidsrc-me", "vidsrc-su",
+            "111flix", "wolftv", "reelix", "snugtv", "arrowtv",
+            "vidsrc-me", "vidsrc-su",
             "vidsrc-cc", "vidrock-ru", "vidjoy",
             "123embed", "anyembed", "nontongo", "godriveplayer", "vidsrc-rip"
         )

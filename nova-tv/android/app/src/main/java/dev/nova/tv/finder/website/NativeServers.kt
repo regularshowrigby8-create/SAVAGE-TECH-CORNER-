@@ -109,42 +109,36 @@ object NativeServers {
             tvUrl = { id, s, e -> "https://getsuperembed.link/?video_id=$id&tmdb=1&s=$s&e=$e" },
             delivery = SourceDelivery.JSON_LINKS, tier = SourceTier.A, family = "superembed", acceptsImdb = true
         ),
-        // --- 3.12.0-dynamic-engine: 8 live-verified replacements (200 OK Movie+TV, zero CF) ---
+        // --- 3.13.0-browser-verified: Real-Chromium playable winners + Phase B SSR-embed replacements ---
         NativeProvider(
             id = "111flix", name = "111Flix", homeUrl = "https://111flix.net",
             movieUrl = { id -> "https://111flix.net/watch/movie/$id" },
             tvUrl = { id, s, e -> "https://111flix.net/watch/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "111flix"
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "111flix"
         ),
         NativeProvider(
-            id = "vidqueen", name = "VidQueen", homeUrl = "https://player.vidqueen.st",
-            movieUrl = { id -> "https://player.vidqueen.st/embed/movie/$id" },
-            tvUrl = { id, s, e -> "https://player.vidqueen.st/embed/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidqueen"
+            id = "wolftv", name = "WolfTV", homeUrl = "https://wolftv.st",
+            movieUrl = { id -> "https://wolftv.st/watch/movie/$id" },
+            tvUrl = { id, s, e -> "https://wolftv.st/watch/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "wolftv"
         ),
         NativeProvider(
-            id = "vidfast", name = "VidFast", homeUrl = "https://vidfast.pro",
-            movieUrl = { id -> "https://vidfast.pro/movie/$id" },
-            tvUrl = { id, s, e -> "https://vidfast.pro/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidfast"
+            id = "reelix", name = "Reelix", homeUrl = "https://reelix.ac",
+            movieUrl = { id -> "https://reelix.ac/watch/movie/$id" },
+            tvUrl = { id, s, e -> "https://reelix.ac/watch/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "reelix"
         ),
         NativeProvider(
-            id = "xprime", name = "XPrime", homeUrl = "https://xprime.tv",
-            movieUrl = { id -> "https://xprime.tv/watch/$id" },
-            tvUrl = { id, s, e -> "https://xprime.tv/watch/$id?s=$s&e=$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "xprime"
+            id = "snugtv", name = "SnugTV", homeUrl = "https://snugtv.one",
+            movieUrl = { id -> "https://snugtv.one/watch/movie/$id" },
+            tvUrl = { id, s, e -> "https://snugtv.one/watch/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "snugtv"
         ),
         NativeProvider(
-            id = "afterdusk", name = "Afterdusk", homeUrl = "https://afterdusk.app",
-            movieUrl = { id -> "https://afterdusk.app/embed/movie/$id" },
-            tvUrl = { id, s, e -> "https://afterdusk.app/embed/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "afterdusk"
-        ),
-        NativeProvider(
-            id = "embed-su", name = "Embed.su", homeUrl = "https://embed.su",
-            movieUrl = { id -> "https://embed.su/embed/movie/$id" },
-            tvUrl = { id, s, e -> "https://embed.su/embed/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "embedsu"
+            id = "arrowtv", name = "ArrowTV", homeUrl = "https://arrowtv.net",
+            movieUrl = { id -> "https://arrowtv.net/watch/movie/$id" },
+            tvUrl = { id, s, e -> "https://arrowtv.net/watch/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "arrowtv"
         ),
         NativeProvider(
             id = "vidsrc-me", name = "VidSrc.me", homeUrl = "https://vidsrc.me",
@@ -156,7 +150,7 @@ object NativeServers {
             id = "vidsrc-su", name = "VidSrc.su", homeUrl = "https://vidsrc.su",
             movieUrl = { id -> "https://vidsrc.su/embed/movie/$id" },
             tvUrl = { id, s, e -> "https://vidsrc.su/embed/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "vidsrc", acceptsImdb = true
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidsrc", acceptsImdb = true
         ),
         // --- Demoted to Tier C after live 403/CF/404 audit (still kept for failover/re-probe) ---
         NativeProvider(
@@ -231,7 +225,8 @@ object NativeServers {
         NativeProvider(
             id = "vidnest-fun", name = "VidNest", homeUrl = "https://vidnest.fun",
             movieUrl = { id -> "https://vidnest.fun/movie/$id" },
-            tvUrl = { id, s, e -> "https://vidnest.fun/tv/$id/$s/$e" }
+            tvUrl = { id, s, e -> "https://vidnest.fun/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidnest"
         ),
         NativeProvider(
             id = "pstream", name = "PStream", homeUrl = "https://iframe.pstream.org",
@@ -253,7 +248,8 @@ object NativeServers {
         NativeProvider(
             id = "flixer", name = "Flixer", homeUrl = "https://flixer.gd",
             movieUrl = { id -> "https://flixer.gd/watch/movie/$id" },
-            tvUrl = { id, s, e -> "https://flixer.gd/watch/tv/$id/$s/$e" }
+            tvUrl = { id, s, e -> "https://flixer.gd/watch/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "flixer"
         ),
         NativeProvider(
             id = "catflix", name = "Catflix", homeUrl = "https://catflix.mov",
@@ -263,7 +259,8 @@ object NativeServers {
         NativeProvider(
             id = "mapple", name = "Mapple", homeUrl = "https://mapple.fun",
             movieUrl = { id -> "https://mapple.fun/watch/movie/$id" },
-            tvUrl = { id, s, e -> "https://mapple.fun/watch/tv/$id-$s-$e" }
+            tvUrl = { id, s, e -> "https://mapple.fun/watch/tv/$id-$s-$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "mapple"
         ),
         NativeProvider(
             id = "vidbox", name = "VidBox", homeUrl = "https://vidbox.wtf",
@@ -290,10 +287,34 @@ object NativeServers {
             family = "vidsrc", tier = "A"
         ),
         dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
-            id = "arrowtv", name = "ArrowTV (Standby)", homeUrl = "https://arrowtv.net",
-            movieTemplate = "https://arrowtv.net/watch/movie/{tmdb}",
-            tvTemplate = "https://arrowtv.net/watch/tv/{tmdb}/{s}/{e}",
-            family = "arrowtv", tier = "B"
+            id = "vidqueen", name = "VidQueen (CF Turnstile)", homeUrl = "https://player.vidqueen.st",
+            movieTemplate = "https://player.vidqueen.st/embed/movie/{tmdb}",
+            tvTemplate = "https://player.vidqueen.st/embed/tv/{tmdb}/{s}/{e}",
+            family = "vidqueen", tier = "C"
+        ),
+        dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
+            id = "afterdusk", name = "Afterdusk (CF Turnstile)", homeUrl = "https://afterdusk.app",
+            movieTemplate = "https://afterdusk.app/embed/movie/{tmdb}",
+            tvTemplate = "https://afterdusk.app/embed/tv/{tmdb}/{s}/{e}",
+            family = "afterdusk", tier = "C"
+        ),
+        dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
+            id = "vidfast", name = "VidFast (HTTP 403)", homeUrl = "https://vidfast.pro",
+            movieTemplate = "https://vidfast.pro/movie/{tmdb}",
+            tvTemplate = "https://vidfast.pro/tv/{tmdb}/{s}/{e}",
+            family = "vidfast", tier = "C"
+        ),
+        dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
+            id = "xprime", name = "XPrime (Parked Ad Redirect)", homeUrl = "https://xprime.tv",
+            movieTemplate = "https://xprime.tv/watch/{tmdb}",
+            tvTemplate = "https://xprime.tv/watch/{tmdb}?s={s}&e={e}",
+            family = "xprime", tier = "C"
+        ),
+        dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
+            id = "embed-su", name = "Embed.su (Parked Ad Redirect)", homeUrl = "https://embed.su",
+            movieTemplate = "https://embed.su/embed/movie/{tmdb}",
+            tvTemplate = "https://embed.su/embed/tv/{tmdb}/{s}/{e}",
+            family = "embedsu", tier = "C"
         ),
         dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
             id = "vidspark", name = "VidSpark (Retired DNS)", homeUrl = "https://vidspark.to",

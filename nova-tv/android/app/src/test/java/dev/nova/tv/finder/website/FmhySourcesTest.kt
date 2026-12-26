@@ -25,8 +25,9 @@ class FmhySourcesTest {
             "moviesrc", "vidsrc-to", "vidnest", "hexa", "vidcore",
             "autoembed", "cineby", "embedmaster", "vidpro",
             "moviesapi-club", "vidsrc-net",
-            // Confirmed dead in 2026-12-26 live GitHub Actions 36-server probe:
-            "vidspark", "net27", "bingebox", "vidify", "vidking", "chq"
+            // Confirmed dead / parked-ad / CF in 2026-12-26 live Actions + Chromium labs:
+            "vidspark", "net27", "bingebox", "vidify", "vidking", "chq",
+            "xprime", "embed-su", "vidqueen", "afterdusk", "vidfast"
         )
         for (provider in NativeServers.ALL) {
             val idLow = provider.id.lowercase()

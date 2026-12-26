@@ -322,7 +322,9 @@ object UniversalWebsiteEngine {
                 }
                 if (!rHtml.isNullOrBlank() && rHtml.length > 500) {
                     val title = TITLE_RE.find(rHtml)?.groupValues?.getOrNull(1).orEmpty().lowercase(Locale.ROOT)
-                    if (!title.contains("404") && !title.contains("not found")) {
+                    val isRealRoute = !WebsiteRules.isFakeHomepageEcho(homeHtml, rHtml) &&
+                        kotlin.math.abs(rHtml.length - homeHtml.length) > 300
+                    if (isRealRoute && !title.contains("404") && !title.contains("not found")) {
                         watchUrl = route
                         watchHtml = rHtml
                         winningTpl = route.replace(sampleTmdbMovieId.toString(), "{tmdb}")

@@ -15,11 +15,12 @@ class DynamicAndProbingEnginesTest {
         for (dead in listOf("vidspark", "net27", "bingebox", "vidify", "vidking", "chq")) {
             assertFalse("Dead server $dead should be moved out of active roster", dead in ids)
         }
-        for (fresh in listOf("111flix", "vidqueen", "vidfast", "xprime", "afterdusk", "embed-su", "vidsrc-me", "vidsrc-su")) {
+        for (fresh in listOf("111flix", "wolftv", "reelix", "snugtv", "arrowtv", "vidsrc-me", "vidsrc-su")) {
             assertTrue("Live-verified replacement $fresh should be in active roster", fresh in ids)
         }
         val standbyIds = NativeServers.STANDBY_REPROBE.map { it.id }.toSet()
         assertTrue("Retired DNS hosts should remain in STANDBY_REPROBE", "vidspark" in standbyIds && "net27" in standbyIds)
+        assertTrue("Parked/CF hosts should move to STANDBY_REPROBE", "xprime" in standbyIds && "embed-su" in standbyIds && "vidqueen" in standbyIds)
     }
 
     @Test
@@ -116,5 +117,13 @@ class DynamicAndProbingEnginesTest {
         )
         assertEquals(UniversalProbingEngine.ResponseShape.CF_CHALLENGE, cf.shape)
         assertTrue(cf.needsWebView)
+
+        val parked = UniversalProbingEngine.classifyResponse(
+            "https://embed.su/embed/movie/27205", 200, "text/html",
+            "<html><script src='https://xml.dlserve.ai/search?feed=1'></script></html>", 120
+        )
+        assertEquals(UniversalProbingEngine.ResponseShape.PARKED_AD_REDIRECT, parked.shape)
+        assertTrue(parked.isHardDead)
+        assertEquals(UniversalProbingEngine.RecommendedAction.QUARANTINE, parked.action)
     }
 }

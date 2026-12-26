@@ -36,6 +36,7 @@ object UniversalProbingEngine {
         IFRAME_REDIRECT_SHELL,
         SPA_JS_SHELL,
         FAKE_200_HOMEPAGE_ECHO,
+        PARKED_AD_REDIRECT,
         CF_TURNSTILE,
         CF_CHALLENGE,
         DDOS_GUARD,
@@ -148,6 +149,17 @@ object UniversalProbingEngine {
         }
 
         val lowBody = body.lowercase(Locale.ROOT)
+        // Parked / ad-monetised redirect domains caught by real-Chromium lab (xprime, embed.su).
+        if (listOf("xml.dlserve.ai", "gatekeeperconsent.com", "cdn.delivrfy.cloud", "parkingcrew.net", "sedoparking.com")
+                .any { it in lowBody }
+        ) {
+            return verdict(
+                targetUrl, httpStatus, contentType, body.length, latencyMs,
+                ResponseShape.PARKED_AD_REDIRECT, RecommendedAction.QUARANTINE,
+                isHardDead = true,
+                why = "Parked/ad-redirect domain detected instead of streaming player"
+            )
+        }
         if (homeHtmlForEchoCheck.isNotBlank() &&
             httpStatus == 200 &&
             dev.nova.tv.finder.website.WebsiteRules.isFakeHomepageEcho(homeHtmlForEchoCheck, body)
