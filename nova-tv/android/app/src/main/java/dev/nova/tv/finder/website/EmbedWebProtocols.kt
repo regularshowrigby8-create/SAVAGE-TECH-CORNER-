@@ -13,6 +13,8 @@ import android.webkit.WebViewClient
 import java.io.ByteArrayInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
@@ -41,6 +43,8 @@ interface EmbedWebExtractor {
 class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
 
     private val appContext: Context = context.applicationContext
+    /** Caps concurrent WebViews so 12+ embeds never starve Chromium's renderer to 18s timeouts. */
+    private val sniffGate = Semaphore(3)
 
     // §57: injected at page START as well as finish (WebEmbedSniffer's
     // pattern): vidlink's player fetches /api/b/ during initial load,
@@ -221,9 +225,19 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
     // pattern, stage 0b ahead of MoonGetter's dead time on these hosts).
 
     private val playClickJs = """
-        (function(){function click(el){try{if(el&&el.click)el.click();}catch(e){}}
-        try{document.querySelectorAll('.vjs-big-play-button,[class*="play-btn"],[class*="PlayButton"],button[aria-label*="play" i],[class*="jw-display-icon-container"]').forEach(click);}catch(e){}
+        (function(){function tap(el){try{if(!el)return;var r=el.getBoundingClientRect();var x=r.left+r.width/2,y=r.top+r.height/2;['pointerdown','mousedown','mouseup','pointerup','click'].forEach(function(t){try{el.dispatchEvent(new MouseEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y}));}catch(e){}});if(el.click)el.click();}catch(e){}}
+        try{document.querySelectorAll('.vjs-big-play-button,[class*="play-btn"],[class*="PlayButton"],[class*="play_btn"],button[aria-label*="play" i],[class*="jw-display-icon-container"],[data-play]').forEach(tap);}catch(e){}
         try{var v=document.querySelector('video');if(v){v.muted=true;v.play().catch(function(){});}}catch(e){}
+        })()
+    """.trimIndent()
+
+    private val mediaHookJs = """
+        (function(){if(window.__novaMediaHook)return;window.__novaMediaHook=true;
+        function emit(u){try{if(typeof u==='string'&&(u.indexOf('.m3u8')>=0||u.indexOf('.mpd')>=0)){window.NovaMedia.onMedia(u);}}catch(e){}}
+        try{var of=window.fetch;if(of){window.fetch=function(a){try{emit(typeof a==='string'?a:(a&&a.url));}catch(e){}var p=of.apply(this,arguments);try{p.then(function(r){try{if(r&&r.url)emit(r.url);}catch(e){}}).catch(function(){});}catch(e){}return p;};}}catch(e){}
+        try{var oo=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{emit(u);}catch(e){}return oo.apply(this,arguments);};}catch(e){}
+        try{if(window.PerformanceObserver){new PerformanceObserver(function(l){l.getEntries().forEach(function(e){emit(e.name);});}).observe({entryTypes:['resource']});}}catch(e){}
+        try{window.addEventListener('message',function(e){var d=e.data;if(typeof d==='string'){emit(d);try{d=JSON.parse(d);}catch(_){return;}}if(d&&Array.isArray(d.sources)){d.sources.forEach(function(s){if(s&&s.file)emit(s.file);});}if(d&&typeof d.url==='string')emit(d.url);});}catch(e){}
         })()
     """.trimIndent()
 
@@ -234,76 +248,105 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
         view.settings.apply {
             setSupportMultipleWindows(false)
             javaScriptCanOpenWindowsAutomatically = false
+            loadWithOverviewMode = true
+            useWideViewPort = true
+            mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        }
+        runCatching {
+            android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(view, true)
         }
     }
 
     private suspend fun sniffMedia(url: String, referer: String): List<ResolvedMedia> =
-        withContext(Dispatchers.Main) {
-            withTimeoutOrNull(18_000L) {
-                suspendCancellableCoroutine { cont ->
-                    val view = WebView(appContext)
-                    hardenWebView(view)
-                    view.settings.apply {
-                        javaScriptEnabled = true
-                        domStorageEnabled = true
-                        mediaPlaybackRequiresUserGesture = false
-                        userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
-                            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-                    }
-                    val handler = Handler(Looper.getMainLooper())
-                    val timeout = Runnable {
-                        if (cont.isActive) {
-                            cont.resumeWithException(Exception("sniff timeout"))
-                            runCatching { view.destroy() }
+        sniffGate.withPermit {
+            withContext(Dispatchers.Main) {
+                withTimeoutOrNull(18_000L) {
+                    suspendCancellableCoroutine { cont ->
+                        val view = WebView(appContext)
+                        hardenWebView(view)
+                        view.settings.apply {
+                            javaScriptEnabled = true
+                            domStorageEnabled = true
+                            mediaPlaybackRequiresUserGesture = false
+                            userAgentString = dev.nova.tv.data.remote.SF_BROWSER_UA
                         }
-                    }
-                    handler.postDelayed(timeout, 18_000L)
-                    view.webViewClient = object : WebViewClient() {
-                        override fun shouldOverrideUrlLoading(
-                            v: WebView?,
-                            request: WebResourceRequest?
-                        ): Boolean {
-                            val target = request?.url?.toString().orEmpty()
-                            if (!SniffMediaFilter.isAllowedNavigation(url, target)) {
-                                DiagTrace.log("SNIFF", "blocked nav " + DiagTrace.urlPreview(target))
-                                return true
+                        val handler = Handler(Looper.getMainLooper())
+                        val timeout = Runnable {
+                            if (cont.isActive) {
+                                cont.resumeWithException(Exception("sniff timeout"))
+                                runCatching { view.destroy() }
                             }
-                            return false
                         }
+                        handler.postDelayed(timeout, 18_000L)
 
-                        override fun shouldInterceptRequest(
-                            v: WebView?,
-                            request: WebResourceRequest?
-                        ): WebResourceResponse? {
-                            val u = request?.url?.toString().orEmpty()
-                            if (SniffMediaFilter.isBlockedAdOrTracker(u)) {
-                                DiagTrace.log("SNIFF", "blocked ad " + DiagTrace.urlPreview(u))
-                                return emptyBlockedResponse()
-                            }
-                            if (SniffMediaFilter.isCandidateStream(u) && cont.isActive) {
+                        fun reportIfStream(candidate: String) {
+                            if (cont.isActive && SniffMediaFilter.isCandidateStream(candidate)) {
                                 handler.removeCallbacks(timeout)
-                                cont.resume(listOf(ResolvedMedia(u, referer)))
+                                cont.resume(listOf(ResolvedMedia(candidate, referer)))
                                 handler.post { runCatching { view.destroy() } }
                             }
-                            return super.shouldInterceptRequest(v, request)
                         }
 
-                        override fun onPageFinished(v: WebView?, finishedUrl: String?) {
-                            super.onPageFinished(v, finishedUrl)
-                            v?.evaluateJavascript(playClickJs, null)
-                            // Slow-hydrating players: click again once settled.
-                            handler.postDelayed(
-                                { runCatching { v?.evaluateJavascript(playClickJs, null) } },
-                                4_000L
-                            )
+                        view.addJavascriptInterface(object : Any() {
+                            @JavascriptInterface
+                            fun onMedia(candidate: String) {
+                                handler.post { reportIfStream(candidate) }
+                            }
+                        }, "NovaMedia")
+
+                        view.webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(
+                                v: WebView?,
+                                request: WebResourceRequest?
+                            ): Boolean {
+                                val target = request?.url?.toString().orEmpty()
+                                if (!SniffMediaFilter.isAllowedNavigation(url, target)) {
+                                    DiagTrace.log("SNIFF", "blocked nav " + DiagTrace.urlPreview(target))
+                                    return true
+                                }
+                                return false
+                            }
+
+                            override fun shouldInterceptRequest(
+                                v: WebView?,
+                                request: WebResourceRequest?
+                            ): WebResourceResponse? {
+                                val u = request?.url?.toString().orEmpty()
+                                if (SniffMediaFilter.isBlockedAdOrTracker(u)) {
+                                    DiagTrace.log("SNIFF", "blocked ad " + DiagTrace.urlPreview(u))
+                                    return emptyBlockedResponse()
+                                }
+                                reportIfStream(u)
+                                return super.shouldInterceptRequest(v, request)
+                            }
+
+                            override fun onPageStarted(
+                                v: WebView?,
+                                startedUrl: String?,
+                                favicon: Bitmap?
+                            ) {
+                                super.onPageStarted(v, startedUrl, favicon)
+                                v?.evaluateJavascript(mediaHookJs, null)
+                            }
+
+                            override fun onPageFinished(v: WebView?, finishedUrl: String?) {
+                                super.onPageFinished(v, finishedUrl)
+                                v?.evaluateJavascript(mediaHookJs, null)
+                                v?.evaluateJavascript(playClickJs, null)
+                                // Slow-hydrating players: click again once settled.
+                                handler.postDelayed(
+                                    { runCatching { v?.evaluateJavascript(playClickJs, null) } },
+                                    3_000L
+                                )
+                            }
                         }
+                        cont.invokeOnCancellation {
+                            handler.removeCallbacks(timeout)
+                            runCatching { view.stopLoading(); view.destroy() }
+                        }
+                        view.loadUrl(url)
                     }
-                    cont.invokeOnCancellation {
-                        handler.removeCallbacks(timeout)
-                        runCatching { view.stopLoading(); view.destroy() }
-                    }
-                    view.loadUrl(url)
-                }
-            }.orEmpty()
+                }.orEmpty()
+            }
         }
 }

@@ -50,37 +50,70 @@ class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
             }
         }
 
-        // Current shape: plain-text playback URL body (reject HTML ?play= shells).
+        // Current shape: plain-text playback URL body.
+        // If it returns a `streamingnow.mov/?play=...` player shell, follow it
+        // once with the right Referer to pull the actual HLS/MP4 stream out!
         if (trimmed.startsWith("http") && '\n' !in trimmed && trimmed.length < 2048) {
             val candidate = trimmed.replace("\\/", "/")
-            if (isHtmlPlayerShell(candidate)) {
-                throw Exception("MultiEmbed returned HTML player shell instead of media: $candidate")
-            }
-            return Video(
-                source = candidate,
-                headers = mapOf(
-                    "User-Agent" to SF_BROWSER_UA,
-                    "Referer" to "https://streamingnow.mov/"
+            if (!isHtmlPlayerShell(candidate)) {
+                return Video(
+                    source = candidate,
+                    headers = mapOf(
+                        "User-Agent" to SF_BROWSER_UA,
+                        "Referer" to "https://streamingnow.mov/"
+                    )
                 )
-            )
+            }
+            val followed = runCatching {
+                http.get(
+                    candidate,
+                    mapOf(
+                        "User-Agent" to SF_BROWSER_UA,
+                        "Referer" to "$origin/",
+                        "Accept" to "text/html,*/*;q=0.8"
+                    )
+                )
+            }.getOrNull()
+            if (!followed.isNullOrBlank()) {
+                extractFromHtml(followed, candidate)?.let { return it }
+            }
+            throw Exception("MultiEmbed returned HTML player shell with no extractable media: $candidate")
         }
 
         // Quoted streamingnow.mov / getsuperembed.link URL inside HTML/JSON.
         val quoted = Regex("""["'](https?://(?:streamingnow\.mov|getsuperembed\.link)[^"']+)["']""")
             .find(page)?.groupValues?.get(1)?.replace("\\/", "/")
         if (!quoted.isNullOrBlank()) {
-            if (isHtmlPlayerShell(quoted)) {
-                throw Exception("MultiEmbed quoted URL is HTML player shell: $quoted")
-            }
-            return Video(
-                source = quoted,
-                headers = mapOf(
-                    "User-Agent" to SF_BROWSER_UA,
-                    "Referer" to "https://streamingnow.mov/"
+            if (!isHtmlPlayerShell(quoted)) {
+                return Video(
+                    source = quoted,
+                    headers = mapOf(
+                        "User-Agent" to SF_BROWSER_UA,
+                        "Referer" to "https://streamingnow.mov/"
+                    )
                 )
-            )
+            }
+            val followed = runCatching {
+                http.get(
+                    quoted,
+                    mapOf(
+                        "User-Agent" to SF_BROWSER_UA,
+                        "Referer" to "$origin/",
+                        "Accept" to "text/html,*/*;q=0.8"
+                    )
+                )
+            }.getOrNull()
+            if (!followed.isNullOrBlank()) {
+                extractFromHtml(followed, quoted)?.let { return it }
+            }
+            throw Exception("MultiEmbed quoted URL is HTML player shell: $quoted")
         }
 
+        return extractFromHtml(page, reqReferer)
+            ?: throw Exception("MultiEmbed: no stream URL in response")
+    }
+
+    private fun extractFromHtml(page: String, referer: String): Video? {
         // Legacy Hunter-packed JS decoder fallback.
         val hunter = Regex(
             """eval\(function\(h,u,n,t,e,r\).*?\}\('(.+?)',\s*(\d+),\s*'(.+?)',\s*(\d+),\s*(\d+),\s*(\d+)\)""",
@@ -101,21 +134,21 @@ class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
                     source = file,
                     headers = mapOf(
                         "User-Agent" to SF_BROWSER_UA,
-                        "Referer" to reqReferer
+                        "Referer" to referer
                     )
                 )
             }
         }
 
-        val raw = Regex("""(?:source|file|src):\s*['"]([^'"]+\.m3u8[^'"]*)['"]""")
+        val raw = Regex("""(?:source|file|src):\s*['"]([^'"]+\.(?:m3u8|mp4)[^'"]*)['"]""")
             .find(page)?.groupValues?.get(1)
-            ?: Regex("""["']([^"']*\.m3u8[^"']*)["']""").find(page)?.groupValues?.get(1)
-            ?: throw Exception("MultiEmbed: no stream URL in response")
+            ?: Regex("""["'](https?://[^"']*\.m3u8[^"']*)["']""").find(page)?.groupValues?.get(1)
+            ?: return null
         return Video(
-            source = raw,
+            source = raw.replace("\\/", "/"),
             headers = mapOf(
                 "User-Agent" to SF_BROWSER_UA,
-                "Referer" to reqReferer
+                "Referer" to referer
             )
         )
     }

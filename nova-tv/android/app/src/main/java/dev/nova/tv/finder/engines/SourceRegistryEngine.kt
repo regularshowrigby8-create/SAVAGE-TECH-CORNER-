@@ -308,6 +308,7 @@ class SourceRegistryEngine(
             if (repo["archived"]?.jsonPrimitive?.booleanOrNull == true) continue
             val haystack = "$fullName $desc $homepage"
             if (isAddonOrTorrent(haystack)) continue
+            if (isNonEnglishSource(haystack)) continue
 
             // Prefer explicit HTTPS manifest/repo/plugins URL in homepage or description.
             val explicitUrl = MANIFEST_URL_REGEX.find("$homepage $desc")?.value
@@ -379,7 +380,14 @@ class SourceRegistryEngine(
                 .ifBlank { obj.str("internalName").lowercase().replace(Regex("[^a-z0-9-]+"), "-").trim('-') }
                 .ifBlank { ServerPoolEngine.hostOf(rawHome).replace('.', '-') }
             if (id.isBlank()) continue
-            if (isAddonOrTorrent("$id $name $desc $rawHome $movieUrl $tvUrl")) continue
+            val rowText = "$id $name $desc $rawHome $movieUrl $tvUrl"
+            if (isAddonOrTorrent(rowText)) continue
+            // Reject unrunnable compiled CloudStream .cs3 binary plugins (DEX bytecode
+            // cannot run in Kotlin/WebView and previously flooded the pool with 500+ dead rows).
+            val urlLow = rawHome.substringBefore('?').substringBefore('#').lowercase()
+            if (urlLow.endsWith(".cs3") || urlLow.endsWith(".dex") || urlLow.endsWith(".apk")) continue
+            // Skip clearly non-English language packs so English JS plugins aren't starved.
+            if (isNonEnglishSource(rowText) && movieUrl.isBlank() && tvUrl.isBlank()) continue
             val tier = obj["tier"]?.jsonPrimitive?.intOrNull ?: 2
             val enabled = obj["enabled"]?.jsonPrimitive?.booleanOrNull ?: true
             out.add(
@@ -437,10 +445,11 @@ class SourceRegistryEngine(
         const val DEFAULT_REFRESH_INTERVAL_MS = 6L * 60 * 60 * 1000L // 6h
 
         // Direct-server provider discovery queries only — NEVER addons or torrents.
+        // Prioritize English/global Nuvio JS provider repos over unrunnable .cs3 repos.
         private val GITHUB_DISCOVERY_QUERIES = listOf(
+            "nuvio providers english in:name,description",
             "nuvio providers in:name,description",
-            "nuvio manifest.json in:name,description",
-            "cloudstream extensions in:name,description"
+            "nuvio manifest.json in:name,description"
         )
 
         private val MANIFEST_URL_REGEX = Regex(
@@ -454,6 +463,24 @@ class SourceRegistryEngine(
             "mediafusion", "annatar", "knightcrawler", "jackett",
             "prowlarr", "usenet", "nzb", "p2p"
         )
+
+        private val NON_ENGLISH_KEYWORDS = listOf(
+            "tamil", "hindi", "telugu", "malayalam", "bengali", "einthusan",
+            "german", "deutsch", "kkiste", "kellerkino", "french", "vostfr",
+            "vostfree", "turkanime", "turkish", "krmizi", "latino", "espanol",
+            "spanish", "nuvio-providers-pl", "/pl/", "tvp_vod", "virpe",
+            "ukrain", "uaserials", "kinostrain", "cikava", "kinovezha",
+            "russian", "tmdbindo", "nguonc", "viet", "anime1", "cloudstream-asian",
+            "italian", "italiano", "arab", "shoofmax", "neko-sama", "french-anime",
+            "tamilmv", "tamilcrow", "thengamoodi"
+        )
+
+        /** True if the text/URL clearly targets a non-English regional catalog. */
+        fun isNonEnglishSource(text: String): Boolean {
+            if (text.isBlank()) return false
+            val low = text.lowercase()
+            return NON_ENGLISH_KEYWORDS.any { low.contains(it) }
+        }
 
         /** True if the text/URL refers to a Stremio addon, torrent, debrid, or P2P source. */
         fun isAddonOrTorrent(text: String): Boolean {

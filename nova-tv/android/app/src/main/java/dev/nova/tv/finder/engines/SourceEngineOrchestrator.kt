@@ -266,13 +266,22 @@ class SourceEngineOrchestrator(
             plugins.map { entry ->
                 async {
                     val startNs = System.nanoTime()
-                    val emitted = runCatching {
+                    var failureMsg: String? = null
+                    val emitted = try {
                         rt.runProvider(entry, tmdbId, isSeries, season, episode)
-                    }.getOrDefault(emptyList())
+                    } catch (ce: kotlinx.coroutines.CancellationException) {
+                        throw ce
+                    } catch (e: Exception) {
+                        failureMsg = e.message?.take(80) ?: e.javaClass.simpleName
+                        emptyList()
+                    }
+                    val elapsedMs = ((System.nanoTime() - startNs) / 1_000_000L).coerceAtLeast(1L)
                     if (emitted.isEmpty()) {
+                        DiagTrace.log("JSPLUGIN", "${entry.id} empty=${failureMsg ?: "0 streams"} ${elapsedMs}ms")
                         pool.recordOutcome(entry.id, hit = false)
                         return@async emptyList()
                     }
+                    DiagTrace.log("JSPLUGIN", "${entry.id} emitted=${emitted.size} ${elapsedMs}ms")
                     val validOut = ArrayList<StreamDedupeRankEngine.RankedStream>()
                     for (stream in emitted) {
                         val url = stream.url.orEmpty()

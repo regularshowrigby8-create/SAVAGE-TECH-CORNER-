@@ -292,6 +292,7 @@ class ServerPoolEngine(
             .asSequence()
             .filter { it.enabled }
             .filter { NuvioJsPluginRuntime.isAllowedScriptUrl(it.homeUrl) }
+            .filter { !SourceRegistryEngine.isNonEnglishSource("${it.id} ${it.name} ${it.homeUrl}") }
             .filter { it.id !in excludeIds }
             .filter { !isOpen(it.id) && !isAbsent(it.id) }
             .sortedByDescending { it.score }
