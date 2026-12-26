@@ -1139,12 +1139,12 @@ class NovaViewModel : ViewModel() {
             append("screen=").append(s.route.name)
             append(" | open_title=").append(d?.title?.name?.ifBlank { "none" } ?: "none")
             if (p != null) {
-                append(" | playing=true title=").append(p.title)
-                append(" streams=").append(p.streams.size)
+                append(" | currently_playing=").append(p.title)
+                append(" active_playback_streams=").append(p.streams.size)
                 append(" index=").append(p.startIndex + 1)
                 append(" subtitles=").append(p.subtitles.size)
             } else {
-                append(" | playing=false")
+                append(" | currently_playing=none (idle screen — servers are ready; opening any title resolves streams from native servers + pool + websites)")
             }
             append(" | resolving=").append(d?.resolving ?: false)
             append('\n')

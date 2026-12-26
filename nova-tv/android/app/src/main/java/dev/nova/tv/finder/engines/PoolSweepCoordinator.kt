@@ -131,7 +131,7 @@ class PoolSweepCoordinator(
                         PoolFastReachEngine.Status.REACHABLE,
                         PoolFastReachEngine.Status.BOT_PROTECTED -> Unit // verified in Engine B
                     }
-                    if (probed.get() % 20 == 0) {
+                    if (probed.get() % 5 == 0 || probed.get() == total) {
                         val s = snapshot(running = true)
                         _report.value = s
                         onProgress(s)
@@ -170,12 +170,16 @@ class PoolSweepCoordinator(
                         }
                     }
                     probed.incrementAndGet()
-                    if (probed.get() % 15 == 0) {
+                    if (probed.get() % 5 == 0 || probed.get() == total) {
                         val s = snapshot(running = true)
                         _report.value = s
                         onProgress(s)
                     }
                 }
+                // Always flush a progress snapshot at the end of every wave so the UI never looks stuck.
+                val waveSnap = snapshot(running = true)
+                _report.value = waveSnap
+                onProgress(waveSnap)
             }
         } catch (ce: CancellationException) {
             val stopped = snapshot(running = false)

@@ -52,6 +52,13 @@
 -keep class androidx.media3.decoder.ffmpeg.** { *; }
 -dontwarn androidx.media3.decoder.ffmpeg.**
 
+# Keep WebView @JavascriptInterface callbacks (NuvioJsPluginRuntime, EmbedWebProtocols)
+# so release R8 builds do not strip or rename JS-to-Kotlin bridge methods.
+-keepattributes JavascriptInterface
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
 # §50 MoonGetter server engine: service/reflection-loaded pieces must survive shrinking.
 -keep class com.ead.lib.moongetter.** { *; }
 -keep class io.ktor.client.engine.okhttp.** { *; }

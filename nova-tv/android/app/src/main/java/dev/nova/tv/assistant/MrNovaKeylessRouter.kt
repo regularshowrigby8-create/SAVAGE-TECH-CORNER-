@@ -366,8 +366,18 @@ class MrNovaKeylessRouter(
         }
     }.getOrNull()
 
+    @Volatile
+    private var lastDiscoveryAtMs: Long = 0L
+
     /** Lightweight reachability probe + live multi-host free model discovery (BlockRun + Kilo + AI Horde). */
-    fun probeAnyOnline(): Boolean {
+    fun probeAnyOnline(force: Boolean = false): Boolean {
+        val now = System.currentTimeMillis()
+        val hasCached = discoveredBlockRunProviders.isNotEmpty() ||
+            discoveredKiloProviders.isNotEmpty() ||
+            discoveredHordeProviders.isNotEmpty()
+        if (!force && hasCached && (now - lastDiscoveryAtMs) < 5 * 60_000L) {
+            return true
+        }
         var anyOk = false
 
         // 1) BlockRun live free models (`billing_mode == "free"`).
@@ -432,6 +442,7 @@ class MrNovaKeylessRouter(
         }
 
         if (anyOk) {
+            lastDiscoveryAtMs = now
             lastError = null
             return true
         }

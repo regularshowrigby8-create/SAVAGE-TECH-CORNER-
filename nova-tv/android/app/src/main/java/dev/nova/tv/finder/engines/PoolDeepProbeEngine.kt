@@ -112,16 +112,16 @@ class PoolDeepProbeEngine(
     ): DeepResult {
         if (sample.timedOut) return DeepResult(entry, url, Verdict.TIMEOUT, 0, latencyMs, "timeout")
         val code = sample.code
+        val body = sample.body
+        val low = body.lowercase()
+        if (code == 403 && CHALLENGE_MARKERS.any { low.contains(it) }) {
+            return DeepResult(entry, url, Verdict.BOT_WALLED, code, latencyMs, "cloudflare challenge")
+        }
         if (code == 403 || code == 429 || code == 503) {
             return DeepResult(entry, url, Verdict.BOT_WALLED, code, latencyMs, "protected http $code")
         }
         if (code !in 200..399) {
             return DeepResult(entry, url, Verdict.DEAD, code, latencyMs, sample.error.ifBlank { "http $code" })
-        }
-        val body = sample.body
-        val low = body.lowercase()
-        if (code == 403 && CHALLENGE_MARKERS.any { low.contains(it) }) {
-            return DeepResult(entry, url, Verdict.BOT_WALLED, code, latencyMs, "cloudflare challenge")
         }
         if (PARKED_MARKERS.any { low.contains(it) }) {
             return DeepResult(entry, url, Verdict.PARKED_OR_FAKE, code, latencyMs, "parked domain")

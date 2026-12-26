@@ -920,6 +920,7 @@ class SourceEngine(
                                     }
                                 },
                                 resolveOne = { entry ->
+                                    opTriedNative++
                                     val res = serverEngine.resolveRaw(entry)
                                     if (res == null) {
                                         val fail = serverEngine.lastFailure(entry.url)
@@ -1319,7 +1320,7 @@ class SourceEngine(
         fun probedCount(): Int = synchronized(lock) { probes.size }
 
         fun hasUnprobed(): Boolean = synchronized(lock) {
-            streams.values.any { val u = it.url; !u.isNullOrBlank() && u !in probes }
+            streams.values.any { val u = it.url; !u.isNullOrBlank() && u !in probes && !it.isNativeServerEntry }
         }
 
         /** Probe the current top [StreamProbe.DEFAULT_LIMIT] that have not been probed yet. */
@@ -1483,9 +1484,9 @@ class SourceEngine(
         private const val WEBSITE_SEARCH_BUDGET_MS = 12_000L
         private const val SITE_CONCURRENCY = 6
         /** FAST depth searches at most this many saved sites (DEEP walks all). */
-        private const val SITE_FAST_CAP = 24
+        private const val SITE_FAST_CAP = 48
         /** Hard cap on the whole websites leg: late sites are dropped, partial results stay. */
-        private const val WEBSITE_LEG_BUDGET_MS = 45_000L // §51: wave budget; site budget 35s, site plugin timeout 40s
+        private const val WEBSITE_LEG_BUDGET_MS = 75_000L // §51: wave budget; site budget 35s, site plugin timeout 40s
         /** Web-search discovery allowance inside the leg budget. */
         private const val WEB_DISCOVERY_TIMEOUT_MS = 4_000L
         private const val NATIVE_EXTRACT_TIMEOUT_MS = 20_000L
@@ -1494,7 +1495,7 @@ class SourceEngine(
         private const val RANKED_IMPORT_LIMIT = 10
         /** The source sheet lists at most this many entries (servers first). */
         private const val MAX_SHOWN = 144
-        private const val MAX_PROBE_ROUNDS = 3
+        private const val MAX_PROBE_ROUNDS = 10
         /** Secondaries kept reachable behind a full server tier; see shownStreams. */
         private const val MAX_FALLBACK_TAIL = 2
         private const val MAX_AUTO_INSTALL = 3

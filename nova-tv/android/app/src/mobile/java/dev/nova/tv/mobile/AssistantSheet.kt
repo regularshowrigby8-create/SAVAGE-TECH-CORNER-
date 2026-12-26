@@ -46,6 +46,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -53,8 +54,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -71,8 +70,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -522,52 +523,62 @@ internal fun AssistantSheet(
             ) {
                 Box(
                     Modifier.weight(1f)
+                        .heightIn(min = 44.dp)
                         .border(inputBorderWidth, inputBorderColor, RoundedCornerShape(16.dp))
                         .background(
                             if (inputFocused) Color(0xFF101929) else NovaPalette.surfaceHigh.copy(alpha = 0.65f),
                             RoundedCornerShape(16.dp)
                         )
                         .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.CenterStart
                 ) {
-                    OutlinedTextField(
-                        value = draft,
-                        onValueChange = { draft = it },
-                        placeholder = {
-                            Text(
-                                if (busy) "Mr. Nova is thinking..." else "Ask Mr. Nova anything...",
-                                fontSize = 13.sp,
-                                color = NovaPalette.textMuted
-                            )
-                        },
-                        trailingIcon = if (draft.isNotEmpty() && !busy) {
-                            {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                            if (draft.isEmpty()) {
                                 Text(
-                                    "×",
+                                    if (busy) "Mr. Nova is thinking..." else "Ask Mr. Nova anything...",
+                                    fontSize = 14.sp,
                                     color = NovaPalette.textMuted,
-                                    fontSize = 18.sp,
-                                    modifier = Modifier
-                                        .clip(CircleShape)
-                                        .clickable { draft = "" }
-                                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
-                        } else null,
-                        singleLine = false,
-                        minLines = 1,
-                        maxLines = 4,
-                        interactionSource = inputInteraction,
-                        shape = RoundedCornerShape(16.dp),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = { send(draft) }),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color.Transparent,
-                            unfocusedBorderColor = Color.Transparent,
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent,
-                            cursorColor = Color(0xFF00E5FF)
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                            BasicTextField(
+                                value = draft,
+                                onValueChange = { draft = it },
+                                textStyle = TextStyle(
+                                    color = NovaPalette.textPrimary,
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp
+                                ),
+                                cursorBrush = SolidColor(Color(0xFF00E5FF)),
+                                singleLine = false,
+                                minLines = 1,
+                                maxLines = 4,
+                                interactionSource = inputInteraction,
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                                keyboardActions = KeyboardActions(onSend = { send(draft) }),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        if (draft.isNotEmpty() && !busy) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "×",
+                                color = NovaPalette.textMuted,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .clickable { draft = "" }
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                 }
                 Spacer(Modifier.width(8.dp))
                 Button(

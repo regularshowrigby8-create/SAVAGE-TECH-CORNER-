@@ -17,11 +17,11 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 class ParallelRaceEngine(
     private val tier1Concurrency: Int = 12,
-    private val tier2Concurrency: Int = 4,
-    private val tier1ItemTimeoutMs: Long = 8_000L,
+    private val tier2Concurrency: Int = 6,
+    private val tier1ItemTimeoutMs: Long = 10_000L,
     private val tier2ItemTimeoutMs: Long = 20_000L,
-    private val waveHardCapMs: Long = 15_000L,
-    private val wave2HardCapMs: Long = 40_000L
+    private val waveHardCapMs: Long = 25_000L,
+    private val wave2HardCapMs: Long = 180_000L
 ) {
     data class Task<T>(
         val id: String,
