@@ -54,9 +54,16 @@ class StreamValidatorEngine(
             .build()
     }
 
-    suspend fun validate(stream: Stream): Result = withContext(Dispatchers.IO) {
+    suspend fun validate(stream: Stream, sendRange: Boolean = true): Result = withContext(Dispatchers.IO) {
         val url = stream.url?.trim().orEmpty()
         if (url.isEmpty()) return@withContext Result.Invalid("empty url")
+
+        if (SourceAccessClassifierEngine.isObfuscatedContainerUrl(url)) {
+            return@withContext Result.Invalid(
+                reason = "obfuscated container (.vfm) is not directly playable",
+                failureType = ProviderHealthEngine.FailureType.INVALID_MEDIA
+            )
+        }
 
         // Inline materialized HLS playlists (e.g. VixSrc) are already parsed in memory.
         if (url.startsWith("data:application/vnd.apple.mpegurl", ignoreCase = true)) {
@@ -80,7 +87,7 @@ class StreamValidatorEngine(
         val startedNs = System.nanoTime()
         val headers = stream.requestHeaders
         val reqBuilder = Request.Builder().url(url).get()
-            .header("Range", "bytes=0-4095")
+        if (sendRange) reqBuilder.header("Range", "bytes=0-4095")
         for ((k, v) in headers) {
             if (v.isNotBlank()) reqBuilder.header(k, v)
         }
@@ -224,13 +231,24 @@ class StreamValidatorEngine(
                 }
                 val isSubPlaylist = targetUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true) ||
                     ct.contains("mpegurl")
+                val buf = ByteArray(4096)
+                val src = resp.body?.source()
+                val n = if (src != null) runCatching { src.read(buf) }.getOrDefault(0).coerceAtLeast(0) else 0
                 if (isSubPlaylist && depth == 0) {
-                    val buf = ByteArray(4096)
-                    val src = resp.body?.source()
-                    val n = if (src != null) runCatching { src.read(buf) }.getOrDefault(0).coerceAtLeast(0) else 0
                     val text = if (n > 0) String(buf, 0, n, Charsets.UTF_8) else ""
                     val nextUri = firstPlaylistUri(text, targetUrl)
                     if (nextUri != null) return verifyFirstHlsTarget(nextUri, headers, depth = 1)
+                } else if (n >= 16 && !isSubPlaylist) {
+                    val head = String(buf, 0, minOf(n, 128), Charsets.UTF_8).trimStart().lowercase()
+                    val isTextError = head.startsWith("<!doctype") || head.startsWith("<html") ||
+                        head.startsWith("<script") || head.startsWith("{") || head.startsWith("error")
+                    if (isTextError || (!looksLikeHlsSegment(buf, n))) {
+                        return Result.Invalid(
+                            reason = "HLS segment missing TS/fMP4 sync byte (malformed media)",
+                            statusCode = resp.code,
+                            failureType = ProviderHealthEngine.FailureType.INVALID_MEDIA
+                        )
+                    }
                 }
                 null
             }
@@ -247,6 +265,24 @@ class StreamValidatorEngine(
             }
             Result.Invalid("HLS segment failed ($cls: ${e.message})", failureType = type)
         }
+    }
+
+    private fun looksLikeHlsSegment(buf: ByteArray, len: Int): Boolean {
+        if (len <= 0) return true
+        // MPEG-TS sync byte (0x47), checking first byte or packet boundary
+        if (buf[0] == 0x47.toByte()) return true
+        if (len >= 189 && buf[188] == 0x47.toByte()) return true
+        // ID3-tagged AAC/TS segment
+        if (len >= 3 && buf[0] == 'I'.code.toByte() && buf[1] == 'D'.code.toByte() && buf[2] == '3'.code.toByte()) return true
+        // Nested HLS playlist
+        if (len >= 7 && String(buf, 0, 7, Charsets.US_ASCII) == "#EXTM3U") return true
+        // fMP4 boxes (ftyp / styp / moof / sidx)
+        if (len >= 8) {
+            val box = String(buf, 4, 4, Charsets.US_ASCII)
+            if (box == "ftyp" || box == "styp" || box == "moof" || box == "sidx") return true
+        }
+        // Standard binary containers
+        return hasKnownContainerMagic(buf, len)
     }
 
     private fun hasKnownContainerMagic(buf: ByteArray, len: Int): Boolean {

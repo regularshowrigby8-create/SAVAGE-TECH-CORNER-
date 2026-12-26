@@ -686,4 +686,88 @@ class SourceEnginesTest {
         assertEquals(1, candidates.size)
         assertTrue(candidates[0].url!!.contains("direct.example/movie/12345"))
     }
+
+    @Test
+    fun `access classifier routes every source type to its own protocol and penalizes anime OVA for TV`() {
+        assertEquals(
+            AccessProtocol.JSON_API,
+            SourceAccessClassifierEngine.classify(providerId = "vixsrc", url = "https://vixsrc.to/api/tv/1/1/1").protocol
+        )
+        assertEquals(
+            AccessProtocol.ENCRYPTED_JSON_API,
+            SourceAccessClassifierEngine.classify(providerId = "vidlink", url = "https://vidlink.pro/tv/1/1/1").protocol
+        )
+        assertEquals(
+            AccessProtocol.RCP_IFRAME_CHAIN,
+            SourceAccessClassifierEngine.classify(providerId = "vidsrc-pm", url = "https://vidsrc.pm/embed/tv/1/1/1").protocol
+        )
+        assertEquals(
+            AccessProtocol.HTML_PLAYER_SHELL,
+            SourceAccessClassifierEngine.classify(providerId = "multiembed", url = "https://streamingnow.mov/?play=abc").protocol
+        )
+        assertEquals(
+            AccessProtocol.OBFUSCATED_CONTAINER,
+            SourceAccessClassifierEngine.classify(providerId = "mapple", url = "https://vidfast.vc/_protection/v3/abc/manifest.vfm").protocol
+        )
+        assertEquals(
+            AccessProtocol.SPA_WEBVIEW_EMBED,
+            SourceAccessClassifierEngine.classify(providerId = "vidnest-fun", url = "https://vidnest.fun/tv/1/1/1").protocol
+        )
+        assertEquals(
+            AccessProtocol.ANIME_CATALOG_SITE,
+            SourceAccessClassifierEngine.classify(providerId = "site:anisuge.tv", url = "https://anisuge.tv/anime/re-zero/ep-1").protocol
+        )
+        // Google-hosted direct media must NOT force Range or Referer/Origin.
+        val gProfile = SourceAccessClassifierEngine.classify(
+            providerId = "chq",
+            url = "https://video-downloads.googleusercontent.com/ADGPM2m.mp4"
+        )
+        assertEquals(AccessProtocol.DIRECT_MEDIA, gProfile.protocol)
+        assertFalse(gProfile.supportsRangeProbe)
+        assertFalse(gProfile.requiresBrowserHeaders)
+
+        // Anime TV series disambiguation penalizes movie/OVA slugs like The Frozen Bond.
+        val ovaPenalty = SourceAccessClassifierEngine.animeTypeAdjustment(
+            "https://anisuge.tv/anime/re-zero-starting-life-in-another-world-the-frozen-bond-tgool/ep-1",
+            isSeries = true
+        )
+        assertTrue("Expected movie/OVA slug to be penalized for TV series", ovaPenalty < 0)
+    }
+
+    @Test
+    fun `access transaction engine adapts headers and classifies failures cleanly`() {
+        val googleStream = Stream(
+            url = "https://video-downloads.googleusercontent.com/ADGPM2m.mp4",
+            behaviorHints = StreamHints(
+                proxyHeaders = ProxyHeaders(request = mapOf("Referer" to "https://chq-api.ddns.me/", "Origin" to "https://chq-api.ddns.me"))
+            )
+        )
+        val gProfile = SourceAccessClassifierEngine.classifyStream(googleStream, "chq")
+        val prepared = AccessTransactionEngine.prepareStream(googleStream, gProfile)
+        assertTrue("Google media must strip Referer", prepared.requestHeaders.keys.none { it.equals("Referer", true) })
+        assertTrue("Google media must strip Origin", prepared.requestHeaders.keys.none { it.equals("Origin", true) })
+        assertTrue("Google media must keep User-Agent", prepared.requestHeaders.keys.any { it.equals("User-Agent", true) })
+
+        val bareStream = Stream(url = "https://cdn.example.org/video/index.m3u8")
+        val withOrigin = AccessTransactionEngine.withOriginHeaders(bareStream)
+        assertEquals("https://cdn.example.org", withOrigin.requestHeaders["Origin"])
+        assertEquals("https://cdn.example.org/", withOrigin.requestHeaders["Referer"])
+
+        assertEquals(
+            AccessTransactionEngine.FailureClass.OBFUSCATED_CONTAINER,
+            AccessTransactionEngine.classifyHttpFailure(null, "obfuscated container (.vfm)")
+        )
+        assertEquals(
+            AccessTransactionEngine.FailureClass.RANGE_REJECTED_400,
+            AccessTransactionEngine.classifyHttpFailure(400, "unexpected HTTP 400")
+        )
+        assertEquals(
+            AccessTransactionEngine.FailureClass.HEADER_MISMATCH_403,
+            AccessTransactionEngine.classifyHttpFailure(403, "HTTP 403")
+        )
+        assertEquals(
+            AccessTransactionEngine.FailureClass.MALFORMED_MEDIA,
+            AccessTransactionEngine.classifyHttpFailure(200, "HLS segment missing TS/fMP4 sync byte")
+        )
+    }
 }

@@ -27,12 +27,12 @@ class SourceEngineOrchestrator(
     val health: ProviderHealthEngine = ProviderHealthEngine(),
     val validator: StreamValidatorEngine? = null,
     val racer: ParallelRaceEngine = ParallelRaceEngine(
-        tier1Concurrency = 10,
-        tier2Concurrency = 4,
-        tier1ItemTimeoutMs = 8_000L,
+        tier1Concurrency = 12,
+        tier2Concurrency = 6,
+        tier1ItemTimeoutMs = 10_000L,
         tier2ItemTimeoutMs = 20_000L,
-        waveHardCapMs = 15_000L,
-        wave2HardCapMs = 40_000L
+        waveHardCapMs = 25_000L,
+        wave2HardCapMs = 180_000L
     ),
     val recipes: RecipePackEngine = RecipePackEngine(),
     val titleCache: TitleStreamCacheEngine = TitleStreamCacheEngine(),
@@ -86,6 +86,7 @@ class SourceEngineOrchestrator(
         // Vidzee DCloud for the same `cdn2.ngcloud.app` stream before the wave finishes.
         val liveByCanonical = ConcurrentHashMap<String, StreamDedupeRankEngine.RankedStream>()
 
+        val protocolCounts = LinkedHashMap<AccessProtocol, Int>()
         val tasks = entries.mapNotNull { entry ->
             val pid = providerIdOf(entry) ?: return@mapNotNull null
             if (health.isOpen(pid)) {
@@ -96,12 +97,28 @@ class SourceEngineOrchestrator(
                 DiagTrace.log("ENGINE", "skip cached-404 $pid title=$titleKey")
                 return@mapNotNull null
             }
+            val accessProfile = SourceAccessClassifierEngine.classify(
+                providerId = pid,
+                url = entry.url.orEmpty(),
+                homeUrl = entry.requestHeaders["Referer"].orEmpty()
+            )
+            protocolCounts[accessProfile.protocol] = (protocolCounts[accessProfile.protocol] ?: 0) + 1
+            val isFastTier = accessProfile.isTier1Fast || pid in tier1DirectIds
             ParallelRaceEngine.Task(
                 id = pid,
-                isTier1Direct = pid in tier1DirectIds,
+                isTier1Direct = isFastTier,
                 run = runLabel@{
                     val resolved = resolveOne(entry) ?: return@runLabel null
-                    val check = validator?.validate(resolved)
+                    val tx = validator?.let { v ->
+                        AccessTransactionEngine.transactValidate(
+                            stream = resolved,
+                            validator = v,
+                            providerId = pid,
+                            refererFallback = entry.requestHeaders["Referer"].orEmpty()
+                        )
+                    }
+                    val winningStream = tx?.stream ?: resolved
+                    val check = tx?.result
                     when (check) {
                         is StreamValidatorEngine.Result.Invalid -> {
                             health.recordFailure(pid, check.failureType, check.reason)
@@ -109,7 +126,7 @@ class SourceEngineOrchestrator(
                             if (titleKey.isNotBlank() && check.failureType == ProviderHealthEngine.FailureType.HTTP_NOT_FOUND) {
                                 titleCache.markAbsent(titleKey, pid)
                             }
-                            DiagTrace.log("ENGINE", "reject $pid reason=${check.reason} url=${DiagTrace.urlPreview(resolved.url)}")
+                            DiagTrace.log("ENGINE", "reject $pid proto=${tx?.profile?.protocol?.name} reason=${check.reason} url=${DiagTrace.urlPreview(resolved.url)}")
                             null
                         }
                         is StreamValidatorEngine.Result.Valid -> {
@@ -118,15 +135,15 @@ class SourceEngineOrchestrator(
                             // Tag confirmed HLS streams (including extensionless CDN URLs)
                             // so ExoPlayer always selects APPLICATION_M3U8.
                             val taggedStream = if (check.kind == FinderRules.StreamKind.HLS &&
-                                resolved.behaviorHints?.bingeGroup != "website:direct:hls" &&
-                                resolved.url?.substringBefore('?')?.endsWith(".m3u8", ignoreCase = true) != true &&
-                                resolved.url?.startsWith("data:", ignoreCase = true) != true
+                                winningStream.behaviorHints?.bingeGroup != "website:direct:hls" &&
+                                winningStream.url?.substringBefore('?')?.endsWith(".m3u8", ignoreCase = true) != true &&
+                                winningStream.url?.startsWith("data:", ignoreCase = true) != true
                             ) {
-                                resolved.copy(
-                                    behaviorHints = (resolved.behaviorHints ?: StreamHints())
+                                winningStream.copy(
+                                    behaviorHints = (winningStream.behaviorHints ?: StreamHints())
                                         .copy(bingeGroup = "website:direct:hls")
                                 )
-                            } else resolved
+                            } else winningStream
                             val cand = StreamDedupeRankEngine.Candidate(
                                 providerId = pid,
                                 stream = taggedStream,
@@ -134,7 +151,7 @@ class SourceEngineOrchestrator(
                                 latencyMs = check.latencyMs,
                                 resolutionHint = check.resolutionHint,
                                 healthScore = health.score(pid),
-                                isDirectApi = pid in tier1DirectIds
+                                isDirectApi = isFastTier
                             )
                             val canon = StreamDedupeRankEngine.canonicalKey(taggedStream.url.orEmpty(), pid)
                             val ranked = StreamDedupeRankEngine.RankedStream(
@@ -201,7 +218,8 @@ class SourceEngineOrchestrator(
         }
         health.flush()
         pool.flush()
-        DiagTrace.log("ENGINE", "race done tasks=${tasks.size} valid=${valid.size} unique=${ranked.size} title=$titleKey continuous=$continuousMode pool=${pool.size}")
+        val protoSummary = protocolCounts.entries.joinToString(",") { "${it.key.name.lowercase()}=${it.value}" }
+        DiagTrace.log("ENGINE", "race done tasks=${tasks.size} valid=${valid.size} unique=${ranked.size} title=$titleKey continuous=$continuousMode pool=${pool.size} protocols=[$protoSummary]")
         return ranked
     }
 
