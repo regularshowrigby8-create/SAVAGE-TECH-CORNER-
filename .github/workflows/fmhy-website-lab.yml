@@ -1,0 +1,62 @@
+name: FMHY Website Engine Lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_sites:
+        description: "Maximum unique FMHY sites to probe"
+        required: false
+        default: "180"
+  push:
+    paths:
+      - "scripts/fmhy_website_lab.py"
+      - ".github/workflows/fmhy-website-lab.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  probe-fmhy-sites:
+    name: Probe & classify live FMHY streaming sites
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run FMHY Universal Website Engine Lab
+        run: |
+          python3 scripts/fmhy_website_lab.py \
+            --max-sites "${{ github.event.inputs.max_sites || '180' }}" \
+            --workers 20 \
+            --out-dir artifacts/website-lab
+
+      - name: Print summary report to job summary
+        run: |
+          head -n 120 artifacts/website-lab/fmhy-report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload lab artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmhy-website-lab-report
+          path: artifacts/website-lab/
+
+      - name: Commit report back to working branch
+        run: |
+          git config user.name "nova-website-lab[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/website-lab/
+          if git diff --cached --quiet; then
+            echo "No report changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(website-lab): FMHY live probe report (run ${{ github.run_id }})"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
