@@ -34,9 +34,10 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeTvReleaseShaders
 > Task :app:compileTvReleaseShaders NO-SOURCE
 > Task :app:generateTvReleaseAssets UP-TO-DATE
+> Task :app:mergeTvReleaseResources
 > Task :app:mergeTvReleaseAssets
 > Task :app:compressTvReleaseAssets
-> Task :app:mergeTvReleaseResources
+> Task :app:processTvReleaseResources
 
 > Task :app:ensureNovaKeystore
 nova: generated development keystore at /home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/keystore/nova-release.jks
@@ -50,7 +51,6 @@ nova: generated development keystore at /home/runner/work/SAVAGE-TECH-CORNER-/SA
 > Task :app:preMobileReleaseBuild UP-TO-DATE
 > Task :app:mergeMobileReleaseJniLibFolders
 > Task :app:mergeMobileReleaseNativeLibs
-> Task :app:processTvReleaseResources
 
 > Task :app:stripMobileReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
@@ -124,7 +124,6 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createTvReleaseApkListingFileRedirect
 > Task :app:assembleTvRelease
 > Task :app:lintVitalAnalyzeMobileRelease
-> Task :app:minifyMobileReleaseWithR8
 > Task :app:lintVitalReportMobileRelease
 > Task :app:lintVitalMobileRelease
 > Task :app:collectMobileReleaseDependencies
@@ -132,6 +131,7 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:validateSigningMobileRelease
 > Task :app:writeMobileReleaseAppMetadata
 > Task :app:writeMobileReleaseSigningConfigVersions
+> Task :app:minifyMobileReleaseWithR8
 > Task :app:convertShrunkResourcesToBinaryMobileRelease
 > Task :app:compileMobileReleaseArtProfile
 > Task :app:optimizeMobileReleaseResources
