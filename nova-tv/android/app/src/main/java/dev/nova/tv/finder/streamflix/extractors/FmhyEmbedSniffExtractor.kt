@@ -3,7 +3,10 @@ package dev.nova.tv.finder.streamflix.extractors
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.finder.streamflix.models.Video
 import dev.nova.tv.finder.website.SniffMediaFilter
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import java.net.URI
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Shared registry of FMHY / community-verified English TMDB embed hosts whose
@@ -73,6 +76,29 @@ object FmhySniffHosts {
 
     private val ALL_MATCH_DOMAINS: List<String> = DOMAINS + FALLBACK_DOMAINS
 
+    /** Hosts dynamically registered from bundled/remote feeds (e.g. `nova_verified_100.json`). */
+    private val dynamicHosts: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    fun registerDynamicHost(urlOrHost: String) {
+        val raw = urlOrHost.trim().lowercase()
+        if (raw.isEmpty()) return
+        val host = runCatching {
+            val withScheme = if ("://" in raw) raw else "https://$raw"
+            URI(withScheme).host?.lowercase()?.removePrefix("www.")?.trimEnd('.').orEmpty()
+        }.getOrDefault("")
+        if (host.isNotEmpty() && '.' in host) {
+            dynamicHosts.add(host)
+        }
+    }
+
+    fun supportsDynamicHost(host: String): Boolean {
+        val h = host.lowercase().removePrefix("www.").trimEnd('.')
+        if (h.isBlank()) return false
+        return h in dynamicHosts || dynamicHosts.any { matchesDomain(h, it) }
+    }
+
+    fun dynamicHostCount(): Int = dynamicHosts.size
+
     fun matchesDomain(host: String, domain: String): Boolean {
         val h = host.lowercase().removePrefix("www.")
         val d = domain.lowercase().removePrefix("www.")
@@ -108,7 +134,11 @@ class FmhyEmbedSniffExtractor(
 
     override suspend fun extract(link: String): Video {
         val sniff = webSniff ?: throw Exception("FMHY Embed: no WebView sniff available")
-        val media = sniff.invoke(link).firstOrNull { (u, _) ->
+        // Bound concurrent Android WebViews to avoid starving the single shared Chromium
+        // renderer process while all 100 HTTP/API probes run simultaneously at full speed.
+        val media = sniffGate.withPermit {
+            sniff.invoke(link)
+        }.firstOrNull { (u, _) ->
             SniffMediaFilter.isCandidateStream(u)
         } ?: throw Exception("FMHY Embed: sniff found no stream for ${FmhySniffHosts.originOf(link)}")
         val origin = media.second.ifBlank { FmhySniffHosts.originOf(link) }
@@ -120,5 +150,10 @@ class FmhyEmbedSniffExtractor(
                 "User-Agent" to dev.nova.tv.data.remote.SF_BROWSER_UA
             )
         )
+    }
+
+    companion object {
+        const val MAX_CONCURRENT_WEBVIEWS = 4
+        private val sniffGate = Semaphore(MAX_CONCURRENT_WEBVIEWS)
     }
 }

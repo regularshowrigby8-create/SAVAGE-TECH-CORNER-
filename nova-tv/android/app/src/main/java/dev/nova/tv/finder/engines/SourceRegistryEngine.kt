@@ -109,6 +109,7 @@ class SourceRegistryEngine(
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
     private val lock = Any()
     private val records = LinkedHashMap<String, RegistryRecord>()
+    @Volatile private var lastGitHubDiscoveryMs: Long = 0L
 
     init {
         load()
@@ -268,8 +269,13 @@ class SourceRegistryEngine(
      * GitHub, syncs every enabled registry into [pool], and returns counts.
      */
     suspend fun refreshAndDiscover(): RefreshSummary {
-        val discovered = runCatching { discoverFromGitHub() }.getOrDefault(0)
-        val outcomes = syncAll(minRefreshIntervalMs = 0L)
+        val now = clock()
+        val shouldDiscover = lastGitHubDiscoveryMs == 0L || (now - lastGitHubDiscoveryMs >= GITHUB_DISCOVERY_COOLDOWN_MS)
+        val discovered = if (shouldDiscover) {
+            lastGitHubDiscoveryMs = now
+            runCatching { discoverFromGitHub() }.getOrDefault(0)
+        } else 0
+        val outcomes = syncAll(minRefreshIntervalMs = if (shouldDiscover) 0L else DEFAULT_REFRESH_INTERVAL_MS)
         return RefreshSummary(
             reposDiscovered = discovered,
             reposSynced = outcomes.count { it.ok },
@@ -443,6 +449,7 @@ class SourceRegistryEngine(
         const val MAX_SEARCH_BYTES = 2L * 1024 * 1024
         const val MAX_SUB_LISTS_PER_META_REPO = 24
         const val DEFAULT_REFRESH_INTERVAL_MS = 6L * 60 * 60 * 1000L // 6h
+        const val GITHUB_DISCOVERY_COOLDOWN_MS = 6L * 60 * 60 * 1000L // 6h
 
         // Direct-server provider discovery queries only — NEVER addons or torrents.
         // Prioritize English/global Nuvio JS provider repos over unrunnable .cs3 repos.

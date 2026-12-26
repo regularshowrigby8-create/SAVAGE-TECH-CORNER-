@@ -258,6 +258,13 @@ class ExtractorRegistry(
                 return extractor to 3
             }
         }
+
+        // Pass 4: dynamically registered live-verified hosts (from nova_verified_100.json / feeds)
+        // fall through to FMHY Embed WebView sniff instead of dying instantly with NO_EXTRACTOR.
+        if (targetHost.isNotEmpty() && FmhySniffHosts.supportsDynamicHost(targetHost)) {
+            val fmhy = extractors.firstOrNull { it is FmhyEmbedSniffExtractor }
+            if (fmhy != null) return fmhy to 4
+        }
         return null
     }
 

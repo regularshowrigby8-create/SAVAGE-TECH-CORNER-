@@ -212,7 +212,10 @@ class DynamicServerPoolEngine(
                     tier = e.tier,
                     state = State.STANDBY.name
                 )
+                dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.registerDynamicHost(resolvedHome)
                 added++
+            } else {
+                dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.registerDynamicHost(resolvedHome)
             }
         }
         if (added > 0) {
@@ -373,7 +376,8 @@ class DynamicServerPoolEngine(
             val candidate = records.values
                 .filter { r ->
                     val st = r.parsedState()
-                    (st == State.STANDBY || (st == State.QUARANTINED && r.isCooldownExpired(now)))
+                    (st == State.STANDBY || (st == State.QUARANTINED && r.isCooldownExpired(now))) &&
+                        !isKnownBrokenStandby(r)
                 }
                 .sortedWith(
                     compareByDescending<DynamicServerRecord> { tierRank(it.tier) }
@@ -411,6 +415,16 @@ class DynamicServerPoolEngine(
         "A" -> 3
         "B" -> 2
         else -> 1
+    }
+
+    /**
+     * Prevents auto-promoting retired DNS, parked ad-redirect, Cloudflare-walled,
+     * or HTTP-403 standby servers straight back into the active burst (where they
+     * only waste WebView slots and 30-second timeouts).
+     */
+    private fun isKnownBrokenStandby(r: DynamicServerRecord): Boolean {
+        val text = (r.name + " " + r.lastReason).lowercase()
+        return listOf("retired dns", "parked ad", "cf turnstile", "http 403", "decoy").any { it in text }
     }
 
     fun allRecords(): List<DynamicServerRecord> = records.values.sortedBy { it.id }

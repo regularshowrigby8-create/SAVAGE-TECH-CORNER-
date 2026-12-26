@@ -200,4 +200,38 @@ class DynamicAndProbingEnginesTest {
         assertEquals(100, dev.nova.tv.finder.plugin.PluginEngine.NATIVE_CONCURRENCY)
         assertEquals(100, PoolFastReachEngine.DEFAULT_CONCURRENCY)
     }
+
+    @Test
+    fun realDeviceFixes_dynamicFmhyHosts_noBrokenAutoPromote_validatorTimeout() {
+        val f = java.io.File("src/main/assets/nova_verified_100.json")
+        val pool = DynamicServerPoolEngine(minActive = 100)
+        pool.ingestFeedJson(f.readText())
+        // Previously threw NO_EXTRACTOR on real phone trace — now dynamically claimed by FMHY Embed!
+        assertTrue(dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsDynamicHost("hdtoday.com.tr"))
+        assertTrue(dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsDynamicHost("aether.st"))
+        assertTrue(dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsDynamicHost("cinejoy.pk"))
+        assertTrue(dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsDynamicHost("hexa.su"))
+
+        // Known broken standby servers must NOT be auto-promoted into active burst!
+        val pool2 = DynamicServerPoolEngine(minActive = 100)
+        pool2.seedFromRoster(
+            activeProviders = emptyList(),
+            standbyRecords = listOf(
+                DynamicServerPoolEngine.DynamicServerRecord("vidspark", "VidSpark (Retired DNS)", "https://vidspark.to", "", "", family = "vidspark", state = DynamicServerPoolEngine.State.STANDBY.name),
+                DynamicServerPoolEngine.DynamicServerRecord("xprime", "XPrime (Parked Ad Redirect)", "https://xprime.tv", "", "", family = "xprime", state = DynamicServerPoolEngine.State.STANDBY.name),
+                DynamicServerPoolEngine.DynamicServerRecord("afterdusk", "Afterdusk (CF Turnstile)", "https://afterdusk.app", "", "", family = "afterdusk", state = DynamicServerPoolEngine.State.STANDBY.name),
+                DynamicServerPoolEngine.DynamicServerRecord("vidfast", "VidFast (HTTP 403)", "https://vidfast.pro", "", "", family = "vidfast", state = DynamicServerPoolEngine.State.STANDBY.name),
+                DynamicServerPoolEngine.DynamicServerRecord("chq", "CHQ (Retired Timeout)", "https://chq-api.ddns.me", "", "", family = "chq", state = DynamicServerPoolEngine.State.STANDBY.name)
+            )
+        )
+        val promoted = pool2.promotedExtras(emptySet()).map { it.id }.toSet()
+        assertFalse("vidspark" in promoted)
+        assertFalse("xprime" in promoted)
+        assertFalse("afterdusk" in promoted)
+        assertFalse("vidfast" in promoted)
+        assertTrue("chq proved playable on both GoT and AoT in real-device trace", "chq" in promoted)
+
+        assertEquals(14_000L, StreamValidatorEngine.DEFAULT_TIMEOUT_MS)
+        assertEquals(4, dev.nova.tv.finder.streamflix.extractors.FmhyEmbedSniffExtractor.MAX_CONCURRENT_WEBVIEWS)
+    }
 }

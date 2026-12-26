@@ -145,21 +145,28 @@ object AccessTransactionEngine {
             }
         }
 
-        // Adaptive retry 2: HTTP 403/401 -> flip between bare headers and synthesized Origin/Referer.
+        // Adaptive retry 2: HTTP 403/401 -> try provider's referer origin, bare UA, and no-Range GET
+        // (fixes VidLink 403 missing Referer and AnyEmbed signed proxy 401 rejecting Range headers).
         if (failure == FailureClass.HEADER_MISMATCH_403 || failure == FailureClass.TOKEN_EXPIRED_401) {
+            val attempts = ArrayList<Triple<Stream, Boolean, String>>()
+            val playerOrigin = originOf(refererFallback).ifBlank { profile.defaultOrigin }
+            if (playerOrigin.isNotBlank()) {
+                attempts += Triple(withOriginHeaders(initialStream, playerOrigin), profile.supportsRangeProbe, "provider_origin")
+                attempts += Triple(withOriginHeaders(initialStream, playerOrigin), false, "provider_origin_no_range")
+            }
             val hasRefOrOrigin = initialStream.requestHeaders.keys.any {
                 it.equals("Referer", true) || it.equals("Origin", true)
             }
-            val candidate = if (hasRefOrOrigin) {
-                withBareHeaders(initialStream)
-            } else {
-                withOriginHeaders(initialStream, profile.defaultOrigin)
+            if (hasRefOrOrigin) {
+                attempts += Triple(withBareHeaders(initialStream), profile.supportsRangeProbe, "bare_ua")
             }
-            val label = if (hasRefOrOrigin) "bare_ua" else "origin_referer"
-            val retry = validator.validate(candidate, sendRange = profile.supportsRangeProbe)
-            if (retry is StreamValidatorEngine.Result.Valid) {
-                DiagTrace.log("TX", "recovered ${providerId ?: profile.family} from HTTP ${invalid.statusCode} via $label retry")
-                return TransactionOutcome(candidate, profile, retry, retriedStrategy = label)
+            attempts += Triple(withOriginHeaders(initialStream, originOf(initialStream.url.orEmpty())), false, "stream_origin_no_range")
+            for ((candidate, useRange, label) in attempts) {
+                val retry = validator.validate(candidate, sendRange = useRange)
+                if (retry is StreamValidatorEngine.Result.Valid) {
+                    DiagTrace.log("TX", "recovered ${providerId ?: profile.family} from HTTP ${invalid.statusCode} via $label retry")
+                    return TransactionOutcome(candidate, profile, retry, retriedStrategy = label)
+                }
             }
         }
 

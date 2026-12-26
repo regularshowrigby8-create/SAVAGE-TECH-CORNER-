@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit
  */
 class StreamValidatorEngine(
     private val http: HttpClient,
-    private val timeoutMs: Long = 7_000L,
+    private val timeoutMs: Long = DEFAULT_TIMEOUT_MS,
     private val probeHlsSegment: Boolean = true
 ) {
     sealed class Result {
@@ -353,5 +353,9 @@ class StreamValidatorEngine(
             "360" in low -> 360
             else -> 0
         }
+    }
+
+    companion object {
+        const val DEFAULT_TIMEOUT_MS = 14_000L
     }
 }
