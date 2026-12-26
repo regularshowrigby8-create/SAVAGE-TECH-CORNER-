@@ -234,23 +234,27 @@ def run_playwright_sample(roster: List[Dict], http_rows: List[Dict]) -> Dict[str
         if r["cls"] in ("DIRECT_MEDIA_OK", "LIVE_JSON_API", "LIVE_200_SPA"):
             scores[r["id"]] += 1
     by_id = {s["id"]: s for s in roster}
-    # Always include our proven core + top newly harvested FMHY SSR servers
+    # Always include our proven 3.14.0 Tier-1 winners + untested FMHY/anime-capable SSR candidates
     pick_ids = [
         "vidrock", "vixsrc", "vidnest-fun", "mapple", "flixer", "vidsrc-su",
-        "wolftv", "reelix", "arrowtv", "snugtv", "vidsrc-me", "vidsrc-to",
-        "catflix", "111flix", "vidrock-ru", "pstream", "111movies",
+        "anyembed", "vidsrc-pm", "vidlink", "wolftv", "reelix", "arrowtv",
+        "snugtv", "vidsrc-me", "vidsrc-to", "vidsrc-sh", "vsembed",
+        "2embed-online", "multiembed", "catflix", "111flix", "vidrock-ru",
+        "pstream", "111movies",
+        # Previously untested live HTTP-200 FMHY/anime candidates:
+        "nontongo", "hexa", "zxcstream", "flickystream", "smashystream",
+        "cinejoy", "meowtv", "hydrahd", "hdtoday", "cineshine",
+        "cinefork", "vidplay", "aether", "pressplayz", "lightflix", "stellar",
     ]
-    for sid, _ in scores.most_common(40):
+    for sid, _ in scores.most_common(60):
         if sid not in pick_ids and sid in by_id and not sid.startswith("vidzee"):
             pick_ids.append(sid)
-        if len(pick_ids) >= 24:
+        if len(pick_ids) >= 40:
             break
 
-    # Test Inception, Silo S1E1, Breaking Bad S1E1, Interstellar, Re:Zero S1E1
     browser_results: Dict[str, List[Dict]] = {t[0]: [] for t in TITLES}
-    print(f"=== PLAYWRIGHT REAL-BROWSER BENCHMARK: {len(pick_ids)} servers × 5 titles (parallel workers=4) ===", flush=True)
+    print(f"=== PLAYWRIGHT REAL-BROWSER BENCHMARK: {len(pick_ids)} servers × 5 titles (3 parallel browsers) ===", flush=True)
 
-    # Use page URL (not raw JSON API URL) for vidrock/vixsrc so Chromium executes player JS!
     def player_url(srv: Dict, t) -> str:
         _, _, tmdb, is_tv, s, e = t
         if srv["id"] == "vidrock":
@@ -259,56 +263,67 @@ def run_playwright_sample(roster: List[Dict], http_rows: List[Dict]) -> Dict[str
             return f"https://vixsrc.to/tv/{tmdb}/{s}/{e}" if is_tv else f"https://vixsrc.to/movie/{tmdb}"
         return build_url(srv, t)
 
-    with sync_playwright() as p:
-        b = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled"])
-        for t in TITLES:
-            tkey = t[0]
-            playable_cdns = set()
-            playable_servers = []
-            for sid in pick_ids:
-                srv = by_id.get(sid)
-                if not srv:
-                    continue
-                url = player_url(srv, t)
-                media = []
-                state = {"parked": False}
-                ctx = None
-                try:
-                    ctx = b.new_context(user_agent=UA, ignore_https_errors=True)
-                    pg = ctx.new_page()
+    def run_title(t):
+        tkey = t[0]
+        rows = []
+        playable_cdns = set()
+        playable_servers = []
+        with sync_playwright() as p:
+            b = p.chromium.launch(
+                headless=True,
+                args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled"],
+            )
+            try:
+                for sid in pick_ids:
+                    srv = by_id.get(sid)
+                    if not srv:
+                        continue
+                    url = player_url(srv, t)
+                    media = []
+                    state = {"parked": False}
+                    ctx = None
+                    try:
+                        ctx = b.new_context(user_agent=UA, ignore_https_errors=True)
+                        pg = ctx.new_page()
 
-                    def on_resp(r, st=state, m=media):
-                        u = r.url
-                        if any(k in u.lower() for k in PARKED_MARKERS):
-                            st["parked"] = True
-                            return
-                        if AD_RE.search(u):
-                            return
-                        ct = (r.headers.get("content-type") or "").lower()
-                        if MEDIA_RE.search(u) or "mpegurl" in ct or "dash+xml" in ct:
-                            if u not in m and len(m) < 4:
-                                m.append(u)
+                        def on_resp(r, st=state, m=media):
+                            u = r.url
+                            if any(k in u.lower() for k in PARKED_MARKERS):
+                                st["parked"] = True
+                                return
+                            if AD_RE.search(u):
+                                return
+                            ct = (r.headers.get("content-type") or "").lower()
+                            if MEDIA_RE.search(u) or "mpegurl" in ct or "dash+xml" in ct:
+                                if u not in m and len(m) < 4:
+                                    m.append(u)
 
-                    pg.on("response", on_resp)
-                    pg.goto(url, wait_until="domcontentloaded", timeout=12000)
-                    pg.wait_for_timeout(4500)
-                except Exception:
-                    pass
-                finally:
-                    if ctx:
-                        try:
-                            ctx.close()
-                        except Exception:
-                            pass
-                if media:
-                    cdn = host_of(media[0])
-                    playable_cdns.add(cdn)
-                    playable_servers.append(srv["name"])
-                    browser_results[tkey].append({"id": sid, "name": srv["name"], "playable": True, "cdn": cdn, "sample": media[0][:100]})
-                else:
-                    browser_results[tkey].append({"id": sid, "name": srv["name"], "playable": False, "parked": state["parked"]})
-            print(f"  [BROWSER {tkey:12}] playable_servers={len(playable_servers)} distinct_cdns={len(playable_cdns)} -> {', '.join(playable_servers[:12])}", flush=True)
-        b.close()
+                        pg.on("response", on_resp)
+                        pg.goto(url, wait_until="domcontentloaded", timeout=11000)
+                        pg.wait_for_timeout(4200)
+                    except Exception:
+                        pass
+                    finally:
+                        if ctx:
+                            try:
+                                ctx.close()
+                            except Exception:
+                                pass
+                    if media:
+                        cdn = host_of(media[0])
+                        playable_cdns.add(cdn)
+                        playable_servers.append(srv["name"])
+                        rows.append({"id": sid, "name": srv["name"], "playable": True, "cdn": cdn, "sample": media[0][:100]})
+                    else:
+                        rows.append({"id": sid, "name": srv["name"], "playable": False, "parked": state["parked"]})
+            finally:
+                b.close()
+        print(f"  [BROWSER {tkey:12}] playable_servers={len(playable_servers)} distinct_cdns={len(playable_cdns)} -> {', '.join(playable_servers[:16])}", flush=True)
+        return tkey, rows
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+        for tkey, rows in ex.map(run_title, TITLES):
+            browser_results[tkey] = rows
     return browser_results
 
 
