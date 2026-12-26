@@ -110,11 +110,25 @@ class MrNovaOrchestratorTest {
     fun keylessRouterHasMultipleFamiliesStrengthOrderAndParsesAgentJson() {
         val families = MrNovaKeylessRouter.PROVIDERS.map { it.family }.toSet()
         assertTrue("Need diverse model families for critics", families.size >= 5)
-        // Strongest keyless models must lead ahead of Pollinations fallback.
+        // Live chat-friendly models lead ahead of Pollinations fallback (retired 404 Kilo IDs removed).
         val first = MrNovaKeylessRouter.PROVIDERS.first()
         val last = MrNovaKeylessRouter.PROVIDERS.last()
-        assertTrue("Kilo 550B should lead", first.id == "kilo_nemotron_ultra")
+        assertEquals("ovh_llama_70b", first.id)
         assertTrue("Pollinations should be last resort", last.id == "pollinations_last_resort")
+        assertTrue(MrNovaKeylessRouter.PROVIDERS.none { it.id == "kilo_nemotron_ultra" })
+        // Reasoning fallback extracts reasoning_content when content is blank.
+        assertEquals("hello", MrNovaKeylessRouter.extractUsableText("", "hello"))
+        assertEquals("direct", MrNovaKeylessRouter.extractUsableText("direct", "thinking"))
+        // Live Kilo :free model discovery filters out non-free/embedding IDs.
+        val liveFree = MrNovaKeylessRouter.extractFreeKiloModels(
+            """{"data":[{"id":"meta/llama-4:free"},{"id":"paid/model"},{"id":"text/embed:free"}]}"""
+        )
+        assertEquals(listOf("meta/llama-4:free"), liveFree)
+        // Concierge separates casual chat from technical/domain requests and strips jargon.
+        assertTrue(MrNovaConcierge.isCasual("Hey! How are you doing today?"))
+        assertFalse(MrNovaConcierge.isCasual("import servers from example.tv"))
+        assertFalse(MrNovaConcierge.isCasual("why is my movie buffering"))
+        assertFalse(MrNovaConcierge.cleanJargon("Requires a Red-zone proposal.").contains("Red-zone", ignoreCase = true))
         // Never send dummy Authorization headers to Kilo/OVH.
         assertTrue(MrNovaKeylessRouter.PROVIDERS.all { it.authHeader == null })
         assertEquals(15_000L, MrNovaKeylessRouter.parseRetryAfterMs("15"))

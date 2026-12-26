@@ -12,20 +12,15 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /**
- * Zero-signup, zero-owner-key, per-device-IP LLM router — STRENGTH-FIRST (Dec 2026).
+ * Zero-signup, zero-owner-key, per-device-IP LLM router — LIVE-VERIFIED & CONCIERGE-FIRST (Dec 2026).
  *
- * Priority order puts the smartest genuinely keyless endpoints first:
- *   1. Kilo Gateway: nvidia/nemotron-3-ultra-550b-a55b:free (550B, 1M ctx, no Auth header)
- *   2. OVHcloud EU: Qwen3.5-397B-A17B (397B, EU hosted, no Auth header)
- *   3. OVHcloud EU: gpt-oss-120b (120B, no Auth header)
- *   4. Kilo Gateway: nvidia/nemotron-3-super-120b-a12b:free (120B, no Auth header)
- *   5. OVHcloud EU: Meta-Llama-3_3-70B-Instruct (70B, no Auth header)
- *   6. Kilo Gateway: cohere/north-mini-code:free (code/diagnostic tuning)
- *   7. Kilo Gateway: reflection/beam-free (1M ctx reasoning)
- *   8. Kilo Gateway: kilo-auto/free (auto-router fallback)
- *   9. Pollinations Classic: openai-fast (last resort only)
- *
- * Note: LLM7.io anonymous was removed because its quickstart moved to requiring a token (Nov 2026).
+ * Updates from real-device trace (3.4.0):
+ *   - Removed 4 retired Kilo model IDs that returned HTTP 404 (ultra 550B, super 120B, north code, beam).
+ *   - Added live Kilo `/models` `:free` discovery so retired IDs never stall future turns.
+ *   - Raised `max_tokens` to 1400 and added `reasoning_content` fallback (fixes Qwen3.5-397B &
+ *     `kilo-auto/free` returning `0 chars` when thinking tokens filled the old 560-token cap).
+ *   - Added Layer-0 Concierge middleman: casual chat runs directly in natural English, while
+ *     technical requests pass through inbound translation -> 7 worker agents -> outbound translation.
  * Never sends dummy Authorization headers (Kilo returns 401 and OVH returns 403).
  */
 class MrNovaKeylessRouter(
@@ -39,26 +34,29 @@ class MrNovaKeylessRouter(
         val model: String,
         val family: String,
         val rank: Int,
-        val authHeader: String? = null
+        val authHeader: String? = null,
+        val chatFriendly: Boolean = true
     )
 
     companion object {
         val PROVIDERS: List<KeylessProvider> = listOf(
             KeylessProvider(
-                id = "kilo_nemotron_ultra",
-                label = "Kilo 550B",
-                url = "https://api.kilo.ai/api/gateway/chat/completions",
-                model = "nvidia/nemotron-3-ultra-550b-a55b:free",
-                family = "nemotron",
-                rank = 1
+                id = "ovh_llama_70b",
+                label = "OVH Llama 70B",
+                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+                model = "Meta-Llama-3_3-70B-Instruct",
+                family = "llama",
+                rank = 1,
+                chatFriendly = true
             ),
             KeylessProvider(
                 id = "ovh_qwen35_397b",
-                label = "OVH 397B",
+                label = "OVH Qwen 397B",
                 url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
                 model = "Qwen3.5-397B-A17B",
                 family = "qwen",
-                rank = 2
+                rank = 2,
+                chatFriendly = true
             ),
             KeylessProvider(
                 id = "ovh_gptoss_120b",
@@ -66,39 +64,8 @@ class MrNovaKeylessRouter(
                 url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
                 model = "gpt-oss-120b",
                 family = "gpt-oss",
-                rank = 3
-            ),
-            KeylessProvider(
-                id = "kilo_nemotron_super",
-                label = "Kilo 120B",
-                url = "https://api.kilo.ai/api/gateway/chat/completions",
-                model = "nvidia/nemotron-3-super-120b-a12b:free",
-                family = "nemotron",
-                rank = 4
-            ),
-            KeylessProvider(
-                id = "ovh_llama_70b",
-                label = "OVH 70B",
-                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
-                model = "Meta-Llama-3_3-70B-Instruct",
-                family = "llama",
-                rank = 5
-            ),
-            KeylessProvider(
-                id = "kilo_north_code",
-                label = "Kilo Code",
-                url = "https://api.kilo.ai/api/gateway/chat/completions",
-                model = "cohere/north-mini-code:free",
-                family = "cohere",
-                rank = 6
-            ),
-            KeylessProvider(
-                id = "kilo_beam",
-                label = "Kilo Beam",
-                url = "https://api.kilo.ai/api/gateway/chat/completions",
-                model = "reflection/beam-free",
-                family = "beam",
-                rank = 7
+                rank = 3,
+                chatFriendly = true
             ),
             KeylessProvider(
                 id = "kilo_auto",
@@ -106,7 +73,17 @@ class MrNovaKeylessRouter(
                 url = "https://api.kilo.ai/api/gateway/chat/completions",
                 model = "kilo-auto/free",
                 family = "kilo-auto",
-                rank = 8
+                rank = 4,
+                chatFriendly = true
+            ),
+            KeylessProvider(
+                id = "pollinations_openai",
+                label = "Pollinations Chat",
+                url = "https://text.pollinations.ai/openai/chat/completions",
+                model = "openai",
+                family = "openai-chat",
+                rank = 5,
+                chatFriendly = true
             ),
             KeylessProvider(
                 id = "pollinations_last_resort",
@@ -114,9 +91,31 @@ class MrNovaKeylessRouter(
                 url = "https://text.pollinations.ai/openai/chat/completions",
                 model = "openai-fast",
                 family = "gpt-oss",
-                rank = 9
+                rank = 9,
+                chatFriendly = true
             )
         )
+
+        /** Extracts live `:free` chat model IDs from Kilo's `/api/gateway/models` JSON payload. */
+        internal fun extractFreeKiloModels(rawJson: String, limit: Int = 4): List<String> = runCatching {
+            val root = Json.parseToJsonElement(rawJson) as? kotlinx.serialization.json.JsonObject
+                ?: return emptyList()
+            val arr = root["data"] as? kotlinx.serialization.json.JsonArray ?: return emptyList()
+            arr.mapNotNull { el ->
+                val obj = el as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+                val id = (obj["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim().orEmpty()
+                if (id.isNotBlank() && id.endsWith(":free") && !id.contains("embed", true) && !id.contains("tts", true)) {
+                    id
+                } else null
+            }.distinct().take(limit)
+        }.getOrDefault(emptyList())
+
+        /** Prefers `content`, falling back to `reasoning_content` if a thinking model returned empty content. */
+        internal fun extractUsableText(content: String?, reasoningContent: String?): String {
+            val direct = content?.trim().orEmpty()
+            if (direct.isNotEmpty()) return direct
+            return reasoningContent?.trim().orEmpty()
+        }
 
         /** Parses a JSON object of agent speech lines safely (tolerates markdown fences). */
         internal fun parseAgentJson(raw: String): Map<String, String> {
@@ -154,11 +153,14 @@ class MrNovaKeylessRouter(
         val model: String,
         val messages: List<ChatMsg>,
         val temperature: Double = 0.2,
-        @SerialName("max_tokens") val maxTokens: Int = 560
+        @SerialName("max_tokens") val maxTokens: Int = 1400
     )
 
     @Serializable
-    private data class ChoiceMsg(val content: String? = null)
+    private data class ChoiceMsg(
+        val content: String? = null,
+        @SerialName("reasoning_content") val reasoningContent: String? = null
+    )
 
     @Serializable
     private data class Choice(val message: ChoiceMsg? = null)
@@ -190,6 +192,12 @@ class MrNovaKeylessRouter(
 
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
     private val cooldownUntil = ConcurrentHashMap<String, Long>()
+    @Volatile
+    private var discoveredKiloProviders: List<KeylessProvider> = emptyList()
+
+    private fun activeProviders(): List<KeylessProvider> =
+        (PROVIDERS.filter { it.rank < 4 } + discoveredKiloProviders + PROVIDERS.filter { it.rank >= 4 })
+            .distinctBy { "${it.url}|${it.model}" }
 
     @Volatile
     var lastProviderLabel: String = ""
@@ -211,20 +219,37 @@ class MrNovaKeylessRouter(
 
     fun availableCount(): Int {
         val now = System.currentTimeMillis()
-        return PROVIDERS.count { (cooldownUntil[it.id] ?: 0L) <= now }
+        return activeProviders().count { (cooldownUntil[it.id] ?: 0L) <= now }
     }
 
-    /** Lightweight reachability probe used by the Refresh button. */
+    /** Lightweight reachability probe + live Kilo `:free` model discovery. */
     fun probeAnyOnline(): Boolean {
         val probeReq = Request.Builder()
             .url("https://api.kilo.ai/api/gateway/models")
             .header("Accept", "application/json")
             .get()
             .build()
-        val kiloOk = runCatching {
-            client.newCall(probeReq).execute().use { it.code in 200..399 }
-        }.getOrDefault(false)
-        if (kiloOk) {
+        val kiloBody = runCatching {
+            client.newCall(probeReq).execute().use { res ->
+                if (res.code in 200..299) res.body?.string().orEmpty() else null
+            }
+        }.getOrNull()
+        if (kiloBody != null) {
+            val freeIds = extractFreeKiloModels(kiloBody, limit = 4)
+            if (freeIds.isNotEmpty()) {
+                discoveredKiloProviders = freeIds.mapIndexed { idx, modelId ->
+                    KeylessProvider(
+                        id = "kilo_live_$idx",
+                        label = "Kilo Live",
+                        url = "https://api.kilo.ai/api/gateway/chat/completions",
+                        model = modelId,
+                        family = modelId.substringBefore('/').lowercase().ifBlank { "kilo-live" },
+                        rank = 3,
+                        chatFriendly = true
+                    )
+                }
+                logger("discovered ${freeIds.size} live Kilo :free models: ${freeIds.joinToString()}")
+            }
             lastError = null
             return true
         }
@@ -242,7 +267,9 @@ class MrNovaKeylessRouter(
         provider: KeylessProvider,
         systemPrompt: String,
         userPrompt: String,
-        allowedContext: String
+        allowedContext: String,
+        temperature: Double = 0.2,
+        maxTokens: Int = 1400
     ): CallResult? {
         val now = System.currentTimeMillis()
         if ((cooldownUntil[provider.id] ?: 0L) > now) return null
@@ -253,7 +280,9 @@ class MrNovaKeylessRouter(
                 messages = listOf(
                     ChatMsg("system", systemPrompt),
                     ChatMsg("user", userPrompt)
-                )
+                ),
+                temperature = temperature,
+                maxTokens = maxTokens
             )
         )
         val reqBuilder = Request.Builder()
@@ -285,7 +314,8 @@ class MrNovaKeylessRouter(
                     in 200..299 -> {
                         val rawBody = res.body?.string().orEmpty()
                         val parsed = json.decodeFromString<ChatRes>(rawBody)
-                        val content = parsed.choices.firstOrNull()?.message?.content?.trim().orEmpty()
+                        val msg = parsed.choices.firstOrNull()?.message
+                        val content = extractUsableText(msg?.content, msg?.reasoningContent)
                         val actual = parsed.model?.takeIf { it.isNotBlank() } ?: provider.model
                         if (!MrNovaRedactor.passesQualityGate(content, allowedContext)) {
                             cooldownUntil[provider.id] = now + 30_000L
@@ -318,25 +348,68 @@ class MrNovaKeylessRouter(
         systemPrompt: String,
         userPrompt: String,
         allowedContext: String,
-        excludeFamily: String? = null
+        excludeFamily: String? = null,
+        temperature: Double = 0.2,
+        maxTokens: Int = 1400
     ): CallResult? {
-        val sorted = PROVIDERS.sortedBy { it.rank }
+        val sorted = activeProviders().sortedBy { it.rank }
         val ordered = if (excludeFamily != null) {
             sorted.filter { it.family != excludeFamily } + sorted.filter { it.family == excludeFamily }
         } else {
             sorted
         }
         for (p in ordered) {
-            val res = callProvider(p, systemPrompt, userPrompt, allowedContext)
+            val res = callProvider(p, systemPrompt, userPrompt, allowedContext, temperature, maxTokens)
             if (res != null) return res
+        }
+        // Self-heal retired model IDs once per process by querying Kilo's live /models endpoint.
+        if (discoveredKiloProviders.isEmpty() && probeAnyOnline() && discoveredKiloProviders.isNotEmpty()) {
+            for (p in discoveredKiloProviders) {
+                val res = callProvider(p, systemPrompt, userPrompt, allowedContext, temperature, maxTokens)
+                if (res != null) return res
+            }
         }
         return null
     }
 
     /**
-     * Runs the full 7-agent Orchestrator debate in 2 diverse-family LLM calls:
-     *   - Round A (Proposers): Oracle, Sentinel, Mechanic, Specialist
-     *   - Round B (Critics + Unified Voice): Evidence Critic, Structural Guardian, Coordinator
+     * Layer-0 Concierge middleman: handles casual conversation warmly in a single call
+     * with NO robotic 7-agent JSON constitution overhead.
+     */
+    fun runCasualTurn(query: String, atlasContext: String): MrNovaTurnResult? {
+        val userBlock = buildString {
+            append(query)
+            if (atlasContext.isNotBlank()) append("\n\n(App context if relevant:\n").append(atlasContext).append(')')
+        }
+        val res = runWithFailover(
+            systemPrompt = MrNovaConcierge.CASUAL_SYSTEM_PROMPT,
+            userPrompt = userBlock,
+            allowedContext = "$query\n$atlasContext",
+            temperature = 0.55,
+            maxTokens = 450
+        ) ?: return null
+        val friendly = MrNovaConcierge.cleanJargon(res.content).take(700)
+        if (MrNovaRedactor.containsUnsafeAddonOrTorrentOutput(friendly)) return null
+        val label = "${res.provider.label} · ${res.actualModel}"
+        return MrNovaTurnResult(
+            mode = "live_keyless_concierge",
+            verified = true,
+            blocked = false,
+            configuredProviders = listOf(res.provider.label),
+            finalSummary = friendly,
+            messages = listOf(
+                AgentEnvelope(1, AgentId.COORDINATOR.wireId, "user", "synthesis", label, res.provider.id, 0.94, friendly)
+            )
+        )
+    }
+
+    /**
+     * Runs the Concierge-wrapped 7-agent Orchestrator debate:
+     *   0. Casual chat? Handled straight by Layer-0 Concierge (fast & human).
+     *   1. Inbound Translator rewrites casual intent -> crisp task brief for the 7 worker agents.
+     *   2. Round A (Proposers): Oracle, Sentinel, Mechanic, Specialist.
+     *   3. Round B (Critics + Unified Voice): Evidence Critic, Structural Guardian, Coordinator.
+     *   4. Outbound Translator turns stiff technical output -> warm plain English.
      */
     fun runOrchestratedTurn(
         query: String,
@@ -345,10 +418,27 @@ class MrNovaKeylessRouter(
         actionReport: String,
         promptOverrides: Map<String, String>
     ): MrNovaTurnResult? {
+        if (actionReport.isBlank() && MrNovaConcierge.isCasual(query)) {
+            runCasualTurn(query, atlasContext)?.let { return it }
+        }
+
         val hard = MrNovaRedactor.isHardTask(query)
         val constitution = promptOverrides["constitution"]?.takeIf { it.isNotBlank() }
             ?: MrNovaPrompts.CONSTITUTION
         val allowedContext = "$query\n$atlasContext\n$telemetry\n$actionReport"
+
+        // Inbound translation: clarify messy/longer human wording for the literal worker agents.
+        // Skip the extra call for short direct commands or explicit URLs to save free-tier quota.
+        val needsInbound = query.length > 45 && !query.contains("https://", ignoreCase = true)
+        val translatedTask = if (needsInbound) {
+            runWithFailover(
+                systemPrompt = MrNovaConcierge.INBOUND_TRANSLATOR_PROMPT,
+                userPrompt = query,
+                allowedContext = allowedContext,
+                temperature = 0.1,
+                maxTokens = 240
+            )?.content?.trim()?.take(420)?.takeIf { it.length >= 6 } ?: query
+        } else query
 
         val proposerSystem = buildString {
             append(constitution)
@@ -370,6 +460,7 @@ class MrNovaKeylessRouter(
 
         val userBlock = buildString {
             append("USER MESSAGE: ").append(query)
+            if (translatedTask != query) append("\n\nCONCIERGE TASK BRIEF: ").append(translatedTask)
             if (atlasContext.isNotBlank()) append("\n\nAPP ATLAS:\n").append(atlasContext)
             if (telemetry.isNotBlank()) append("\n\nREDACTED TELEMETRY:\n").append(telemetry)
             if (actionReport.isNotBlank()) append("\n\nREAL DEVICE ACTIONS ALREADY EXECUTED:\n").append(actionReport)
@@ -418,9 +509,27 @@ class MrNovaKeylessRouter(
             ?: "Checked claims against provided telemetry; zero invented URLs allowed."
         val guardianBody = parsedB["structural_guardian"]
             ?: "Approved: direct-server-only, free-only, and reversible-action rules verified."
-        val coordinatorBody = parsedB["coordinator"]
+        val rawCoordinatorBody = parsedB["coordinator"]
             ?: roundB?.content?.take(500)?.takeIf { !it.trimStart().startsWith("{") }
             ?: mechanicBody
+
+        // Outbound translation: turn stiff/jargony worker output into warm everyday English
+        // (deterministic cleanup handles already-clean short replies to preserve free-tier quota).
+        val needsOutbound = rawCoordinatorBody.length > 180 ||
+            Regex("""red[- ]zone|changezone|envelope|rollback|telemetry""", RegexOption.IGNORE_CASE).containsMatchIn(rawCoordinatorBody)
+        val coordinatorBody = if (needsOutbound) {
+            runWithFailover(
+                systemPrompt = MrNovaConcierge.OUTBOUND_TRANSLATOR_PROMPT,
+                userPrompt = "USER ASKED: $query\n\nAGENT SUMMARY: $rawCoordinatorBody" +
+                    if (actionReport.isNotBlank()) "\n\nREAL ACTIONS EXECUTED:\n$actionReport" else "",
+                allowedContext = "$allowedContext\n$rawCoordinatorBody",
+                temperature = 0.4,
+                maxTokens = 400
+            )?.content?.trim()?.take(700)?.let { MrNovaConcierge.cleanJargon(it) }
+                ?: MrNovaConcierge.cleanJargon(rawCoordinatorBody)
+        } else {
+            MrNovaConcierge.cleanJargon(rawCoordinatorBody)
+        }
 
         // Negation-aware safety check on user-facing proposal/synthesis ONLY (never veto on guardian's own approval!)
         val candidateRecommendationText = "$mechanicBody ${specialistBody.orEmpty()} $coordinatorBody"
