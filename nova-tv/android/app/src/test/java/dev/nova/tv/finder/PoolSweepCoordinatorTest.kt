@@ -22,7 +22,7 @@ class PoolSweepCoordinatorTest {
         val entries = (0 until 850).map { i ->
             val home = when {
                 i < 820 -> "https://srv$i.example.com/"
-                else -> "http://127.0.0.1/blocked" // 30 invalid/private entries
+                else -> "http://127.0.0.${i - 819}/blocked" // 30 distinct invalid/private hosts
             }
             ServerPoolEngine.Entry(
                 id = "srv-$i",

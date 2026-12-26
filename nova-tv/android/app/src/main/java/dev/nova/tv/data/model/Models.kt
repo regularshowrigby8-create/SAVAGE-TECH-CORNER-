@@ -226,8 +226,9 @@ data class SubtitleRef(
     val lang: String = "",
     val label: String = ""
 ) {
-    /** Display label: explicit addon label, or ISO 639 code upper-cased. */
-    val displayLabel: String get() = label.ifBlank { lang.ifBlank { "Subtitle" }.uppercase() }
+    /** Display label: explicit addon label, ISO 639 code upper-cased, or "Subtitle". */
+    val displayLabel: String
+        get() = label.ifBlank { if (lang.isBlank()) "Subtitle" else lang.uppercase() }
 }
 
 @Serializable
