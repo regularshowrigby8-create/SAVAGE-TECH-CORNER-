@@ -29,8 +29,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:processTvReleaseManifestForPackage
 > Task :app:javaPreCompileTvRelease FROM-CACHE
 > Task :app:mergeTvReleaseArtProfile
-> Task :app:mergeTvReleaseResources
 > Task :app:extractProguardFiles
+> Task :app:mergeTvReleaseResources
 > Task :app:mergeTvReleaseStartupProfile
 > Task :app:mergeTvReleaseShaders
 > Task :app:compileTvReleaseShaders NO-SOURCE
@@ -119,13 +119,13 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compressMobileReleaseAssets FROM-CACHE
 > Task :app:extractMobileReleaseVersionControlInfo
 > Task :app:generateMobileReleaseLintVitalReportModel
-> Task :app:lintVitalAnalyzeMobileRelease
 > Task :app:compileTvReleaseArtProfile
 > Task :app:convertShrunkResourcesToBinaryTvRelease
 > Task :app:optimizeTvReleaseResources
 > Task :app:packageTvRelease
 > Task :app:createTvReleaseApkListingFileRedirect
 > Task :app:assembleTvRelease
+> Task :app:lintVitalAnalyzeMobileRelease
 > Task :app:lintVitalReportMobileRelease
 > Task :app:lintVitalMobileRelease
 > Task :app:collectMobileReleaseDependencies
@@ -141,5 +141,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 4m 58s
+BUILD SUCCESSFUL in 5m 10s
 101 actionable tasks: 84 executed, 17 from cache
