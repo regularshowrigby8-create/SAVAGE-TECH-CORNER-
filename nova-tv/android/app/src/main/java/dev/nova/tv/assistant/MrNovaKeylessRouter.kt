@@ -159,11 +159,15 @@ class MrNovaKeylessRouter(
     @Serializable
     private data class ChoiceMsg(
         val content: String? = null,
-        @SerialName("reasoning_content") val reasoningContent: String? = null
+        @SerialName("reasoning_content") val reasoningContent: String? = null,
+        val reasoning: String? = null
     )
 
     @Serializable
-    private data class Choice(val message: ChoiceMsg? = null)
+    private data class Choice(
+        val message: ChoiceMsg? = null,
+        @SerialName("finish_reason") val finishReason: String? = null
+    )
 
     @Serializable
     private data class ChatRes(
@@ -179,9 +183,9 @@ class MrNovaKeylessRouter(
     )
 
     private val client: OkHttpClient = baseClient.newBuilder()
-        .connectTimeout(9, TimeUnit.SECONDS)
-        .readTimeout(24, TimeUnit.SECONDS)
-        .writeTimeout(9, TimeUnit.SECONDS)
+        .connectTimeout(7, TimeUnit.SECONDS)
+        .readTimeout(12, TimeUnit.SECONDS)
+        .writeTimeout(7, TimeUnit.SECONDS)
         .build()
 
     private val json = Json {
@@ -314,12 +318,14 @@ class MrNovaKeylessRouter(
                     in 200..299 -> {
                         val rawBody = res.body?.string().orEmpty()
                         val parsed = json.decodeFromString<ChatRes>(rawBody)
-                        val msg = parsed.choices.firstOrNull()?.message
-                        val content = extractUsableText(msg?.content, msg?.reasoningContent)
+                        val firstChoice = parsed.choices.firstOrNull()
+                        val msg = firstChoice?.message
+                        val content = extractUsableText(msg?.content, msg?.reasoningContent, msg?.reasoning)
                         val actual = parsed.model?.takeIf { it.isNotBlank() } ?: provider.model
-                        if (!MrNovaRedactor.passesQualityGate(content, allowedContext)) {
-                            cooldownUntil[provider.id] = now + 30_000L
-                            logger("keyless ${provider.id} rejected by quality gate (${content.length} chars)")
+                        if (!MrNovaRedactor.passesQualityGate(content, allowedContext) || isPlaceholderValue(content)) {
+                            cooldownUntil[provider.id] = now + 90_000L
+                            val fr = firstChoice?.finishReason ?: "unknown"
+                            logger("keyless ${provider.id} rejected by quality gate (${content.length} chars, finish=$fr, body=${rawBody.length}b)")
                             null
                         } else {
                             lastProviderLabel = "${provider.label} ($actual)"
@@ -338,7 +344,8 @@ class MrNovaKeylessRouter(
                 }
             }
         }.onFailure { err ->
-            cooldownUntil[provider.id] = now + 20_000L
+            val isTimeout = err is java.net.SocketTimeoutException
+            cooldownUntil[provider.id] = now + if (isTimeout) 180_000L else 30_000L
             lastError = "${provider.label} ${err.javaClass.simpleName}"
             logger("keyless ${provider.id} exception: ${err.javaClass.simpleName}: ${err.message?.take(60)}")
         }.getOrNull()
@@ -481,9 +488,9 @@ class MrNovaKeylessRouter(
             append("- ").append(promptOverrides["evidence_critic"] ?: MrNovaPrompts.defaultPromptFor(AgentId.EVIDENCE_CRITIC)).append('\n')
             append("- ").append(promptOverrides["structural_guardian"] ?: MrNovaPrompts.defaultPromptFor(AgentId.STRUCTURAL_GUARDIAN)).append('\n')
             append("- ").append(promptOverrides["coordinator"] ?: MrNovaPrompts.defaultPromptFor(AgentId.COORDINATOR)).append('\n')
-            append("\nVerify every count against TELEMETRY. Never invent URLs. Answer the user directly and concisely in 'coordinator'. ")
-            append("Return ONLY valid JSON with keys:\n")
-            append("""{"evidence_critic":"...","structural_guardian":"...","coordinator":"direct helpful answer to the user"}""")
+            append("\nVerify every count against TELEMETRY. Never invent URLs. Answer the user directly and plainly in 'coordinator'. ")
+            append("Return ONLY valid JSON with these exact keys (replace every angle-bracket instruction with your real answer, never echo it):\n")
+            append("""{"evidence_critic":"<1 sentence check>","structural_guardian":"<1 sentence safety check>","coordinator":"<1-3 sentence real answer for the user>"}""")
         }
 
         val criticUser = buildString {
@@ -509,9 +516,11 @@ class MrNovaKeylessRouter(
             ?: "Checked claims against provided telemetry; zero invented URLs allowed."
         val guardianBody = parsedB["structural_guardian"]
             ?: "Approved: direct-server-only, free-only, and reversible-action rules verified."
-        val rawCoordinatorBody = parsedB["coordinator"]
-            ?: roundB?.content?.take(500)?.takeIf { !it.trimStart().startsWith("{") }
-            ?: mechanicBody
+        val rawCoordinatorBody = parsedB["coordinator"]?.takeUnless { isPlaceholderValue(it) }
+            ?: roundB?.content?.take(500)?.takeIf { !it.trimStart().startsWith("{") && !isPlaceholderValue(it) }
+            ?: mechanicBody.takeUnless { isPlaceholderValue(it) }
+            ?: actionReport.takeIf { it.isNotBlank() }?.let { "Here's what I ran:\n$it" }
+            ?: "I checked your request against Nova's current server pool, and I couldn't get a clear answer from the free AI endpoints just now. Try refreshing keys or asking again."
 
         // Outbound translation: turn stiff/jargony worker output into warm everyday English
         // (deterministic cleanup handles already-clean short replies to preserve free-tier quota).

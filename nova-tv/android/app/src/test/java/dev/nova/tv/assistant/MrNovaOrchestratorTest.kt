@@ -88,6 +88,10 @@ class MrNovaOrchestratorTest {
         assertTrue(findPlan.any { it.type == MrNovaActionType.REFRESH_DIRECT_REPOS })
         assertTrue(findPlan.any { it.type == MrNovaActionType.RESET_CIRCUITS })
 
+        val findSinglePlan = MrNovaActionPlanner.plan("find a server and import it for the show my heart beats for Lola volcan")
+        assertTrue(findSinglePlan.any { it.type == MrNovaActionType.REFRESH_DIRECT_REPOS })
+        assertTrue(findSinglePlan.any { it.type == MrNovaActionType.RESCAN_SOURCES })
+
         val crashPlan = MrNovaActionPlanner.plan("analyze crash logs")
         assertTrue(crashPlan.any { it.type == MrNovaActionType.ANALYZE_CRASHES })
 
@@ -116,14 +120,20 @@ class MrNovaOrchestratorTest {
         assertEquals("ovh_llama_70b", first.id)
         assertTrue("Pollinations should be last resort", last.id == "pollinations_last_resort")
         assertTrue(MrNovaKeylessRouter.PROVIDERS.none { it.id == "kilo_nemotron_ultra" })
-        // Reasoning fallback extracts reasoning_content when content is blank.
+        // Reasoning fallback extracts reasoning_content or reasoning when content is blank.
         assertEquals("hello", MrNovaKeylessRouter.extractUsableText("", "hello"))
+        assertEquals("reasoned", MrNovaKeylessRouter.extractUsableText("", "", "reasoned"))
         assertEquals("direct", MrNovaKeylessRouter.extractUsableText("direct", "thinking"))
-        // Live Kilo :free model discovery filters out non-free/embedding IDs.
+        // Live Kilo :free model discovery filters out non-free, embedding, nightly ~, and toolcall IDs.
         val liveFree = MrNovaKeylessRouter.extractFreeKiloModels(
-            """{"data":[{"id":"meta/llama-4:free"},{"id":"paid/model"},{"id":"text/embed:free"}]}"""
+            """{"data":[{"id":"~nightly/foo:free"},{"id":"scaledown/toolcall:free"},{"id":"meta/llama-4:free"},{"id":"paid/model"},{"id":"text/embed:free"}]}"""
         )
         assertEquals(listOf("meta/llama-4:free"), liveFree)
+        // Echoed JSON placeholders are stripped instead of shown verbatim to the user.
+        val echoed = MrNovaKeylessRouter.parseAgentJson(
+            """{"evidence_critic":"<1 sentence check>","coordinator":"direct helpful answer to the user"}"""
+        )
+        assertTrue(echoed.isEmpty())
         // Concierge separates casual chat from technical/domain requests and strips jargon.
         assertTrue(MrNovaConcierge.isCasual("Hey! How are you doing today?"))
         assertFalse(MrNovaConcierge.isCasual("import servers from example.tv"))

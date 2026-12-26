@@ -154,7 +154,7 @@ object MrNovaActionPlanner {
         }
 
         // 4. Find / discover / refresh / import direct repos
-        if (Regex("""\b(find\s+(more\s+|working\s+|new\s+)?(servers?|repos?|sources?)|discover|refresh\s+repos?|sync\s+repos?|import\s+repos?|get\s+more\s+(servers?|sources?)|more\s+sources?|add\s+servers?|working\s+servers?|dead\s+providers?|empty\s+pool|no\s+sources?|no\s+streams?|nothing\s+plays)\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)) {
+        if (Regex("""\b(find\s+(a\s+|an\s+|some\s+|more\s+|working\s+|new\s+|better\s+)?(servers?|repos?|sources?)|discover|refresh\s+repos?|sync\s+repos?|import\s+repos?|get\s+more\s+(servers?|sources?)|more\s+sources?|add\s+servers?|working\s+servers?|dead\s+providers?|empty\s+pool|no\s+sources?|no\s+streams?|nothing\s+plays)\b""", RegexOption.IGNORE_CASE).containsMatchIn(lower)) {
             actions += MrNovaPlannedAction(
                 type = MrNovaActionType.RESET_CIRCUITS,
                 rationale = "Clear tripped circuit breakers so recovered direct hosts can respond."
