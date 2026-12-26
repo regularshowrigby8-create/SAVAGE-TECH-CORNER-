@@ -21,11 +21,11 @@ Daemon will be stopped at the end of the build
 > Task :app:mapTvDebugSourceSetPaths
 > Task :app:generateTvDebugResources
 > Task :app:packageTvDebugResources
-> Task :app:parseTvDebugLocalResources
+> Task :app:mergeTvDebugResources
 > Task :app:createTvDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTvDebug FROM-CACHE
+> Task :app:parseTvDebugLocalResources
 > Task :app:processTvDebugMainManifest
-> Task :app:mergeTvDebugResources
 > Task :app:processTvDebugManifest
 > Task :app:javaPreCompileTvDebug FROM-CACHE
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
@@ -47,7 +47,36 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
+
 > Task :app:testTvDebugUnitTest
 
-BUILD SUCCESSFUL in 1m 7s
+DynamicAndProbingEnginesTest > universalProbingEngine_classifiesAllLiveShapes FAILED
+    java.lang.AssertionError: expected:<VIXSRC_EMBED_TOKEN_JSON> but was:<JSON_DATA_OK>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at dev.nova.tv.finder.engines.DynamicAndProbingEnginesTest.universalProbingEngine_classifiesAllLiveShapes(DynamicAndProbingEnginesTest.kt:89)
+
+FmhySourcesTest > no non-english or dead pruned sources remain in native roster FAILED
+    java.lang.AssertionError: removed dead provider still present: vidfast
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertFalse(Assert.java:65)
+        at dev.nova.tv.finder.website.FmhySourcesTest.no non-english or dead pruned sources remain in native roster(FmhySourcesTest.kt:36)
+
+278 tests completed, 2 failed
+
+> Task :app:testTvDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testTvDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build/reports/tests/testTvDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 1m 43s
 26 actionable tasks: 21 executed, 5 from cache
