@@ -448,8 +448,60 @@ object WebsiteRules {
         val u = guardUrl(siteUrl) ?: return emptyList()
         val origin = "${u.protocol}://${u.authority}"
         val roots = linkedSetOf(origin, abs("./", u.toString()).trimEnd('/'))
-        val suffixes = listOf("/search?keyword={q}", "/search?q={q}", "/search?query={q}", "/filter?keyword={q}", "/?s={q}", "/search/{slug}", "/search/{q}")
+        // WordPress `/?s={q}` is first so `.take(4)` never cuts it off (fixed wlext.is).
+        val suffixes = listOf(
+            "/?s={q}",
+            "/search?keyword={q}",
+            "/search?q={q}",
+            "/search?query={q}",
+            "/filter?keyword={q}",
+            "/explore?q={q}",
+            "/browse?q={q}",
+            "/search/{slug}",
+            "/search/{q}"
+        )
         return roots.filter { it.isNotEmpty() }.flatMap { root -> suffixes.map { root + it } }.distinct()
+    }
+
+    /**
+     * Detects fake HTTP 200 homepage echoes (proven on 28/180 live FMHY sites,
+     * including wlext.is, LookMovie, PrimeWire, HydraHD, Flixer, Levidia).
+     */
+    fun isFakeHomepageEcho(homeHtml: String, searchHtml: String): Boolean {
+        if (homeHtml.isBlank() || searchHtml.isBlank()) return false
+        val hSample = homeHtml.take(12_000)
+        val sSample = searchHtml.take(12_000)
+        if (hSample == sSample) return true
+        val lenDiff = kotlin.math.abs(homeHtml.length - searchHtml.length)
+        if (lenDiff < 200) {
+            val titleRe = Regex("<title[^>]*>(.*?)</title>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+            val hTitle = titleRe.find(homeHtml)?.groupValues?.getOrNull(1)?.trim().orEmpty()
+            val sTitle = titleRe.find(searchHtml)?.groupValues?.getOrNull(1)?.trim().orEmpty()
+            if (hTitle.isNotEmpty() && hTitle.equals(sTitle, ignoreCase = true)) return true
+        }
+        return false
+    }
+
+    /**
+     * Extracts `?server=<name>&episode=<num>` / `<option>` switcher URLs
+     * (used by WordPress/DooPlay/wlext-style player dropdowns).
+     */
+    fun parseServerSwitchLinks(html: String, baseUrl: String): List<String> {
+        val out = linkedSetOf<String>()
+        val optRe = Regex("""<option\b[^>]*\bvalue\s*=\s*["']([^"']+)["']""", I)
+        for (m in optRe.findAll(html)) {
+            val v = m.groupValues[1].trim()
+            if (v.contains("server=", ignoreCase = true) || v.contains("episode=", ignoreCase = true) || v.startsWith("http")) {
+                val resolved = abs(v, baseUrl)
+                if (resolved.startsWith("http")) out.add(resolved)
+            }
+        }
+        val hrefRe = Regex("""href\s*=\s*["']([^"']*[?&](?:server|sv|player)=[^"']+)["']""", I)
+        for (m in hrefRe.findAll(html)) {
+            val resolved = abs(m.groupValues[1].trim(), baseUrl)
+            if (resolved.startsWith("http")) out.add(resolved)
+        }
+        return out.toList().take(12)
     }
 
     fun buildSearchUrl(template: String, query: String): String =

@@ -296,16 +296,47 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
 
             item { SectionHeader("Added by you", state.websites.size + state.directSources.size, addedOpen) { addedOpen = !addedOpen } }
             if (addedOpen) {
-                item { SectionLabel("Websites") }
+                item { SectionLabel("Your Websites (test & logs)") }
                 item { PrimaryButton("Add website", icon = Icons.Filled.Add, modifier = Modifier.focusRequester(addSite), onClick = viewModel::startAddWebsite) }
                 if (state.websites.isEmpty()) {
-                    item { Text("Nothing added yet — paste a link above or add a site Nova should pull servers from.", style = NovaType.meta) }
+                    item { Text("Nothing added yet — add a website and Nova will run a 6-stage source test with exact pass/fail logs.", style = NovaType.meta) }
                 }
                 itemsIndexed(state.websites, key = { idx, site -> "w:$idx:${site.url}" }) { _, site ->
-                    FocusableRow(onClick = { viewModel.removeWebsite(site.url) }, trailing = { Text("Remove", style = NovaType.meta) }) {
-                        Column {
-                            Text(site.name, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(site.url, style = NovaType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val report = state.websiteTestReports[site.url]
+                    val testing = site.url in state.testingWebsites
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FocusableRow(
+                            onClick = { viewModel.testWebsite(site.url) },
+                            trailing = {
+                                Text(
+                                    when {
+                                        testing -> "Testing…"
+                                        report != null -> "${report.verdict.name} · Retest"
+                                        else -> "Test"
+                                    },
+                                    style = NovaType.meta
+                                )
+                            }
+                        ) {
+                            Column {
+                                Text(site.name, style = NovaType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    when {
+                                        testing -> "Testing Reach → Classify → Search → Watch → Extract…"
+                                        report != null -> "${report.platform.name} · ${report.summary}"
+                                        else -> site.url
+                                    },
+                                    style = NovaType.meta,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        if (report != null && report.whyNotInPool.isNotBlank()) {
+                            Text("Why: ${report.whyNotInPool}", style = NovaType.meta)
+                        }
+                        FocusableRow(onClick = { viewModel.removeWebsite(site.url) }, trailing = { Text("Remove", style = NovaType.meta) }) {
+                            Text("Remove ${site.name}", style = NovaType.meta)
                         }
                     }
                 }

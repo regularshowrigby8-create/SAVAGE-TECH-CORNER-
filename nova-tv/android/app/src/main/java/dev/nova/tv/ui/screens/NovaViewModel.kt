@@ -181,6 +181,8 @@ data class NovaState(
     val restoreFocusId: String? = null,
     val addons: List<NovaAddon> = emptyList(),
     val websites: List<SavedWebsite> = emptyList(),
+    val websiteTestReports: Map<String, dev.nova.tv.finder.engines.UniversalWebsiteEngine.WebsiteTestReport> = emptyMap(),
+    val testingWebsites: Set<String> = emptySet(),
     /** FMHY-directory built-in sites currently offered (minus removed). */
     val builtinWebsites: List<SavedWebsite> = emptyList(),
     /** Hardcoded native servers currently offered (minus removed/dead). */
@@ -1894,13 +1896,56 @@ class NovaViewModel : ViewModel() {
         if (draft.length < 4) return
         _state.update { it.copy(addingWebsite = false) }
         viewModelScope.launch {
-            // §58: no live site profiler — save a bare entry from the draft.
             val target = WebsiteInput.normaliseInput(draft)
-            val templates = WebsiteRules.commonSearchTemplates(target).take(4)
+            val templates = WebsiteRules.commonSearchTemplates(target).take(8)
             val site = SavedWebsite(url = target, name = hostOfLabel(target).ifBlank { target }, templates = templates)
             library.addWebsite(site)
             _state.update { it.copy(websites = library.userWebsites(), builtinWebsites = library.builtinWebsites(), nativeProviders = library.effectiveNativeProviders(), directSources = library.directSources.value, embedServers = library.effectiveServers()) }
-            toast("Added ${site.name}")
+            toast("Added ${site.name} — testing…")
+            testWebsite(site.url)
+        }
+    }
+
+    /**
+     * Runs Engine 9 ([dev.nova.tv.finder.engines.UniversalWebsiteEngine]) against
+     * a user-added website and stores its 6-stage PASS / PARTIAL / FAIL report.
+     */
+    fun testWebsite(url: String) {
+        val site = library.userWebsites().firstOrNull { it.url == url }
+            ?: SavedWebsite(
+                url = url,
+                name = hostOfLabel(url).ifBlank { url },
+                templates = WebsiteRules.commonSearchTemplates(url).take(8)
+            )
+        _state.update { it.copy(testingWebsites = it.testingWebsites + site.url) }
+        viewModelScope.launch {
+            val report = runCatching {
+                dev.nova.tv.finder.engines.UniversalWebsiteEngine.testWebsite(site = site, http = app.http)
+            }.getOrNull()
+            if (report != null) {
+                if (report.winningSearchTemplate.isNotBlank() && !report.winningSearchTemplate.contains("{tmdb}")) {
+                    val upgraded = site.copy(
+                        templates = (listOf(report.winningSearchTemplate) + site.templates).distinct().take(8)
+                    )
+                    library.addWebsite(upgraded)
+                }
+                DiagTrace.log(
+                    "WEBSITE_TEST",
+                    "${report.host} verdict=${report.verdict} platform=${report.platform} stuck=${report.stuckStage} summary=${report.summary}"
+                )
+                toast("${report.host}: ${report.verdict.name} — ${report.summary}")
+            }
+            _state.update { st ->
+                st.copy(
+                    websites = library.userWebsites(),
+                    testingWebsites = st.testingWebsites - site.url,
+                    websiteTestReports = if (report != null) {
+                        st.websiteTestReports + (site.url to report)
+                    } else {
+                        st.websiteTestReports
+                    }
+                )
+            }
         }
     }
 

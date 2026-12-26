@@ -451,11 +451,26 @@ class SourceEngine(
     ): SitePageHits? {
         val client = http ?: return null
         val ua = mapOf("User-Agent" to WebsiteRules.BROWSER_UA)
-        val templates = site.templates.ifEmpty { WebsiteRules.commonSearchTemplates(site.url) }.take(4)
+        val homeHtml = runCatching { client.get(site.url, headers = ua, attempts = 1) }.getOrNull().orEmpty()
+        val discovered = if (homeHtml.isNotBlank()) {
+            runCatching { WebsiteRules.searchTemplatesFromHtml(homeHtml, site.url) }.getOrDefault(emptyList())
+        } else {
+            emptyList()
+        }
+        // Try up to 8 templates (prioritising WordPress /?s={q} & discovered forms)
+        // and skip fake-200 homepage echoes so sites like wlext.is never stop early.
+        val templates = (discovered + site.templates + WebsiteRules.commonSearchTemplates(site.url))
+            .filter { it.isNotBlank() }
+            .distinct()
+            .take(8)
         var best: Pair<WebsiteRules.Candidate, Int>? = null
         for (template in templates) {
             val searchUrl = runCatching { WebsiteRules.buildSearchUrl(template, searchText) }.getOrNull() ?: continue
             val html = runCatching { client.get(searchUrl, headers = ua) }.getOrNull() ?: continue
+            if (homeHtml.isNotBlank() && WebsiteRules.isFakeHomepageEcho(homeHtml, html)) {
+                DiagTrace.log("SITE", "echo skipped ${site.name} tpl=${template.take(48)}")
+                continue
+            }
             val cands = runCatching { WebsiteRules.parseResultLinks(html, searchUrl) }.getOrDefault(emptyList())
             for (cand in cands) {
                 val score = runCatching { WebsiteRules.titleScore(cand, query) }.getOrDefault(0)
@@ -748,7 +763,7 @@ class SourceEngine(
         // is not a legal target for local variables in Kotlin).
         var opTriedSites = 0
         var opEligibleSites = 0
-        var opTriedNative = 0
+        val opTriedNative = java.util.concurrent.atomic.AtomicInteger(0)
         var opEligibleNative = 0
         var opExactHits = 0
         var opBoundCount = 0
@@ -804,7 +819,7 @@ class SourceEngine(
             ServerDiagnostics(
                 identityKey = identity.canonicalKey,
                 eligibleNativeCount = opEligibleNative,
-                triedNativeCount = opTriedNative,
+                triedNativeCount = opTriedNative.get(),
                 eligibleSiteCount = opEligibleSites,
                 triedSiteCount = opTriedSites,
                 matchedPages = opMatchedPages.toList().distinct().take(20),
@@ -920,7 +935,7 @@ class SourceEngine(
                                     }
                                 },
                                 resolveOne = { entry ->
-                                    opTriedNative++
+                                    opTriedNative.incrementAndGet()
                                     val res = serverEngine.resolveRaw(entry)
                                     if (res == null) {
                                         val fail = serverEngine.lastFailure(entry.url)
@@ -1025,7 +1040,7 @@ class SourceEngine(
                                     onlyProviderIds = null,
                                     onResult = { hit ->
                                         outcomeCount(hit.result.outcome.name.lowercase())
-                                        opTriedNative++
+                                        opTriedNative.incrementAndGet()
                                         state.markNativeResolving(hit.plugin.name, false)
                                         val pid = hit.plugin.id.removePrefix("native:")
                                         // §52 contract caveat: a server that
@@ -1212,7 +1227,7 @@ class SourceEngine(
         // the native sweep. The old post-scope tier waited for the
         // slowest producer, which is why linked servers showed late.)
         // Everything has answered: probe whatever is now on top, then finish.
-        DiagTrace.log("RESOLVE", "done streams=" + state.streamCount() + " triedSites=" + opTriedSites + "/" + opEligibleSites + " triedNative=" + opTriedNative + "/" + opEligibleNative + " linked=" + opLinkedDirects)
+        DiagTrace.log("RESOLVE", "done streams=" + state.streamCount() + " triedSites=" + opTriedSites + "/" + opEligibleSites + " triedNative=" + opTriedNative.get() + "/" + opEligibleNative + " linked=" + opLinkedDirects)
         runCatching { finishServerOperation() }
         state.probe(probe)
         send(state.snapshot(done = true))

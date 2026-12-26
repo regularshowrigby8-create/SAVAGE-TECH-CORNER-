@@ -63,8 +63,8 @@ class NuvioJsPluginRuntime(
     private val context: Context? = null,
     private val http: HttpClient? = null,
     private val scriptCache: ScriptCache = InMemoryScriptCache(),
-    private val maxConcurrent: Int = 3,
-    private val pluginTimeoutMs: Long = 25_000L
+    private val maxConcurrent: Int = 4,
+    private val pluginTimeoutMs: Long = 10_000L
 ) {
     @Serializable
     data class CachedScript(
@@ -228,6 +228,21 @@ class NuvioJsPluginRuntime(
                 blockNetworkImage = true
                 blockNetworkLoads = true
                 userAgentString = SF_BROWSER_UA
+            }
+
+            webView.webChromeClient = object : android.webkit.WebChromeClient() {
+                override fun onConsoleMessage(msg: android.webkit.ConsoleMessage?): Boolean {
+                    val m = msg?.message().orEmpty()
+                    if (m.isNotBlank()) {
+                        DiagTrace.log("JSPLUGIN", "$providerId [console:${msg?.messageLevel()}]: ${m.take(180)}")
+                        if (msg?.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR &&
+                            (m.contains("SyntaxError") || m.contains("ReferenceError"))
+                        ) {
+                            finish("[]")
+                        }
+                    }
+                    return true
+                }
             }
 
             webView.webViewClient = object : WebViewClient() {
@@ -480,19 +495,36 @@ class NuvioJsPluginRuntime(
                   };
                   window.SCRAPER_SETTINGS = {};
                   window.TMDB_API_KEY = "$safeKey";
-                  var module = { exports: {} };
-                  var exports = module.exports;
-                  function require(name){
+                  window.module = { exports: {} };
+                  window.exports = window.module.exports;
+                  window.require = function(name){
                     throw new Error('require not available in sandbox: ' + name);
-                  }
+                  };
+                  window.onerror = function(message, source, lineno){
+                    try { NovaBridge.log('onerror: ' + message + ' @' + lineno); } catch(e){}
+                    try { NovaBridge.done('[]'); } catch(e){}
+                    return true;
+                  };
+                  window.onunhandledrejection = function(ev){
+                    try { NovaBridge.log('unhandled: ' + (ev && ev.reason ? ev.reason : '')); } catch(e){}
+                    try { NovaBridge.done('[]'); } catch(e){}
+                  };
+                })();
+                </script><script>
+                // Separate script tag so a SyntaxError inside a third-party plugin never kills the bridge/onerror handler.
+                var module = window.module;
+                var exports = window.exports;
+                var require = window.require;
+                $safeCode
+                </script><script>
+                (function(){
                   try {
-                    $safeCode
                     var fn = (typeof getStreams === 'function')
                       ? getStreams
-                      : ((module && module.exports && typeof module.exports.getStreams === 'function')
-                          ? module.exports.getStreams
-                          : (exports && typeof exports.getStreams === 'function' ? exports.getStreams : null));
-                    if (!fn) { NovaBridge.done('[]'); return; }
+                      : ((window.module && window.module.exports && typeof window.module.exports.getStreams === 'function')
+                          ? window.module.exports.getStreams
+                          : (window.exports && typeof window.exports.getStreams === 'function' ? window.exports.getStreams : null));
+                    if (!fn) { NovaBridge.log('no getStreams export'); NovaBridge.done('[]'); return; }
                     Promise.resolve(fn("$tmdbId", "$mediaType", $seasonExpr, $episodeExpr))
                       .then(function(res){
                         try { NovaBridge.done(JSON.stringify(Array.isArray(res) ? res : [])); }

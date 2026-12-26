@@ -299,7 +299,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
 
             item { SectionHeader("Added by you", state.websites.size + state.directSources.size, addedOpen) { addedOpen = !addedOpen } }
             if (addedOpen) {
-                item { Section("Websites") }
+                item { Section("Your Websites (test & logs)") }
                 item {
                     Button(onClick = viewModel::startAddWebsite) {
                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -310,14 +310,64 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 if (state.websites.isEmpty()) {
                     item {
                         Text(
-                            "Nothing added yet — paste a link above or add a site Nova should pull servers from.",
+                            "Nothing added yet — add a website and Nova will immediately run a 6-stage test showing PASS / PARTIAL / FAIL and exact failure logs.",
                             style = MType.meta,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                         )
                     }
                 }
                 itemsIndexed(state.websites, key = { idx, site -> "w:$idx:${site.url}" }) { _, site ->
-                    ItemRow(site.name, site.url) { viewModel.removeWebsite(site.url) }
+                    val report = state.websiteTestReports[site.url]
+                    val testing = site.url in state.testingWebsites
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        ItemRow(
+                            title = if (report != null) "${site.name}  [${report.verdict.name}]" else site.name,
+                            subtitle = when {
+                                testing -> "Testing 6 stages (Reach → Classify → Search → Watch → Extract)…"
+                                report != null -> "${report.platform.name} · ${report.summary}"
+                                else -> site.url
+                            }
+                        ) { viewModel.removeWebsite(site.url) }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 6.dp)
+                        ) {
+                            TextButton(
+                                onClick = { viewModel.testWebsite(site.url) },
+                                enabled = !testing
+                            ) {
+                                Text(if (testing) "Testing…" else if (report == null) "Test as source" else "Retest")
+                            }
+                            if (report != null && report.whyNotInPool.isNotBlank()) {
+                                Text(
+                                    report.whyNotInPool,
+                                    style = MType.meta,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                        if (report != null && report.stages.isNotEmpty()) {
+                            Column(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 2.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                report.stages.forEach { st ->
+                                    Text(
+                                        "${if (st.ok) "✓" else "✗"} ${st.stage}: ${st.detail}",
+                                        style = MType.meta
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
                 if (state.directSources.isNotEmpty()) {
                     item { Section("Imported for titles") }
