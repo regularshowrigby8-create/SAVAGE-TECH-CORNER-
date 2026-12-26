@@ -42,9 +42,9 @@ Daemon will be stopped at the end of the build
 > Task :app:stripTvDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
+> Task :app:mergeTvDebugJavaResource
 > Task :app:validateSigningTvDebug
 > Task :app:writeTvDebugAppMetadata
-> Task :app:mergeTvDebugJavaResource
 > Task :app:writeTvDebugSigningConfigVersions
 > Task :app:preMobileDebugBuild UP-TO-DATE
 > Task :app:mergeMobileDebugNativeDebugMetadata NO-SOURCE
@@ -62,16 +62,16 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:parseMobileDebugLocalResources
 > Task :app:createMobileDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksMobileDebug FROM-CACHE
+> Task :app:mergeMobileDebugResources
 > Task :app:processMobileDebugMainManifest
 > Task :app:processMobileDebugManifest
-> Task :app:mergeMobileDebugResources
 > Task :app:javaPreCompileMobileDebug FROM-CACHE
 > Task :app:mergeMobileDebugShaders
+> Task :app:processMobileDebugManifestForPackage
 > Task :app:compileMobileDebugShaders NO-SOURCE
 > Task :app:generateMobileDebugAssets UP-TO-DATE
 > Task :app:mergeMobileDebugAssets
 > Task :app:compressMobileDebugAssets FROM-CACHE
-> Task :app:processMobileDebugManifestForPackage
 > Task :app:checkMobileDebugDuplicateClasses
 > Task :app:desugarMobileDebugFileDependencies FROM-CACHE
 > Task :app:mergeExtDexMobileDebug FROM-CACHE
