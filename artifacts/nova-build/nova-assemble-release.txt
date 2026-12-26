@@ -12,8 +12,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:extractTvReleaseNativeSymbolTables FROM-CACHE
 > Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:generateTvReleaseBuildConfig
 > Task :app:checkTvReleaseDuplicateClasses
+> Task :app:generateTvReleaseBuildConfig
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
 > Task :app:compileTvReleaseNavigationResources FROM-CACHE
@@ -35,8 +35,9 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:compileTvReleaseShaders NO-SOURCE
 > Task :app:generateTvReleaseAssets UP-TO-DATE
 > Task :app:mergeTvReleaseAssets
-> Task :app:compressTvReleaseAssets
 > Task :app:mergeTvReleaseResources
+> Task :app:compressTvReleaseAssets
+> Task :app:processTvReleaseResources
 
 > Task :app:ensureNovaKeystore
 nova: generated development keystore at /home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/keystore/nova-release.jks
@@ -56,7 +57,6 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 
 > Task :app:extractMobileReleaseNativeSymbolTables FROM-CACHE
 > Task :app:mergeMobileReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:processTvReleaseResources
 > Task :app:checkMobileReleaseDuplicateClasses
 > Task :app:generateMobileReleaseBuildConfig
 > Task :app:checkMobileReleaseAarMetadata
@@ -74,7 +74,16 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:processMobileReleaseManifest
 > Task :app:processMobileReleaseManifestForPackage
 > Task :app:processMobileReleaseResources
+
 > Task :app:compileTvReleaseKotlin
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
+e: The daemon has terminated unexpectedly on startup attempt #2 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
+Problems may have occurred during auto-selection of GC. The preferred GC is Parallel GC.
+If the problems persist, try adding the JVM option to the Kotlin daemon JVM arguments: -XX:-UseParallelGC.
+GC auto-selection logic is disabled temporary for the next daemon startup.
+
 > Task :app:compileMobileReleaseKotlin
 
 > Task :app:compileTvReleaseKotlin
@@ -119,13 +128,13 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compressMobileReleaseAssets FROM-CACHE
 > Task :app:extractMobileReleaseVersionControlInfo
 > Task :app:generateMobileReleaseLintVitalReportModel
-> Task :app:lintVitalAnalyzeMobileRelease
 > Task :app:compileTvReleaseArtProfile
 > Task :app:convertShrunkResourcesToBinaryTvRelease
 > Task :app:optimizeTvReleaseResources
 > Task :app:packageTvRelease
 > Task :app:createTvReleaseApkListingFileRedirect
 > Task :app:assembleTvRelease
+> Task :app:lintVitalAnalyzeMobileRelease
 > Task :app:lintVitalReportMobileRelease
 > Task :app:lintVitalMobileRelease
 > Task :app:collectMobileReleaseDependencies
@@ -141,5 +150,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 4m 41s
+BUILD SUCCESSFUL in 3m 49s
 101 actionable tasks: 84 executed, 17 from cache
