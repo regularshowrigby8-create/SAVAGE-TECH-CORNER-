@@ -591,16 +591,18 @@ class SourceEnginesTest {
             reg.parsePluginLists(metaRepo)
         )
 
-        // CloudStream flat `plugins.json` array extracts `internalName` + `url`.
+        // CloudStream compiled `.cs3` binaries cannot execute in Kotlin/WebView and are
+        // deliberately skipped (previously flooded the pool with 500+ dead rows).
         val pluginsJson = """
             [
               {"internalName":"DirectHub","name":"Direct Hub","url":"https://example.org/DirectHub.cs3"},
-              {"internalName":"MagnetBox","name":"Magnet Box","url":"https://example.org/MagnetBox.cs3"}
+              {"internalName":"MagnetBox","name":"Magnet Box","url":"https://example.org/MagnetBox.cs3"},
+              {"internalName":"PlayableJs","name":"Playable JS","url":"https://example.org/playable.js"}
             ]
         """.trimIndent()
         val parsedPlugins = reg.parseEntries(pluginsJson, registryId = "cs")
         assertEquals(1, parsedPlugins.size)
-        assertEquals("directhub", parsedPlugins[0].id)
+        assertEquals("playablejs", parsedPlugins[0].id)
     }
 
     @Test
