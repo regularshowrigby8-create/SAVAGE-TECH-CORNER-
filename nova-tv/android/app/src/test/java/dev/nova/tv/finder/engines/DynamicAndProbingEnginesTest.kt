@@ -136,5 +136,68 @@ class DynamicAndProbingEnginesTest {
         assertEquals(UniversalProbingEngine.ResponseShape.PARKED_AD_REDIRECT, parked.shape)
         assertTrue(parked.isHardDead)
         assertEquals(UniversalProbingEngine.RecommendedAction.QUARANTINE, parked.action)
+
+        val decoy = UniversalProbingEngine.classifyResponse(
+            "https://smashystream.xyz/watch/movie/27205", 200, "text/html",
+            "<html><video src='https://raw.githubusercontent.com/fuocy/video/master/fake.mp4'></video></html>", 80
+        )
+        assertEquals(UniversalProbingEngine.ResponseShape.PARKED_AD_REDIRECT, decoy.shape)
+        assertTrue(decoy.isHardDead)
+    }
+
+    @Test
+    fun parallelAll_probesAll100SourcesSimultaneouslyWithoutWaveBarrier() {
+        val racer = ParallelRaceEngine(
+            tier1Concurrency = 100,
+            tier2Concurrency = 100,
+            tier1ItemTimeoutMs = 5_000L,
+            tier2ItemTimeoutMs = 5_000L,
+            waveHardCapMs = 10_000L,
+            wave2HardCapMs = 10_000L,
+            globalConcurrency = 100,
+            perHostConcurrency = 4,
+            parallelAll = true
+        )
+        val inFlight = java.util.concurrent.atomic.AtomicInteger(0)
+        val peakInFlight = java.util.concurrent.atomic.AtomicInteger(0)
+        val tier2StartedBeforeTier1Ended = java.util.concurrent.atomic.AtomicBoolean(false)
+        val tier1Finished = java.util.concurrent.atomic.AtomicBoolean(false)
+
+        val tasks = (1..100).map { idx ->
+            val isTier1 = idx <= 20
+            ParallelRaceEngine.Task(
+                id = "srv-$idx",
+                isTier1Direct = isTier1,
+                hostKey = "host-$idx.example"
+            ) {
+                if (!isTier1 && !tier1Finished.get()) {
+                    tier2StartedBeforeTier1Ended.set(true)
+                }
+                val cur = inFlight.incrementAndGet()
+                peakInFlight.accumulateAndGet(cur, Math::max)
+                kotlinx.coroutines.delay(180L)
+                inFlight.decrementAndGet()
+                if (isTier1) tier1Finished.set(true)
+                "ok-$idx"
+            }
+        }
+
+        val startMs = System.currentTimeMillis()
+        val outcomes = kotlinx.coroutines.runBlocking {
+            racer.race(tasks, minWorking = 10, continuousMode = true)
+        }
+        val elapsedMs = System.currentTimeMillis() - startMs
+
+        assertEquals(100, outcomes.size)
+        assertEquals(100, outcomes.count { it.value != null })
+        assertTrue("Expected Tier-2 to start immediately alongside Tier-1", tier2StartedBeforeTier1Ended.get())
+        assertTrue("Expected high parallel fan-out across 100 hosts, peak=${peakInFlight.get()}", peakInFlight.get() >= 50)
+        assertTrue("Expected 100x180ms burst under 1500ms, got ${elapsedMs}ms", elapsedMs < 1_500L)
+
+        assertEquals(100, dev.nova.tv.finder.SourceEngine.PARALLELISM)
+        assertEquals(100, dev.nova.tv.player.StreamProbe.CONCURRENCY)
+        assertEquals(100, dev.nova.tv.player.StreamProbe.DEFAULT_LIMIT)
+        assertEquals(100, dev.nova.tv.finder.plugin.PluginEngine.NATIVE_CONCURRENCY)
+        assertEquals(100, PoolFastReachEngine.DEFAULT_CONCURRENCY)
     }
 }

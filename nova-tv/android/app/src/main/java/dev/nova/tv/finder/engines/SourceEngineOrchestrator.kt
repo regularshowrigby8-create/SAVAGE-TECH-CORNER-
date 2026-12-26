@@ -27,12 +27,15 @@ class SourceEngineOrchestrator(
     val health: ProviderHealthEngine = ProviderHealthEngine(),
     val validator: StreamValidatorEngine? = null,
     val racer: ParallelRaceEngine = ParallelRaceEngine(
-        tier1Concurrency = 16,
-        tier2Concurrency = 12,
+        tier1Concurrency = 100,
+        tier2Concurrency = 100,
         tier1ItemTimeoutMs = 12_000L,
-        tier2ItemTimeoutMs = 22_000L,
-        waveHardCapMs = 35_000L,
-        wave2HardCapMs = 180_000L
+        tier2ItemTimeoutMs = 20_000L,
+        waveHardCapMs = 25_000L,
+        wave2HardCapMs = 60_000L,
+        globalConcurrency = ParallelRaceEngine.DEFAULT_GLOBAL_CONCURRENCY,
+        perHostConcurrency = ParallelRaceEngine.DEFAULT_PER_HOST_CONCURRENCY,
+        parallelAll = true
     ),
     val recipes: RecipePackEngine = RecipePackEngine(),
     val titleCache: TitleStreamCacheEngine = TitleStreamCacheEngine(),
@@ -123,9 +126,11 @@ class SourceEngineOrchestrator(
             )
             protocolCounts[accessProfile.protocol] = (protocolCounts[accessProfile.protocol] ?: 0) + 1
             val isFastTier = accessProfile.isTier1Fast || pid in tier1DirectIds
+            val hostKey = runCatching { java.net.URI(entry.url.orEmpty()).host.orEmpty() }.getOrDefault("")
             ParallelRaceEngine.Task(
                 id = pid,
                 isTier1Direct = isFastTier,
+                hostKey = hostKey,
                 run = runLabel@{
                     val resolved = resolveOne(entry) ?: return@runLabel null
                     val tx = validator?.let { v ->
@@ -478,12 +483,15 @@ class SourceEngineOrchestrator(
                 health = health,
                 validator = validator,
                 racer = ParallelRaceEngine(
-                    tier1Concurrency = 16,
-                    tier2Concurrency = 12,
+                    tier1Concurrency = 100,
+                    tier2Concurrency = 100,
                     tier1ItemTimeoutMs = 12_000L,
-                    tier2ItemTimeoutMs = 22_000L,
-                    waveHardCapMs = 35_000L,
-                    wave2HardCapMs = 180_000L
+                    tier2ItemTimeoutMs = 20_000L,
+                    waveHardCapMs = 25_000L,
+                    wave2HardCapMs = 60_000L,
+                    globalConcurrency = ParallelRaceEngine.DEFAULT_GLOBAL_CONCURRENCY,
+                    perHostConcurrency = ParallelRaceEngine.DEFAULT_PER_HOST_CONCURRENCY,
+                    parallelAll = true
                 ),
                 recipes = recipes,
                 titleCache = titleCache,

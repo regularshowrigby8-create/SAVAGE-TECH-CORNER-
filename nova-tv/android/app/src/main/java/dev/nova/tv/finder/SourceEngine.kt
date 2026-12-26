@@ -1428,7 +1428,7 @@ class SourceEngine(
     }
 
     companion object {
-        const val PARALLELISM = 12
+        const val PARALLELISM = 100
 
         /**
          * PRIMARY/secondary source tiers: streams resolved from the user's
@@ -1489,15 +1489,15 @@ class SourceEngine(
         private const val POOL_EMPTY_ROUNDS = 4
         private const val POOL_FILL_PAUSE_MS = 750L
         private const val POOL_RETRY_PAUSE_MS = 4_000L
-        private const val VERIFY_CONCURRENCY = 16
+        private const val VERIFY_CONCURRENCY = 100
         const val POOL_BATCH = 150
-        private const val NATIVE_PARALLEL = 22
+        private const val NATIVE_PARALLEL = 100
         private const val NATIVE_PROVIDER_TIMEOUT_MS = 15_000L
         /** Linked directs older than this are re-verified on sweep. */
         private const val NATIVE_AUTO_IMPORT_BUDGET_MS = 45_000L
         private const val WEBSITE_SEARCH_CAP = 12
         private const val WEBSITE_SEARCH_BUDGET_MS = 12_000L
-        private const val SITE_CONCURRENCY = 6
+        private const val SITE_CONCURRENCY = 24
         /** FAST depth searches at most this many saved sites (DEEP walks all). */
         private const val SITE_FAST_CAP = 48
         /** Hard cap on the whole websites leg: late sites are dropped, partial results stay. */
@@ -1506,7 +1506,7 @@ class SourceEngine(
         private const val WEB_DISCOVERY_TIMEOUT_MS = 4_000L
         private const val NATIVE_EXTRACT_TIMEOUT_MS = 20_000L
         const val SCRAMBLE_LABEL = "New servers"
-        private const val MAX_VERIFY = 60
+        private const val MAX_VERIFY = 120
         private const val RANKED_IMPORT_LIMIT = 10
         /** The source sheet lists at most this many entries (servers first). */
         private const val MAX_SHOWN = 144

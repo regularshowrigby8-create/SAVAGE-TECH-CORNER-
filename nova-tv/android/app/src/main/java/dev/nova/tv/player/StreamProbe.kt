@@ -253,8 +253,8 @@ class StreamProbe(baseClient: OkHttpClient) {
         /** Light-check bounds: one short ranged read, never a sample. */
         private const val LIGHT_TIMEOUT_MS = 2_500L
         private const val LIGHT_READ_BYTES = 4096
-        const val CONCURRENCY = 10
-        const val DEFAULT_LIMIT = 16
+        const val CONCURRENCY = 100
+        const val DEFAULT_LIMIT = 100
         private const val CACHE_MS = 5 * 60_000L
 
         /** "bytes 0-262143/1234567" -> 1234567; falls back to Content-Length on a 200. */

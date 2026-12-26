@@ -105,7 +105,7 @@ class HttpClient internal constructor(
         .followSslRedirects(true)
         // ARVIO: a larger pool keeps video hosts' connections warm between
         // seeks and source switches; DNS is cached and IPv4-first (NovaDns).
-        .connectionPool(okhttp3.ConnectionPool(24, 5, TimeUnit.MINUTES))
+        .connectionPool(okhttp3.ConnectionPool(100, 5, TimeUnit.MINUTES))
         // Servers-only edition leans on very wide parallel search: the
         // default 64-request dispatcher would queue most of it.
         .dispatcher(Dispatcher().apply { maxRequests = 256; maxRequestsPerHost = 20 })

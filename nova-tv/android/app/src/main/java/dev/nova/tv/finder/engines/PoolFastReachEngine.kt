@@ -183,7 +183,7 @@ class PoolFastReachEngine(
     }
 
     companion object {
-        const val DEFAULT_CONCURRENCY = 32
+        const val DEFAULT_CONCURRENCY = 100
         const val DEFAULT_PER_HOST = 4
         const val DEFAULT_TIMEOUT_MS = 3_500L
 

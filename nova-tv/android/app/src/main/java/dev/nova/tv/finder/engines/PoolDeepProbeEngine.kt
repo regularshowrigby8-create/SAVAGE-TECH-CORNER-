@@ -189,8 +189,8 @@ class PoolDeepProbeEngine(
     }
 
     companion object {
-        const val DEFAULT_CONCURRENCY = 12
-        const val DEFAULT_PER_HOST = 2
+        const val DEFAULT_CONCURRENCY = 48
+        const val DEFAULT_PER_HOST = 4
         const val DEFAULT_TIMEOUT_MS = 6_000L
         const val MAX_SAMPLE_BYTES = 16 * 1024
 

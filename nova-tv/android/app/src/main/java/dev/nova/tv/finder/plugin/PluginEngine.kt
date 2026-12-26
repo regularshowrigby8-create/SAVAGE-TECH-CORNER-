@@ -251,7 +251,7 @@ class PluginEngine {
         /** Built-in/user sites searched at a time (the tuned §43 gate). */
         const val SITE_CONCURRENCY = 16
         /** Native TMDB-id servers asked at a time (all 22 fit at once). */
-        const val NATIVE_CONCURRENCY = 22
+        const val NATIVE_CONCURRENCY = 100
         /** Free-text catalogue search fan-out. */
         const val SEARCH_CONCURRENCY = 12
 
