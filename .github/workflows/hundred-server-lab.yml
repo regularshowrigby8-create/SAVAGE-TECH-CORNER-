@@ -1,0 +1,49 @@
+name: Nova 100-Server 5-Title Benchmark
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/hundred_server_lab.py"
+      - ".github/workflows/hundred-server-lab.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  benchmark-100:
+    name: Probe 100 servers × 5 real titles (+ Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright & Chromium
+        run: python3 -m pip install --quiet playwright && python3 -m playwright install chromium
+      - name: Run 100-Server 5-Title Benchmark
+        run: |
+          mkdir -p artifacts/hundred-lab
+          python3 -u scripts/hundred_server_lab.py 2>&1 | tee artifacts/hundred-lab/run.log
+      - name: Summary
+        if: always()
+        run: head -n 120 artifacts/hundred-lab/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hundred-server-benchmark
+          path: artifacts/hundred-lab/
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "nova-lab[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/hundred-lab/report.md artifacts/hundred-lab/results.json artifacts/hundred-lab/verified_100.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(hundred-lab): 100-server x 5-title benchmark (run ${{ github.run_id }})"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
