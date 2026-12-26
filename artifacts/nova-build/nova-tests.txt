@@ -24,8 +24,8 @@ Daemon will be stopped at the end of the build
 > Task :app:parseTvDebugLocalResources
 > Task :app:createTvDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTvDebug FROM-CACHE
-> Task :app:mergeTvDebugResources
 > Task :app:processTvDebugMainManifest
+> Task :app:mergeTvDebugResources
 > Task :app:processTvDebugManifest
 > Task :app:javaPreCompileTvDebug FROM-CACHE
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
@@ -47,27 +47,7 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
-
 > Task :app:testTvDebugUnitTest
 
-MrNovaOrchestratorTest > keylessRouterHasMultipleFamiliesStrengthOrderAndParsesAgentJson FAILED
-    org.junit.ComparisonFailure: expected:<[ovh_llama_70]b> but was:<[apillmfree_35]b>
-        at org.junit.Assert.assertEquals(Assert.java:117)
-        at org.junit.Assert.assertEquals(Assert.java:146)
-        at dev.nova.tv.assistant.MrNovaOrchestratorTest.keylessRouterHasMultipleFamiliesStrengthOrderAndParsesAgentJson(MrNovaOrchestratorTest.kt:120)
-
-266 tests completed, 1 failed
-
-> Task :app:testTvDebugUnitTest FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:testTvDebugUnitTest'.
-> There were failing tests. See the report at: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build/reports/tests/testTvDebugUnitTest/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 1m 35s
+BUILD SUCCESSFUL in 1m 37s
 26 actionable tasks: 21 executed, 5 from cache
