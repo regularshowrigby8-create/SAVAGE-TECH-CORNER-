@@ -31,6 +31,7 @@ object FmhySniffHosts {
         "vidrock.ru",
         "vidjoy.pro",
         "vidify.top",
+        "play.123embed.net",
         "123embed.net",
         "anyembed.xyz",
         "nontongo.win",
