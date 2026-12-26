@@ -14,10 +14,12 @@ import dev.nova.tv.data.remote.NovaDns
 import dev.nova.tv.data.repo.CatalogRepository
 import dev.nova.tv.download.DownloadManager
 import dev.nova.tv.data.repo.CrashLog
+import dev.nova.tv.data.repo.DiagTrace
 import dev.nova.tv.finder.AssistantMemory
 import dev.nova.tv.data.repo.LibraryStore
 import dev.nova.tv.data.repo.SettingsStore
 import dev.nova.tv.finder.SourceEngine
+import dev.nova.tv.finder.engines.DynamicServerPoolEngine
 import dev.nova.tv.finder.engines.ProviderHealthEngine
 import dev.nova.tv.finder.engines.ServerPoolEngine
 import dev.nova.tv.finder.engines.SourceEngineOrchestrator
@@ -125,6 +127,7 @@ class NovaApplication : Application(), ImageLoaderFactory {
             cacheStore = TitleStreamCacheEngine.FileCacheStore(File(filesDir, "title_stream_cache.json")),
             poolStore = ServerPoolEngine.FilePoolEngineStore(File(filesDir, "server_pool_10k.json")),
             registryStore = SourceRegistryEngine.FileRegistryStore(File(filesDir, "source_registries.json")),
+            dynamicStore = DynamicServerPoolEngine.FileDynamicStore(File(filesDir, "dynamic_server_pool.json")),
             jsRuntime = jsPluginRuntime
         )
     }
@@ -211,6 +214,13 @@ class NovaApplication : Application(), ImageLoaderFactory {
             runCatching {
                 assets.open("nova_recipe_pack.json").bufferedReader().use { it.readText() }
                     .let { sourceOrchestrator.registries.ingestBundledPack(it, "bundled") }
+            }
+            runCatching {
+                assets.open("nova_verified_100.json").bufferedReader().use { it.readText() }
+                    .let { raw ->
+                        val added = sourceOrchestrator.dynamicPool.ingestFeedJson(raw)
+                        DiagTrace.log("DYNAMIC_POOL", "loaded bundled verified_100 asset added=$added ${sourceOrchestrator.dynamicPool.statusSummary()}")
+                    }
             }
             runCatching {
                 sourceOrchestrator.registries.syncAll(SourceRegistryEngine.DEFAULT_REFRESH_INTERVAL_MS)

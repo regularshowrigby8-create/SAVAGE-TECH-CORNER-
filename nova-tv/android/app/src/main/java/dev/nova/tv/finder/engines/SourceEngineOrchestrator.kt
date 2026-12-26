@@ -27,11 +27,11 @@ class SourceEngineOrchestrator(
     val health: ProviderHealthEngine = ProviderHealthEngine(),
     val validator: StreamValidatorEngine? = null,
     val racer: ParallelRaceEngine = ParallelRaceEngine(
-        tier1Concurrency = 12,
-        tier2Concurrency = 6,
-        tier1ItemTimeoutMs = 10_000L,
-        tier2ItemTimeoutMs = 20_000L,
-        waveHardCapMs = 25_000L,
+        tier1Concurrency = 16,
+        tier2Concurrency = 12,
+        tier1ItemTimeoutMs = 12_000L,
+        tier2ItemTimeoutMs = 22_000L,
+        waveHardCapMs = 35_000L,
         wave2HardCapMs = 180_000L
     ),
     val recipes: RecipePackEngine = RecipePackEngine(),
@@ -414,9 +414,10 @@ class SourceEngineOrchestrator(
     }
 
     companion object {
-        const val MAX_POOL_BATCH_PER_TITLE = 60
+        const val MAX_POOL_BATCH_PER_TITLE = 100
         const val MAX_JS_PLUGINS_PER_TITLE = 24
-        const val DEFAULT_FAMILY_CAP = 2
+        const val DEFAULT_FAMILY_CAP = 3
+        const val TARGET_MIN_WORKING = 10
 
         /**
          * Spreads providers across outage families in the leading wave without
@@ -444,8 +445,11 @@ class SourceEngineOrchestrator(
         }
 
         val DEFAULT_TIER1_DIRECT_IDS: Set<String> = setOf(
-            "vixsrc", "vidrock", "vidzee", "vidzee-v6-en", "vidzee-v4-en", "vidzee-tik",
-            "vidlink", "2embed-online", "multiembed"
+            "vixsrc", "vidrock", "vidzee", "vidzee-dcloud", "vidzee-v6-en", "vidzee-v4-en", "vidzee-tik",
+            "vidlink", "2embed-online", "multiembed",
+            // Live Chromium 5/5 & 4/5 winners promoted straight into Wave 1:
+            "vidnest-fun", "flixer", "vidsrc-su", "anyembed", "mapple", "vidsrc-pm",
+            "wolftv", "arrowtv", "reelix"
         )
 
         fun providerIdOf(entry: Stream): String? =
@@ -459,6 +463,7 @@ class SourceEngineOrchestrator(
             cacheStore: TitleStreamCacheEngine.CacheStore = TitleStreamCacheEngine.InMemoryCacheStore(),
             poolStore: ServerPoolEngine.PoolEngineStore = ServerPoolEngine.InMemoryPoolEngineStore(),
             registryStore: SourceRegistryEngine.RegistryStore = SourceRegistryEngine.InMemoryRegistryStore(),
+            dynamicStore: DynamicServerPoolEngine.DynamicStore = DynamicServerPoolEngine.InMemoryDynamicStore(),
             jsRuntime: NuvioJsPluginRuntime? = null
         ): SourceEngineOrchestrator {
             val health = ProviderHealthEngine(store = healthStore)
@@ -468,23 +473,25 @@ class SourceEngineOrchestrator(
             val pool = ServerPoolEngine(store = poolStore)
             val registries = SourceRegistryEngine(http = http, pool = pool, store = registryStore)
             val poolSweeper = PoolSweepCoordinator(pool = pool, health = health, http = http)
+            val dynamicPool = DynamicServerPoolEngine(store = dynamicStore, minActive = 100)
             return SourceEngineOrchestrator(
                 health = health,
                 validator = validator,
                 racer = ParallelRaceEngine(
-                    tier1Concurrency = 10,
-                    tier2Concurrency = 4,
-                    tier1ItemTimeoutMs = 8_000L,
-                    tier2ItemTimeoutMs = 20_000L,
-                    waveHardCapMs = 15_000L,
-                    wave2HardCapMs = 40_000L
+                    tier1Concurrency = 16,
+                    tier2Concurrency = 12,
+                    tier1ItemTimeoutMs = 12_000L,
+                    tier2ItemTimeoutMs = 22_000L,
+                    waveHardCapMs = 35_000L,
+                    wave2HardCapMs = 180_000L
                 ),
                 recipes = recipes,
                 titleCache = titleCache,
                 pool = pool,
                 registries = registries,
                 jsRuntime = jsRuntime,
-                poolSweeper = poolSweeper
+                poolSweeper = poolSweeper,
+                dynamicPool = dynamicPool
             )
         }
     }

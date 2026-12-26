@@ -22,8 +22,8 @@ android {
         applicationId = "dev.nova.tv"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 430
-        versionName = "3.13.0-browser-verified"
+        versionCode = 440
+        versionName = "3.14.0-hundred-servers"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

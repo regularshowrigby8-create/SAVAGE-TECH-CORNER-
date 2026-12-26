@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class DynamicServerPoolEngine(
     private val store: DynamicStore = InMemoryDynamicStore(),
-    private val minActive: Int = 24,
+    private val minActive: Int = 100,
     private val dnsQuarantineThreshold: Int = 2,
     private val hardFailQuarantineThreshold: Int = 3,
     private val dnsCooldownMs: Long = 6L * 60 * 60 * 1000L,
@@ -90,10 +90,13 @@ class DynamicServerPoolEngine(
     @Serializable
     private data class RemoteFeedEntry(
         val id: String,
-        val name: String,
-        val homeUrl: String,
-        val movieTemplate: String,
-        val tvTemplate: String,
+        val name: String = "",
+        val homeUrl: String = "",
+        val home: String = "",
+        val movieTemplate: String = "",
+        val movie: String = "",
+        val tvTemplate: String = "",
+        val tv: String = "",
         val family: String = "",
         val tier: String = "B"
     )
@@ -193,15 +196,18 @@ class DynamicServerPoolEngine(
         val feed = runCatching { json.decodeFromString<RemoteFeed>(rawJson) }.getOrNull() ?: return 0
         var added = 0
         for (e in feed.servers) {
-            if (e.id.isBlank() || e.homeUrl.isBlank() || !e.homeUrl.startsWith("https://")) continue
-            if (e.movieTemplate.isBlank() && e.tvTemplate.isBlank()) continue
+            val resolvedHome = e.homeUrl.ifBlank { e.home }.trim()
+            val resolvedMovie = e.movieTemplate.ifBlank { e.movie }.trim()
+            val resolvedTv = e.tvTemplate.ifBlank { e.tv }.trim()
+            if (e.id.isBlank() || resolvedHome.isBlank() || !resolvedHome.startsWith("https://")) continue
+            if (resolvedMovie.isBlank() && resolvedTv.isBlank()) continue
             if (!records.containsKey(e.id)) {
                 records[e.id] = DynamicServerRecord(
                     id = e.id.trim(),
                     name = e.name.ifBlank { e.id },
-                    homeUrl = e.homeUrl.trim(),
-                    movieTemplate = e.movieTemplate.trim(),
-                    tvTemplate = e.tvTemplate.trim(),
+                    homeUrl = resolvedHome,
+                    movieTemplate = resolvedMovie,
+                    tvTemplate = resolvedTv,
                     family = e.family.ifBlank { e.id.substringBefore('-') },
                     tier = e.tier,
                     state = State.STANDBY.name
@@ -356,42 +362,48 @@ class DynamicServerPoolEngine(
 
     private fun autoReplenishLocked(reason: String): DynamicServerRecord? {
         val now = clock()
-        val liveActiveCount = records.values.count {
-            val st = it.parsedState()
-            st == State.ACTIVE || st == State.DEGRADED
-        }
-        if (liveActiveCount >= minActive) return null
-
-        val candidate = records.values
-            .filter { r ->
-                val st = r.parsedState()
-                (st == State.STANDBY || (st == State.QUARANTINED && r.isCooldownExpired(now)))
+        var firstPromoted: DynamicServerRecord? = null
+        while (true) {
+            val liveActiveCount = records.values.count {
+                val st = it.parsedState()
+                st == State.ACTIVE || st == State.DEGRADED
             }
-            .sortedWith(
-                compareByDescending<DynamicServerRecord> { tierRank(it.tier) }
-                    .thenByDescending { it.totalSuccesses }
-                    .thenBy { it.totalFailures }
-            )
-            .firstOrNull() ?: return null
+            if (liveActiveCount >= minActive) break
 
-        val promoted = candidate.copy(
-            state = State.ACTIVE.name,
-            consecutiveFailures = 0,
-            quarantineUntilMs = 0L,
-            lastReason = "auto-promoted ($reason)",
-            lastCheckedMs = now
-        )
-        records[promoted.id] = promoted
-        swapCount++
-        DiagTrace.logStage(
-            engine = "DYNAMIC_POOL",
-            target = promoted.id,
-            status = "AUTO_ADDED",
-            why = "active dropped below $minActive ($reason)",
-            action = "PROMOTE_FROM_STANDBY",
-            extra = statusSummary()
-        )
-        return promoted
+            val candidate = records.values
+                .filter { r ->
+                    val st = r.parsedState()
+                    (st == State.STANDBY || (st == State.QUARANTINED && r.isCooldownExpired(now)))
+                }
+                .sortedWith(
+                    compareByDescending<DynamicServerRecord> { tierRank(it.tier) }
+                        .thenByDescending { it.totalSuccesses }
+                        .thenBy { it.totalFailures }
+                )
+                .firstOrNull() ?: break
+
+            val promoted = candidate.copy(
+                state = State.ACTIVE.name,
+                consecutiveFailures = 0,
+                quarantineUntilMs = 0L,
+                lastReason = "auto-promoted ($reason)",
+                lastCheckedMs = now
+            )
+            records[promoted.id] = promoted
+            swapCount++
+            if (firstPromoted == null) firstPromoted = promoted
+        }
+        if (firstPromoted != null) {
+            DiagTrace.logStage(
+                engine = "DYNAMIC_POOL",
+                target = firstPromoted.id,
+                status = "AUTO_ADDED",
+                why = "replenished toward minActive=$minActive ($reason)",
+                action = "PROMOTE_FROM_STANDBY",
+                extra = statusSummary()
+            )
+        }
+        return firstPromoted
     }
 
     private fun tierRank(tier: String): Int = when (tier.uppercase()) {

@@ -181,7 +181,7 @@ object NativeServers {
             id = "anyembed", name = "AnyEmbed", homeUrl = "https://anyembed.xyz",
             movieUrl = { id -> "https://anyembed.xyz/embed/movie/$id" },
             tvUrl = { id, s, e -> "https://anyembed.xyz/embed/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "anyembed"
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "anyembed"
         ),
         NativeProvider(
             id = "nontongo", name = "Nontongo", homeUrl = "https://nontongo.win",
@@ -215,7 +215,8 @@ object NativeServers {
         NativeProvider(
             id = "vidsrc-pm", name = "VidSrc.pm", homeUrl = "https://vidsrc.pm",
             movieUrl = { id -> "https://vidsrc.pm/embed/movie/$id" },
-            tvUrl = { id, s, e -> "https://vidsrc.pm/embed/tv/$id/$s/$e" }
+            tvUrl = { id, s, e -> "https://vidsrc.pm/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidsrc"
         ),
         NativeProvider(
             id = "vsembed", name = "VsEmbed", homeUrl = "https://vsembed.ru",

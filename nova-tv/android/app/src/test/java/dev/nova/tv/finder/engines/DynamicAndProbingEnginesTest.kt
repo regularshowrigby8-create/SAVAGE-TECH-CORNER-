@@ -75,6 +75,17 @@ class DynamicAndProbingEnginesTest {
     }
 
     @Test
+    fun bundledVerified100Asset_loads100UniqueServersAndTargets10Options() {
+        val f = java.io.File("src/main/assets/nova_verified_100.json")
+        assertTrue("Expected bundled asset at ${f.absolutePath}", f.exists())
+        val engine = DynamicServerPoolEngine(minActive = 100)
+        val added = engine.ingestFeedJson(f.readText())
+        assertEquals(100, added)
+        assertEquals(10, SourceEngineOrchestrator.TARGET_MIN_WORKING)
+        assertEquals(100, SourceEngineOrchestrator.MAX_POOL_BATCH_PER_TITLE)
+    }
+
+    @Test
     fun universalProbingEngine_classifiesAllLiveShapes() {
         val direct = UniversalProbingEngine.classifyResponse(
             "https://core.vidzee.wtf/streams/tv/125988/1/1", 200, "application/json",

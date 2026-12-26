@@ -925,7 +925,7 @@ class SourceEngine(
                             val winners = orchestrator.raceAndValidate(
                                 entries = nativeCandidates,
                                 titleKey = identity.canonicalKey,
-                                minWorking = if (request.refreshNative) 8 else 4,
+                                minWorking = if (request.refreshNative) 14 else dev.nova.tv.finder.engines.SourceEngineOrchestrator.TARGET_MIN_WORKING,
                                 continuousMode = true,
                                 onProgress = { checked, total, found ->
                                     if (checked == total || checked % 3 == 0) {
