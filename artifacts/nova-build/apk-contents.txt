@@ -1,104 +1,16 @@
-== nova-tv/android/app/build/outputs/apk/tv/release/app-tv-release.apk ==
-      880  1981-01-01 01:01   res/t6.xml
-      265  1981-01-01 01:01   res/tK.png
-      101  1981-01-01 01:01   res/tV.png
-      265  1981-01-01 01:01   res/th.png
-      101  1981-01-01 01:01   res/ua.png
-      361  1981-01-01 01:01   res/uh.png
-      386  1981-01-01 01:01   res/ui.png
-      656  1981-01-01 01:01   res/um.xml
-      223  1981-01-01 01:01   res/vL.9.png
-      346  1981-01-01 01:01   res/vM.png
-      305  1981-01-01 01:01   res/vu.png
-      225  1981-01-01 01:01   res/wN.9.png
-      265  1981-01-01 01:01   res/wX.png
-      408  1981-01-01 01:01   res/wy.xml
-      269  1981-01-01 01:01   res/xM.png
-     2456  1981-01-01 01:01   res/xN.xml
-      221  1981-01-01 01:01   res/xa.9.png
-      428  1981-01-01 01:01   res/yF.png
-      265  1981-01-01 01:01   res/yS.png
-     2774  1981-01-01 01:01   res/yn.png
-      221  1981-01-01 01:01   res/z-.9.png
-      468  1981-01-01 01:01   res/zZ.xml
-   382208  1981-01-01 01:01   resources.arsc
----------                     -------
-  7044774                     322 files
-== nova-tv/android/app/build/outputs/apk/mobile/release/app-mobile-release.apk ==
-      880  1981-01-01 01:01   res/t6.xml
-      265  1981-01-01 01:01   res/tK.png
-      101  1981-01-01 01:01   res/tV.png
-      265  1981-01-01 01:01   res/th.png
-      101  1981-01-01 01:01   res/ua.png
-      361  1981-01-01 01:01   res/uh.png
-      386  1981-01-01 01:01   res/ui.png
-      656  1981-01-01 01:01   res/um.xml
-      223  1981-01-01 01:01   res/vL.9.png
-      346  1981-01-01 01:01   res/vM.png
-      305  1981-01-01 01:01   res/vu.png
-      225  1981-01-01 01:01   res/wN.9.png
-      265  1981-01-01 01:01   res/wX.png
-      408  1981-01-01 01:01   res/wy.xml
-      269  1981-01-01 01:01   res/xM.png
-     2456  1981-01-01 01:01   res/xN.xml
-      221  1981-01-01 01:01   res/xa.9.png
-      428  1981-01-01 01:01   res/yF.png
-      265  1981-01-01 01:01   res/yS.png
-     2774  1981-01-01 01:01   res/yn.png
-      221  1981-01-01 01:01   res/z-.9.png
-      468  1981-01-01 01:01   res/zZ.xml
-   413736  1981-01-01 01:01   resources.arsc
----------                     -------
-  7293730                     322 files
-== nova-tv/android/app/build/outputs/apk/tv/debug/app-tv-debug.apk ==
-    10175  1981-01-01 01:01   META-INF/androidx/collection/collection-ktx/LICENSE.txt
-    10175  1981-01-01 01:01   META-INF/androidx/collection/collection/LICENSE.txt
-    10175  1981-01-01 01:01   META-INF/androidx/lifecycle/lifecycle-common-java8/LICENSE.txt
-    10175  1981-01-01 01:01   META-INF/androidx/lifecycle/lifecycle-common/LICENSE.txt
-        5  1981-01-01 01:01   META-INF/kotlinx_coroutines_android.version
-        5  1981-01-01 01:01   META-INF/kotlinx_coroutines_core.version
-       54  1981-01-01 01:01   META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler
-       52  1981-01-01 01:01   META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory
-      865  1981-01-01 01:01   kotlin/annotation/annotation.kotlin_builtins
-     3635  1981-01-01 01:01   kotlin/collections/collections.kotlin_builtins
-     2471  1981-01-01 01:01   kotlin/concurrent/atomics/atomics.kotlin_builtins
-      137  1981-01-01 01:01   kotlin/coroutines/coroutines.kotlin_builtins
-      583  1981-01-01 01:01   kotlin/internal/internal.kotlin_builtins
-    18653  1981-01-01 01:01   kotlin/kotlin.kotlin_builtins
-     3349  1981-01-01 01:01   kotlin/ranges/ranges.kotlin_builtins
-     2370  1981-01-01 01:01   kotlin/reflect/reflect.kotlin_builtins
-      218  1981-01-01 01:01   okhttp3/internal/publicsuffix/NOTICE
-    41394  1981-01-01 01:01   okhttp3/internal/publicsuffix/publicsuffixes.gz
-    23925  1981-01-01 01:01   org/mozilla/javascript/resources/Messages.properties
-      410  1981-01-01 01:01   org/mozilla/javascript/resources/Messages_en.properties
-    25972  1981-01-01 01:01   org/mozilla/javascript/resources/Messages_fr.properties
-     2579  1981-01-01 01:01   org/mozilla/javascript/tools/debugger/test.js
-     8222  1981-01-01 01:01   org/mozilla/javascript/tools/resources/Messages.properties
----------                     -------
- 76634036                     401 files
-== nova-tv/android/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk ==
-    10175  1981-01-01 01:01   META-INF/androidx/collection/collection-ktx/LICENSE.txt
-    10175  1981-01-01 01:01   META-INF/androidx/collection/collection/LICENSE.txt
-    10175  1981-01-01 01:01   META-INF/androidx/lifecycle/lifecycle-common-java8/LICENSE.txt
-    10175  1981-01-01 01:01   META-INF/androidx/lifecycle/lifecycle-common/LICENSE.txt
-        5  1981-01-01 01:01   META-INF/kotlinx_coroutines_android.version
-        5  1981-01-01 01:01   META-INF/kotlinx_coroutines_core.version
-       54  1981-01-01 01:01   META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler
-       52  1981-01-01 01:01   META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory
-      865  1981-01-01 01:01   kotlin/annotation/annotation.kotlin_builtins
-     3635  1981-01-01 01:01   kotlin/collections/collections.kotlin_builtins
-     2471  1981-01-01 01:01   kotlin/concurrent/atomics/atomics.kotlin_builtins
-      137  1981-01-01 01:01   kotlin/coroutines/coroutines.kotlin_builtins
-      583  1981-01-01 01:01   kotlin/internal/internal.kotlin_builtins
-    18653  1981-01-01 01:01   kotlin/kotlin.kotlin_builtins
-     3349  1981-01-01 01:01   kotlin/ranges/ranges.kotlin_builtins
-     2370  1981-01-01 01:01   kotlin/reflect/reflect.kotlin_builtins
-      218  1981-01-01 01:01   okhttp3/internal/publicsuffix/NOTICE
-    41394  1981-01-01 01:01   okhttp3/internal/publicsuffix/publicsuffixes.gz
-    23925  1981-01-01 01:01   org/mozilla/javascript/resources/Messages.properties
-      410  1981-01-01 01:01   org/mozilla/javascript/resources/Messages_en.properties
-    25972  1981-01-01 01:01   org/mozilla/javascript/resources/Messages_fr.properties
-     2579  1981-01-01 01:01   org/mozilla/javascript/tools/debugger/test.js
-     8222  1981-01-01 01:01   org/mozilla/javascript/tools/resources/Messages.properties
----------                     -------
- 77528844                     401 files
+== nova-tv/android/app/build/outputs/apk/tv/release/*.apk ==
+unzip:  cannot find or open nova-tv/android/app/build/outputs/apk/tv/release/*.apk, nova-tv/android/app/build/outputs/apk/tv/release/*.apk.zip or nova-tv/android/app/build/outputs/apk/tv/release/*.apk.ZIP.
+
+No zipfiles found.
+== nova-tv/android/app/build/outputs/apk/mobile/release/*.apk ==
+unzip:  cannot find or open nova-tv/android/app/build/outputs/apk/mobile/release/*.apk, nova-tv/android/app/build/outputs/apk/mobile/release/*.apk.zip or nova-tv/android/app/build/outputs/apk/mobile/release/*.apk.ZIP.
+
+No zipfiles found.
+== nova-tv/android/app/build/outputs/apk/tv/debug/*.apk ==
+unzip:  cannot find or open nova-tv/android/app/build/outputs/apk/tv/debug/*.apk, nova-tv/android/app/build/outputs/apk/tv/debug/*.apk.zip or nova-tv/android/app/build/outputs/apk/tv/debug/*.apk.ZIP.
+
+No zipfiles found.
+== nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk ==
+unzip:  cannot find or open nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk, nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk.zip or nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk.ZIP.
+
+No zipfiles found.
