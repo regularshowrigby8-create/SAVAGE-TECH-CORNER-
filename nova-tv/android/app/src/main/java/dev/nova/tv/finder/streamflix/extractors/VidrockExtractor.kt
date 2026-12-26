@@ -77,6 +77,9 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
         }
 
         var lastError: String? = null
+        var populatedLanes = 0
+        val emptyLanes = mutableListOf<String>()
+        val decryptFailedLanes = mutableListOf<String>()
         val playHeaders = mapOf(
             "User-Agent" to SF_BROWSER_UA,
             "Referer" to "$mainUrl/",
@@ -86,11 +89,16 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
         for (serverName in orderedNames) {
             val entry = root[serverName] as? JsonObject ?: continue
             val enc = runCatching { entry["url"]?.jsonPrimitive?.contentOrNull }.getOrNull()?.trim().orEmpty()
-            if (enc.isEmpty()) continue
+            if (enc.isEmpty()) {
+                emptyLanes += serverName
+                continue
+            }
+            populatedLanes++
             val plain = try {
                 if (enc.startsWith("http://") || enc.startsWith("https://")) enc else decryptUrl(enc)
             } catch (e: Exception) {
-                lastError = "$serverName decrypt: ${e.message}"
+                decryptFailedLanes += serverName
+                lastError = "$serverName decrypt (key rotated?): ${e.message}"
                 continue
             }
             if (!plain.startsWith("http://") && !plain.startsWith("https://")) continue
@@ -103,6 +111,13 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
                 if (probe != null && probe.trimStart().startsWith("[")) {
                     val best = parseQualityArray(probe)
                     if (best != null) {
+                        dev.nova.tv.data.repo.DiagTrace.logStage(
+                            engine = "VIDROCK",
+                            target = apiUrl,
+                            status = "EXTRACTED",
+                            why = "lane=$serverName decrypted quality array -> playable",
+                            action = "PLAY"
+                        )
                         return Video(
                             source = best,
                             headers = playHeaders,
@@ -117,9 +132,34 @@ class VidrockExtractor(http: HttpClient) : Extractor(http) {
                 kind == "mp4" || plain.contains(".mp4") -> "video/mp4"
                 else -> "application/vnd.apple.mpegurl"
             }
+            dev.nova.tv.data.repo.DiagTrace.logStage(
+                engine = "VIDROCK",
+                target = apiUrl,
+                status = "EXTRACTED",
+                why = "lane=$serverName direct/decrypted mime=$mime",
+                action = "PLAY"
+            )
             return Video(source = plain, headers = playHeaders, type = mime)
         }
 
+        if (populatedLanes == 0) {
+            dev.nova.tv.data.repo.DiagTrace.logStage(
+                engine = "VIDROCK",
+                target = apiUrl,
+                status = "TITLE_ABSENT",
+                why = "all ${emptyLanes.size} backend lane(s) returned empty url=''",
+                action = "SKIP_TITLE_ABSENT"
+            )
+            throw Exception("VidRock: HTTP 404 title absent (all ${emptyLanes.size} lanes empty)")
+        }
+
+        dev.nova.tv.data.repo.DiagTrace.logStage(
+            engine = "VIDROCK",
+            target = apiUrl,
+            status = "DECRYPT_FAILED",
+            why = "populated=$populatedLanes empty=${emptyLanes.size} decryptFailed=${decryptFailedLanes.joinToString(",")} (${lastError ?: "unknown"})",
+            action = "FALLBACK_NEXT_SERVER"
+        )
         throw Exception("VidRock: no usable lane (${lastError ?: "empty response"})")
     }
 

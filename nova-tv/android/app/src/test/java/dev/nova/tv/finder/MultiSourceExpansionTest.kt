@@ -15,18 +15,23 @@ class MultiSourceExpansionTest {
 
     @Test
     fun allTenNewEnglishSourcesAreWiredAndMatched() {
-        val addedIds = listOf(
-            "bingebox", "vidsrc-cc", "vidrock-ru", "vidjoy", "vidify",
+        val activeIds = listOf(
+            "111flix", "vidqueen", "vidfast", "xprime", "afterdusk",
+            "embed-su", "vidsrc-me", "vidsrc-su",
+            "vidsrc-cc", "vidrock-ru", "vidjoy",
             "123embed", "anyembed", "nontongo", "godriveplayer", "vidsrc-rip"
         )
         val byId = NativeServers.ALL.associateBy { it.id }
-        for (id in addedIds) {
+        for (id in activeIds) {
             val p = byId[id]
-            assertTrue("missing new source: $id", p != null)
+            assertTrue("missing active source: $id", p != null)
             assertTrue("bad home url for $id", p!!.homeUrl.startsWith("https://"))
             val host = p.homeUrl.removePrefix("https://").substringBefore('/')
             assertTrue("FmhySniffHosts missing $host", FmhySniffHosts.supportsHost(host))
         }
+        val standbyIds = NativeServers.STANDBY_REPROBE.map { it.id }.toSet()
+        assertTrue("bingebox moved to standby", "bingebox" in standbyIds)
+        assertTrue("vidify moved to standby", "vidify" in standbyIds)
         assertEquals(SourceDelivery.JSON_LINKS, byId["multiembed"]?.delivery)
     }
 

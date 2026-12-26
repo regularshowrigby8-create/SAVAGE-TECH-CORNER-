@@ -93,30 +93,15 @@ object NativeServers {
             tvUrl = { id, s, e -> "https://vidlink.pro/tv/$id/$s/$e" }
         ),
         NativeProvider(
-            id = "vidspark", name = "VidSpark", homeUrl = "https://vidspark.to",
-            movieUrl = { id -> "https://vidspark.to/api/vidora/v1/movie/$id" },
-            tvUrl = { id, s, e -> "https://vidspark.to/api/vidora/v1/tv/$id/$s/$e" }
-        ),
-        NativeProvider(
             id = "vidrock", name = "VidRock", homeUrl = "https://vidrock.net",
             movieUrl = { id -> "https://vidrock.net/api/movie/$id" },
             tvUrl = { id, s, e -> "https://vidrock.net/api/tv/$id/$s/$e" }
         )
     ) + vidzeeProviders() + listOf(
         NativeProvider(
-            id = "chq", name = "CHQ", homeUrl = "https://chq-api.ddns.me",
-            movieUrl = { id -> "https://chq-api.ddns.me/api/streams/$id" },
-            tvUrl = { id, s, e -> "https://chq-api.ddns.me/api/streams/$id/$s/$e" }
-        ),
-        NativeProvider(
             id = "2embed-online", name = "2Embed", homeUrl = "https://www.2embed.online",
             movieUrl = { id -> "https://www.2embed.online/embed/movie/$id" },
             tvUrl = { id, s, e -> "https://www.2embed.online/embed/tv/$id/$s/$e" }
-        ),
-        NativeProvider(
-            id = "net27", name = "Net27", homeUrl = "https://net27.cc",
-            movieUrl = { id -> "https://net27.cc/api/embed-tmdb/$id" },
-            tvUrl = { id, s, e -> "https://net27.cc/api/embed-tmdb/$id?type=tv&s=$s&e=$e" }
         ),
         NativeProvider(
             id = "multiembed", name = "MultiEmbed", homeUrl = "https://getsuperembed.link",
@@ -124,18 +109,61 @@ object NativeServers {
             tvUrl = { id, s, e -> "https://getsuperembed.link/?video_id=$id&tmdb=1&s=$s&e=$e" },
             delivery = SourceDelivery.JSON_LINKS, tier = SourceTier.A, family = "superembed", acceptsImdb = true
         ),
-        // --- 3.4.0-multisource: Verified English expansion (+10 distinct hosts) ---
+        // --- 3.12.0-dynamic-engine: 8 live-verified replacements (200 OK Movie+TV, zero CF) ---
         NativeProvider(
-            id = "bingebox", name = "BingeBox", homeUrl = "https://bingebox.bz",
-            movieUrl = { id -> "https://bingebox.bz/embed/movie/$id" },
-            tvUrl = { id, s, e -> "https://bingebox.bz/embed/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "bingebox", acceptsImdb = true
+            id = "111flix", name = "111Flix", homeUrl = "https://111flix.net",
+            movieUrl = { id -> "https://111flix.net/watch/movie/$id" },
+            tvUrl = { id, s, e -> "https://111flix.net/watch/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "111flix"
         ),
+        NativeProvider(
+            id = "vidqueen", name = "VidQueen", homeUrl = "https://player.vidqueen.st",
+            movieUrl = { id -> "https://player.vidqueen.st/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://player.vidqueen.st/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidqueen"
+        ),
+        NativeProvider(
+            id = "vidfast", name = "VidFast", homeUrl = "https://vidfast.pro",
+            movieUrl = { id -> "https://vidfast.pro/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidfast.pro/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidfast"
+        ),
+        NativeProvider(
+            id = "xprime", name = "XPrime", homeUrl = "https://xprime.tv",
+            movieUrl = { id -> "https://xprime.tv/watch/$id" },
+            tvUrl = { id, s, e -> "https://xprime.tv/watch/$id?s=$s&e=$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "xprime"
+        ),
+        NativeProvider(
+            id = "afterdusk", name = "Afterdusk", homeUrl = "https://afterdusk.app",
+            movieUrl = { id -> "https://afterdusk.app/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://afterdusk.app/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "afterdusk"
+        ),
+        NativeProvider(
+            id = "embed-su", name = "Embed.su", homeUrl = "https://embed.su",
+            movieUrl = { id -> "https://embed.su/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://embed.su/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "embedsu"
+        ),
+        NativeProvider(
+            id = "vidsrc-me", name = "VidSrc.me", homeUrl = "https://vidsrc.me",
+            movieUrl = { id -> "https://vidsrc.me/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.me/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "vidsrc", acceptsImdb = true
+        ),
+        NativeProvider(
+            id = "vidsrc-su", name = "VidSrc.su", homeUrl = "https://vidsrc.su",
+            movieUrl = { id -> "https://vidsrc.su/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.su/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "vidsrc", acceptsImdb = true
+        ),
+        // --- Demoted to Tier C after live 403/CF/404 audit (still kept for failover/re-probe) ---
         NativeProvider(
             id = "vidsrc-cc", name = "VidSrc.cc", homeUrl = "https://vidsrc.cc",
             movieUrl = { id -> "https://vidsrc.cc/v2/embed/movie/$id" },
             tvUrl = { id, s, e -> "https://vidsrc.cc/v2/embed/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidsrc", acceptsImdb = true
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "vidsrc", acceptsImdb = true
         ),
         NativeProvider(
             id = "vidrock-ru", name = "VidRock RU", homeUrl = "https://vidrock.ru",
@@ -148,12 +176,6 @@ object NativeServers {
             movieUrl = { id -> "https://vidjoy.pro/embed/movie/$id" },
             tvUrl = { id, s, e -> "https://vidjoy.pro/embed/tv/$id/$s/$e" },
             delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "vidjoy"
-        ),
-        NativeProvider(
-            id = "vidify", name = "Vidify", homeUrl = "https://vidify.top",
-            movieUrl = { id -> "https://vidify.top/embed/movie/$id" },
-            tvUrl = { id, s, e -> "https://vidify.top/embed/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "vidify"
         ),
         NativeProvider(
             id = "123embed", name = "123Embed", homeUrl = "https://play.123embed.net",
@@ -217,19 +239,16 @@ object NativeServers {
             tvUrl = { id, s, e -> "https://iframe.pstream.org/embed/tmdb-tv-$id/$s/$e" }
         ),
         NativeProvider(
-            id = "vidking", name = "VidKing", homeUrl = "https://www.vidking.net",
-            movieUrl = { id -> "https://www.vidking.net/embed/movie/$id" },
-            tvUrl = { id, s, e -> "https://www.vidking.net/embed/tv/$id/$s/$e" }
-        ),
-        NativeProvider(
             id = "cinemaos", name = "CinemaOS", homeUrl = "https://cinemaos.live",
             movieUrl = { id -> "https://cinemaos.live/watch/movie/$id" },
-            tvUrl = { id, s, e -> "https://cinemaos.live/watch/tv/$id/$s/$e" }
+            tvUrl = { id, s, e -> "https://cinemaos.live/watch/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "cinemaos"
         ),
         NativeProvider(
             id = "rivestream", name = "RiveStream", homeUrl = "https://www.rivestream.app",
             movieUrl = { id -> "https://www.rivestream.app/embed?type=movie&id=$id" },
-            tvUrl = { id, s, e -> "https://www.rivestream.app/embed?type=tv&id=$id&season=$s&episode=$e" }
+            tvUrl = { id, s, e -> "https://www.rivestream.app/embed?type=tv&id=$id&season=$s&episode=$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "rivestream"
         ),
         NativeProvider(
             id = "flixer", name = "Flixer", homeUrl = "https://flixer.gd",
@@ -255,6 +274,62 @@ object NativeServers {
             id = "111movies", name = "111movies", homeUrl = "https://111movies.com",
             movieUrl = { id -> "https://111movies.com/movie/$id" },
             tvUrl = { id, s, e -> "https://111movies.com/tv/$id/$s/$e" }
+        )
+    )
+
+    /**
+     * Dynamic standby pool seeded into [dev.nova.tv.finder.engines.DynamicServerPoolEngine]:
+     * includes retired DNS-dead/timeout hosts (auto-promoted back if they ever revive)
+     * plus extra verified FMHY mirrors waiting to auto-replace any future dead server.
+     */
+    val STANDBY_REPROBE: List<dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord> = listOf(
+        dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
+            id = "vidsrc-to", name = "VidSrc.to (Standby)", homeUrl = "https://vidsrc.to",
+            movieTemplate = "https://vidsrc.to/embed/movie/{tmdb}",
+            tvTemplate = "https://vidsrc.to/embed/tv/{tmdb}/{s}/{e}",
+            family = "vidsrc", tier = "A"
+        ),
+        dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
+            id = "arrowtv", name = "ArrowTV (Standby)", homeUrl = "https://arrowtv.net",
+            movieTemplate = "https://arrowtv.net/watch/movie/{tmdb}",
+            tvTemplate = "https://arrowtv.net/watch/tv/{tmdb}/{s}/{e}",
+            family = "arrowtv", tier = "B"
+        ),
+        dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
+            id = "vidspark", name = "VidSpark (Retired DNS)", homeUrl = "https://vidspark.to",
+            movieTemplate = "https://vidspark.to/api/vidora/v1/movie/{tmdb}",
+            tvTemplate = "https://vidspark.to/api/vidora/v1/tv/{tmdb}/{s}/{e}",
+            family = "vidspark", tier = "C"
+        ),
+        dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
+            id = "net27", name = "Net27 (Retired DNS)", homeUrl = "https://net27.cc",
+            movieTemplate = "https://net27.cc/api/embed-tmdb/{tmdb}",
+            tvTemplate = "https://net27.cc/api/embed-tmdb/{tmdb}?type=tv&s={s}&e={e}",
+            family = "net27", tier = "C"
+        ),
+        dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
+            id = "bingebox", name = "BingeBox (Retired DNS)", homeUrl = "https://bingebox.bz",
+            movieTemplate = "https://bingebox.bz/embed/movie/{tmdb}",
+            tvTemplate = "https://bingebox.bz/embed/tv/{tmdb}/{s}/{e}",
+            family = "bingebox", tier = "C"
+        ),
+        dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
+            id = "vidify", name = "Vidify (Retired DNS)", homeUrl = "https://vidify.top",
+            movieTemplate = "https://vidify.top/embed/movie/{tmdb}",
+            tvTemplate = "https://vidify.top/embed/tv/{tmdb}/{s}/{e}",
+            family = "vidify", tier = "C"
+        ),
+        dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
+            id = "vidking", name = "VidKing (Retired DNS)", homeUrl = "https://www.vidking.net",
+            movieTemplate = "https://www.vidking.net/embed/movie/{tmdb}",
+            tvTemplate = "https://www.vidking.net/embed/tv/{tmdb}/{s}/{e}",
+            family = "vidking", tier = "C"
+        ),
+        dev.nova.tv.finder.engines.DynamicServerPoolEngine.DynamicServerRecord(
+            id = "chq", name = "CHQ (Retired Timeout)", homeUrl = "https://chq-api.ddns.me",
+            movieTemplate = "https://chq-api.ddns.me/api/streams/{tmdb}",
+            tvTemplate = "https://chq-api.ddns.me/api/streams/{tmdb}/{s}/{e}",
+            family = "chq", tier = "C"
         )
     )
 }

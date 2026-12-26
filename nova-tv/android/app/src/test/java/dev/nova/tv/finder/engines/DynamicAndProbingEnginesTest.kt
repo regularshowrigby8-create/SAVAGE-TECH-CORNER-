@@ -1,0 +1,120 @@
+package dev.nova.tv.finder.engines
+
+import dev.nova.tv.finder.website.NativeServers
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DynamicAndProbingEnginesTest {
+
+    @Test
+    fun nativeServers_replacedAllSixConfirmedDeadDomains() {
+        val ids = NativeServers.ALL.map { it.id }.toSet()
+        for (dead in listOf("vidspark", "net27", "bingebox", "vidify", "vidking", "chq")) {
+            assertFalse("Dead server $dead should be moved out of active roster", dead in ids)
+        }
+        for (fresh in listOf("111flix", "vidqueen", "vidfast", "xprime", "afterdusk", "embed-su", "vidsrc-me", "vidsrc-su")) {
+            assertTrue("Live-verified replacement $fresh should be in active roster", fresh in ids)
+        }
+        val standbyIds = NativeServers.STANDBY_REPROBE.map { it.id }.toSet()
+        assertTrue("Retired DNS hosts should remain in STANDBY_REPROBE", "vidspark" in standbyIds && "net27" in standbyIds)
+    }
+
+    @Test
+    fun dynamicPool_autoQuarantinesDeadHostAndPromotesStandbyReplacement() {
+        var now = 1_000_000L
+        val engine = DynamicServerPoolEngine(
+            minActive = 2,
+            dnsQuarantineThreshold = 2,
+            dnsCooldownMs = 60_000L,
+            clock = { now }
+        )
+        engine.seedFromRoster(
+            activeProviders = NativeServers.ALL.take(2),
+            standbyRecords = listOf(
+                DynamicServerPoolEngine.DynamicServerRecord(
+                    id = "backup-1",
+                    name = "Backup One",
+                    homeUrl = "https://backup1.example",
+                    movieTemplate = "https://backup1.example/movie/{tmdb}",
+                    tvTemplate = "https://backup1.example/tv/{tmdb}/{s}/{e}",
+                    family = "backup",
+                    tier = "A"
+                )
+            )
+        )
+        val victim = NativeServers.ALL.first().id
+        engine.recordFailure(victim, "DNS_DEAD", isHardDnsOrBlock = true, latencyMs = 50L)
+        assertFalse(engine.isQuarantined(victim))
+        val promoted = engine.recordFailure(victim, "DNS_DEAD", isHardDnsOrBlock = true, latencyMs = 45L)
+        assertTrue(engine.isQuarantined(victim))
+        assertNotNull("Expected standby host to auto-promote when victim quarantined", promoted)
+        assertEquals("backup-1", promoted!!.id)
+        val extras = engine.promotedExtras(NativeServers.ALL.take(2).map { it.id }.toSet())
+        assertTrue(extras.any { it.id == "backup-1" })
+
+        // After cooldown expires, victim becomes due for automatic re-probe.
+        now += 61_000L
+        assertFalse(engine.isQuarantined(victim))
+        assertTrue(engine.dueForReprobe().any { it.id == victim })
+    }
+
+    @Test
+    fun dynamicPool_ingestsRemoteJsonFeed() {
+        val engine = DynamicServerPoolEngine(minActive = 10)
+        val added = engine.ingestFeedJson(
+            """
+            {"servers":[{"id":"feed-a","name":"Feed A","homeUrl":"https://feeda.example","movieTemplate":"https://feeda.example/movie/{tmdb}","tvTemplate":"https://feeda.example/tv/{tmdb}/{s}/{e}","tier":"S"}]}
+            """.trimIndent()
+        )
+        assertEquals(1, added)
+        assertTrue(engine.promotedExtras(emptySet()).any { it.id == "feed-a" })
+    }
+
+    @Test
+    fun universalProbingEngine_classifiesAllLiveShapes() {
+        val direct = UniversalProbingEngine.classifyResponse(
+            "https://core.vidzee.wtf/streams/tv/125988/1/1", 200, "application/json",
+            """{"url":"https://cdn.example/master.m3u8"}""", 210
+        )
+        assertEquals(UniversalProbingEngine.ResponseShape.DIRECT_MEDIA_OK, direct.shape)
+        assertTrue(direct.isPlayableNow)
+
+        val vix = UniversalProbingEngine.classifyResponse(
+            "https://vixsrc.to/api/tv/125988/1/1", 200, "application/json",
+            """{"src":"\/embed\/792256?token=abc&lang=en"}""", 280
+        )
+        assertEquals(UniversalProbingEngine.ResponseShape.VIXSRC_EMBED_TOKEN_JSON, vix.shape)
+
+        val vidrockLive = UniversalProbingEngine.classifyResponse(
+            "https://vidrock.net/api/tv/65942/1/1", 200, "application/json",
+            """{"Atlas":{"url":""},"Nova":{"url":"TEdWpPvo2iFR1RsWXJ1BfNRko"}}""", 370
+        )
+        assertEquals(UniversalProbingEngine.ResponseShape.MULTI_BACKEND_ENCRYPTED_JSON, vidrockLive.shape)
+        assertEquals(listOf("Nova"), vidrockLive.nonEmptyBackends)
+
+        val vidrockAbsent = UniversalProbingEngine.classifyResponse(
+            "https://vidrock.net/api/tv/35281/1/1", 200, "application/json",
+            """{"Atlas":{"url":""},"Nova":{"url":""}}""", 930
+        )
+        assertEquals(UniversalProbingEngine.ResponseShape.MULTI_BACKEND_TITLE_ABSENT, vidrockAbsent.shape)
+        assertTrue(vidrockAbsent.isTitleAbsent)
+
+        val dnsDead = UniversalProbingEngine.classifyResponse(
+            "https://vidspark.to/api/movie/27205", 0, "", "", 55,
+            errorMessage = "UnknownHostException: Name or service not known"
+        )
+        assertEquals(UniversalProbingEngine.ResponseShape.DNS_DEAD, dnsDead.shape)
+        assertTrue(dnsDead.isHardDead)
+        assertEquals(UniversalProbingEngine.RecommendedAction.QUARANTINE, dnsDead.action)
+
+        val cf = UniversalProbingEngine.classifyResponse(
+            "https://godriveplayer.com/player.php?tmdb=27205", 200, "text/html",
+            "<html><title>Just a moment...</title>challenges.cloudflare.com</html>", 95
+        )
+        assertEquals(UniversalProbingEngine.ResponseShape.CF_CHALLENGE, cf.shape)
+        assertTrue(cf.needsWebView)
+    }
+}

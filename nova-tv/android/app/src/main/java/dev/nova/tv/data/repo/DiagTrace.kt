@@ -74,6 +74,28 @@ object DiagTrace {
         }
     }
 
+    /**
+     * Structured forensic trace helper so every engine logs WHAT happened,
+     * WHY it happened, and what ACTION Nova took next.
+     */
+    fun logStage(
+        engine: String,
+        target: String,
+        status: String,
+        why: String,
+        action: String,
+        extra: String = ""
+    ) {
+        val msg = buildString {
+            append("target=").append(target)
+            append(" status=").append(status)
+            append(" why=\"").append(why.replace('"', '\'').take(180)).append('"')
+            append(" action=").append(action)
+            if (extra.isNotBlank()) append(' ').append(extra.take(180))
+        }
+        log(engine, msg)
+    }
+
     private fun logLocked(tag: String, message: String) {
         val now = System.currentTimeMillis()
         val line = "${stampFormat.format(Date(now))} +${now - startMs}ms $tag $message"

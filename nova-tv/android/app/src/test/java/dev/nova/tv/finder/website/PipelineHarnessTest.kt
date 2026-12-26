@@ -75,7 +75,8 @@ class PipelineHarnessTest {
         val engine = ServerPlaybackEngine(registry)
 
         suspend fun resolveProvider(id: String, tmdb: Long = 224372L, s: Int = 1, e: Int = 1): Stream? {
-            val provider = NativeServers.ALL.first { it.id == id }
+            val provider = NativeServers.ALL.firstOrNull { it.id == id }
+                ?: NativeServers.STANDBY_REPROBE.first { it.id == id }.toNativeProvider()
             val entry = Stream(
                 name = provider.name,
                 url = provider.tvUrl(tmdb, s, e),

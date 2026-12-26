@@ -40,23 +40,38 @@ class SourceEngineOrchestrator(
     val registries: SourceRegistryEngine = SourceRegistryEngine(pool = pool),
     val jsRuntime: NuvioJsPluginRuntime? = null,
     val poolSweeper: PoolSweepCoordinator? = null,
+    val dynamicPool: DynamicServerPoolEngine = DynamicServerPoolEngine(),
     private val tier1DirectIds: Set<String> = DEFAULT_TIER1_DIRECT_IDS
 ) {
+    init {
+        dynamicPool.seedFromRoster(
+            activeProviders = dev.nova.tv.finder.website.NativeServers.ALL,
+            standbyRecords = dev.nova.tv.finder.website.NativeServers.STANDBY_REPROBE
+        )
+    }
+
     /**
      * Dynamically orders providers by live [ProviderHealthEngine] score
-     * (healthy & fast first), skipping any provider whose circuit is OPEN
-     * or known to return 404 for [titleKey].
+     * (healthy & fast first), skipping any provider whose circuit is OPEN,
+     * quarantined in [dynamicPool], or known to return 404 for [titleKey].
+     * Also appends any dynamically promoted standby replacements from [dynamicPool]!
      */
     fun rankSeeded(
         providers: List<NativeProvider>,
         skipOpen: Boolean = true,
         titleKey: String = ""
     ): List<NativeProvider> {
-        val eligible = providers.filter { p ->
-            (!skipOpen || !health.isOpen(p.id)) &&
+        val baseIds = providers.mapTo(HashSet()) { it.id }
+        val expanded = providers + dynamicPool.promotedExtras(baseIds)
+        val eligible = expanded.filter { p ->
+            (!skipOpen || (!health.isOpen(p.id) && !dynamicPool.isQuarantined(p.id))) &&
                 (titleKey.isBlank() || !titleCache.isAbsent(titleKey, p.id))
         }
         val base = if (eligible.isEmpty() && skipOpen) emptyList() else eligible
+        DiagTrace.log(
+            "DYNAMIC_POOL",
+            "rank in=${providers.size} expanded=${expanded.size} eligible=${base.size} ${dynamicPool.statusSummary()}"
+        )
         val scored = base.sortedByDescending { p ->
             val h = health.score(p.id)
             val tierBonus = if (p.id in tier1DirectIds) 20 else 0
@@ -90,11 +105,15 @@ class SourceEngineOrchestrator(
         val tasks = entries.mapNotNull { entry ->
             val pid = providerIdOf(entry) ?: return@mapNotNull null
             if (health.isOpen(pid)) {
-                DiagTrace.log("ENGINE", "skip open-circuit $pid")
+                DiagTrace.logStage("ENGINE", pid, "SKIP_OPEN_CIRCUIT", "circuit breaker open from recent failures", "SKIP")
+                return@mapNotNull null
+            }
+            if (dynamicPool.isQuarantined(pid)) {
+                DiagTrace.logStage("ENGINE", pid, "SKIP_QUARANTINED", "quarantined in DynamicServerPoolEngine", "SKIP", dynamicPool.statusSummary())
                 return@mapNotNull null
             }
             if (titleKey.isNotBlank() && titleCache.isAbsent(titleKey, pid)) {
-                DiagTrace.log("ENGINE", "skip cached-404 $pid title=$titleKey")
+                DiagTrace.logStage("ENGINE", pid, "SKIP_CACHED_404", "previously absent for $titleKey", "SKIP")
                 return@mapNotNull null
             }
             val accessProfile = SourceAccessClassifierEngine.classify(

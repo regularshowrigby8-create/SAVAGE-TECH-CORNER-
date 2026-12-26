@@ -35,7 +35,18 @@ object FmhySniffHosts {
         "123embed.net",
         "anyembed.xyz",
         "nontongo.win",
-        "godriveplayer.com"
+        "godriveplayer.com",
+        // 3.12.0-dynamic-engine live-verified replacements (200 OK Movie+TV, zero CF).
+        "111flix.net",
+        "player.vidqueen.st",
+        "vidfast.pro",
+        "xprime.tv",
+        "afterdusk.app",
+        "embed.su",
+        "vidsrc.me",
+        "vidsrc.su",
+        "vidsrc.to",
+        "arrowtv.net"
     )
 
     /** Additional hosts whose primary HTTP extractors fall back to WebView sniff. */

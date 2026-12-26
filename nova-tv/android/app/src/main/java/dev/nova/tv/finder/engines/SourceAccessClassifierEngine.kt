@@ -102,7 +102,7 @@ object SourceAccessClassifierEngine {
 
     private val RCP_CHAIN_IDS = setOf(
         "vidsrc", "vidsrc-net", "vidsrc-net-path", "vidsrc-pm", "vidsrc-sh",
-        "vidsrc-cc", "vidsrc-rip", "vsembed"
+        "vidsrc-cc", "vidsrc-rip", "vidsrc-me", "vidsrc-su", "vidsrc-to", "vsembed"
     )
 
     private val HTML_SHELL_IDS = setOf(
