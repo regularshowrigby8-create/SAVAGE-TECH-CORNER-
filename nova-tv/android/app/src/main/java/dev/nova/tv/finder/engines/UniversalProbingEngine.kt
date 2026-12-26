@@ -231,7 +231,9 @@ object UniversalProbingEngine {
         val looksJson = contentType.lowercase(Locale.ROOT).contains("json") ||
             trimmed.startsWith("{") || trimmed.startsWith("[")
         if (looksJson) {
-            if (trimmed.contains("\"src\"") && trimmed.contains("/embed/")) {
+            // Check unescaped `normalized` so JSON-escaped `\/embed\/` (live VixSrc) matches!
+            val normTrimmed = normalized.trimStart()
+            if (normTrimmed.contains("\"src\"") && normTrimmed.contains("/embed/")) {
                 return verdict(
                     targetUrl, httpStatus, contentType, body.length, latencyMs,
                     ResponseShape.VIXSRC_EMBED_TOKEN_JSON, RecommendedAction.FOLLOW_EMBED_TOKEN,

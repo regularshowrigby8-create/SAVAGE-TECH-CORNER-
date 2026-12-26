@@ -21,10 +21,12 @@ class FmhySourcesTest {
         val removedDeadIds = setOf(
             "vidflix", "vidora", "videasy", "videasy-yoru", "videasy-cypher",
             "videasy-sage", "videasy-breach", "videasy-vyse", "primesrc",
-            "2embed", "vidsrc-ru", "vidfast", "smashy", "smashystream",
+            "2embed", "vidsrc-ru", "smashy", "smashystream",
             "moviesrc", "vidsrc-to", "vidnest", "hexa", "vidcore",
-            "autoembed", "embed-su", "cineby", "embedmaster", "vidpro",
-            "moviesapi-club", "vidsrc-net"
+            "autoembed", "cineby", "embedmaster", "vidpro",
+            "moviesapi-club", "vidsrc-net",
+            // Confirmed dead in 2026-12-26 live GitHub Actions 36-server probe:
+            "vidspark", "net27", "bingebox", "vidify", "vidking", "chq"
         )
         for (provider in NativeServers.ALL) {
             val idLow = provider.id.lowercase()
