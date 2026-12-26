@@ -21,10 +21,10 @@ Daemon will be stopped at the end of the build
 > Task :app:mapTvDebugSourceSetPaths
 > Task :app:generateTvDebugResources
 > Task :app:packageTvDebugResources
-> Task :app:mergeTvDebugResources
+> Task :app:parseTvDebugLocalResources
 > Task :app:createTvDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTvDebug FROM-CACHE
-> Task :app:parseTvDebugLocalResources
+> Task :app:mergeTvDebugResources
 > Task :app:processTvDebugMainManifest
 > Task :app:processTvDebugManifest
 > Task :app:javaPreCompileTvDebug FROM-CACHE
@@ -32,7 +32,10 @@ Daemon will be stopped at the end of the build
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
 > Task :app:processTvDebugManifestForPackage
 > Task :app:processTvDebugResources
+
 > Task :app:compileTvDebugKotlin
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:127:29 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidaraExtractor.kt:41:22 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'org.json.JSONArray?'.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidaraExtractor.kt:42:27 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'org.json.JSONArray?'.
@@ -41,35 +44,13 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:96:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:bundleTvDebugClassesToCompileJar
+> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:processTvDebugJavaRes
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
-
 > Task :app:testTvDebugUnitTest
 
-SourceEnginesTest > direct-server registry parses Nuvio scrapers and CloudStream meta-repo and blocks addons and torrents FAILED
-    java.lang.AssertionError: expected:<1> but was:<0>
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.failNotEquals(Assert.java:835)
-        at org.junit.Assert.assertEquals(Assert.java:120)
-        at org.junit.Assert.assertEquals(Assert.java:146)
-        at dev.nova.tv.finder.engines.SourceEnginesTest.direct-server registry parses Nuvio scrapers and CloudStream meta-repo and blocks addons and torrents(SourceEnginesTest.kt:602)
-
-266 tests completed, 1 failed
-
-> Task :app:testTvDebugUnitTest FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:testTvDebugUnitTest'.
-> There were failing tests. See the report at: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build/reports/tests/testTvDebugUnitTest/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 1m 11s
+BUILD SUCCESSFUL in 1m 9s
 26 actionable tasks: 21 executed, 5 from cache
