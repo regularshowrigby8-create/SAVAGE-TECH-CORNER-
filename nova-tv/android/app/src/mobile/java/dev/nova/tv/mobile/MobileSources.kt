@@ -201,12 +201,22 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            "Pool: ${state.poolSize} direct entries · NO addons, NO torrents. " +
-                                "Copy an HTTPS manifest.json / repo.json URL and tap Paste manifest URL.",
+                            state.poolProbeReport.summaryLine +
+                                " · NO addons, NO torrents.",
                             style = MType.meta,
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                if (state.poolProbeReport.running) viewModel.cancelPoolProbe()
+                                else viewModel.probeEntirePool()
+                            }) {
+                                Text(
+                                    if (state.poolProbeReport.running) "Stop probe"
+                                    else "Probe all (${state.poolSize})",
+                                    style = MType.label
+                                )
+                            }
                             Button(onClick = {
                                 val pasted = clipboard.getText()?.text.orEmpty().trim()
                                 if (pasted.isBlank()) {
@@ -215,10 +225,10 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                                     viewModel.addDirectRegistry(pasted)
                                 }
                             }) {
-                                Text("Paste manifest URL", style = MType.label)
+                                Text("Paste manifest", style = MType.label)
                             }
                             Button(onClick = viewModel::refreshDirectRegistries) {
-                                Text("Refresh repos", style = MType.label)
+                                Text("Refresh", style = MType.label)
                             }
                         }
                     }

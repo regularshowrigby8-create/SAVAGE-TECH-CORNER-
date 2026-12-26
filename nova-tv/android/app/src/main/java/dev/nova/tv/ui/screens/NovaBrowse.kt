@@ -220,10 +220,11 @@ fun DownloadsScreen(state: NovaState, viewModel: NovaViewModel) {
 }
 
 private fun downloadStatusLabel(job: DownloadJob): String = when (job.status) {
-    DownloadStatus.QUEUED -> "Queued"
-    DownloadStatus.RUNNING -> "${(job.progress * 100).toInt()}%  ·  ${job.connections} connections"
-    DownloadStatus.PAUSED -> "Paused"
-    DownloadStatus.DONE -> "Downloaded"
+    DownloadStatus.QUEUED -> if (job.isHls) "HLS Queued" else "Queued"
+    DownloadStatus.RUNNING -> if (job.isHls) "${(job.progress * 100).toInt()}%  ·  HLS segments"
+        else "${(job.progress * 100).toInt()}%  ·  ${job.connections} connections"
+    DownloadStatus.PAUSED -> if (job.isHls) "HLS Paused" else "Paused"
+    DownloadStatus.DONE -> if (job.isHls) "Downloaded (HLS)" else "Downloaded"
     DownloadStatus.FAILED -> "Failed"
 }
 

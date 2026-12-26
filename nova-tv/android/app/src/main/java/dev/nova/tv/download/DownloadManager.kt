@@ -53,9 +53,19 @@ data class DownloadJob(
      * flip the plan and discard progress already on disk.
      */
     val rangeProbed: Boolean = false,
-    val rangesSupported: Boolean = false
+    val rangesSupported: Boolean = false,
+    /** True when fetched via Media3 [HlsDownloadEngine] (segment-cached .m3u8). */
+    val isHls: Boolean = false,
+    /** Exact 0..1 progress reported by [HlsDownloadEngine] when known, else -1f. */
+    val percent: Float = -1f
 ) {
-    val progress: Float get() = if (totalBytes <= 0) 0f else (bytes.toFloat() / totalBytes).coerceIn(0f, 1f)
+    val progress: Float
+        get() = when {
+            status == DownloadStatus.DONE -> 1f
+            isHls && percent >= 0f -> percent.coerceIn(0f, 1f)
+            totalBytes <= 0 -> 0f
+            else -> (bytes.toFloat() / totalBytes).coerceIn(0f, 1f)
+        }
 }
 
 /**
@@ -72,7 +82,9 @@ class DownloadManager(
     private val client: OkHttpClient,
     private val scope: CoroutineScope,
     /** Supplied by the app (it owns connectivity), never reached for directly. */
-    private val meteredProvider: () -> Boolean = { false }
+    private val meteredProvider: () -> Boolean = { false },
+    /** Real Media3 HLS/M3U8 offline downloader (null in pure JVM tests). */
+    private val hlsEngine: HlsDownloadEngine? = null
 ) {
 
     /** Paused because the connection is metered; distinct from a user pause. */
@@ -106,13 +118,17 @@ class DownloadManager(
         if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) return null
         if (_jobs.value.any { it.url == url && it.status != DownloadStatus.DONE }) return null
         val id = UUID.randomUUID().toString().take(8)
+        val isHls = HlsDownloadEngine.isHlsUrl(url)
         val job = DownloadJob(
             id = id,
             title = title.ifBlank { "Nova download" },
             subtitle = subtitle,
             url = url,
             headers = headers,
-            path = File(dir, fileName(title, url, id)).absolutePath
+            path = if (isHls) "" else File(dir, fileName(title, url, id)).absolutePath,
+            isHls = isHls,
+            percent = if (isHls) 0f else -1f,
+            connections = if (isHls) 4 else 1
         )
         _jobs.update { it + job }
         save(force = true)
@@ -123,6 +139,7 @@ class DownloadManager(
     fun pause(id: String) {
         val job = _jobs.value.firstOrNull { it.id == id } ?: return
         if (job.status == DownloadStatus.DONE) return
+        if (job.isHls) hlsEngine?.cancel(id)
         tasks[id]?.cancel()
         update(id, force = true) { it.copy(status = DownloadStatus.PAUSED) }
     }
@@ -146,8 +163,12 @@ class DownloadManager(
         tasks.remove(id)?.cancel()
         val job = _jobs.value.firstOrNull { it.id == id }
         if (job != null) {
-            runCatching { File(job.path).delete() }
-            runCatching { File(job.path + ".part").delete() }
+            if (job.isHls) {
+                hlsEngine?.remove(id, job.url, job.headers)
+            } else {
+                runCatching { File(job.path).delete() }
+                runCatching { File(job.path + ".part").delete() }
+            }
         }
         _jobs.update { list -> list.filterNot { it.id == id } }
         save(force = true)
@@ -190,6 +211,10 @@ class DownloadManager(
     }
 
     private suspend fun downloadOnce(job: DownloadJob) {
+        if (job.isHls) {
+            downloadHlsOnce(job)
+            return
+        }
         val target = File(job.path)
         val part = File(job.path + ".part")
         // Resume where the previous attempt stopped instead of restarting at 0.
@@ -259,6 +284,58 @@ class DownloadManager(
             if (e is MeteredPause || e is StallException) throw e
             update(job.id, force = true) {
                 it.copy(status = DownloadStatus.FAILED, error = e.message?.take(140) ?: "Download failed")
+            }
+        }
+    }
+
+    private suspend fun downloadHlsOnce(job: DownloadJob) {
+        val engine = hlsEngine ?: run {
+            update(job.id, force = true) {
+                it.copy(status = DownloadStatus.FAILED, error = "HLS download engine unavailable")
+            }
+            return
+        }
+        update(job.id, force = true) {
+            it.copy(status = DownloadStatus.RUNNING, error = "", isHls = true)
+        }
+        try {
+            dir.mkdirs()
+            checkMetered(job.id)
+            var lastPublishMs = 0L
+            engine.download(job.id, job.url, job.headers) { bytes, total, pct ->
+                checkMetered(job.id)
+                val now = System.currentTimeMillis()
+                if (now - lastPublishMs >= PROGRESS_MS || pct >= 1f) {
+                    lastPublishMs = now
+                    update(job.id) {
+                        it.copy(
+                            bytes = bytes,
+                            totalBytes = if (total > 0) total else it.totalBytes,
+                            percent = if (pct >= 0f) pct else it.percent
+                        )
+                    }
+                }
+            }
+            update(job.id, force = true) {
+                it.copy(
+                    status = DownloadStatus.DONE,
+                    percent = 1f,
+                    totalBytes = maxOf(it.bytes, it.totalBytes)
+                )
+            }
+        } catch (cancelled: CancellationException) {
+            engine.cancel(job.id)
+            update(job.id, force = true) { it.copy(status = DownloadStatus.PAUSED) }
+            throw cancelled
+        } catch (e: MeteredPause) {
+            engine.cancel(job.id)
+            throw e
+        } catch (e: InterruptedException) {
+            update(job.id, force = true) { it.copy(status = DownloadStatus.PAUSED) }
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            update(job.id, force = true) {
+                it.copy(status = DownloadStatus.FAILED, error = e.message?.take(140) ?: "HLS download failed")
             }
         }
     }

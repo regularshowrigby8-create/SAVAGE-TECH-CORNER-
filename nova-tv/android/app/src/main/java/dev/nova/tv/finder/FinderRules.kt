@@ -43,9 +43,11 @@ object FinderRules {
      * stream-only torrents, which the guard refuses anyway, so it is not
      * registered at all.
      */
+    const val OPENSUBTITLES_URL = "https://opensubtitles-v3.strem.io"
+
     val DEFAULT_SOURCES = listOf(
         "https://v3-cinemeta.strem.io",
-        "https://opensubtitles-v3.strem.io"
+        OPENSUBTITLES_URL
     )
 
     /**

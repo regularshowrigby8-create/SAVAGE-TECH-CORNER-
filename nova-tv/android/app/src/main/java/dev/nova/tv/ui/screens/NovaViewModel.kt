@@ -191,6 +191,9 @@ data class NovaState(
     val directRegistries: List<dev.nova.tv.finder.engines.SourceRegistryEngine.RegistryRecord> = emptyList(),
     /** Total indexed entries across all direct-server repos in the pool. */
     val poolSize: Int = 0,
+    /** Honest live/completed parallel probe summary across the ENTIRE pool. */
+    val poolProbeReport: dev.nova.tv.finder.engines.PoolSweepCoordinator.PoolProbeReport =
+        dev.nova.tv.finder.engines.PoolSweepCoordinator.PoolProbeReport(),
     /** m3u8s imported per title by the Title finder (removable in Sources). */
     val directSources: List<DirectSource> = emptyList(),
     /** Hardcoded embed servers currently offered (minus removed/dead). */
@@ -334,6 +337,7 @@ class NovaViewModel : ViewModel() {
             Route.DUAL_AUDIO -> if (_state.value.dualShelves.isEmpty()) loadDualAudio()
             Route.MY_LIST -> _state.update { it.copy(myList = library.myList.value.map { t -> t.toMeta() }) }
             Route.SOURCES -> _state.update {
+                val sz = app.sourceOrchestrator.pool.size
                 it.copy(
                     addons = repository.addons.value,
                     websites = library.userWebsites(),
@@ -341,7 +345,9 @@ class NovaViewModel : ViewModel() {
                     nativeProviders = library.effectiveNativeProviders(),
                     deadNativeCount = library.deadNativeIds().size,
                     directRegistries = app.sourceOrchestrator.registries.listRegistries(),
-                    poolSize = app.sourceOrchestrator.pool.size,
+                    poolSize = sz,
+                    poolProbeReport = if (it.poolProbeReport.probed == 0 && !it.poolProbeReport.running)
+                        it.poolProbeReport.copy(total = sz) else it.poolProbeReport,
                     directSources = library.directSources.value,
                     embedServers = library.effectiveServers()
                 )
@@ -753,7 +759,7 @@ class NovaViewModel : ViewModel() {
         subtitlePreloadJob = viewModelScope.launch {
             val subs = runCatching { repository.loadSubtitles(title.type, preloadId) }
                 .getOrDefault(emptyList())
-            if (titleSessionId.get() == mySession && _state.value.detail?.meta?.id == title.id) {
+            if (subs.isNotEmpty() && titleSessionId.get() == mySession && _state.value.detail?.meta?.id == title.id) {
                 preloadedSubtitles = subs
                 preloadedSubtitleId = preloadId
             }
@@ -897,14 +903,19 @@ class NovaViewModel : ViewModel() {
         }
     }
 
+    private var poolSweepJob: Job? = null
+
     /** Discovers direct-server provider repos on GitHub and syncs all enabled repos. */
     fun refreshDirectRegistries() {
         viewModelScope.launch(Dispatchers.IO) {
             val summary = runCatching { app.sourceOrchestrator.registries.refreshAndDiscover() }.getOrNull()
+            val sz = app.sourceOrchestrator.pool.size
             _state.update {
                 it.copy(
                     directRegistries = app.sourceOrchestrator.registries.listRegistries(),
-                    poolSize = app.sourceOrchestrator.pool.size
+                    poolSize = sz,
+                    poolProbeReport = if (it.poolProbeReport.probed == 0 && !it.poolProbeReport.running)
+                        it.poolProbeReport.copy(total = sz) else it.poolProbeReport
                 )
             }
             if (summary != null) {
@@ -915,6 +926,46 @@ class NovaViewModel : ViewModel() {
                 toast(msg)
             }
         }
+    }
+
+    /**
+     * Sweeps 100% of the direct server pool (all 800+ entries, zero 60-cap)
+     * in parallel across PoolFastReachEngine (32x) -> PoolDeepProbeEngine (12x)
+     * -> PoolSweepCoordinator, updating ProviderHealthEngine + ServerPoolEngine
+     * and publishing honest proven counts.
+     */
+    fun probeEntirePool() {
+        val sweeper = app.sourceOrchestrator.poolSweeper ?: return
+        if (poolSweepJob?.isActive == true) return
+        val total = app.sourceOrchestrator.pool.size
+        if (total == 0) {
+            toast("Pool is empty — refresh direct repos first.")
+            return
+        }
+        toast("Probing all $total pool entries in parallel…")
+        narrate("Starting full parallel pool sweep across $total entries.")
+        poolSweepJob = viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val report = sweeper.sweepAll { progress ->
+                    _state.update { it.copy(poolSize = app.sourceOrchestrator.pool.size, poolProbeReport = progress) }
+                }
+                _state.update { it.copy(poolSize = app.sourceOrchestrator.pool.size, poolProbeReport = report) }
+                narrate(report.summaryLine)
+                toast(report.summaryLine)
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                narrate("Pool sweep stopped.")
+                throw ce
+            } catch (e: Exception) {
+                val msg = "Pool probe failed: ${e.message?.take(80) ?: e.javaClass.simpleName}"
+                narrate(msg)
+                toast(msg)
+            }
+        }
+    }
+
+    fun cancelPoolProbe() {
+        poolSweepJob?.cancel()
+        poolSweepJob = null
     }
 
     fun toggleSourcesSheet() {
@@ -1441,12 +1492,9 @@ class NovaViewModel : ViewModel() {
 
     private fun narrate(line: String) {
         AssistantMemory.record("ACTIVITY", line)
-        _state.update { it.copy(finderLog = (it.finderLog + line).takeLast(40), assistantLine = line) }
+        // Keep activity lines in Sources -> Activity only; never pop up over video playback.
+        _state.update { it.copy(finderLog = (it.finderLog + line).takeLast(40), assistantLine = null) }
         assistantJob?.cancel()
-        assistantJob = viewModelScope.launch {
-            delay(ASSISTANT_VISIBLE_MS)
-            _state.update { s -> if (s.assistantLine == line) s.copy(assistantLine = null) else s }
-        }
     }
 
     fun closeTitle() {
@@ -1505,7 +1553,7 @@ class NovaViewModel : ViewModel() {
         val type = if (d.isSeries) "series" else "movie"
         // Subtitles after playback starts (WuPlay SDK rule): they never delay Play.
         viewModelScope.launch {
-            val addonSubs = if (preloadedSubtitleId == d.streamId) {
+            val addonSubs = if (preloadedSubtitleId == d.streamId && preloadedSubtitles.isNotEmpty()) {
                 preloadedSubtitles
             } else {
                 runCatching { repository.loadSubtitles(type, d.streamId) }.getOrDefault(emptyList())
@@ -1513,9 +1561,10 @@ class NovaViewModel : ViewModel() {
             // §58: subtitles the resolving extractor carried with the
             // picked stream (Streamflix Video) join the ranked addon list.
             val extractorSubs = streams[index.coerceIn(0, streams.lastIndex)].videoSubtitles
-            val subs = if (extractorSubs.isEmpty()) addonSubs
-                else dev.nova.tv.finder.rankSubtitles(addonSubs + extractorSubs)
-            _state.update { st -> st.playback?.let { pb -> st.copy(playback = pb.copy(subtitles = subs)) } ?: st }
+            val subs = dev.nova.tv.finder.rankSubtitles(addonSubs + extractorSubs)
+            if (subs.isNotEmpty()) {
+                _state.update { st -> st.playback?.let { pb -> st.copy(playback = pb.copy(subtitles = subs)) } ?: st }
+            }
         }
     }
 

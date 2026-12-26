@@ -181,12 +181,19 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            "Pool: ${state.poolSize} direct entries · NO addons, NO torrents. " +
-                                "Copy any HTTPS manifest.json / repo.json URL and tap Paste manifest URL.",
+                            state.poolProbeReport.summaryLine +
+                                " · NO addons, NO torrents.",
                             style = NovaType.meta
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            PrimaryButton("Paste manifest URL") {
+                            PrimaryButton(
+                                if (state.poolProbeReport.running) "Stop probe"
+                                else "Probe all (${state.poolSize})"
+                            ) {
+                                if (state.poolProbeReport.running) viewModel.cancelPoolProbe()
+                                else viewModel.probeEntirePool()
+                            }
+                            SecondaryButton("Paste manifest URL") {
                                 val pasted = clipboard.getText()?.text.orEmpty().trim()
                                 if (pasted.isBlank()) {
                                     viewModel.toast("Copy an HTTPS manifest.json URL to clipboard first.")
@@ -194,7 +201,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                                     viewModel.addDirectRegistry(pasted)
                                 }
                             }
-                            SecondaryButton("Refresh & discover repos") {
+                            SecondaryButton("Refresh repos") {
                                 viewModel.refreshDirectRegistries()
                             }
                         }

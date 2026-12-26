@@ -103,12 +103,22 @@ class AddonClient(private val http: HttpClient) {
         }.getOrElse { emptyList() }
     }
 
-    suspend fun fetchSubtitles(addon: NovaAddon, type: String, id: String): List<dev.nova.tv.data.model.SubtitleRef> {
-        val url = normalise(addon.baseUrl) + "/subtitles/$type/${FinderRules.streamSegment(id)}.json"
-        val raw = http.get(url, attempts = 1)
-        return json.decodeFromString(dev.nova.tv.data.model.SubtitleResponse.serializer(), raw)
+    suspend fun fetchSubtitles(addon: NovaAddon, type: String, id: String): List<dev.nova.tv.data.model.SubtitleRef> =
+        fetchSubtitlesFromBase(addon.baseUrl, type, id)
+
+    /**
+     * Queries a Stremio-protocol subtitle endpoint directly (also used as
+     * fallback when the fixed OpenSubtitles v3 addon timed out during boot).
+     * Ranks preferred languages BEFORE capping at 40 so English/preferred tracks
+     * are never truncated off the 100-row response.
+     */
+    suspend fun fetchSubtitlesFromBase(baseUrl: String, type: String, id: String): List<dev.nova.tv.data.model.SubtitleRef> {
+        val normType = if (type.equals("series", true) || type.equals("tv", true)) "series" else "movie"
+        val url = normalise(baseUrl) + "/subtitles/$normType/${FinderRules.streamSegment(id)}.json"
+        val raw = http.get(url, attempts = 2)
+        val parsed = json.decodeFromString(dev.nova.tv.data.model.SubtitleResponse.serializer(), raw)
             .subtitles.filter { HttpClient.isAllowedUrl(it.url) }
-            .take(40)
+        return dev.nova.tv.finder.rankSubtitles(parsed).take(40)
     }
 
     /**

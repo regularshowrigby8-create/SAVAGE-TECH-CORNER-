@@ -56,6 +56,15 @@ class NovaApplication : Application(), ImageLoaderFactory {
     val stremioFinder: StremioFinder by lazy { StremioFinder(http) }
     val probe: StreamProbe by lazy { StreamProbe(http.okHttp) }
 
+    /** Dedicated Media3 HLS/M3U8 offline downloader with non-evicting cache. */
+    val hlsDownloads: dev.nova.tv.download.HlsDownloadEngine by lazy {
+        dev.nova.tv.download.HlsDownloadEngine(
+            context = this,
+            cacheDir = File(getExternalFilesDir(null) ?: filesDir, "Downloads"),
+            httpClient = http.okHttp
+        )
+    }
+
     /**
      * Offline downloads. Files live in app-specific external storage, which
      * needs no runtime permission and is removed with the app.
@@ -65,7 +74,8 @@ class NovaApplication : Application(), ImageLoaderFactory {
             dir = File(getExternalFilesDir(null) ?: filesDir, "Downloads"),
             client = http.okHttp,
             scope = appScope,
-            meteredProvider = { isNetworkMetered() }
+            meteredProvider = { isNetworkMetered() },
+            hlsEngine = hlsDownloads
         )
     }
 

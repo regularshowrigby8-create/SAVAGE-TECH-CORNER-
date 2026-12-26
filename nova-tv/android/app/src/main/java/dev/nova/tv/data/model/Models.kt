@@ -223,10 +223,11 @@ data class ProxyHeaders(val request: Map<String, String> = emptyMap())
 data class SubtitleRef(
     val id: String = "",
     val url: String = "",
-    val lang: String = ""
+    val lang: String = "",
+    val label: String = ""
 ) {
-    /** ISO 639-2 codes from OpenSubtitles ("eng") shown as-is, upper-cased. */
-    val label: String get() = lang.ifBlank { "Subtitle" }.uppercase()
+    /** Display label: explicit addon label, or ISO 639 code upper-cased. */
+    val displayLabel: String get() = label.ifBlank { lang.ifBlank { "Subtitle" }.uppercase() }
 }
 
 @Serializable

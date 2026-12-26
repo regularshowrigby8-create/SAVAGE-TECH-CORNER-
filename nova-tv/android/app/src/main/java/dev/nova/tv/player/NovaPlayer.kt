@@ -386,8 +386,11 @@ class NovaPlayer(
             if (resolved?.url != null) {
                 onServerOutcome?.invoke(entry, true)
                 onServerResolved?.invoke(resolved)
+                val mergedSubs = if (resolved.videoSubtitles.isEmpty()) s.subtitles
+                    else dev.nova.tv.finder.rankSubtitles(s.subtitles + resolved.videoSubtitles)
                 _session.value = s.copy(
                     sources = s.sources.mapIndexed { i, st -> if (i == index) resolved else st },
+                    subtitles = mergedSubs,
                     notice = "${entry.name} has this title - playing"
                 )
                 showNoticeBriefly()
@@ -646,13 +649,17 @@ class NovaPlayer(
     }
 
     fun setSubtitles(subtitles: List<SubtitleRef>) {
-        if (subtitles == _session.value.subtitles) return
-        _session.update { it.copy(subtitles = subtitles) }
-        // Sideloaded files are part of the MediaItem, so re-prepare in place.
-        // The preloader is left running: a caption arriving must not throw away
-        // fragments that are already in flight.
-        if (_session.value.current != null && _session.value.started) {
-            prepareCurrent(exo.currentPosition.coerceAtLeast(0L), keepPlaying = exo.playWhenReady, restartPreload = false)
+        if (subtitles.isEmpty()) return
+        val merged = dev.nova.tv.finder.rankSubtitles(_session.value.subtitles + subtitles)
+        if (merged == _session.value.subtitles) return
+        _session.update { it.copy(subtitles = merged) }
+        // Sideloaded files are part of the MediaItem, so re-prepare in place
+        // even if the first frame hasn't rendered yet (avoids dropping addon
+        // subtitles that arrive while buffering). Keep the preloader running.
+        val current = _session.value.current ?: return
+        if (!current.isNativeServerEntry) {
+            val pos = if (_session.value.started) exo.currentPosition.coerceAtLeast(0L) else 0L
+            prepareCurrent(pos, keepPlaying = exo.playWhenReady, restartPreload = false)
         }
     }
 
@@ -697,12 +704,17 @@ class NovaPlayer(
                     FinderRules.StreamKind.DASH -> setMimeType(MimeTypes.APPLICATION_MPD)
                     else -> Unit
                 }
+                val langCounts = HashMap<String, Int>()
                 val subs = _session.value.subtitles.mapIndexed { i, sub ->
+                    val baseLabel = sub.displayLabel
+                    val n = (langCounts[baseLabel] ?: 0) + 1
+                    langCounts[baseLabel] = n
+                    val label = if (n > 1) "$baseLabel #$n" else baseLabel
                     MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub.url))
                         .setId("ext:$i")
                         .setMimeType(subtitleMime(sub.url))
                         .setLanguage(sub.lang.ifBlank { null })
-                        .setLabel(sub.label)
+                        .setLabel(label)
                         .build()
                 }
                 if (subs.isNotEmpty()) setSubtitleConfigurations(subs)

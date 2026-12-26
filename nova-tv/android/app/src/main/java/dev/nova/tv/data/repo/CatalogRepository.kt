@@ -228,15 +228,33 @@ class CatalogRepository(
         AddonClient.rank(all)
     }
 
-    /** External subtitles from addons that declare a `subtitles` resource (OpenSubtitles). */
+    /**
+     * External subtitles from addons that declare a `subtitles` resource (OpenSubtitles v3).
+     * Falls back directly to [FinderRules.OPENSUBTITLES_URL] when the built-in addon
+     * wasn't loaded during startup (e.g. cold-start timeout), so subtitles always resolve.
+     */
     suspend fun loadSubtitles(type: String, id: String): List<SubtitleRef> = coroutineScope {
-        _addons.value.filter { it.enabled && it.supportsSubtitles() }.map { addon ->
+        val normType = if (type.equals("series", true) || type.equals("tv", true)) "series" else "movie"
+        val configured = _addons.value.filter { it.enabled && it.supportsSubtitles() }
+        val hasOpenSubtitles = configured.any { it.baseUrl.contains("opensubtitles", ignoreCase = true) }
+        val addonJobs = configured.map { addon ->
             async {
                 withTimeoutOrNull(SEARCH_TIMEOUT_MS) {
-                    runCatching { client.fetchSubtitles(addon, type, id) }.getOrDefault(emptyList())
+                    runCatching { client.fetchSubtitles(addon, normType, id) }.getOrDefault(emptyList())
                 }.orEmpty()
             }
-        }.awaitAll().flatten().let { rankSubtitles(it) }
+        }
+        val fallbackJobs = if (!hasOpenSubtitles) {
+            listOf(
+                async {
+                    withTimeoutOrNull(SEARCH_TIMEOUT_MS) {
+                        runCatching { client.fetchSubtitlesFromBase(FinderRules.OPENSUBTITLES_URL, normType, id) }
+                            .getOrDefault(emptyList())
+                    }.orEmpty()
+                }
+            )
+        } else emptyList()
+        (addonJobs + fallbackJobs).awaitAll().flatten().let { rankSubtitles(it) }
     }
 
     /** De-duplicate by id, preferring the higher-rated copy. */

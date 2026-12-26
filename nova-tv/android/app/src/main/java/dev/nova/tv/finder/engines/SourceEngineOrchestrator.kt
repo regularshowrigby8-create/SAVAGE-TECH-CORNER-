@@ -39,6 +39,7 @@ class SourceEngineOrchestrator(
     val pool: ServerPoolEngine = ServerPoolEngine(),
     val registries: SourceRegistryEngine = SourceRegistryEngine(pool = pool),
     val jsRuntime: NuvioJsPluginRuntime? = null,
+    val poolSweeper: PoolSweepCoordinator? = null,
     private val tier1DirectIds: Set<String> = DEFAULT_TIER1_DIRECT_IDS
 ) {
     /**
@@ -391,6 +392,7 @@ class SourceEngineOrchestrator(
             val titleCache = TitleStreamCacheEngine(store = cacheStore)
             val pool = ServerPoolEngine(store = poolStore)
             val registries = SourceRegistryEngine(http = http, pool = pool, store = registryStore)
+            val poolSweeper = PoolSweepCoordinator(pool = pool, health = health, http = http)
             return SourceEngineOrchestrator(
                 health = health,
                 validator = validator,
@@ -406,7 +408,8 @@ class SourceEngineOrchestrator(
                 titleCache = titleCache,
                 pool = pool,
                 registries = registries,
-                jsRuntime = jsRuntime
+                jsRuntime = jsRuntime,
+                poolSweeper = poolSweeper
             )
         }
     }
