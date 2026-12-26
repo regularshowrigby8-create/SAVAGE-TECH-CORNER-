@@ -1121,11 +1121,93 @@ class NovaViewModel : ViewModel() {
         toast("Undone: ${pending.first}")
     }
 
+    private fun buildLiveAppSnapshot(): String {
+        val s = _state.value
+        val d = s.detail
+        val p = s.playback
+        val cfg = settings.settings.value
+        val livePool = app.sourceOrchestrator.pool.size
+        val repos = app.sourceOrchestrator.registries.listRegistries()
+        val nativeActive = library.effectiveNativeProviders()
+        val deadNative = library.deadNativeIds()
+        val embeds = library.effectiveServers()
+        val userSites = library.userWebsites()
+        val builtinSites = library.builtinWebsites()
+        val sources = d?.sources?.streams.orEmpty()
+        val hostStatus = app.mrNovaOrchestrator.keylessHostStatus()
+        return buildString {
+            append("screen=").append(s.route.name)
+            append(" | open_title=").append(d?.title?.name?.ifBlank { "none" } ?: "none")
+            if (p != null) {
+                append(" | playing=true title=").append(p.title)
+                append(" streams=").append(p.streams.size)
+                append(" index=").append(p.startIndex + 1)
+                append(" subtitles=").append(p.subtitles.size)
+            } else {
+                append(" | playing=false")
+            }
+            append(" | resolving=").append(d?.resolving ?: false)
+            append('\n')
+            append("servers_native_active=").append(nativeActive.size)
+            append(" (dead_paused=").append(deadNative.size).append("): ")
+            append(nativeActive.take(16).joinToString(", ") { it.name })
+            if (nativeActive.size > 16) append(", +").append(nativeActive.size - 16).append(" more")
+            if (deadNative.isNotEmpty()) {
+                append(" | paused_ids=").append(deadNative.take(8).joinToString(","))
+            }
+            append('\n')
+            append("server_pool_entries=").append(livePool)
+            append(" | direct_repos=").append(repos.size)
+            if (repos.isNotEmpty()) {
+                append(" [").append(repos.take(8).joinToString(", ") { it.label }).append(']')
+            }
+            append(" | embed_servers=").append(embeds.size)
+            append(" | direct_sources=").append(library.directSources.value.size)
+            append('\n')
+            append("websites_user=").append(userSites.size)
+            if (userSites.isNotEmpty()) {
+                append(" [").append(userSites.take(6).joinToString(", ") { it.name.ifBlank { it.url } }).append(']')
+            }
+            append(" | websites_builtin=").append(builtinSites.size)
+            append(" | title_streams_found=").append(sources.count { it.isWebsiteServer })
+            append('\n')
+            append("settings: dns=").append(cfg.dns.name)
+            append(" quality=").append(cfg.preferredQuality)
+            append(" ceiling=").append(cfg.qualityCeiling)
+            append(" autoplay=").append(cfg.autoplayNext)
+            append(" preload=").append(cfg.preload.name)
+            append(" english_audio=").append(cfg.preferEnglishAudio)
+            append(" reduce_motion=").append(cfg.reduceMotion)
+            append(" | crashes_recorded=").append(s.crashes.size)
+            if (hostStatus.isNotBlank()) {
+                append("\nllm_hosts: ").append(hostStatus)
+            }
+        }
+    }
+
     fun openAssistant() {
+        // Sync live counts BEFORE building greeting/welcome so Mr. Nova never reports stale zeros.
+        val livePool = app.sourceOrchestrator.pool.size
+        val liveRepos = app.sourceOrchestrator.registries.listRegistries()
+        val liveNative = library.effectiveNativeProviders()
+        val liveDeadNative = library.deadNativeIds().size
+        val liveEmbeds = library.effectiveServers()
+        val liveUserSites = library.userWebsites()
+        val liveBuiltinSites = library.builtinWebsites()
+        _state.update {
+            it.copy(
+                poolSize = livePool,
+                directRegistries = liveRepos,
+                nativeProviders = liveNative,
+                deadNativeCount = liveDeadNative,
+                embedServers = liveEmbeds,
+                websites = liveUserSites,
+                builtinWebsites = liveBuiltinSites
+            )
+        }
         val ctx = assistantContext()
-        val greeting = "I'm Mr. Nova — 7 system-prompted agents behind one Orchestrator. " +
-            "Ask me to find/import a direct repo URL, fix server communication, switch DNS, flush stale caches, analyze crashes, or diagnose buffering. " +
-            "(Strict direct-server-only: no addons, no torrents.)\n\n" +
+        val greeting = "I'm Mr. Nova — connected live to the app map (${liveNative.size} native servers, $livePool pool entries, ${liveRepos.size} repos, ${liveUserSites.size + liveBuiltinSites.size} websites). " +
+            "Ask me anything about servers, playback, DNS, crashes, or importing a direct repo/website.\n\n" +
             AssistantBrain.greeting(ctx)
         AssistantMemory.record("ASK", "You opened Mr. Nova (${ctx.titleName.ifBlank { "no title open" }}).")
         refreshMrNovaMeta()
@@ -1143,7 +1225,7 @@ class NovaViewModel : ViewModel() {
                     kind = "status",
                     modelUsed = "local-deterministic",
                     confidence = 0.95,
-                    body = "App Atlas loaded (Home, Browse, Sources, Player, Settings, Diagnostics)."
+                    body = "Live App Map loaded (${liveNative.size} native, ${liveEmbeds.size} embeds, ${liveUserSites.size + liveBuiltinSites.size} websites, screen=${_state.value.route.name})."
                 ),
                 AgentEnvelope(
                     round = 1,
@@ -1152,7 +1234,7 @@ class NovaViewModel : ViewModel() {
                     kind = "observation",
                     modelUsed = "local-deterministic",
                     confidence = 0.9,
-                    body = "Monitoring ${ctx.events.size} events · pool=${_state.value.poolSize} · repos=${_state.value.directRegistries.size}."
+                    body = "Monitoring ${ctx.events.size} events · native=${liveNative.size} · pool=$livePool · repos=${liveRepos.size}."
                 ),
                 AgentEnvelope(
                     round = 2,
@@ -1435,10 +1517,27 @@ class NovaViewModel : ViewModel() {
                 mrNovaEntries = (it.mrNovaEntries + userEntry).takeLast(MrNovaConfig.MAX_HISTORY_TURNS)
             )
         }
+        val livePool = app.sourceOrchestrator.pool.size
+        val liveRepos = app.sourceOrchestrator.registries.listRegistries()
+        val liveNative = library.effectiveNativeProviders()
+        val liveDeadNative = library.deadNativeIds().size
+        val liveEmbeds = library.effectiveServers()
+        val liveUserSites = library.userWebsites()
+        val liveBuiltinSites = library.builtinWebsites()
+        _state.update {
+            it.copy(
+                poolSize = livePool,
+                directRegistries = liveRepos,
+                nativeProviders = liveNative,
+                deadNativeCount = liveDeadNative,
+                embedServers = liveEmbeds,
+                websites = liveUserSites,
+                builtinWebsites = liveBuiltinSites
+            )
+        }
         val ctx = assistantContext()
-        val poolCount = _state.value.poolSize
-        val repoCount = _state.value.directRegistries.size
-        val traceTail = DiagTrace.lines().takeLast(10)
+        val traceTail = DiagTrace.lines().takeLast(12)
+        val liveSnapshot = buildLiveAppSnapshot()
 
         viewModelScope.launch(Dispatchers.IO) {
             val planned = MrNovaActionPlanner.plan(q)
@@ -1448,13 +1547,19 @@ class NovaViewModel : ViewModel() {
                 "${if (it.ok) "OK" else "FAIL"} ${it.action.type.label}: ${it.summary}"
             }
 
+            // Re-read snapshot after any executed action so Mr. Nova sees live state changes immediately!
+            val freshPool = app.sourceOrchestrator.pool.size
+            val freshRepos = app.sourceOrchestrator.registries.listRegistries().size
+            val freshSnapshot = if (outcomes.isNotEmpty()) buildLiveAppSnapshot() else liveSnapshot
+
             val result = app.mrNovaOrchestrator.ask(
                 rawQuery = q,
                 context = ctx,
-                poolSize = poolCount,
-                directRepoCount = repoCount,
+                poolSize = freshPool,
+                directRepoCount = freshRepos,
                 traceTail = traceTail,
-                actionReport = actionReportText
+                actionReport = actionReportText,
+                liveAppSnapshot = freshSnapshot
             )
 
             // Feed real executed Mechanic outcomes straight into the Orchestrator mailbox thread!

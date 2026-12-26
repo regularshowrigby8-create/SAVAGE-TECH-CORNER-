@@ -1,18 +1,26 @@
 package dev.nova.tv.mobile
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -341,7 +349,7 @@ internal fun AssistantSheet(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp, max = 380.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                itemsIndexed(entries, key = { idx, item -> "m:$idx:${item.id}" }) { _, entry ->
+                itemsIndexed(entries, key = { idx, item -> "m:$idx:${item.id}" }) { idx, entry ->
                     AnimatedVisibility(
                         visible = true,
                         enter = fadeIn(tween(240)) + slideInVertically(tween(240)) { it / 4 }
@@ -391,7 +399,21 @@ internal fun AssistantSheet(
                                 }
                             }
                             Spacer(Modifier.height(4.dp))
-                            Text(entry.text, style = MType.body)
+                            val isLatestAssistant = !entry.isUser && idx == entries.lastIndex
+                            if (isLatestAssistant) {
+                                var shownLen by remember(entry.id) { mutableStateOf(0) }
+                                LaunchedEffect(entry.id, entry.text) {
+                                    if (shownLen >= entry.text.length) return@LaunchedEffect
+                                    val step = (entry.text.length / 45).coerceIn(2, 10)
+                                    while (shownLen < entry.text.length) {
+                                        shownLen = (shownLen + step).coerceAtMost(entry.text.length)
+                                        kotlinx.coroutines.delay(14L)
+                                    }
+                                }
+                                Text(entry.text.take(shownLen), style = MType.body)
+                            } else {
+                                Text(entry.text, style = MType.body)
+                            }
 
                             AnimatedVisibility(
                                 visible = showAllAgents && entry.agentEnvelopes.isNotEmpty(),
@@ -464,34 +486,110 @@ internal fun AssistantSheet(
             }
 
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = { draft = it },
-                    placeholder = { Text("Ask Mr. Nova anything...", fontSize = 13.sp) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = { send(draft) }),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF00E5FF),
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.16f)
-                    ),
-                    modifier = Modifier.weight(1f)
-                )
+            val inputInteraction = remember { MutableInteractionSource() }
+            val inputFocused by inputInteraction.collectIsFocusedAsState()
+            val typingPulse by rememberInfiniteTransition(label = "input_pulse").animateFloat(
+                initialValue = 0.45f,
+                targetValue = 1.0f,
+                animationSpec = infiniteRepeatable(tween(1100, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+                label = "border_pulse"
+            )
+            val inputBorderColor by animateColorAsState(
+                targetValue = when {
+                    busy -> Color(0xFFF59E0B).copy(alpha = 0.7f)
+                    inputFocused && draft.isNotBlank() -> Color(0xFF00E5FF).copy(alpha = typingPulse)
+                    inputFocused -> Color(0xFF00E5FF).copy(alpha = 0.85f)
+                    draft.isNotBlank() -> Color(0xFF38BDF8).copy(alpha = 0.65f)
+                    else -> Color.White.copy(alpha = 0.16f)
+                },
+                animationSpec = tween(220),
+                label = "input_border_color"
+            )
+            val inputBorderWidth by animateDpAsState(
+                targetValue = if (inputFocused || busy) 1.5.dp else 1.dp,
+                animationSpec = tween(180),
+                label = "input_border_width"
+            )
+            val askScale by animateFloatAsState(
+                targetValue = if (draft.isNotBlank() && !busy) 1.03f else 0.97f,
+                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                label = "ask_scale"
+            )
+
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                modifier = Modifier.fillMaxWidth().animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
+            ) {
+                Box(
+                    Modifier.weight(1f)
+                        .border(inputBorderWidth, inputBorderColor, RoundedCornerShape(16.dp))
+                        .background(
+                            if (inputFocused) Color(0xFF101929) else NovaPalette.surfaceHigh.copy(alpha = 0.65f),
+                            RoundedCornerShape(16.dp)
+                        )
+                        .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
+                ) {
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        placeholder = {
+                            Text(
+                                if (busy) "Mr. Nova is thinking..." else "Ask Mr. Nova anything...",
+                                fontSize = 13.sp,
+                                color = NovaPalette.textMuted
+                            )
+                        },
+                        trailingIcon = if (draft.isNotEmpty() && !busy) {
+                            {
+                                Text(
+                                    "×",
+                                    color = NovaPalette.textMuted,
+                                    fontSize = 18.sp,
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .clickable { draft = "" }
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
+                        } else null,
+                        singleLine = false,
+                        minLines = 1,
+                        maxLines = 4,
+                        interactionSource = inputInteraction,
+                        shape = RoundedCornerShape(16.dp),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                        keyboardActions = KeyboardActions(onSend = { send(draft) }),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color.Transparent,
+                            unfocusedBorderColor = Color.Transparent,
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            cursorColor = Color(0xFF00E5FF)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 Spacer(Modifier.width(8.dp))
                 Button(
                     onClick = { send(draft) },
                     enabled = !busy && draft.isNotBlank(),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF00B8D4),
                         contentColor = Color(0xFF041016)
                     ),
-                    modifier = Modifier.height(50.dp)
+                    modifier = Modifier.height(50.dp).scale(askScale)
                 ) {
                     Text(if (busy) "..." else "Ask", fontWeight = FontWeight.Bold)
                 }
+            }
+            AnimatedVisibility(visible = draft.length >= 60) {
+                Text(
+                    "${draft.length} chars · Tap Ask or Send",
+                    fontSize = 10.sp,
+                    color = NovaPalette.textMuted,
+                    modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                )
             }
             Spacer(Modifier.height(10.dp))
         }

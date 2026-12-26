@@ -54,6 +54,9 @@ class MrNovaOrchestrator(
     val lastGatewayError: String?
         get() = gateway?.lastError
 
+    fun keylessHostStatus(): String =
+        keylessRouter?.hostStatusSummary().orEmpty()
+
     fun activeSystemPrompt(agent: AgentId): String =
         MrNovaPrompts.fullSystemPrompt(agent, promptOverrides)
 
@@ -123,7 +126,8 @@ class MrNovaOrchestrator(
         poolSize: Int = 0,
         directRepoCount: Int = 0,
         traceTail: List<String> = emptyList(),
-        actionReport: String = ""
+        actionReport: String = "",
+        liveAppSnapshot: String = ""
     ): MrNovaTurnResult {
         val query = rawQuery.trim()
         val redactedQuery = MrNovaRedactor.redact(query, maxLen = 1200)
@@ -131,24 +135,30 @@ class MrNovaOrchestrator(
         val atlasSlice = MrNovaAtlas.compactContextFor(redactedQuery)
 
         val rawTelemetry = buildString {
+            if (liveAppSnapshot.isNotBlank()) {
+                append("LIVE_APP_MAP:\n").append(liveAppSnapshot.trim()).append('\n')
+            }
             append("title=").append(context.titleName.ifBlank { "none" })
-            append(" | direct_servers=").append(context.serverCount)
+            append(" | direct_servers_for_title=").append(context.serverCount)
+            append(" | native_servers_active=").append(context.nativeProvidersOffered)
+            append(" | embed_servers_active=").append(context.embedServersOffered)
             append(" | pool_size=").append(poolSize)
             append(" | direct_repos=").append(directRepoCount)
+            append(" | websites_saved=").append(context.websitesSaved)
             append(" | resolving=").append(context.resolving)
             if (context.lastCrash.isNotBlank()) append(" | last_crash=").append(context.lastCrash)
             if (context.events.isNotEmpty()) {
-                append("\nevents:\n")
+                append("\nrecent_events:\n")
                 context.events.takeLast(12).forEach { e ->
                     append("- [").append(e.tag).append("] ").append(e.message).append('\n')
                 }
             }
             if (traceTail.isNotEmpty()) {
-                append("\ntrace:\n")
-                traceTail.takeLast(8).forEach { line -> append(line).append('\n') }
+                append("\nrecent_trace:\n")
+                traceTail.takeLast(10).forEach { line -> append(line).append('\n') }
             }
         }
-        val redactedTelemetry = MrNovaRedactor.redact(rawTelemetry, maxLen = 2800)
+        val redactedTelemetry = MrNovaRedactor.redact(rawTelemetry, maxLen = 3400)
 
         // Never send addon/torrent violations to upstream models — veto instantly.
         if (blockedAddon) {

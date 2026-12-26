@@ -40,69 +40,24 @@ class MrNovaKeylessRouter(
 
     companion object {
         val PROVIDERS: List<KeylessProvider> = listOf(
-            // 1) OVHcloud EU — separate 2 RPM/IP/model buckets (6 diverse open-weight models!)
+            // 1) APILLMFree — verified 1.4s-3.2s (5/5 hits in 3.7.0 trace), 10k req/day/IP, no key
             KeylessProvider(
-                id = "ovh_llama_70b",
-                label = "OVH Llama 70B",
-                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
-                model = "Meta-Llama-3_3-70B-Instruct",
-                family = "llama",
+                id = "apillmfree_35b",
+                label = "APILLMFree 35B",
+                url = "https://api.apillmfree.com/v1/chat/completions",
+                model = "free-ai",
+                family = "apillmfree",
                 rank = 1,
                 chatFriendly = true
             ),
-            KeylessProvider(
-                id = "ovh_qwen35_397b",
-                label = "OVH Qwen 397B",
-                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
-                model = "Qwen3.5-397B-A17B",
-                family = "qwen",
-                rank = 2,
-                chatFriendly = true
-            ),
-            KeylessProvider(
-                id = "ovh_gptoss_120b",
-                label = "OVH 120B",
-                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
-                model = "gpt-oss-120b",
-                family = "gpt-oss",
-                rank = 3,
-                chatFriendly = true
-            ),
-            KeylessProvider(
-                id = "ovh_mistral_24b",
-                label = "OVH Mistral 24B",
-                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
-                model = "Mistral-Small-3.2-24B-Instruct",
-                family = "mistral",
-                rank = 4,
-                chatFriendly = true
-            ),
-            KeylessProvider(
-                id = "ovh_qwen38_27b",
-                label = "OVH Qwen 27B",
-                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
-                model = "Qwen3.8-27B",
-                family = "qwen",
-                rank = 5,
-                chatFriendly = true
-            ),
-            KeylessProvider(
-                id = "ovh_qwen3_coder_30b",
-                label = "OVH Qwen Coder 30B",
-                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
-                model = "Qwen3-Coder-30B-A3B-Instruct",
-                family = "qwen",
-                rank = 6,
-                chatFriendly = true
-            ),
-            // 2) BlockRun — 10 RPM / 100/hr per IP, frontier open models free with no key/wallet
+            // 2) BlockRun — verified 2.7s hit, shared 10 RPM/100/hr IP bucket (+ live discovery at rank 2)
             KeylessProvider(
                 id = "blockrun_ultra_550b",
                 label = "BlockRun 550B",
                 url = "https://blockrun.ai/api/v1/chat/completions",
                 model = "nvidia/nemotron-3-ultra-550b",
                 family = "blockrun-nemotron",
-                rank = 7,
+                rank = 3,
                 chatFriendly = true
             ),
             KeylessProvider(
@@ -111,27 +66,45 @@ class MrNovaKeylessRouter(
                 url = "https://blockrun.ai/api/v1/chat/completions",
                 model = "nvidia/nemotron-3-super-120b",
                 family = "blockrun-nemotron",
-                rank = 8,
+                rank = 4,
                 chatFriendly = true
             ),
-            // 3) APILLMFree — 35B fine-tune, 100+ tok/s, 10,000 req/day per IP, no key
-            KeylessProvider(
-                id = "apillmfree_35b",
-                label = "APILLMFree 35B",
-                url = "https://api.apillmfree.com/v1/chat/completions",
-                model = "free-ai",
-                family = "apillmfree",
-                rank = 9,
-                chatFriendly = true
-            ),
-            // 4) Kilo Gateway — 200 req/hr per IP (+ live :free discovery inserted at rank 10)
+            // 3) Kilo Gateway — verified 4.4s-8.3s hits (+ live :free discovery inserted at rank 5)
             KeylessProvider(
                 id = "kilo_auto",
                 label = "Kilo Auto",
                 url = "https://api.kilo.ai/api/gateway/chat/completions",
                 model = "kilo-auto/free",
                 family = "kilo-auto",
-                rank = 11,
+                rank = 6,
+                chatFriendly = true
+            ),
+            // 4) OVHcloud EU — separate 2 RPM/IP/model buckets (removed 404/400 IDs seen in 3.7.0 trace)
+            KeylessProvider(
+                id = "ovh_llama_70b",
+                label = "OVH Llama 70B",
+                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+                model = "Meta-Llama-3_3-70B-Instruct",
+                family = "llama",
+                rank = 8,
+                chatFriendly = true
+            ),
+            KeylessProvider(
+                id = "ovh_qwen35_397b",
+                label = "OVH Qwen 397B",
+                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+                model = "Qwen3.5-397B-A17B",
+                family = "qwen",
+                rank = 9,
+                chatFriendly = true
+            ),
+            KeylessProvider(
+                id = "ovh_gptoss_120b",
+                label = "OVH 120B",
+                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+                model = "gpt-oss-120b",
+                family = "gpt-oss",
+                rank = 10,
                 chatFriendly = true
             ),
             // 5) Pollinations Classic — single last-resort slot (1 req/30-45s, 100/day per IP)
@@ -333,12 +306,16 @@ class MrNovaKeylessRouter(
 
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
     private val cooldownUntil = ConcurrentHashMap<String, Long>()
+    private val hostCooldownUntil = ConcurrentHashMap<String, Long>()
     @Volatile
     private var discoveredKiloProviders: List<KeylessProvider> = emptyList()
     @Volatile
     private var discoveredBlockRunProviders: List<KeylessProvider> = emptyList()
     @Volatile
     private var discoveredHordeProviders: List<KeylessProvider> = emptyList()
+
+    private fun hostOf(url: String): String =
+        runCatching { java.net.URI(url).host?.lowercase().orEmpty() }.getOrDefault("")
 
     private fun activeProviders(): List<KeylessProvider> =
         (PROVIDERS + discoveredBlockRunProviders + discoveredKiloProviders + discoveredHordeProviders)
@@ -359,13 +336,27 @@ class MrNovaKeylessRouter(
 
     fun clearCooldowns() {
         cooldownUntil.clear()
+        hostCooldownUntil.clear()
         lastError = null
         logger("keyless cooldowns cleared")
     }
 
     fun availableCount(): Int {
         val now = System.currentTimeMillis()
-        return activeProviders().count { (cooldownUntil[it.id] ?: 0L) <= now }
+        return activeProviders().count { p ->
+            (cooldownUntil[p.id] ?: 0L) <= now && (hostCooldownUntil[hostOf(p.url)] ?: 0L) <= now
+        }
+    }
+
+    /** Compact live status of each configured keyless LLM host for Mr. Nova's self-awareness map. */
+    fun hostStatusSummary(): String {
+        val now = System.currentTimeMillis()
+        return activeProviders().groupBy { hostOf(it.url) }.entries.joinToString("; ") { (host, list) ->
+            val hWait = ((hostCooldownUntil[host] ?: 0L) - now).coerceAtLeast(0L) / 1000L
+            val ready = if (hWait > 0L) 0 else list.count { (cooldownUntil[it.id] ?: 0L) <= now }
+            val name = list.first().label.substringBefore(' ')
+            if (hWait > 0L) "$name:cooldown(${hWait}s)" else "$name:$ready/${list.size}_ready"
+        }
     }
 
     private fun fetchJson(url: String): String? = runCatching {
@@ -391,7 +382,7 @@ class MrNovaKeylessRouter(
                         url = "https://blockrun.ai/api/v1/chat/completions",
                         model = modelId,
                         family = "blockrun-" + modelId.substringBefore('/').lowercase().ifBlank { "free" },
-                        rank = 7,
+                        rank = 2,
                         chatFriendly = true
                     )
                 }
@@ -411,7 +402,7 @@ class MrNovaKeylessRouter(
                         url = "https://api.kilo.ai/api/gateway/chat/completions",
                         model = modelId,
                         family = modelId.substringBefore('/').lowercase().ifBlank { "kilo-live" },
-                        rank = 10,
+                        rank = 5,
                         chatFriendly = true
                     )
                 }
@@ -457,7 +448,8 @@ class MrNovaKeylessRouter(
         maxTokens: Int = 1400
     ): CallResult? {
         val now = System.currentTimeMillis()
-        if ((cooldownUntil[provider.id] ?: 0L) > now) return null
+        val host = hostOf(provider.url)
+        if ((cooldownUntil[provider.id] ?: 0L) > now || (hostCooldownUntil[host] ?: 0L) > now) return null
 
         val payload = json.encodeToString(
             ChatReq(
@@ -484,8 +476,12 @@ class MrNovaKeylessRouter(
                 val latency = System.currentTimeMillis() - started
                 when (res.code) {
                     429, 402 -> {
-                        val wait = parseRetryAfterMs(res.header("retry-after")) ?: 90_000L
+                        val wait = parseRetryAfterMs(res.header("retry-after")) ?: 30_000L
                         cooldownUntil[provider.id] = now + wait
+                        // BlockRun shares a single IP rate-limit bucket across all models — avoid hammering siblings.
+                        if (host.endsWith("blockrun.ai")) {
+                            hostCooldownUntil[host] = now + wait
+                        }
                         lastError = "${provider.label} HTTP ${res.code}"
                         logger("keyless ${provider.id} throttled HTTP ${res.code} (${wait / 1000}s)")
                         null
@@ -567,15 +563,16 @@ class MrNovaKeylessRouter(
      * Layer-0 Concierge middleman: handles casual conversation warmly in a single call
      * with NO robotic 7-agent JSON constitution overhead.
      */
-    fun runCasualTurn(query: String, atlasContext: String): MrNovaTurnResult? {
+    fun runCasualTurn(query: String, atlasContext: String, telemetry: String = ""): MrNovaTurnResult? {
         val userBlock = buildString {
             append(query)
-            if (atlasContext.isNotBlank()) append("\n\n(App context if relevant:\n").append(atlasContext).append(')')
+            if (atlasContext.isNotBlank()) append("\n\n(App map if relevant:\n").append(atlasContext).append(')')
+            if (telemetry.isNotBlank()) append("\n\n(Live app status:\n").append(telemetry.take(1200)).append(')')
         }
         val res = runWithFailover(
             systemPrompt = MrNovaConcierge.CASUAL_SYSTEM_PROMPT,
             userPrompt = userBlock,
-            allowedContext = "$query\n$atlasContext",
+            allowedContext = "$query\n$atlasContext\n$telemetry",
             temperature = 0.55,
             maxTokens = 450
         ) ?: return null
@@ -610,7 +607,7 @@ class MrNovaKeylessRouter(
         promptOverrides: Map<String, String>
     ): MrNovaTurnResult? {
         if (actionReport.isBlank() && MrNovaConcierge.isCasual(query)) {
-            runCasualTurn(query, atlasContext)?.let { return it }
+            runCasualTurn(query, atlasContext, telemetry)?.let { return it }
         }
 
         val hard = MrNovaRedactor.isHardTask(query)

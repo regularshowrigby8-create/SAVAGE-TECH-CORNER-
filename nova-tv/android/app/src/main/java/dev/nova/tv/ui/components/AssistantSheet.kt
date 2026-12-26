@@ -1,12 +1,17 @@
 package dev.nova.tv.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -18,6 +23,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -261,7 +267,7 @@ fun AssistantSheet(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                itemsIndexed(entries, key = { idx, item -> "msg:$idx:${item.id}" }) { _, entry ->
+                itemsIndexed(entries, key = { idx, item -> "msg:$idx:${item.id}" }) { idx, entry ->
                     AnimatedVisibility(
                         visible = true,
                         enter = fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 4 }
@@ -303,7 +309,21 @@ fun AssistantSheet(
                                 }
                             }
                             Spacer(Modifier.height(4.dp))
-                            Text(entry.text, style = NovaType.body, color = NovaPalette.textPrimary)
+                            val isLatestAssistant = !entry.isUser && idx == entries.lastIndex
+                            if (isLatestAssistant) {
+                                var shownLen by remember(entry.id) { mutableStateOf(0) }
+                                LaunchedEffect(entry.id, entry.text) {
+                                    if (shownLen >= entry.text.length) return@LaunchedEffect
+                                    val step = (entry.text.length / 45).coerceIn(2, 10)
+                                    while (shownLen < entry.text.length) {
+                                        shownLen = (shownLen + step).coerceAtMost(entry.text.length)
+                                        kotlinx.coroutines.delay(14L)
+                                    }
+                                }
+                                Text(entry.text.take(shownLen), style = NovaType.body, color = NovaPalette.textPrimary)
+                            } else {
+                                Text(entry.text, style = NovaType.body, color = NovaPalette.textPrimary)
+                            }
 
                             AnimatedVisibility(
                                 visible = showAllAgents && entry.agentEnvelopes.isNotEmpty(),
@@ -368,16 +388,43 @@ fun AssistantSheet(
                 QUICK_PROMPTS.forEach { q -> SecondaryButton(q) { send(q) } }
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            val tvInputInteraction = remember { MutableInteractionSource() }
+            val tvInputFocused by tvInputInteraction.collectIsFocusedAsState()
+            val tvBorderPulse by rememberInfiniteTransition(label = "tv_input_pulse").animateFloat(
+                initialValue = 0.45f,
+                targetValue = 1.0f,
+                animationSpec = infiniteRepeatable(tween(1100, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+                label = "tv_border_pulse"
+            )
+            val tvBorderColor by animateColorAsState(
+                targetValue = when {
+                    busy -> Color(0xFFF59E0B).copy(alpha = 0.75f)
+                    tvInputFocused && draft.isNotBlank() -> Color(0xFF00E5FF).copy(alpha = tvBorderPulse)
+                    tvInputFocused -> Color(0xFF00E5FF).copy(alpha = 0.85f)
+                    else -> Color(0x3300E5FF)
+                },
+                animationSpec = tween(200),
+                label = "tv_border_color"
+            )
+            val tvBorderWidth by animateDpAsState(
+                targetValue = if (tvInputFocused || busy) 1.6.dp else 1.dp,
+                animationSpec = tween(180),
+                label = "tv_border_width"
+            )
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                modifier = Modifier.fillMaxWidth().animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
+            ) {
                 Box(
                     Modifier.weight(1f)
                         .background(NovaPalette.surfaceHigh, RoundedCornerShape(NovaShape.card))
-                        .border(1.dp, Color(0x3300E5FF), RoundedCornerShape(NovaShape.card))
+                        .border(tvBorderWidth, tvBorderColor, RoundedCornerShape(NovaShape.card))
                         .padding(horizontal = 16.dp, vertical = 14.dp)
+                        .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
                 ) {
                     if (draft.isEmpty()) {
                         Text(
-                            "Ask Mr. Nova to find/import a repo URL, fix servers, DNS, crashes...",
+                            if (busy) "Mr. Nova is thinking..." else "Ask Mr. Nova to find/import a repo URL, fix servers, DNS, crashes...",
                             style = NovaType.body,
                             color = NovaPalette.textMuted
                         )
@@ -385,9 +432,11 @@ fun AssistantSheet(
                     BasicTextField(
                         value = draft,
                         onValueChange = { draft = it },
+                        interactionSource = tvInputInteraction,
                         textStyle = NovaType.body.copy(color = NovaPalette.textPrimary),
                         cursorBrush = SolidColor(Color(0xFF00E5FF)),
-                        singleLine = true,
+                        singleLine = false,
+                        maxLines = 3,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                         keyboardActions = KeyboardActions(onSend = { send(draft) }),
                         modifier = Modifier.fillMaxWidth().focusRequester(inputFocus)
