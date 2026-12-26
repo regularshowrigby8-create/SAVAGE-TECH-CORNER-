@@ -1,0 +1,4088 @@
+{
+  "generated_at": "2026-12-26T11:23:37Z",
+  "browser": [
+    {
+      "id": "vidrock-movie",
+      "name": "VidRock (Movie)",
+      "url": "https://vidrock.net/movie/27205",
+      "http_status": 200,
+      "latency_ms": 9054,
+      "verdict": "PLAYABLE_MEDIA_SNIFFED",
+      "cf_seen": false,
+      "media_count": 5,
+      "media_samples": [
+        "https://cdn2.ngcloud.app/movie/qNuYXXIEkW27JrV-addxpzWuyq6NNHJIPNZC6m44UQk.q9nZe9zn/bigtits.m3u8",
+        "https://planetaryodyssey.xyz/movie/bTwndMfHcTPIrd1MKnTeMMK_FFXUA4nMkTINxUme3xU.bQ6r66Vp/bigtits.m3u8",
+        "https://img1.hscow.com/hls_mps/210544560/720/index_287.m3u8?Expires=1798291919&KeyName=Signature&Signature=iqY7l3KD_keMA"
+      ],
+      "api_count": 6,
+      "api_samples": [
+        "https://yamaexchange.com/script/suurl5.php?r=12033630&chu=%22HeadlessChrome%22%3Bv%3D161%2C%20%22Chromium%22%3",
+        "https://api.themoviedb.org/3/tv/27205/season/1?api_key=54e00466a09676df57ba51c4ca30b1a6",
+        "https://api.themoviedb.org/3/tv/27205?api_key=54e00466a09676df57ba51c4ca30b1a6"
+      ],
+      "iframe_hosts": [],
+      "note": "api_hits=6 media_hits=5",
+      "error": ""
+    },
+    {
+      "id": "vidrock-tv",
+      "name": "VidRock (Silo S1E1)",
+      "url": "https://vidrock.net/tv/125988/1/1",
+      "http_status": 200,
+      "latency_ms": 8083,
+      "verdict": "PLAYABLE_MEDIA_SNIFFED",
+      "cf_seen": false,
+      "media_count": 4,
+      "media_samples": [
+        "https://cdn2.ngcloud.app/tv/Ddu5PqhOlJnLw4cw8WDMZKOeupnB4QztFBmL5Hgsq9Y.xm7biczc/bigtits.m3u8",
+        "https://planetaryodyssey.xyz/tv/j80_5ggkqq64cZiPxtE75bbtGgOukl5s4D258A4WCZ4.O2KZZ_WL/bigtits.m3u8",
+        "https://img1.hscow.com/hls_mps/e4bafe8cc379024873be7260328ae815/720/index_287.m3u8?Expires=1798293068&KeyName=Signature&"
+      ],
+      "api_count": 6,
+      "api_samples": [
+        "https://api.themoviedb.org/3/tv/125988?api_key=54e00466a09676df57ba51c4ca30b1a6",
+        "https://api.themoviedb.org/3/tv/125988/season/1?api_key=54e00466a09676df57ba51c4ca30b1a6",
+        "https://sub.vdrk.site/v2/tv/125988/1/1"
+      ],
+      "iframe_hosts": [],
+      "note": "api_hits=6 media_hits=4",
+      "error": ""
+    },
+    {
+      "id": "vixsrc-movie",
+      "name": "VixSrc (Movie)",
+      "url": "https://vixsrc.to/movie/27205",
+      "http_status": 200,
+      "latency_ms": 6860,
+      "verdict": "PLAYABLE_MEDIA_SNIFFED",
+      "cf_seen": false,
+      "media_count": 4,
+      "media_samples": [
+        "https://vixsrc.to/playlist/790935?cf=1&token=096a1576009c13b0e3d799ded934a579&expires=1803468021&lang=en",
+        "https://vixsrc.to/playlist/790935?type=subtitle&rendition=ita-forced-8&token=fkYiISIhyowqFjepFNITlg&expires=1803468021&e",
+        "https://vixsrc.to/playlist/790935?type=video&rendition=720p&token=SOz71jq_o-1eVXliaA4Syg&expires=1803468021&edge=sc-u1-0"
+      ],
+      "api_count": 2,
+      "api_samples": [
+        "https://vixsrc.to/api/movie/27205",
+        "https://my.rtmark.net/gid.js?fsa=1"
+      ],
+      "iframe_hosts": [
+        "vixsrc.to"
+      ],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "vidlink-movie",
+      "name": "VidLink (Movie)",
+      "url": "https://vidlink.pro/movie/27205",
+      "http_status": 200,
+      "latency_ms": 7192,
+      "verdict": "API_JSON_ONLY",
+      "cf_seen": false,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 5,
+      "api_samples": [
+        "https://vidlink.pro/api/b/movie/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhTgYCBOtKeEIqlrQIy_yL8KECs54QFYZ2a9lK9I?multiL",
+        "https://vidlink.pro/api/venus",
+        "https://vidlink.pro/api/mercury"
+      ],
+      "iframe_hosts": [],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "111flix-movie",
+      "name": "111Flix (Movie)",
+      "url": "https://111flix.net/watch/movie/27205",
+      "http_status": 200,
+      "latency_ms": 6712,
+      "verdict": "API_JSON_ONLY",
+      "cf_seen": false,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 4,
+      "api_samples": [
+        "https://api.themoviedb.org/3/movie/27205?api_key=a46c50a0ccb1bafe2b15665df7fad7e1",
+        "https://api.themoviedb.org/3/movie/27205/recommendations?api_key=a46c50a0ccb1bafe2b15665df7fad7e1",
+        "https://111flix.net/data/uhd.json"
+      ],
+      "iframe_hosts": [
+        "player.vidqueen.st",
+        "challenges.cloudflare.com"
+      ],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "vidqueen-movie",
+      "name": "VidQueen (Movie)",
+      "url": "https://player.vidqueen.st/embed/movie/27205",
+      "http_status": 200,
+      "latency_ms": 7239,
+      "verdict": "CF_CHALLENGE",
+      "cf_seen": true,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 1,
+      "api_samples": [
+        "https://api.themoviedb.org/3/movie/27205?api_key=a46c50a0ccb1bafe2b15665df7fad7e1"
+      ],
+      "iframe_hosts": [
+        "player.vidqueen.st",
+        "challenges.cloudflare.com"
+      ],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "vidfast-movie",
+      "name": "VidFast (Movie)",
+      "url": "https://vidfast.pro/movie/27205",
+      "http_status": 403,
+      "latency_ms": 6738,
+      "verdict": "HTTP_403",
+      "cf_seen": false,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 1,
+      "api_samples": [
+        "https://vidfast.pro/cdn-cgi/speculation"
+      ],
+      "iframe_hosts": [],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "xprime-movie",
+      "name": "XPrime (Movie)",
+      "url": "https://xprime.tv/watch/27205",
+      "http_status": 200,
+      "latency_ms": 6716,
+      "verdict": "API_JSON_ONLY",
+      "cf_seen": false,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 6,
+      "api_samples": [
+        "https://privacy.gatekeeperconsent.com/consent_modules.json",
+        "https://xml.dlserve.ai/search?feed=1485072&auth=OATps6&image_size=0x0&icon_size=0x0&ua=caller&user_ip=caller&f",
+        "https://cdn.delivrfy.cloud/api/1.0/id5-api.js"
+      ],
+      "iframe_hosts": [
+        "headlinelogic.com",
+        "eus.rubiconproject.com",
+        "cs-server-s2s.yellowblue.io",
+        "onetag-sys.com",
+        "sync.a-mo.net"
+      ],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "afterdusk-movie",
+      "name": "Afterdusk (Movie)",
+      "url": "https://afterdusk.app/embed/movie/27205",
+      "http_status": 200,
+      "latency_ms": 9166,
+      "verdict": "CF_CHALLENGE",
+      "cf_seen": true,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 6,
+      "api_samples": [
+        "https://afterdusk.app/api/ui/assets/6e4b9c2d",
+        "https://yamaexchange.com/script/suurl5.php?r=11201262&chu=%22HeadlessChrome%22%3Bv%3D161%2C%20%22Chromium%22%3",
+        "https://afterdusk.app/api/auth/me"
+      ],
+      "iframe_hosts": [
+        "challenges.cloudflare.com"
+      ],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "embedsu-movie",
+      "name": "Embed.su (Movie)",
+      "url": "https://embed.su/embed/movie/27205",
+      "http_status": 200,
+      "latency_ms": 6805,
+      "verdict": "API_JSON_ONLY",
+      "cf_seen": false,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 6,
+      "api_samples": [
+        "https://privacy.gatekeeperconsent.com/consent_modules.json",
+        "https://xml.dlserve.ai/search?feed=1485072&auth=OATps6&image_size=0x0&icon_size=0x0&ua=caller&user_ip=caller&f",
+        "https://cdn.delivrfy.cloud/api/1.0/id5-api.js"
+      ],
+      "iframe_hosts": [
+        "headlinelogic.com",
+        "cs-server-s2s.yellowblue.io",
+        "eus.rubiconproject.com",
+        "onetag-sys.com",
+        "s.seedtag.com"
+      ],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "vidsrc-me-movie",
+      "name": "VidSrc.me (Movie)",
+      "url": "https://vidsrc.me/embed/movie/27205",
+      "http_status": 200,
+      "latency_ms": 6967,
+      "verdict": "API_JSON_ONLY",
+      "cf_seen": false,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 3,
+      "api_samples": [
+        "https://vidsrc.sh/vs_src.php?type=movie&id=27205",
+        "https://yamaexchange.com/script/suurl5.php?r=10576742&chu=%22HeadlessChrome%22%3Bv%3D161%2C%20%22Chromium%22%3",
+        "https://data.vidsrc.sh/api.php?type=movie&tmdb=27205"
+      ],
+      "iframe_hosts": [],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "vidsrc-su-movie",
+      "name": "VidSrc.su (Movie)",
+      "url": "https://vidsrc.su/embed/movie/27205",
+      "http_status": 200,
+      "latency_ms": 7144,
+      "verdict": "PLAYABLE_MEDIA_SNIFFED",
+      "cf_seen": false,
+      "media_count": 1,
+      "media_samples": [
+        "https://fuckme.dragonballzfans.xyz/7d9f3a78fd68c0b8c0ab89688cc60b2e/a4d7544f06d251fe2e30018586894464.m3u8"
+      ],
+      "api_count": 4,
+      "api_samples": [
+        "https://1414.hexa.su/api/send",
+        "https://themoviedb.vidsrc.su/api/tmdb/movie/27205&language=en-US",
+        "https://themoviedb.vidsrc.su/api/time?t=1798284088482"
+      ],
+      "iframe_hosts": [],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "vidsrc-to-movie",
+      "name": "VidSrc.to (Movie)",
+      "url": "https://vidsrc.to/embed/movie/27205",
+      "http_status": 200,
+      "latency_ms": 7056,
+      "verdict": "API_JSON_ONLY",
+      "cf_seen": false,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 3,
+      "api_samples": [
+        "https://vidsrc.sh/vs_src.php?type=movie&id=27205&po=https%3A%2F%2Fvidsrc.to",
+        "https://yamaexchange.com/script/suurl5.php?r=10576742&chu=%22HeadlessChrome%22%3Bv%3D161%2C%20%22Chromium%22%3",
+        "https://data.vidsrc.sh/api.php?type=movie&tmdb=27205"
+      ],
+      "iframe_hosts": [
+        "vidsrc.sh",
+        "stellarconductornexus.com"
+      ],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "vidsrc-sh-movie",
+      "name": "VidSrc.sh (Movie)",
+      "url": "https://vidsrc.sh/embed/movie/27205",
+      "http_status": 200,
+      "latency_ms": 6835,
+      "verdict": "API_JSON_ONLY",
+      "cf_seen": false,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 3,
+      "api_samples": [
+        "https://vidsrc.sh/vs_src.php?type=movie&id=27205",
+        "https://yamaexchange.com/script/suurl5.php?r=10576742&chu=%22HeadlessChrome%22%3Bv%3D161%2C%20%22Chromium%22%3",
+        "https://data.vidsrc.sh/api.php?type=movie&tmdb=27205"
+      ],
+      "iframe_hosts": [],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "vsembed-movie",
+      "name": "VsEmbed (Movie)",
+      "url": "https://vsembed.ru/embed/movie/27205",
+      "http_status": 200,
+      "latency_ms": 6957,
+      "verdict": "API_JSON_ONLY",
+      "cf_seen": false,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 3,
+      "api_samples": [
+        "https://vsembed.ru/vs_src.php?type=movie&id=27205",
+        "https://yamaexchange.com/script/suurl5.php?r=10576742&chu=%22HeadlessChrome%22%3Bv%3D161%2C%20%22Chromium%22%3",
+        "https://data.vidsrc.sh/api.php?type=movie&tmdb=27205"
+      ],
+      "iframe_hosts": [],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "2embed-online",
+      "name": "2Embed.online (Movie)",
+      "url": "https://www.2embed.online/embed/movie/27205",
+      "http_status": 200,
+      "latency_ms": 7442,
+      "verdict": "API_JSON_ONLY",
+      "cf_seen": false,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 1,
+      "api_samples": [
+        "https://2embed.stream/cdn-cgi/speculation"
+      ],
+      "iframe_hosts": [],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "flixer-movie",
+      "name": "Flixer (Movie)",
+      "url": "https://flixer.gd/watch/movie/27205",
+      "http_status": 200,
+      "latency_ms": 7473,
+      "verdict": "PLAYABLE_MEDIA_SNIFFED",
+      "cf_seen": false,
+      "media_count": 1,
+      "media_samples": [
+        "https://fuckme.dragonballzfans.xyz/7d9f3a78fd68c0b8c0ab89688cc60b2e/a4d7544f06d251fe2e30018586894464.m3u8"
+      ],
+      "api_count": 6,
+      "api_samples": [
+        "https://flixer.gd/version.json?1798284121851",
+        "https://1414.hexa.su/api/send",
+        "https://flixer.gd/version.json?t=1798284122011"
+      ],
+      "iframe_hosts": [],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "mapple-movie",
+      "name": "Mapple (Movie)",
+      "url": "https://mapple.fun/watch/movie/27205",
+      "http_status": 200,
+      "latency_ms": 7080,
+      "verdict": "PLAYABLE_MEDIA_SNIFFED",
+      "cf_seen": false,
+      "media_count": 2,
+      "media_samples": [
+        "https://proxy2.jordanblackwell.bid/playlist/YFgQrn9yfLSy_8DAmD8UaP8jkkv4pXYn_UiyJGJDoLnui-k6yVyDQ2pEcniXl_98NUd_wwUHD4uv",
+        "https://proxy2.jordanblackwell.bid/playlist/j--u32pzznAeIIkK4lNzmppVQSuosfgzShWyNQWeyvzKvq8AqjK4355bG8kwWXKEkCGDK9SdeMzd"
+      ],
+      "api_count": 6,
+      "api_samples": [
+        "https://mapple.fun/cdn-cgi/speculation",
+        "https://mapple.fun/api/ui/bootstrap",
+        "https://my.rtmark.net/gid.js?fsa=1"
+      ],
+      "iframe_hosts": [],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "catflix-movie",
+      "name": "Catflix (Movie)",
+      "url": "https://catflix.mov/movie/27205",
+      "http_status": 200,
+      "latency_ms": 6998,
+      "verdict": "API_JSON_ONLY",
+      "cf_seen": false,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 4,
+      "api_samples": [
+        "https://catflix.mov/cdn-cgi/speculation",
+        "https://catflix.mov/_app/version.json",
+        "https://catflix.mov/_app/version.json?t=1798284136321"
+      ],
+      "iframe_hosts": [],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "vidnest-movie",
+      "name": "VidNest (Movie)",
+      "url": "https://vidnest.fun/movie/27205",
+      "http_status": 200,
+      "latency_ms": 6832,
+      "verdict": "PLAYABLE_MEDIA_SNIFFED",
+      "cf_seen": false,
+      "media_count": 3,
+      "media_samples": [
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE",
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dG",
+        "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dG"
+      ],
+      "api_count": 3,
+      "api_samples": [
+        "https://api.themoviedb.org/3/movie/27205?api_key=61e2290429798c561450eb56b26de19b",
+        "https://promox.vidnest.fun/flixhq/movie/27205?_n=3M7QzVJN1u4lCC58qGkP9A",
+        "https://sub.vdrk.site/v2/movie/27205"
+      ],
+      "iframe_hosts": [],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "wlext-lola",
+      "name": "WLEXT (Lola Volcan)",
+      "url": "https://wlext.is/series/mi-corazon-insiste-en-lola-volcan/",
+      "http_status": 200,
+      "latency_ms": 7543,
+      "verdict": "PLAYABLE_MEDIA_SNIFFED",
+      "cf_seen": false,
+      "media_count": 1,
+      "media_samples": [
+        "https://storage.googleapis.com/mediastorage/1798284151535/737oybu1t8/658708263.mp4"
+      ],
+      "api_count": 0,
+      "api_samples": [],
+      "iframe_hosts": [
+        "abyssplayer.com"
+      ],
+      "note": "",
+      "error": ""
+    },
+    {
+      "id": "anisuge-home",
+      "name": "AniSuge (Filter Re:Zero)",
+      "url": "https://anisuge.tv/filter?keyword=Re+Zero",
+      "http_status": 200,
+      "latency_ms": 7270,
+      "verdict": "API_JSON_ONLY",
+      "cf_seen": false,
+      "media_count": 0,
+      "media_samples": [],
+      "api_count": 2,
+      "api_samples": [
+        "https://anisuge.tv/auth/ajax/user/panel",
+        "https://my.rtmark.net/gid.js?fsa=1"
+      ],
+      "iframe_hosts": [],
+      "note": "",
+      "error": ""
+    }
+  ],
+  "fmhy_total": 400,
+  "fmhy": [
+    {
+      "name": "WLEXT (User)",
+      "url": "https://wlext.is/",
+      "section": "User",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 878
+    },
+    {
+      "name": "AniSuge (User)",
+      "url": "https://anisuge.tv/",
+      "section": "User",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 85
+    },
+    {
+      "name": "PopcornMovies",
+      "url": "https://popcornmovies.st/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 154
+    },
+    {
+      "name": "BingeBox",
+      "url": "https://bingebox.st/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 160
+    },
+    {
+      "name": "Atlantic",
+      "url": "https://atlantic.st/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 579
+    },
+    {
+      "name": "fprime",
+      "url": "https://fprime.at/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 341
+    },
+    {
+      "name": "ShuttleTV",
+      "url": "https://shuttletv.pk/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 454
+    },
+    {
+      "name": "SweetFox",
+      "url": "https://sweetfox.st/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 152
+    },
+    {
+      "name": "111flix",
+      "url": "https://111flix.net/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 177
+    },
+    {
+      "name": "FlyStream",
+      "url": "https://flystream.net/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 380
+    },
+    {
+      "name": "CineLite",
+      "url": "https://cinelite.st/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 766
+    },
+    {
+      "name": "Vivarium",
+      "url": "https://vivarium.st/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 475
+    },
+    {
+      "name": "Sinya",
+      "url": "https://sinya.st/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 474
+    },
+    {
+      "name": "ArrowTV",
+      "url": "https://arrowtv.net/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_EMBED",
+      "ms": 115
+    },
+    {
+      "name": "Cinezo",
+      "url": "https://www.cinezo.st/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 296
+    },
+    {
+      "name": "Cinejoy",
+      "url": "https://cinejoy.pk/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 802
+    },
+    {
+      "name": "Movy",
+      "url": "http://movy.sc/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 2104
+    },
+    {
+      "name": "Racz",
+      "url": "http://www.racz.to",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1329
+    },
+    {
+      "name": "Vumeto",
+      "url": "https://vumeto.live/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 458
+    },
+    {
+      "name": "7Movies",
+      "url": "https://7movies.mn/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 129
+    },
+    {
+      "name": "Catflix",
+      "url": "https://catflix.mov/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 287
+    },
+    {
+      "name": "Rive",
+      "url": "https://www.rivestream.app/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 126
+    },
+    {
+      "name": "CorsFlix",
+      "url": "https://watch.corsflix.net",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 134
+    },
+    {
+      "name": "Sleepy",
+      "url": "https://sleepy.lat/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 173
+    },
+    {
+      "name": "MeowTV",
+      "url": "https://meowtv.ru/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 377
+    },
+    {
+      "name": "FlickyStream",
+      "url": "https://flickystream.mov/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 189
+    },
+    {
+      "name": "Flixer",
+      "url": "https://flixer.gd",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 513
+    },
+    {
+      "name": "Hexa",
+      "url": "https://hexa.su/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 308
+    },
+    {
+      "name": "Nexa",
+      "url": "https://nexa.mov/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 709
+    },
+    {
+      "name": "Ghostflix",
+      "url": "https://ghostflix.st/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 341
+    },
+    {
+      "name": "wolftv",
+      "url": "https://wolftv.st/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_EMBED",
+      "ms": 166
+    },
+    {
+      "name": "dulo",
+      "url": "https://dulo.foo/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 482
+    },
+    {
+      "name": "Spacedom",
+      "url": "https://spacedom.live/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 150
+    },
+    {
+      "name": "BingeBang",
+      "url": "https://bingebang.sx/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 264
+    },
+    {
+      "name": "Chillflix",
+      "url": "https://chillflix.lol/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 681
+    },
+    {
+      "name": "Toflix",
+      "url": "https://toflix.co/",
+      "section": "Stream Aggregators",
+      "http": 429,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_429",
+      "ms": 146
+    },
+    {
+      "name": "Vuflix",
+      "url": "https://vuflix.co/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 480
+    },
+    {
+      "name": "Way2Movies",
+      "url": "https://way2movies.vip/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 56
+    },
+    {
+      "name": "Daoban",
+      "url": "https://daoban.lol/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 68
+    },
+    {
+      "name": "moanatv.",
+      "url": "https://moanatv.live/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 114
+    },
+    {
+      "name": "ThugTV",
+      "url": "https://thugtv.cc",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 671
+    },
+    {
+      "name": "iMovies",
+      "url": "https://imovies.st",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1081
+    },
+    {
+      "name": "Cuebox",
+      "url": "https://cuebox.tv/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 620
+    },
+    {
+      "name": "Reelix",
+      "url": "https://reelix.ac/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_EMBED",
+      "ms": 129
+    },
+    {
+      "name": "RIVO",
+      "url": "https://rivo.st/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 184
+    },
+    {
+      "name": "watched",
+      "url": "https://watched.cx/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 2145
+    },
+    {
+      "name": "Moonflix",
+      "url": "https://moonflix.website/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 143
+    },
+    {
+      "name": "Reeflix",
+      "url": "https://reeflix.st/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 464
+    },
+    {
+      "name": "Lightflix",
+      "url": "https://lightflix.app/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 746
+    },
+    {
+      "name": "Afterdusk",
+      "url": "https://afterdusk.app/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 378
+    },
+    {
+      "name": "NUUH",
+      "url": "https://nuuh.lat/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 707
+    },
+    {
+      "name": "Bingr",
+      "url": "https://bingr.st/home",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 283
+    },
+    {
+      "name": "SnugTV",
+      "url": "https://snugtv.one/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_EMBED",
+      "ms": 61
+    },
+    {
+      "name": "M-Zone",
+      "url": "https://m-zone.cc/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 64
+    },
+    {
+      "name": "4Movie",
+      "url": "https://4movie.in/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 185
+    },
+    {
+      "name": "Movie Night",
+      "url": "https://movienig.ht/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 546
+    },
+    {
+      "name": "Reelby",
+      "url": "https://reelby.st/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 1285
+    },
+    {
+      "name": "Koddo",
+      "url": "https://koddo.to/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 152
+    },
+    {
+      "name": "MovieBite",
+      "url": "https://moviebite.org/",
+      "section": "Stream Aggregators",
+      "http": 0,
+      "platform": "UNKNOWN",
+      "outcome": "UNREACHABLE",
+      "ms": 494
+    },
+    {
+      "name": "SvStream",
+      "url": "https://svstream.cc/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 500
+    },
+    {
+      "name": "TaroFlix",
+      "url": "https://taroflix.net/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 511
+    },
+    {
+      "name": "Cinetaro",
+      "url": "https://cinetaro.mov/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 434
+    },
+    {
+      "name": "Chillnight",
+      "url": "https://chillnight.cc/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 179
+    },
+    {
+      "name": "Shrooms",
+      "url": "https://shrooms.llc/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 426
+    },
+    {
+      "name": "ZXCSTREAM",
+      "url": "https://zxcstream.com/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 377
+    },
+    {
+      "name": "GreyBox",
+      "url": "https://www.greyboxtv.stream",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 904
+    },
+    {
+      "name": "StreamlyFun",
+      "url": "https://streamlyfun.nl/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 587
+    },
+    {
+      "name": "Bowd",
+      "url": "https://bowdtv.com/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 998
+    },
+    {
+      "name": "CinemaOS",
+      "url": "https://cinemaos.live/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 117
+    },
+    {
+      "name": "Stellar",
+      "url": "https://stellar.rip/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 1062
+    },
+    {
+      "name": "Kaizoku",
+      "url": "https://kaizoku.site/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 1034
+    },
+    {
+      "name": "VaultPlayer",
+      "url": "https://vaultplayer.co.uk/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 769
+    },
+    {
+      "name": "VidPlay",
+      "url": "https://vidplay.to/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 97
+    },
+    {
+      "name": "HiveX",
+      "url": "https://hivex.stream/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 422
+    },
+    {
+      "name": "Willow",
+      "url": "https://willowmovies.com/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 639
+    },
+    {
+      "name": "Nxsha",
+      "url": "https://web.nxsha.app/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 207
+    },
+    {
+      "name": "cineruv",
+      "url": "https://cineruv.website/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 66
+    },
+    {
+      "name": "CineBros",
+      "url": "https://cinebros.net/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 212
+    },
+    {
+      "name": "FlixHeaven",
+      "url": "https://flixheaven.com/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 200
+    },
+    {
+      "name": "Cyneva",
+      "url": "https://cyneva.space/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 85
+    },
+    {
+      "name": "Donkey",
+      "url": "https://www.donkey.to/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 465
+    },
+    {
+      "name": "frameXTV",
+      "url": "https://framextv.app/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 133
+    },
+    {
+      "name": "Mapple",
+      "url": "https://mapple.fun/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 351
+    },
+    {
+      "name": "3eyedraven",
+      "url": "https://3eyedraven.watch/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 371
+    },
+    {
+      "name": "MovieNerds",
+      "url": "https://movienerds.site/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 77
+    },
+    {
+      "name": "Smashystream",
+      "url": "https://smashystream.xyz/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 293
+    },
+    {
+      "name": "NOVA",
+      "url": "https://novahd.cc/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 74
+    },
+    {
+      "name": "Zoryva X",
+      "url": "https://zoryva.me/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 514
+    },
+    {
+      "name": "NetPlay",
+      "url": "https://netplayz.icu/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 58
+    },
+    {
+      "name": "Cinelove",
+      "url": "https://cinelove.top/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 64
+    },
+    {
+      "name": "Kofi",
+      "url": "https://kofi.mov/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 255
+    },
+    {
+      "name": "Movi47",
+      "url": "https://movi47.site/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 58
+    },
+    {
+      "name": "Screenscape",
+      "url": "https://screenscape.me/",
+      "section": "Stream Aggregators",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 112
+    },
+    {
+      "name": "Youplex",
+      "url": "https://youplex.site/",
+      "section": "Stream Aggregators",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 1169
+    },
+    {
+      "name": "Basement",
+      "url": "https://basementx.pro/",
+      "section": "P-Stream Forks",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 130
+    },
+    {
+      "name": "Aether",
+      "url": "https://aether.st/",
+      "section": "P-Stream Forks",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 698
+    },
+    {
+      "name": "kstream",
+      "url": "https://kdesa.stream/",
+      "section": "P-Stream Forks",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 99
+    },
+    {
+      "name": "\u2060Cinefork",
+      "url": "https://cinefork.net/",
+      "section": "P-Stream Forks",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 379
+    },
+    {
+      "name": "\u2060FMFAU",
+      "url": "https://fmfau.com/",
+      "section": "P-Stream Forks",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 443
+    },
+    {
+      "name": "StreamWatch",
+      "url": "https://streamwatch.online/",
+      "section": "P-Stream Forks",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 372
+    },
+    {
+      "name": "Cno",
+      "url": "https://cno.to/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 53
+    },
+    {
+      "name": "Beta",
+      "url": "https://beta.cno.to/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 131
+    },
+    {
+      "name": "Bikiniflix",
+      "url": "https://bikiniflix.xyz/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 74
+    },
+    {
+      "name": "NEPU",
+      "url": "https://nepu.io/",
+      "section": "Dedicated-Server",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 131
+    },
+    {
+      "name": "EE3",
+      "url": "https://ee3.me/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 676
+    },
+    {
+      "name": "RIPS",
+      "url": "https://rips.cc/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 667
+    },
+    {
+      "name": "TungTube",
+      "url": "https://media.tung.download/",
+      "section": "Dedicated-Server",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 60
+    },
+    {
+      "name": "Kinora",
+      "url": "https://kinora.lol/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 801
+    },
+    {
+      "name": "LE MOVIE",
+      "url": "https://lemovie.site/",
+      "section": "Dedicated-Server",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 78
+    },
+    {
+      "name": "PressPlay",
+      "url": "https://pressplayz.top/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_EMBED",
+      "ms": 270
+    },
+    {
+      "name": "arc018",
+      "url": "https://arc018.stream/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 578
+    },
+    {
+      "name": "StreamingUnity",
+      "url": "https://streamingunity.day/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 334
+    },
+    {
+      "name": "ShowBox",
+      "url": "https://www.showbox.media/",
+      "section": "Dedicated-Server",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 44
+    },
+    {
+      "name": "AZMovies",
+      "url": "https://azmovies.to/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 818
+    },
+    {
+      "name": "Flixtrz",
+      "url": "https://flixtrz.com/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 312
+    },
+    {
+      "name": "RidoMovies",
+      "url": "https://ridomovie.to/",
+      "section": "Dedicated-Server",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 59
+    },
+    {
+      "name": "Filmo",
+      "url": "https://filmo.to/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 546
+    },
+    {
+      "name": "Play4u",
+      "url": "https://play4u.org/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 332
+    },
+    {
+      "name": "OnionPlay",
+      "url": "https://onionplay.ae/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 237
+    },
+    {
+      "name": "M4uHD",
+      "url": "https://m4uhd.vip",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 462
+    },
+    {
+      "name": "FshareTV",
+      "url": "https://fsharetv.co/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 399
+    },
+    {
+      "name": "Levidia",
+      "url": "https://www.levidia.ch/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 469
+    },
+    {
+      "name": "SubSL",
+      "url": "https://subsl.top/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 2258
+    },
+    {
+      "name": "PrimeWire",
+      "url": "https://www.primewire.mov/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 209
+    },
+    {
+      "name": "Status / Mirrors",
+      "url": "https://primewire.nexus/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 441
+    },
+    {
+      "name": "YesMovie",
+      "url": "https://ww1.yesmovies.ag/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 262
+    },
+    {
+      "name": "HollyMovieHD",
+      "url": "https://hollymoviehd.cc/",
+      "section": "Dedicated-Server",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 69
+    },
+    {
+      "name": "Downloads-Anymovies",
+      "url": "https://www.downloads-anymovies.co/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 348
+    },
+    {
+      "name": "MovieBox",
+      "url": "https://movieboxonline.net",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 602
+    },
+    {
+      "name": "LookMovie",
+      "url": "https://lookmovie2.to/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 1848
+    },
+    {
+      "name": "CinemaCity",
+      "url": "https://cinemacity.cc/",
+      "section": "Dedicated-Server",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 82
+    },
+    {
+      "name": "Fusion Movies",
+      "url": "https://www4.fusionmovies.to/",
+      "section": "Dedicated-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 482
+    },
+    {
+      "name": "1Waves",
+      "url": "http://1waves.gd/",
+      "section": "Multi-Server",
+      "http": 0,
+      "platform": "UNKNOWN",
+      "outcome": "UNREACHABLE",
+      "ms": 9030
+    },
+    {
+      "name": "1Flow",
+      "url": "http://1flow.st",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 466
+    },
+    {
+      "name": "1Tube",
+      "url": "https://www.1tube.org/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 118
+    },
+    {
+      "name": "AniCine",
+      "url": "https://anicine.live/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 455
+    },
+    {
+      "name": "Primeshows",
+      "url": "https://www.primeshows.org/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 678
+    },
+    {
+      "name": "NetShows",
+      "url": "https://netshows.xyz/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 783
+    },
+    {
+      "name": "YouShows",
+      "url": "https://youshows.org/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 217
+    },
+    {
+      "name": "ZetMoon",
+      "url": "https://zetmoon.live/",
+      "section": "Multi-Server",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 118
+    },
+    {
+      "name": "Fireflix",
+      "url": "https://fireflix4.pages.dev/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 89
+    },
+    {
+      "name": "AuroraScreen",
+      "url": "https://www.aurorascreen.mov/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 141
+    },
+    {
+      "name": "Vidbox",
+      "url": "https://vidbox.wtf/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 953
+    },
+    {
+      "name": "CandleStream",
+      "url": "https://candlestream.xyz/#home",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 210
+    },
+    {
+      "name": "HydraHD",
+      "url": "https://hydrahd.app/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 816
+    },
+    {
+      "name": "HDToday",
+      "url": "https://hdtoday.com.tr/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 223
+    },
+    {
+      "name": "Cineshine",
+      "url": "https://cineshine.org/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 234
+    },
+    {
+      "name": "Heartive",
+      "url": "https://heartives.pages.dev/",
+      "section": "Multi-Server",
+      "http": 451,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_451",
+      "ms": 76
+    },
+    {
+      "name": "VylaTube",
+      "url": "https://yt.vyla.cc/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 403
+    },
+    {
+      "name": "CineWave",
+      "url": "https://watch.cinewave.qzz.io/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 285
+    },
+    {
+      "name": "Aloso",
+      "url": "https://aloso.vercel.app/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 124
+    },
+    {
+      "name": "Comvie",
+      "url": "https://comvie.lol/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 115
+    },
+    {
+      "name": "Youflex",
+      "url": "https://youflex.top/",
+      "section": "Multi-Server",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 69
+    },
+    {
+      "name": "Flyflix",
+      "url": "https://flyflix.app/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 141
+    },
+    {
+      "name": "WatchSeries",
+      "url": "https://watchseries.bar/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 365
+    },
+    {
+      "name": "Flixvo",
+      "url": "https://flixvo.pro/",
+      "section": "Multi-Server",
+      "http": 451,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_451",
+      "ms": 121
+    },
+    {
+      "name": "Bingeflix",
+      "url": "https://bingeflix.tv/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1132
+    },
+    {
+      "name": "StreameX",
+      "url": "https://streamex.hn/",
+      "section": "Multi-Server",
+      "http": 503,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_503",
+      "ms": 1462
+    },
+    {
+      "name": "CineNest",
+      "url": "https://cine-nest-nine.vercel.app/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 59
+    },
+    {
+      "name": "CinebyTV",
+      "url": "https://cinebytv.com",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 491
+    },
+    {
+      "name": "MilkBox",
+      "url": "https://milkbox.fyi/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 263
+    },
+    {
+      "name": "FishyStream",
+      "url": "https://fishystream-app.pages.dev/",
+      "section": "Multi-Server",
+      "http": 451,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_451",
+      "ms": 60
+    },
+    {
+      "name": "DuaFile",
+      "url": "https://download.duafile.com/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 92
+    },
+    {
+      "name": "Meowly",
+      "url": "https://meowly.qzz.io/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 1105
+    },
+    {
+      "name": "TVids",
+      "url": "https://www.tvids.to/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 519
+    },
+    {
+      "name": "Movies To Watch",
+      "url": "https://www.moviestowatch.top/",
+      "section": "Multi-Server",
+      "http": 429,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_429",
+      "ms": 499
+    },
+    {
+      "name": "Phland",
+      "url": "https://phland.org/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 131
+    },
+    {
+      "name": "Ev01",
+      "url": "https://ev01.ws/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 758
+    },
+    {
+      "name": "FlixFusion",
+      "url": "https://flixfusion.cyou/",
+      "section": "Multi-Server",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 373
+    },
+    {
+      "name": "MST3K Twitch",
+      "url": "https://www.twitch.tv/mst3k",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 102
+    },
+    {
+      "name": "MST3K Pluto",
+      "url": "https://pluto.tv/us/watch/live-tv/30604/",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 1295
+    },
+    {
+      "name": "\u2060TTN",
+      "url": "https://watchttn.com/",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 701
+    },
+    {
+      "name": "React.tv",
+      "url": "https://react.tv/",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 556
+    },
+    {
+      "name": "Baked.live",
+      "url": "https://baked.live/",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 563
+    },
+    {
+      "name": "psp-tv",
+      "url": "http://sync.coconono.org",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 112
+    },
+    {
+      "name": "cytube",
+      "url": "https://cytu.be/",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 349
+    },
+    {
+      "name": "\u2060Kosmi",
+      "url": "https://app.kosmi.io/room/lobby",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 140
+    },
+    {
+      "name": "VaughnLive",
+      "url": "https://vaughn.live/browse/misc",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 291
+    },
+    {
+      "name": "\u2060SPELUNKR",
+      "url": "https://spelunkr.tv/",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 188
+    },
+    {
+      "name": "\u2060BackWhenTV",
+      "url": "https://www.backwhentv.com/tv/",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 95
+    },
+    {
+      "name": "YTCH",
+      "url": "https://ytch.tv/",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 92
+    },
+    {
+      "name": "Channel Surfer",
+      "url": "https://channelsurfer.tv/",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 154
+    },
+    {
+      "name": "FreeTVz",
+      "url": "https://freetvz.com/",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 216
+    },
+    {
+      "name": "RetroStrange",
+      "url": "https://retrostrange.com/",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 433
+    },
+    {
+      "name": "EXP TV",
+      "url": "https://linktr.ee/exp.tv",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 116
+    },
+    {
+      "name": "\u2060VersusMedia",
+      "url": "https://watch.versusmedia.com/live-channel",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1466
+    },
+    {
+      "name": "\u2060Toonami Aftermath",
+      "url": "https://www.toonamiaftermath.com/",
+      "section": "Stream Lounges",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 119
+    },
+    {
+      "name": "Galaxy Movies",
+      "url": "https://www.galaxymovies.app/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 667
+    },
+    {
+      "name": "Tubi",
+      "url": "https://tubitv.com",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 197
+    },
+    {
+      "name": "Available Countries",
+      "url": "https://corporate.tubitv.com/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SEARCH_OK:/?s={q}",
+      "ms": 588
+    },
+    {
+      "name": "Video Dictionary",
+      "url": "https://videodictionary.kwebpia.net/?m=Full_Movies",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 265
+    },
+    {
+      "name": "FreeGreatMovies",
+      "url": "https://www.freegreatmovies.com/",
+      "section": "Free w/ Ads",
+      "http": 0,
+      "platform": "UNKNOWN",
+      "outcome": "DNS_DEAD",
+      "ms": 10014
+    },
+    {
+      "name": "Voleflix",
+      "url": "https://vole.wtf/voleflix/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 366
+    },
+    {
+      "name": "OpenCulture",
+      "url": "https://www.openculture.com/freemoviesonline",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 82
+    },
+    {
+      "name": "MoviesFoundOnline",
+      "url": "https://moviesfoundonline.com/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SEARCH_OK:/?s={q}",
+      "ms": 289
+    },
+    {
+      "name": "Prime Video Free",
+      "url": "https://www.amazon.com/gp/video/storefront/?ie=UTF8&contentId=freetv",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 755
+    },
+    {
+      "name": "Roku",
+      "url": "https://therokuchannel.roku.com/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 352
+    },
+    {
+      "name": "DarkRoom",
+      "url": "https://www.darkroom.film/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 712
+    },
+    {
+      "name": "Fawesome",
+      "url": "https://fawesome.tv/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_OK:/?s={q}",
+      "ms": 112
+    },
+    {
+      "name": "Sling",
+      "url": "https://watch.sling.com/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 147
+    },
+    {
+      "name": "Fandango",
+      "url": "https://athome.fandango.com/content/browse/free",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 439
+    },
+    {
+      "name": "Shout! TV",
+      "url": "https://shout-tv.com/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_OK:/search?q={q}",
+      "ms": 187
+    },
+    {
+      "name": "Kanopy",
+      "url": "https://kanopy.com/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 343
+    },
+    {
+      "name": "hoopla",
+      "url": "https://www.hoopladigital.com/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 860
+    },
+    {
+      "name": "Found TV",
+      "url": "https://watch.foundtv.com/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 67
+    },
+    {
+      "name": "BYUtv",
+      "url": "https://www.byutv.org/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 788
+    },
+    {
+      "name": "\u2060YOW.tv",
+      "url": "https://yow.tv/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_EMBED",
+      "ms": 79
+    },
+    {
+      "name": "7+",
+      "url": "https://7plus.com.au/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 514
+    },
+    {
+      "name": "Playary",
+      "url": "https://www.playary.com/",
+      "section": "Free w/ Ads",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 82
+    },
+    {
+      "name": "Filmzie",
+      "url": "https://filmzie.com/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 797
+    },
+    {
+      "name": "ARTE",
+      "url": "https://www.arte.tv/en",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 627
+    },
+    {
+      "name": "BBC iPlayer",
+      "url": "https://www.bbc.co.uk/iplayer",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 176
+    },
+    {
+      "name": "FlixHouse",
+      "url": "https://flixhouse.com/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_OK:/?s={q}",
+      "ms": 154
+    },
+    {
+      "name": "Cineverse",
+      "url": "https://streaming.cineverse.com/",
+      "section": "Free w/ Ads",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_EMBED",
+      "ms": 347
+    },
+    {
+      "name": "VK",
+      "url": "https://vkvideo.ru/",
+      "section": "Video Streaming",
+      "http": 302,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 9127
+    },
+    {
+      "name": "Enhancement Extension",
+      "url": "https://vknext.net/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 658
+    },
+    {
+      "name": "OK",
+      "url": "https://ok.ru/video",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1394
+    },
+    {
+      "name": "Advanced Search",
+      "url": "https://playlists.at/youtube/search/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 544
+    },
+    {
+      "name": "Dailymotion",
+      "url": "https://www.dailymotion.com/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 334
+    },
+    {
+      "name": "BiliBili",
+      "url": "https://www.bilibili.com/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1126
+    },
+    {
+      "name": "\u2060MikuInvidious",
+      "url": "https://mikuinv.apicalshark.dedyn.io/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 734
+    },
+    {
+      "name": "TypeType",
+      "url": "https://watch.typetype.video/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 231
+    },
+    {
+      "name": "BiliBili.tv",
+      "url": "https://www.bilibili.tv/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 510
+    },
+    {
+      "name": "Nico Nico",
+      "url": "https://www.nicovideo.jp/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 406
+    },
+    {
+      "name": "MotionBox",
+      "url": "https://omega.gg/MotionBox/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 468
+    },
+    {
+      "name": "PeerTube",
+      "url": "https://joinpeertube.org/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 629
+    },
+    {
+      "name": "rutube",
+      "url": "https://rutube.ru",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1250
+    },
+    {
+      "name": "Videa",
+      "url": "https://videa.hu/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SEARCH_OK:/search?keyword={q}",
+      "ms": 1242
+    },
+    {
+      "name": "\u2060TokyVideo",
+      "url": "https://www.tokyvideo.com/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_OK:/?s={q}",
+      "ms": 682
+    },
+    {
+      "name": "\u2060Vanillo",
+      "url": "https://vanillo.tv/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 121
+    },
+    {
+      "name": "ultimedia",
+      "url": "https://www.ultimedia.com/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 561
+    },
+    {
+      "name": "odysee",
+      "url": "https://odysee.com/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 99
+    },
+    {
+      "name": "Rumble",
+      "url": "https://rumble.com/",
+      "section": "Video Streaming",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 103
+    },
+    {
+      "name": "DeafVideo",
+      "url": "https://www.deafvideo.tv/",
+      "section": "Video Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 67
+    },
+    {
+      "name": "Vimeo",
+      "url": "https://vimeo.com/watch",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 218
+    },
+    {
+      "name": "Viddsee",
+      "url": "https://www.viddsee.com/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 1928
+    },
+    {
+      "name": "Shortverse",
+      "url": "https://www.shortverse.com/explore",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 786
+    },
+    {
+      "name": "\u2060VFlix",
+      "url": "https://vflix.pages.dev/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 121
+    },
+    {
+      "name": "Short of the Week",
+      "url": "https://www.shortoftheweek.com/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_REAL_SSR_EMBED",
+      "ms": 259
+    },
+    {
+      "name": "Argo",
+      "url": "https://web.watchargo.com/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 93
+    },
+    {
+      "name": "Ubu",
+      "url": "https://ubu.com/film/",
+      "section": "Specialty Streaming",
+      "http": 0,
+      "platform": "UNKNOWN",
+      "outcome": "UNREACHABLE",
+      "ms": 9054
+    },
+    {
+      "name": "RareFilmm",
+      "url": "https://rarefilmm.com/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 905
+    },
+    {
+      "name": "0xDB",
+      "url": "https://0xdb.org/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 576
+    },
+    {
+      "name": "Kodasusaka",
+      "url": "https://kodasusaka.com/movies",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 807
+    },
+    {
+      "name": "LIMA",
+      "url": "https://www.li-ma.nl/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 973
+    },
+    {
+      "name": "LightCone",
+      "url": "https://lightcone.org/en",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 995
+    },
+    {
+      "name": "Le Cin\u00e9ma Club",
+      "url": "https://www.lecinemaclub.com/",
+      "section": "Specialty Streaming",
+      "http": 0,
+      "platform": "UNKNOWN",
+      "outcome": "UNREACHABLE",
+      "ms": 157
+    },
+    {
+      "name": "Zero1Cine",
+      "url": "https://zero1cine.com/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1175
+    },
+    {
+      "name": "HomeMovies101",
+      "url": "https://www.homemovies100.it/en/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 1127
+    },
+    {
+      "name": "Archive",
+      "url": "https://archive.org/details/prelinger",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 396
+    },
+    {
+      "name": "GlobalShakespeares",
+      "url": "https://globalshakespeares.mit.edu/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 594
+    },
+    {
+      "name": "TVARK",
+      "url": "https://tvark.org/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SEARCH_OK:/?s={q}",
+      "ms": 1826
+    },
+    {
+      "name": "Daily Commercials",
+      "url": "https://dailycommercials.com/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 112
+    },
+    {
+      "name": "DPAN",
+      "url": "https://dpan.tv/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SEARCH_OK:/?s={q}",
+      "ms": 126
+    },
+    {
+      "name": "Deaffest",
+      "url": "https://deaffestonlinecinema.eventive.org/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 135
+    },
+    {
+      "name": "DMDb",
+      "url": "https://deafmovie.org/free/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 3277
+    },
+    {
+      "name": "Lumo TV",
+      "url": "https://lumotv.co.uk/",
+      "section": "Specialty Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 892
+    },
+    {
+      "name": "Audiovault",
+      "url": "https://audiovault.net/",
+      "section": "Specialty Streaming",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 50
+    },
+    {
+      "name": "EverythingMoe",
+      "url": "https://everythingmoe.com/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 87
+    },
+    {
+      "name": "Wotaku",
+      "url": "https://wotaku.wiki/websites",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 357
+    },
+    {
+      "name": "The Index",
+      "url": "https://theindex.moe/library/anime",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 413
+    },
+    {
+      "name": "Wiki",
+      "url": "https://thewiki.moe/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 194
+    },
+    {
+      "name": "\u2060JustIndex",
+      "url": "https://justindex.cc/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 470
+    },
+    {
+      "name": "animepahe",
+      "url": "https://animepahe.pw/",
+      "section": "Anime Streaming",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 55
+    },
+    {
+      "name": "Aniyan",
+      "url": "https://aniyan.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 264
+    },
+    {
+      "name": "Anisuge",
+      "url": "https://animesuge.cz/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 183
+    },
+    {
+      "name": "Backups",
+      "url": "https://anikoto.site/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 258
+    },
+    {
+      "name": "Re:ANIME",
+      "url": "https://reanime.cz/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 253
+    },
+    {
+      "name": "AniDream",
+      "url": "https://anidream.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 385
+    },
+    {
+      "name": "Index",
+      "url": "https://reindex.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 122
+    },
+    {
+      "name": "Miruro",
+      "url": "https://miruro.to",
+      "section": "Anime Streaming",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 63
+    },
+    {
+      "name": "AniVault",
+      "url": "https://anivault.moe/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 399
+    },
+    {
+      "name": "\u2060Gotaku",
+      "url": "https://gotaku.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 241
+    },
+    {
+      "name": "MKissa",
+      "url": "https://mkissa.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 83
+    },
+    {
+      "name": "All Manga",
+      "url": "https://allmanga.to/",
+      "section": "Anime Streaming",
+      "http": 0,
+      "platform": "UNKNOWN",
+      "outcome": "UNREACHABLE",
+      "ms": 9052
+    },
+    {
+      "name": "Ani.pm",
+      "url": "https://anipm.pk/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 180
+    },
+    {
+      "name": "AnimeX",
+      "url": "https://animex.one/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 184
+    },
+    {
+      "name": "AniLight",
+      "url": "https://anilight.live/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 557
+    },
+    {
+      "name": "\u2060NekoWatch",
+      "url": "https://nekowatch.xyz/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 69
+    },
+    {
+      "name": "Anidap",
+      "url": "https://anidap.lol",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 643
+    },
+    {
+      "name": "\u2060MeguAnimes",
+      "url": "https://meguanime.com/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 66
+    },
+    {
+      "name": "\u2060AniXo",
+      "url": "https://anixo.live/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 198
+    },
+    {
+      "name": "\u2060Anistream",
+      "url": "https://anistream.one/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 183
+    },
+    {
+      "name": "WeebTube",
+      "url": "https://weebtube.cc/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 371
+    },
+    {
+      "name": "JJBA.lol",
+      "url": "https://jjba.lol/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 358
+    },
+    {
+      "name": "\u2060JustAnime",
+      "url": "https://justanime.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 68
+    },
+    {
+      "name": "KickAssAnime",
+      "url": "https://kaa.al/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 864
+    },
+    {
+      "name": "\u2060Anime Nexus",
+      "url": "https://anime.nexus/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 610
+    },
+    {
+      "name": "Zanix",
+      "url": "https://zanix.tr/",
+      "section": "Anime Streaming",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 144
+    },
+    {
+      "name": "Kuroko",
+      "url": "https://kuroko.cc/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 938
+    },
+    {
+      "name": "\u2060anv",
+      "url": "https://anv.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 330
+    },
+    {
+      "name": "\u2060Aniraku",
+      "url": "https://www.aniraku.tech/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 121
+    },
+    {
+      "name": "\u2060animeY",
+      "url": "https://animey.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1074
+    },
+    {
+      "name": "AniZone",
+      "url": "https://anizone.to/",
+      "section": "Anime Streaming",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 46
+    },
+    {
+      "name": "\u2060HinataTV",
+      "url": "https://hinatatv.site/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 95
+    },
+    {
+      "name": "\u2060bAnime",
+      "url": "https://banime.top/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 333
+    },
+    {
+      "name": "\u2060Lunar",
+      "url": "https://lunarx.cz/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 452
+    },
+    {
+      "name": "AniSnatch",
+      "url": "https://anisnatch.cz/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 225
+    },
+    {
+      "name": "AnimeStream",
+      "url": "https://anime.uniquestream.net/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 74
+    },
+    {
+      "name": "\u2060AniGato",
+      "url": "https://anigato.lol/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 161
+    },
+    {
+      "name": "AnimeHeaven",
+      "url": "https://animeheaven.me/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 340
+    },
+    {
+      "name": "\u2060Anikage",
+      "url": "https://anikage.cc/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 99
+    },
+    {
+      "name": "\u2060YumeZone",
+      "url": "https://yumezone.live/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_EMBED",
+      "ms": 275
+    },
+    {
+      "name": "\u2060AniChan",
+      "url": "https://anichan.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 157
+    },
+    {
+      "name": "\u2060AnimoTVSlash",
+      "url": "https://animotvslash.org/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 260
+    },
+    {
+      "name": "Itasha",
+      "url": "https://itasha.live/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 1361
+    },
+    {
+      "name": "Yenime",
+      "url": "https://yenime.net/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_EMBED",
+      "ms": 269
+    },
+    {
+      "name": "animeTVplus",
+      "url": "https://animetvplus.xyz/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 103
+    },
+    {
+      "name": "AniHost",
+      "url": "https://anihosts.xyz/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 785
+    },
+    {
+      "name": "\u20602Dhive",
+      "url": "https://2dhive.com/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 496
+    },
+    {
+      "name": "Anikura",
+      "url": "https://anikura.club/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 503
+    },
+    {
+      "name": "AnimeParadise",
+      "url": "https://www.animeparadise.moe/",
+      "section": "Anime Streaming",
+      "http": 0,
+      "platform": "UNKNOWN",
+      "outcome": "UNREACHABLE",
+      "ms": 9204
+    },
+    {
+      "name": "Anify",
+      "url": "https://anify.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 758
+    },
+    {
+      "name": "Tsukuyomi",
+      "url": "https://tsukuyomi.tv/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 347
+    },
+    {
+      "name": "\u2060Kyren",
+      "url": "https://kyren.moe/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 128
+    },
+    {
+      "name": "\u2060WatchAnimeX",
+      "url": "https://watchanimez.me/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 684
+    },
+    {
+      "name": "KOIanime",
+      "url": "https://koianime.lol/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 289
+    },
+    {
+      "name": "\u2060Shonen",
+      "url": "https://shonen.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1214
+    },
+    {
+      "name": "\u2060Way2Movies Anime",
+      "url": "https://anime.way2movies.vip/",
+      "section": "Anime Streaming",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 52
+    },
+    {
+      "name": "\u2060Tatakai",
+      "url": "https://tatakai.me/browse",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 316
+    },
+    {
+      "name": "\u2060Aniclover",
+      "url": "https://aniclover.cc/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 148
+    },
+    {
+      "name": "AnimeDex",
+      "url": "https://animedex.fun/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 520
+    },
+    {
+      "name": "Enma",
+      "url": "https://www.enma.lol/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 296
+    },
+    {
+      "name": "\u2060Pahenime",
+      "url": "https://pahenime.com/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 406
+    },
+    {
+      "name": "AnimeOnsen",
+      "url": "https://animeonsen.xyz/",
+      "section": "Anime Streaming",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 59
+    },
+    {
+      "name": "Yomi",
+      "url": "https://yomi.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 397
+    },
+    {
+      "name": "sakusaku",
+      "url": "https://sakusaku.to/",
+      "section": "Anime Streaming",
+      "http": 0,
+      "platform": "UNKNOWN",
+      "outcome": "UNREACHABLE",
+      "ms": 9068
+    },
+    {
+      "name": "\u2060AniHQ",
+      "url": "https://anihq.cc/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 95
+    },
+    {
+      "name": "KoToTV",
+      "url": "https://kototv.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 688
+    },
+    {
+      "name": "\u2060Zenbu",
+      "url": "https://zen-bu.cc/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 147
+    },
+    {
+      "name": "Kawaii Anime",
+      "url": "https://kawaiianime.cc/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 513
+    },
+    {
+      "name": "\u20609anime",
+      "url": "https://9animstv.to/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 1561
+    },
+    {
+      "name": "Kuroiru",
+      "url": "https://kuroiru.co/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 66
+    },
+    {
+      "name": "AnimeXin",
+      "url": "https://animexin.dev/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1045
+    },
+    {
+      "name": "Lucifer Donghua",
+      "url": "https://luciferdonghua.in/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 5898
+    },
+    {
+      "name": "LMANIME",
+      "url": "https://lmanime.com/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SEARCH_OK:/?s={q}",
+      "ms": 475
+    },
+    {
+      "name": "\u2060DonghuaStream",
+      "url": "https://donghuastream.org/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 595
+    },
+    {
+      "name": "CKSub",
+      "url": "https://donghua4k.net/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 487
+    },
+    {
+      "name": "AnimeKhor",
+      "url": "https://animekhor.org/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 196
+    },
+    {
+      "name": "Crimson Subs",
+      "url": "https://crimsonfansubs.com/",
+      "section": "Anime Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 160
+    },
+    {
+      "name": "WCO",
+      "url": "https://www.wco.tv/",
+      "section": "Cartoon Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_OK:/?s={q}",
+      "ms": 609
+    },
+    {
+      "name": "PirateXplay",
+      "url": "https://piratexplay.cc/home",
+      "section": "Cartoon Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 68
+    },
+    {
+      "name": "FunnierMoments",
+      "url": "https://www.funniermoments.net/",
+      "section": "Cartoon Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 385
+    },
+    {
+      "name": "MegaCartoons",
+      "url": "https://www.megacartoons.net/",
+      "section": "Cartoon Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 370
+    },
+    {
+      "name": "B98",
+      "url": "https://www.b98.tv/home/",
+      "section": "Cartoon Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 762
+    },
+    {
+      "name": "ToonTales",
+      "url": "https://www.toontales.net/",
+      "section": "Cartoon Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 370
+    },
+    {
+      "name": "SuperCartoons",
+      "url": "https://www.supercartoons.net/",
+      "section": "Cartoon Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 407
+    },
+    {
+      "name": "Japanese Animated Film Classics",
+      "url": "https://animation.filmarchives.jp/index.html",
+      "section": "Cartoon Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 960
+    },
+    {
+      "name": "Eddvault",
+      "url": "https://eddvault.notion.site/Eddvault-3b7700da57bd4d429b927c1733ccb772",
+      "section": "Cartoon Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 195
+    },
+    {
+      "name": "Best Series",
+      "url": "https://bstsrs.in/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 750
+    },
+    {
+      "name": "NOXX",
+      "url": "https://noxx.gg/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 474
+    },
+    {
+      "name": "AZ Series",
+      "url": "https://azseries.org/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1188
+    },
+    {
+      "name": "HISTORY",
+      "url": "https://play.history.com/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 269
+    },
+    {
+      "name": "Adult Swim",
+      "url": "https://www.adultswim.com/videos/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 123
+    },
+    {
+      "name": "\u2060DisneyNOW",
+      "url": "https://disneynow.com/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_OK:/search?keyword={q}",
+      "ms": 63
+    },
+    {
+      "name": "Red Bull TV",
+      "url": "https://www.redbull.tv/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 337
+    },
+    {
+      "name": "SFBTV",
+      "url": "https://diva.sfsu.edu/collections/sfbatv",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_OK:/?s={q}",
+      "ms": 887
+    },
+    {
+      "name": "HDclump",
+      "url": "https://hdclump.com/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1083
+    },
+    {
+      "name": "BrokenSilenze",
+      "url": "https://www.brokensilenze.net/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 748
+    },
+    {
+      "name": "AwardStreams",
+      "url": "https://awardstreams.pages.dev/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 89
+    },
+    {
+      "name": "The Silent Library",
+      "url": "https://thesilentlibrary.com/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 547
+    },
+    {
+      "name": "MyRM",
+      "url": "https://myrunningman.com/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 602
+    },
+    {
+      "name": "No-Laughing Batsu Game List",
+      "url": "https://redd.it/2fgm9p",
+      "section": "TV Streaming",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 195
+    },
+    {
+      "name": "TWC Classics",
+      "url": "https://twcclassics.com/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 258
+    },
+    {
+      "name": "\u2060Parade TV",
+      "url": "https://taylor.fyi/parade/",
+      "section": "TV Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 402
+    },
+    {
+      "name": "DramaHQ",
+      "url": "https://dramahq.tv/",
+      "section": "Drama Streaming",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 56
+    },
+    {
+      "name": "GoPlay",
+      "url": "https://goplay.su/",
+      "section": "Drama Streaming",
+      "http": 404,
+      "platform": "ERROR",
+      "outcome": "HTTP_404",
+      "ms": 924
+    },
+    {
+      "name": "Einthusan",
+      "url": "https://einthusan.tv/intro/",
+      "section": "Drama Streaming",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 78
+    },
+    {
+      "name": "KissAsian",
+      "url": "https://kissasian.com.gr/",
+      "section": "Drama Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1471
+    },
+    {
+      "name": "KissKH",
+      "url": "https://kisskh.ovh/",
+      "section": "Drama Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 261
+    },
+    {
+      "name": "\u2060KissBae",
+      "url": "https://kissbae.com/",
+      "section": "Drama Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 401
+    },
+    {
+      "name": "Dramahood",
+      "url": "https://dramahood.mom/",
+      "section": "Drama Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 4644
+    },
+    {
+      "name": "\u2060KissNeo",
+      "url": "https://kissneo.co/",
+      "section": "Drama Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 208
+    },
+    {
+      "name": "\u2060MyAsianTV",
+      "url": "https://myasiantv.com.bz/",
+      "section": "Drama Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 506
+    },
+    {
+      "name": "Asiaflix",
+      "url": "https://asiaflix.net/",
+      "section": "Drama Streaming",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 74
+    },
+    {
+      "name": "KissKH.dk",
+      "url": "https://kisskh.dk/",
+      "section": "Drama Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 934
+    },
+    {
+      "name": "AsianCrush",
+      "url": "https://www.asiancrush.com/",
+      "section": "Drama Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_EMBED",
+      "ms": 175
+    },
+    {
+      "name": "OnDemandChina",
+      "url": "https://www.ondemandchina.com/",
+      "section": "Drama Streaming",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 91
+    },
+    {
+      "name": "\u2060DramaFren",
+      "url": "https://dramafren.org/",
+      "section": "Drama Streaming",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 388
+    },
+    {
+      "name": "Danish Silent Film",
+      "url": "https://www.stumfilm.dk/en/stumfilm",
+      "section": "Classics / Public Domain",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_OK:/search?keyword={q}",
+      "ms": 844
+    },
+    {
+      "name": "National Film Preservation Foundation",
+      "url": "https://www.filmpreservation.org/preserved-films/screening-room",
+      "section": "Classics / Public Domain",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 637
+    },
+    {
+      "name": "Historic Films",
+      "url": "https://www.historicfilms.com/",
+      "section": "Classics / Public Domain",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 372
+    },
+    {
+      "name": "Cinetimes",
+      "url": "https://cinetimes.org/en/",
+      "section": "Classics / Public Domain",
+      "http": 200,
+      "platform": "BOT_WALL",
+      "outcome": "CF_CHALLENGE",
+      "ms": 494
+    },
+    {
+      "name": "Public Domain Movies",
+      "url": "https://publicdomainmovie.net/",
+      "section": "Classics / Public Domain",
+      "http": 0,
+      "platform": "UNKNOWN",
+      "outcome": "UNREACHABLE",
+      "ms": 9236
+    },
+    {
+      "name": "RetroFlix",
+      "url": "https://retroflix.org/",
+      "section": "Classics / Public Domain",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_REAL_SSR_EMBED",
+      "ms": 133
+    },
+    {
+      "name": "Nukkard",
+      "url": "https://nukkard.com/",
+      "section": "Classics / Public Domain",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_CATCHALL_NEEDS_WEBVIEW",
+      "ms": 225
+    },
+    {
+      "name": "Wu Tang Collection",
+      "url": "https://www.thewutangcollection.com/",
+      "section": "Classics / Public Domain",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_REAL_SSR_ROUTE",
+      "ms": 129
+    },
+    {
+      "name": "Old Timey Computer Show",
+      "url": "https://otcs.minuspoint.com/schedule.html",
+      "section": "Classics / Public Domain",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 83
+    },
+    {
+      "name": "The Classic Movies",
+      "url": "https://www.the-classic-movies.com/",
+      "section": "Classics / Public Domain",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 1361
+    },
+    {
+      "name": "The Library of Congress",
+      "url": "https://www.loc.gov/film-and-videos/",
+      "section": "Film Archives",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 66
+    },
+    {
+      "name": "HuntleyArchives",
+      "url": "https://www.huntleyarchives.com/",
+      "section": "Film Archives",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 328
+    },
+    {
+      "name": "European Film Gateway",
+      "url": "https://www.europeanfilmgateway.eu/",
+      "section": "Film Archives",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_OK:/?s={q}",
+      "ms": 581
+    },
+    {
+      "name": "Eastern European Movies",
+      "url": "https://easterneuropeanmovies.com/",
+      "section": "Film Archives",
+      "http": 200,
+      "platform": "WORDPRESS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 183
+    },
+    {
+      "name": "BFIPlayer",
+      "url": "https://player.bfi.org.uk/free",
+      "section": "Film Archives",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_OK:/?s={q}",
+      "ms": 926
+    },
+    {
+      "name": "Archive",
+      "url": "https://www.bfi.org.uk/bfi-national-archive",
+      "section": "Film Archives",
+      "http": 200,
+      "platform": "SPA_JS",
+      "outcome": "SPA_NO_TMDB_ROUTE",
+      "ms": 158
+    },
+    {
+      "name": "British Path\u00e9",
+      "url": "https://www.britishpathe.com/",
+      "section": "Film Archives",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 79
+    },
+    {
+      "name": "yfanefa",
+      "url": "https://www.yfanefa.com/",
+      "section": "Film Archives",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 4851
+    },
+    {
+      "name": "nfb.ca",
+      "url": "https://www.nfb.ca/",
+      "section": "Film Archives",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 396
+    },
+    {
+      "name": "NFSA",
+      "url": "https://www.nfsa.gov.au/",
+      "section": "Film Archives",
+      "http": 403,
+      "platform": "BLOCKED",
+      "outcome": "HTTP_403",
+      "ms": 116
+    },
+    {
+      "name": "NGA Taonga",
+      "url": "https://www.ngataonga.org.nz/search-use-collection/search/",
+      "section": "Film Archives",
+      "http": 200,
+      "platform": "STATIC_HTML",
+      "outcome": "SEARCH_ECHO_OR_MISS",
+      "ms": 1873
+    }
+  ]
+}
