@@ -21,68 +21,33 @@ Daemon will be stopped at the end of the build
 > Task :app:mapTvDebugSourceSetPaths
 > Task :app:generateTvDebugResources
 > Task :app:packageTvDebugResources
-> Task :app:mergeTvDebugResources
+> Task :app:parseTvDebugLocalResources
 > Task :app:createTvDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTvDebug FROM-CACHE
-> Task :app:parseTvDebugLocalResources
 > Task :app:processTvDebugMainManifest
+> Task :app:mergeTvDebugResources
 > Task :app:processTvDebugManifest
 > Task :app:javaPreCompileTvDebug FROM-CACHE
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
 > Task :app:processTvDebugManifestForPackage
 > Task :app:processTvDebugResources
-
 > Task :app:compileTvDebugKotlin
-e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
-    1. Kotlin compile daemon is ready
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/engines/UniversalWebsiteEngine.kt:4:27 Unresolved reference 'SavedWebsite'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/engines/UniversalWebsiteEngine.kt:225:15 Unresolved reference 'SavedWebsite'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/engines/UniversalWebsiteEngine.kt:231:27 Unresolved reference 'url'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/engines/UniversalWebsiteEngine.kt:364:39 Unresolved reference 'templates'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/engines/UniversalWebsiteEngine.kt:366:15 Unresolved reference 'filter'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/engines/UniversalWebsiteEngine.kt:366:24 Unresolved reference 'it'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/engines/UniversalWebsiteEngine.kt:366:53 Overload resolution ambiguity between candidates:
-fun <T> Array<out T>.take(n: Int): List<T>
-fun ByteArray.take(n: Int): List<Byte>
-fun ShortArray.take(n: Int): List<Short>
-fun IntArray.take(n: Int): List<Int>
-fun LongArray.take(n: Int): List<Long>
-fun FloatArray.take(n: Int): List<Float>
-fun DoubleArray.take(n: Int): List<Double>
-fun BooleanArray.take(n: Int): List<Boolean>
-fun CharArray.take(n: Int): List<Char>
-fun <T> Iterable<T>.take(n: Int): List<T>
-fun UIntArray.take(n: Int): List<UInt>
-fun ULongArray.take(n: Int): List<ULong>
-fun UByteArray.take(n: Int): List<UByte>
-fun UShortArray.take(n: Int): List<UShort>
-fun <T> Sequence<T>.take(n: Int): Sequence<T>
-fun CharSequence.take(n: Int): CharSequence
-fun String.take(n: Int): String
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/engines/UniversalWebsiteEngine.kt:369:25 Method 'iterator()' is ambiguous for this expression. Applicable candidates:
-fun <T> Enumeration<T>.iterator(): Iterator<T>
-fun <T> Iterator<T>.iterator(): Iterator<T>
-fun <K, V> Map<out K, V>.iterator(): Iterator<Map.Entry<K, V>>
-fun <K, V> MutableMap<K, V>.iterator(): MutableIterator<MutableMap.MutableEntry<K, V>>
-fun CharSequence.iterator(): CharIterator
-fun BufferedInputStream.iterator(): ByteIterator
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/engines/UniversalWebsiteEngine.kt:393:47 Unresolved reference 'size'.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:127:29 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidaraExtractor.kt:41:22 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'org.json.JSONArray?'.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidaraExtractor.kt:42:27 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'org.json.JSONArray?'.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:96:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
-> Task :app:compileTvDebugKotlin FAILED
+> Task :app:compileTvDebugJavaWithJavac
+> Task :app:bundleTvDebugClassesToRuntimeJar
+> Task :app:bundleTvDebugClassesToCompileJar
+> Task :app:processTvDebugJavaRes
+> Task :app:compileTvDebugUnitTestKotlin
+> Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processTvDebugUnitTestJavaRes
+> Task :app:testTvDebugUnitTest
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileTvDebugKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 40s
-19 actionable tasks: 14 executed, 5 from cache
+BUILD SUCCESSFUL in 1m 7s
+26 actionable tasks: 21 executed, 5 from cache
