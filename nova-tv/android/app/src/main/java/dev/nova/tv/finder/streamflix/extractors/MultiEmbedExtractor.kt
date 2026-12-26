@@ -35,6 +35,21 @@ class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
         )
         val trimmed = page.trim()
 
+        // Structured SuperEmbed JSON_LINKS shape: {status:200, data:{source:[{file,label,type}]}}.
+        if (trimmed.startsWith("{")) {
+            val parsed = parseSuperEmbedJson(trimmed)
+            if (parsed.isNotEmpty()) {
+                val pick = parsed.first()
+                return Video(
+                    source = pick.url,
+                    headers = mapOf(
+                        "User-Agent" to SF_BROWSER_UA,
+                        "Referer" to "https://superembed.stream/"
+                    )
+                )
+            }
+        }
+
         // Current shape: plain-text playback URL body (reject HTML ?play= shells).
         if (trimmed.startsWith("http") && '\n' !in trimmed && trimmed.length < 2048) {
             val candidate = trimmed.replace("\\/", "/")
@@ -105,7 +120,32 @@ class MultiEmbedExtractor(http: HttpClient) : Extractor(http) {
         )
     }
 
+    data class JsonLink(val url: String, val label: String, val kind: String)
+
     companion object {
+        /**
+         * Parses SuperEmbed's `{status, data:{source:[{file,label,type}]}}` JSON payload
+         * (48 h documented validity), preferring HLS entries and dropping HTML shells.
+         */
+        fun parseSuperEmbedJson(body: String): List<JsonLink> = runCatching {
+            val root = kotlinx.serialization.json.Json.parseToJsonElement(body) as? kotlinx.serialization.json.JsonObject
+                ?: return emptyList()
+            val status = (root["status"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull()
+            if (status != null && status != 200) return emptyList()
+            val data = root["data"] as? kotlinx.serialization.json.JsonObject ?: return emptyList()
+            val arr = data["source"] as? kotlinx.serialization.json.JsonArray ?: return emptyList()
+            arr.mapNotNull { el ->
+                val obj = el as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+                val file = (obj["file"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()
+                    ?: return@mapNotNull null
+                if (!file.startsWith("http://") && !file.startsWith("https://")) return@mapNotNull null
+                if (isHtmlPlayerShell(file)) return@mapNotNull null
+                val label = (obj["label"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                val kind = (obj["type"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                JsonLink(url = file, label = label, kind = kind)
+            }.sortedByDescending { it.kind.contains("hls", true) || it.url.contains(".m3u8", true) }
+        }.getOrDefault(emptyList())
+
         /**
          * Rejects HTML shell wrapper links such as
          * `https://streamingnow.mov/?play=...` that have no media extension

@@ -120,6 +120,9 @@ class PoolDeepProbeEngine(
         }
         val body = sample.body
         val low = body.lowercase()
+        if (code == 403 && CHALLENGE_MARKERS.any { low.contains(it) }) {
+            return DeepResult(entry, url, Verdict.BOT_WALLED, code, latencyMs, "cloudflare challenge")
+        }
         if (PARKED_MARKERS.any { low.contains(it) }) {
             return DeepResult(entry, url, Verdict.PARKED_OR_FAKE, code, latencyMs, "parked domain")
         }
@@ -192,9 +195,13 @@ class PoolDeepProbeEngine(
         const val MAX_SAMPLE_BYTES = 16 * 1024
 
         private val PARKED_MARKERS = listOf(
-            "sedoparking", "parkingcrew", "bodis.com", "dan.com", "hugedomains",
+            "sedoparking", "parkingcrew", "bodis.com", "dan.com/buy", "dan.com", "hugedomains",
             "afternic", "domain is for sale", "buy this domain", "this domain is parked",
             "namecheap parking", "godaddy.com/domainsearch"
+        )
+
+        private val CHALLENGE_MARKERS = listOf(
+            "just a moment", "_cf_chl_opt", "cf-browser-verification", "cf_chl_prog"
         )
 
         private val JS_PROVIDER_MARKERS = listOf(

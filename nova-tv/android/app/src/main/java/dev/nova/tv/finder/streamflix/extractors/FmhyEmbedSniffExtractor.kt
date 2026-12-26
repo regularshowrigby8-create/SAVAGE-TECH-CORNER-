@@ -25,7 +25,16 @@ object FmhySniffHosts {
         "vidbox.wtf",
         "catflix.mov",
         "mapple.fun",
-        "111movies.com"
+        "111movies.com",
+        // 3.4.0-multisource additions (verified unclaimed English embed hosts).
+        "bingebox.bz",
+        "vidrock.ru",
+        "vidjoy.pro",
+        "vidify.top",
+        "123embed.net",
+        "anyembed.xyz",
+        "nontongo.win",
+        "godriveplayer.com"
     )
 
     /** Additional hosts whose primary HTTP extractors fall back to WebView sniff. */
@@ -33,6 +42,8 @@ object FmhySniffHosts {
         "vidspark.to",
         "vidsrc.net",
         "vidsrc.pm",
+        "vidsrc.cc",
+        "vidsrc.rip",
         "vidprime.top",
         "vidsrc.sh",
         "vsembed.ru",

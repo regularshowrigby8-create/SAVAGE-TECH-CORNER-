@@ -1,5 +1,5 @@
 {
-  "version": "2.3.0",
+  "version": "3.4.0",
   "recipes": [
     {
       "id": "vidzee-dcloud",
@@ -119,6 +119,86 @@
       "homeUrl": "https://vidbox.wtf",
       "movieUrl": "https://vidbox.wtf/movie/{tmdb}",
       "tvUrl": "https://vidbox.wtf/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "bingebox",
+      "name": "BingeBox",
+      "homeUrl": "https://bingebox.bz",
+      "movieUrl": "https://bingebox.bz/embed/movie/{tmdb}",
+      "tvUrl": "https://bingebox.bz/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 1
+    },
+    {
+      "id": "vidsrc-cc",
+      "name": "VidSrc.cc",
+      "homeUrl": "https://vidsrc.cc",
+      "movieUrl": "https://vidsrc.cc/v2/embed/movie/{tmdb}",
+      "tvUrl": "https://vidsrc.cc/v2/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 1
+    },
+    {
+      "id": "vidrock-ru",
+      "name": "VidRock RU",
+      "homeUrl": "https://vidrock.ru",
+      "movieUrl": "https://vidrock.ru/movie/{tmdb}",
+      "tvUrl": "https://vidrock.ru/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "vidjoy",
+      "name": "VidJoy",
+      "homeUrl": "https://vidjoy.pro",
+      "movieUrl": "https://vidjoy.pro/embed/movie/{tmdb}",
+      "tvUrl": "https://vidjoy.pro/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "vidify",
+      "name": "Vidify",
+      "homeUrl": "https://vidify.top",
+      "movieUrl": "https://vidify.top/embed/movie/{tmdb}",
+      "tvUrl": "https://vidify.top/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "123embed",
+      "name": "123Embed",
+      "homeUrl": "https://play.123embed.net",
+      "movieUrl": "https://play.123embed.net/movie/{tmdb}",
+      "tvUrl": "https://play.123embed.net/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "anyembed",
+      "name": "AnyEmbed",
+      "homeUrl": "https://anyembed.xyz",
+      "movieUrl": "https://anyembed.xyz/embed/movie/{tmdb}",
+      "tvUrl": "https://anyembed.xyz/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "nontongo",
+      "name": "Nontongo",
+      "homeUrl": "https://nontongo.win",
+      "movieUrl": "https://nontongo.win/embed/movie/{tmdb}",
+      "tvUrl": "https://nontongo.win/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "godriveplayer",
+      "name": "GoDrive",
+      "homeUrl": "https://godriveplayer.com",
+      "movieUrl": "https://godriveplayer.com/player.php?tmdb={tmdb}",
+      "tvUrl": "https://godriveplayer.com/player.php?tmdb={tmdb}&s={s}&e={e}",
+      "tier": 2
+    },
+    {
+      "id": "vidsrc-rip",
+      "name": "VidSrc.rip",
+      "homeUrl": "https://vidsrc.rip",
+      "movieUrl": "https://vidsrc.rip/embed/movie/{tmdb}",
+      "tvUrl": "https://vidsrc.rip/embed/tv/{tmdb}/{s}/{e}",
       "tier": 2
     }
   ]

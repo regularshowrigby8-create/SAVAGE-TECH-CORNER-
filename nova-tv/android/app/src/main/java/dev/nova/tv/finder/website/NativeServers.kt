@@ -12,6 +12,12 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
+/** How a source delivers playback (mirrors multi-source contract). */
+enum class SourceDelivery { DIRECT_LINK, JSON_LINKS, EMBED_ONLY }
+
+/** Probe-driven ranking tier; lower tiers still ship behind higher ones. */
+enum class SourceTier(val weight: Double) { S(90.0), A(70.0), B(50.0), C(30.0) }
+
 /**
  * One hardcoded native server: a TMDB-id-addressable embed provider.
  * Given a locked TMDB id, each provider synthesizes an embed/API URL;
@@ -25,7 +31,15 @@ data class NativeProvider(
     val tvUrl: (Long, Int, Int) -> String,
     /** Metadata-addressed API form (legacy optional slot). */
     val movieMetaUrl: ((Long, String, String, String) -> String)? = null,
-    val tvMetaUrl: ((Long, Int, Int, String, String, String) -> String)? = null
+    val tvMetaUrl: ((Long, Int, Int, String, String, String) -> String)? = null,
+    /** Delivery mode: direct stream, JSON links API, or WebView embed. */
+    val delivery: SourceDelivery = SourceDelivery.EMBED_ONLY,
+    /** Quality/reliability tier used to weight ordering without dropping hosts. */
+    val tier: SourceTier = SourceTier.B,
+    /** Shared outage family (e.g. `vidsrc`, `vidzee`, `vidrock`) capped per wave. */
+    val family: String = id.substringBefore('-').substringBefore('.'),
+    /** True when the host also documents IMDb `tt...` addressing. */
+    val acceptsImdb: Boolean = false
 )
 
 /**
@@ -107,7 +121,69 @@ object NativeServers {
         NativeProvider(
             id = "multiembed", name = "MultiEmbed", homeUrl = "https://getsuperembed.link",
             movieUrl = { id -> "https://getsuperembed.link/?video_id=$id&tmdb=1" },
-            tvUrl = { id, s, e -> "https://getsuperembed.link/?video_id=$id&tmdb=1&s=$s&e=$e" }
+            tvUrl = { id, s, e -> "https://getsuperembed.link/?video_id=$id&tmdb=1&s=$s&e=$e" },
+            delivery = SourceDelivery.JSON_LINKS, tier = SourceTier.A, family = "superembed", acceptsImdb = true
+        ),
+        // --- 3.4.0-multisource: Verified English expansion (+10 distinct hosts) ---
+        NativeProvider(
+            id = "bingebox", name = "BingeBox", homeUrl = "https://bingebox.bz",
+            movieUrl = { id -> "https://bingebox.bz/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://bingebox.bz/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "bingebox", acceptsImdb = true
+        ),
+        NativeProvider(
+            id = "vidsrc-cc", name = "VidSrc.cc", homeUrl = "https://vidsrc.cc",
+            movieUrl = { id -> "https://vidsrc.cc/v2/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.cc/v2/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidsrc", acceptsImdb = true
+        ),
+        NativeProvider(
+            id = "vidrock-ru", name = "VidRock RU", homeUrl = "https://vidrock.ru",
+            movieUrl = { id -> "https://vidrock.ru/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidrock.ru/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "vidrock"
+        ),
+        NativeProvider(
+            id = "vidjoy", name = "VidJoy", homeUrl = "https://vidjoy.pro",
+            movieUrl = { id -> "https://vidjoy.pro/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidjoy.pro/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "vidjoy"
+        ),
+        NativeProvider(
+            id = "vidify", name = "Vidify", homeUrl = "https://vidify.top",
+            movieUrl = { id -> "https://vidify.top/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidify.top/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "vidify"
+        ),
+        NativeProvider(
+            id = "123embed", name = "123Embed", homeUrl = "https://play.123embed.net",
+            movieUrl = { id -> "https://play.123embed.net/movie/$id" },
+            tvUrl = { id, s, e -> "https://play.123embed.net/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "123embed"
+        ),
+        NativeProvider(
+            id = "anyembed", name = "AnyEmbed", homeUrl = "https://anyembed.xyz",
+            movieUrl = { id -> "https://anyembed.xyz/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://anyembed.xyz/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "anyembed"
+        ),
+        NativeProvider(
+            id = "nontongo", name = "Nontongo", homeUrl = "https://nontongo.win",
+            movieUrl = { id -> "https://nontongo.win/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://nontongo.win/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "nontongo"
+        ),
+        NativeProvider(
+            id = "godriveplayer", name = "GoDrive", homeUrl = "https://godriveplayer.com",
+            movieUrl = { id -> "https://godriveplayer.com/player.php?tmdb=$id" },
+            tvUrl = { id, s, e -> "https://godriveplayer.com/player.php?tmdb=$id&s=$s&e=$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "godrive"
+        ),
+        NativeProvider(
+            id = "vidsrc-rip", name = "VidSrc.rip", homeUrl = "https://vidsrc.rip",
+            movieUrl = { id -> "https://vidsrc.rip/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.rip/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.C, family = "vidsrc"
         ),
         // --- Tier 2: Distinct active WebView-sniff fallbacks ---
         NativeProvider(

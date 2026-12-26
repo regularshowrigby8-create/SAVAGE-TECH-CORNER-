@@ -121,6 +121,21 @@ class ProviderHealthEngine(
     fun score(providerId: String): Int =
         (records[providerId] ?: Record(providerId)).score(clock())
 
+    /**
+     * Reliability in `0.05..1.0` with a 14-day half-life: old evidence decays
+     * smoothly toward `0.5` so one bad week never permanently bans a host.
+     */
+    fun reliability(providerId: String, nowMs: Long = clock()): Double {
+        val rec = records[providerId] ?: return 0.5
+        val total = rec.successes + rec.failures
+        if (total == 0) return 0.5
+        val raw = rec.successes.toDouble() / total.toDouble()
+        val lastEvent = maxOf(rec.lastSuccessMs, rec.lastFailureMs)
+        val ageDays = (nowMs - lastEvent).coerceAtLeast(0L) / 86_400_000.0
+        val decay = Math.pow(0.5, ageDays / 14.0)
+        return (raw * decay + 0.5 * (1.0 - decay)).coerceIn(0.05, 1.0)
+    }
+
     fun ewmaLatencyMs(providerId: String): Double =
         records[providerId]?.ewmaLatencyMs ?: 0.0
 

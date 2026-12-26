@@ -49,7 +49,7 @@ class FmhySourcesTest {
     fun `every native server has unique id and matches a registered extractor`() {
         val ids = NativeServers.ALL.map { it.id }
         assertEquals("duplicate ids in NativeServers.ALL", ids.size, ids.toSet().size)
-        assertTrue("expected lean roster (<30), got ${ids.size}", ids.size in 15..30)
+        assertTrue("expected expanded verified English roster (25..40), got ${ids.size}", ids.size in 25..40)
 
         for (provider in NativeServers.ALL) {
             val movieUrl = provider.movieUrl(550L)

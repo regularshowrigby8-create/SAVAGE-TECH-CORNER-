@@ -57,11 +57,14 @@ class SourceEngineOrchestrator(
                 (titleKey.isBlank() || !titleCache.isAbsent(titleKey, p.id))
         }
         val base = if (eligible.isEmpty() && skipOpen) emptyList() else eligible
-        return base.sortedByDescending { p ->
+        val scored = base.sortedByDescending { p ->
             val h = health.score(p.id)
             val tierBonus = if (p.id in tier1DirectIds) 20 else 0
-            h + tierBonus
+            val deliveryBonus = if (p.delivery != dev.nova.tv.finder.website.SourceDelivery.EMBED_ONLY) 10 else 0
+            val relBonus = (health.reliability(p.id) * 15.0).toInt()
+            h + tierBonus + deliveryBonus + relBonus
         }
+        return interleaveByFamily(scored, familyCap = DEFAULT_FAMILY_CAP)
     }
 
     /**
@@ -367,6 +370,32 @@ class SourceEngineOrchestrator(
     companion object {
         const val MAX_POOL_BATCH_PER_TITLE = 60
         const val MAX_JS_PLUGINS_PER_TITLE = 24
+        const val DEFAULT_FAMILY_CAP = 2
+
+        /**
+         * Spreads providers across outage families in the leading wave without
+         * dropping a single source: at most [familyCap] entries per family move
+         * ahead of the overflow tail so one family outage never eats the budget.
+         */
+        fun interleaveByFamily(
+            ordered: List<NativeProvider>,
+            familyCap: Int = DEFAULT_FAMILY_CAP
+        ): List<NativeProvider> {
+            if (familyCap <= 0 || ordered.size <= familyCap) return ordered
+            val counts = HashMap<String, Int>()
+            val lead = ArrayList<NativeProvider>(ordered.size)
+            val tail = ArrayList<NativeProvider>()
+            for (p in ordered) {
+                val used = counts[p.family] ?: 0
+                if (used < familyCap) {
+                    counts[p.family] = used + 1
+                    lead += p
+                } else {
+                    tail += p
+                }
+            }
+            return lead + tail
+        }
 
         val DEFAULT_TIER1_DIRECT_IDS: Set<String> = setOf(
             "vixsrc", "vidrock", "vidzee", "vidzee-v6-en", "vidzee-v4-en", "vidzee-tik",
