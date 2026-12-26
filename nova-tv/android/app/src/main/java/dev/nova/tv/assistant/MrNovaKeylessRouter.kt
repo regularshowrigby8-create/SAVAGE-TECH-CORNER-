@@ -40,6 +40,7 @@ class MrNovaKeylessRouter(
 
     companion object {
         val PROVIDERS: List<KeylessProvider> = listOf(
+            // 1) OVHcloud EU — separate 2 RPM/IP/model buckets (6 diverse open-weight models!)
             KeylessProvider(
                 id = "ovh_llama_70b",
                 label = "OVH Llama 70B",
@@ -68,30 +69,79 @@ class MrNovaKeylessRouter(
                 chatFriendly = true
             ),
             KeylessProvider(
+                id = "ovh_mistral_24b",
+                label = "OVH Mistral 24B",
+                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+                model = "Mistral-Small-3.2-24B-Instruct",
+                family = "mistral",
+                rank = 4,
+                chatFriendly = true
+            ),
+            KeylessProvider(
+                id = "ovh_qwen38_27b",
+                label = "OVH Qwen 27B",
+                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+                model = "Qwen3.8-27B",
+                family = "qwen",
+                rank = 5,
+                chatFriendly = true
+            ),
+            KeylessProvider(
+                id = "ovh_qwen3_coder_30b",
+                label = "OVH Qwen Coder 30B",
+                url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+                model = "Qwen3-Coder-30B-A3B-Instruct",
+                family = "qwen",
+                rank = 6,
+                chatFriendly = true
+            ),
+            // 2) BlockRun — 10 RPM / 100/hr per IP, frontier open models free with no key/wallet
+            KeylessProvider(
+                id = "blockrun_ultra_550b",
+                label = "BlockRun 550B",
+                url = "https://blockrun.ai/api/v1/chat/completions",
+                model = "nvidia/nemotron-3-ultra-550b",
+                family = "blockrun-nemotron",
+                rank = 7,
+                chatFriendly = true
+            ),
+            KeylessProvider(
+                id = "blockrun_super_120b",
+                label = "BlockRun 120B",
+                url = "https://blockrun.ai/api/v1/chat/completions",
+                model = "nvidia/nemotron-3-super-120b",
+                family = "blockrun-nemotron",
+                rank = 8,
+                chatFriendly = true
+            ),
+            // 3) APILLMFree — 35B fine-tune, 100+ tok/s, 10,000 req/day per IP, no key
+            KeylessProvider(
+                id = "apillmfree_35b",
+                label = "APILLMFree 35B",
+                url = "https://api.apillmfree.com/v1/chat/completions",
+                model = "free-ai",
+                family = "apillmfree",
+                rank = 9,
+                chatFriendly = true
+            ),
+            // 4) Kilo Gateway — 200 req/hr per IP (+ live :free discovery inserted at rank 10)
+            KeylessProvider(
                 id = "kilo_auto",
                 label = "Kilo Auto",
                 url = "https://api.kilo.ai/api/gateway/chat/completions",
                 model = "kilo-auto/free",
                 family = "kilo-auto",
-                rank = 4,
+                rank = 11,
                 chatFriendly = true
             ),
-            KeylessProvider(
-                id = "pollinations_openai",
-                label = "Pollinations Chat",
-                url = "https://text.pollinations.ai/openai/chat/completions",
-                model = "openai",
-                family = "openai-chat",
-                rank = 5,
-                chatFriendly = true
-            ),
+            // 5) Pollinations Classic — single last-resort slot (1 req/30-45s, 100/day per IP)
             KeylessProvider(
                 id = "pollinations_last_resort",
                 label = "Pollinations",
                 url = "https://text.pollinations.ai/openai/chat/completions",
                 model = "openai-fast",
                 family = "gpt-oss",
-                rank = 9,
+                rank = 20,
                 chatFriendly = true
             )
         )
@@ -101,23 +151,110 @@ class MrNovaKeylessRouter(
             val root = Json.parseToJsonElement(rawJson) as? kotlinx.serialization.json.JsonObject
                 ?: return emptyList()
             val arr = root["data"] as? kotlinx.serialization.json.JsonArray ?: return emptyList()
+            val skipTokens = listOf("embed", "tts", "whisper", "rerank", "moderation", "toolcall", "guard", "ocr")
             arr.mapNotNull { el ->
                 val obj = el as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
                 val id = (obj["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim().orEmpty()
-                if (id.isNotBlank() && id.endsWith(":free") && !id.contains("embed", true) && !id.contains("tts", true)) {
-                    id
-                } else null
-            }.distinct().take(limit)
+                val low = id.lowercase()
+                if (id.isNotBlank() &&
+                    !id.startsWith("~") &&
+                    id.endsWith(":free") &&
+                    skipTokens.none { it in low }
+                ) id else null
+            }.distinct()
+                .sortedByDescending { id ->
+                    val low = id.lowercase()
+                    when {
+                        "instruct" in low || "chat" in low -> 3
+                        "llama" in low || "qwen" in low || "mistral" in low || "gemma" in low || "deepseek" in low -> 2
+                        "intellect" in low -> 1
+                        else -> 0
+                    }
+                }
+                .take(limit)
         }.getOrDefault(emptyList())
 
-        /** Prefers `content`, falling back to `reasoning_content` if a thinking model returned empty content. */
-        internal fun extractUsableText(content: String?, reasoningContent: String?): String {
+        /** Extracts live free (`billing_mode == "free"` or 0 pricing) model IDs from BlockRun `/api/v1/models`. */
+        internal fun extractFreeBlockRunModels(rawJson: String, limit: Int = 4): List<String> = runCatching {
+            val root = Json.parseToJsonElement(rawJson) as? kotlinx.serialization.json.JsonObject
+                ?: return emptyList()
+            val arr = root["data"] as? kotlinx.serialization.json.JsonArray ?: return emptyList()
+            arr.mapNotNull { el ->
+                val obj = el as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+                val id = (obj["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim().orEmpty()
+                val mode = (obj["billing_mode"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim().orEmpty()
+                val pricing = obj["pricing"] as? kotlinx.serialization.json.JsonObject
+                val inputZero = (pricing?.get("input") as? kotlinx.serialization.json.JsonPrimitive)?.content == "0"
+                val outputZero = (pricing?.get("output") as? kotlinx.serialization.json.JsonPrimitive)?.content == "0"
+                val isFree = mode.equals("free", ignoreCase = true) || (inputZero && outputZero)
+                if (id.isNotBlank() && isFree && !id.contains("vision", true) && !id.contains("embed", true)) id else null
+            }.distinct()
+                .sortedByDescending { id ->
+                    val low = id.lowercase()
+                    when {
+                        "ultra" in low || "550b" in low -> 4
+                        "super" in low || "120b" in low -> 3
+                        "minimax" in low || "deepseek" in low || "glm" in low -> 2
+                        "glimmer" in low || "code" in low -> 1
+                        else -> 0
+                    }
+                }
+                .take(limit)
+        }.getOrDefault(emptyList())
+
+        /** Extracts active volunteer text model IDs from AI Horde `/v1/models`. */
+        internal fun extractAiHordeModels(rawJson: String, limit: Int = 2): List<String> = runCatching {
+            val root = Json.parseToJsonElement(rawJson) as? kotlinx.serialization.json.JsonObject
+                ?: return emptyList()
+            val arr = root["data"] as? kotlinx.serialization.json.JsonArray ?: return emptyList()
+            arr.mapNotNull { el ->
+                val obj = el as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+                val id = (obj["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim().orEmpty()
+                if (id.isNotBlank()) id else null
+            }.distinct()
+                .sortedByDescending { id ->
+                    val low = id.lowercase()
+                    when {
+                        "32b" in low || "27b" in low || "24b" in low || "70b" in low -> 3
+                        "qwen" in low || "mistral" in low || "llama" in low || "gemma" in low -> 2
+                        else -> 0
+                    }
+                }
+                .take(limit)
+        }.getOrDefault(emptyList())
+
+        /** Prefers `content`, falling back to `reasoning_content` or `reasoning` if content is empty. */
+        internal fun extractUsableText(
+            content: String?,
+            reasoningContent: String? = null,
+            reasoning: String? = null
+        ): String {
             val direct = content?.trim().orEmpty()
             if (direct.isNotEmpty()) return direct
-            return reasoningContent?.trim().orEmpty()
+            val rc = reasoningContent?.trim().orEmpty()
+            if (rc.isNotEmpty()) return rc
+            return reasoning?.trim().orEmpty()
         }
 
-        /** Parses a JSON object of agent speech lines safely (tolerates markdown fences). */
+        private val PLACEHOLDER_VALUES = setOf(
+            "...",
+            "direct helpful answer to the user",
+            "helpful answer to the user",
+            "your answer here",
+            "short plain-english reply",
+            "plain english reply",
+            "n/a",
+            "tbd"
+        )
+
+        internal fun isPlaceholderValue(text: String): Boolean {
+            val norm = text.trim().lowercase().trimEnd('.', '!')
+            if (norm.isBlank() || norm in PLACEHOLDER_VALUES) return true
+            if (norm.startsWith("<") && norm.endsWith(">")) return true
+            return false
+        }
+
+        /** Parses a JSON object of agent speech lines safely (tolerates markdown fences & rejects echoed placeholders). */
         internal fun parseAgentJson(raw: String): Map<String, String> {
             val cleaned = raw
                 .replace(Regex("""```json\s*""", RegexOption.IGNORE_CASE), "")
@@ -132,7 +269,7 @@ class MrNovaKeylessRouter(
                     ?: return emptyMap()
                 obj.entries.mapNotNull { (k, v) ->
                     val txt = (v as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()
-                    if (!txt.isNullOrBlank()) k.lowercase() to txt.take(700) else null
+                    if (!txt.isNullOrBlank() && !isPlaceholderValue(txt)) k.lowercase() to txt.take(700) else null
                 }.toMap()
             }.getOrDefault(emptyMap())
         }
@@ -198,9 +335,14 @@ class MrNovaKeylessRouter(
     private val cooldownUntil = ConcurrentHashMap<String, Long>()
     @Volatile
     private var discoveredKiloProviders: List<KeylessProvider> = emptyList()
+    @Volatile
+    private var discoveredBlockRunProviders: List<KeylessProvider> = emptyList()
+    @Volatile
+    private var discoveredHordeProviders: List<KeylessProvider> = emptyList()
 
     private fun activeProviders(): List<KeylessProvider> =
-        (PROVIDERS.filter { it.rank < 4 } + discoveredKiloProviders + PROVIDERS.filter { it.rank >= 4 })
+        (PROVIDERS + discoveredBlockRunProviders + discoveredKiloProviders + discoveredHordeProviders)
+            .sortedBy { it.rank }
             .distinctBy { "${it.url}|${it.model}" }
 
     @Volatile
@@ -226,20 +368,41 @@ class MrNovaKeylessRouter(
         return activeProviders().count { (cooldownUntil[it.id] ?: 0L) <= now }
     }
 
-    /** Lightweight reachability probe + live Kilo `:free` model discovery. */
+    private fun fetchJson(url: String): String? = runCatching {
+        val req = Request.Builder().url(url).header("Accept", "application/json").get().build()
+        client.newCall(req).execute().use { res ->
+            if (res.code in 200..299) res.body?.string().orEmpty() else null
+        }
+    }.getOrNull()
+
+    /** Lightweight reachability probe + live multi-host free model discovery (BlockRun + Kilo + AI Horde). */
     fun probeAnyOnline(): Boolean {
-        val probeReq = Request.Builder()
-            .url("https://api.kilo.ai/api/gateway/models")
-            .header("Accept", "application/json")
-            .get()
-            .build()
-        val kiloBody = runCatching {
-            client.newCall(probeReq).execute().use { res ->
-                if (res.code in 200..299) res.body?.string().orEmpty() else null
+        var anyOk = false
+
+        // 1) BlockRun live free models (`billing_mode == "free"`).
+        fetchJson("https://blockrun.ai/api/v1/models")?.let { body ->
+            anyOk = true
+            val freeIds = extractFreeBlockRunModels(body, limit = 4)
+            if (freeIds.isNotEmpty()) {
+                discoveredBlockRunProviders = freeIds.mapIndexed { idx, modelId ->
+                    KeylessProvider(
+                        id = "blockrun_live_$idx",
+                        label = "BlockRun",
+                        url = "https://blockrun.ai/api/v1/chat/completions",
+                        model = modelId,
+                        family = "blockrun-" + modelId.substringBefore('/').lowercase().ifBlank { "free" },
+                        rank = 7,
+                        chatFriendly = true
+                    )
+                }
+                logger("discovered ${freeIds.size} live BlockRun free models: ${freeIds.joinToString()}")
             }
-        }.getOrNull()
-        if (kiloBody != null) {
-            val freeIds = extractFreeKiloModels(kiloBody, limit = 4)
+        }
+
+        // 2) Kilo live `:free` models (skipping ~ nightlies & toolcall-only models).
+        fetchJson("https://api.kilo.ai/api/gateway/models")?.let { body ->
+            anyOk = true
+            val freeIds = extractFreeKiloModels(body, limit = 4)
             if (freeIds.isNotEmpty()) {
                 discoveredKiloProviders = freeIds.mapIndexed { idx, modelId ->
                     KeylessProvider(
@@ -248,23 +411,41 @@ class MrNovaKeylessRouter(
                         url = "https://api.kilo.ai/api/gateway/chat/completions",
                         model = modelId,
                         family = modelId.substringBefore('/').lowercase().ifBlank { "kilo-live" },
-                        rank = 3,
+                        rank = 10,
                         chatFriendly = true
                     )
                 }
                 logger("discovered ${freeIds.size} live Kilo :free models: ${freeIds.joinToString()}")
             }
+        }
+
+        // 3) AI Horde anonymous volunteer GPU fallback (`Bearer 0000000000` per Horde docs).
+        fetchJson("https://oai.aihorde.net/v1/models")?.let { body ->
+            anyOk = true
+            val hordeIds = extractAiHordeModels(body, limit = 2)
+            if (hordeIds.isNotEmpty()) {
+                discoveredHordeProviders = hordeIds.mapIndexed { idx, modelId ->
+                    KeylessProvider(
+                        id = "aihorde_live_$idx",
+                        label = "AI Horde",
+                        url = "https://oai.aihorde.net/v1/chat/completions",
+                        model = modelId,
+                        family = "aihorde",
+                        rank = 15,
+                        authHeader = "Bearer 0000000000",
+                        chatFriendly = true
+                    )
+                }
+                logger("discovered ${hordeIds.size} live AI Horde models: ${hordeIds.joinToString()}")
+            }
+        }
+
+        if (anyOk) {
             lastError = null
             return true
         }
-        val ovhReq = Request.Builder()
-            .url("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models")
-            .header("Accept", "application/json")
-            .get()
-            .build()
-        return runCatching {
-            client.newCall(ovhReq).execute().use { it.code in 200..399 }
-        }.getOrDefault(false)
+        return fetchJson("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models") != null ||
+            fetchJson("https://api.apillmfree.com/v1/models") != null
     }
 
     private fun callProvider(
@@ -369,9 +550,12 @@ class MrNovaKeylessRouter(
             val res = callProvider(p, systemPrompt, userPrompt, allowedContext, temperature, maxTokens)
             if (res != null) return res
         }
-        // Self-heal retired model IDs once per process by querying Kilo's live /models endpoint.
-        if (discoveredKiloProviders.isEmpty() && probeAnyOnline() && discoveredKiloProviders.isNotEmpty()) {
-            for (p in discoveredKiloProviders) {
+        // Self-heal retired model IDs once per process by querying BlockRun / Kilo / AI Horde /models.
+        val hadDiscovered = discoveredBlockRunProviders.isNotEmpty() || discoveredKiloProviders.isNotEmpty() || discoveredHordeProviders.isNotEmpty()
+        if (!hadDiscovered && probeAnyOnline()) {
+            val fresh = (discoveredBlockRunProviders + discoveredKiloProviders + discoveredHordeProviders)
+                .sortedBy { it.rank }
+            for (p in fresh) {
                 val res = callProvider(p, systemPrompt, userPrompt, allowedContext, temperature, maxTokens)
                 if (res != null) return res
             }

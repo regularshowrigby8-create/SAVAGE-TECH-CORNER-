@@ -139,8 +139,22 @@ class MrNovaOrchestratorTest {
         assertFalse(MrNovaConcierge.isCasual("import servers from example.tv"))
         assertFalse(MrNovaConcierge.isCasual("why is my movie buffering"))
         assertFalse(MrNovaConcierge.cleanJargon("Requires a Red-zone proposal.").contains("Red-zone", ignoreCase = true))
-        // Never send dummy Authorization headers to Kilo/OVH.
+        // Never send dummy Authorization headers to OVH/BlockRun/APILLMFree/Kilo
+        // (only AI Horde explicitly documents Bearer 0000000000 on dynamically discovered rows).
         assertTrue(MrNovaKeylessRouter.PROVIDERS.all { it.authHeader == null })
+        assertTrue(MrNovaKeylessRouter.PROVIDERS.any { it.id == "blockrun_ultra_550b" })
+        assertTrue(MrNovaKeylessRouter.PROVIDERS.any { it.id == "apillmfree_35b" })
+        assertTrue(MrNovaKeylessRouter.PROVIDERS.any { it.id == "ovh_mistral_24b" })
+        assertEquals(
+            listOf("nvidia/nemotron-3-ultra-550b", "cohere/north-mini-code"),
+            MrNovaKeylessRouter.extractFreeBlockRunModels(
+                """{"data":[{"id":"nvidia/nemotron-3-ultra-550b","billing_mode":"free"},{"id":"cohere/north-mini-code","pricing":{"input":"0","output":"0"}},{"id":"openai/paid-model","billing_mode":"paid"}]}"""
+            )
+        )
+        assertEquals(
+            listOf("koboldcpp/Qwen3-32B"),
+            MrNovaKeylessRouter.extractAiHordeModels("""{"data":[{"id":"tiny-1b"},{"id":"koboldcpp/Qwen3-32B"}]}""", limit = 1)
+        )
         assertEquals(15_000L, MrNovaKeylessRouter.parseRetryAfterMs("15"))
 
         val parsed = MrNovaKeylessRouter.parseAgentJson(
