@@ -131,7 +131,16 @@ fun MobilePlayerSurface(player: NovaPlayer, title: String, viewModel: NovaViewMo
     val failure = session.failure
 
     FullscreenLandscape()
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { player.pause() }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        if (!pip.active) {
+            dev.nova.tv.data.repo.DiagTrace.log("LIFECYCLE", "MobilePlayer ON_PAUSE -> pause()")
+            player.pause()
+        }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        dev.nova.tv.data.repo.DiagTrace.log("LIFECYCLE", "MobilePlayer ON_STOP -> pause()")
+        player.pause()
+    }
     DisposableEffect(Unit) {
         MobilePlayback.active = true
         onDispose { MobilePlayback.active = false }

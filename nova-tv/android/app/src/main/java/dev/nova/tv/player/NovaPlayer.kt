@@ -110,6 +110,7 @@ class NovaPlayer(
 
     private val probe = StreamProbe(http.okHttp)
     private val exo: ExoPlayer = bundle.player
+    @Volatile private var released: Boolean = false
 
     /** ARVIO's engine abstraction; ExoPlayer is the only linked engine. */
     val engine: PlayerEngine =
@@ -664,6 +665,10 @@ class NovaPlayer(
     }
 
     private fun prepareCurrent(startPositionMs: Long, keepPlaying: Boolean = true, restartPreload: Boolean = true) {
+        if (released) {
+            DiagTrace.log("PLAY", "prepareCurrent ignored (player released)")
+            return
+        }
         val stream = _session.value.current ?: return
         val rawUrl = stream.url ?: return
         // Hard invariant: never feed an unresolved native-server embed/API URL
@@ -936,9 +941,24 @@ class NovaPlayer(
     /** True only while frames are actually advancing. */
     fun isPlaying(): Boolean = exo.isPlaying
 
-    fun play() = engine.play()
-    fun pause() = engine.pause()
-    fun togglePlay() = engine.togglePlayPause()
+    fun play() {
+        if (released) return
+        DiagTrace.log("PLAY", "play()")
+        engine.play()
+    }
+
+    fun pause() {
+        if (released) return
+        DiagTrace.log("PLAY", "pause()")
+        exo.playWhenReady = false
+        engine.pause()
+    }
+
+    fun togglePlay() {
+        if (released) return
+        DiagTrace.log("PLAY", "togglePlay wasPlaying=${exo.isPlaying}")
+        engine.togglePlayPause()
+    }
 
     fun seekBy(deltaMs: Long) {
         lastSeekAt = System.currentTimeMillis()
@@ -1053,6 +1073,9 @@ class NovaPlayer(
     fun resumePosition(): Long = exo.currentPosition.coerceAtLeast(0L)
 
     fun release() {
+        if (released) return
+        released = true
+        DiagTrace.log("PLAY", "release() stop+clear+release url=${DiagTrace.urlPreview(_session.value.current?.url)}")
         preloadTicker?.cancel()
         preloader.release()
         startupJob?.cancel()
@@ -1060,8 +1083,14 @@ class NovaPlayer(
         noticeJob?.cancel()
         ffJob?.cancel()
         endBuffering()
-        engine.release()
-        exo.release()
+        runCatching {
+            exo.playWhenReady = false
+            exo.pause()
+            exo.stop()
+            exo.clearMediaItems()
+        }
+        runCatching { engine.release() }
+        runCatching { exo.release() }
         scope.cancel()
     }
 

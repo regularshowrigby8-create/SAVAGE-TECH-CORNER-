@@ -331,6 +331,8 @@ class NovaViewModel : ViewModel() {
 
     fun navigate(route: Route) {
         val s = _state.value
+        DiagTrace.log("NAV", "navigate ${s.route} -> $route (hadPlayback=${s.playback != null} hadDetail=${s.detail != null})")
+        if (s.playback != null) stopPlayback()
         if (s.route == route && s.detail == null) return
         closeTitle()
         _state.update { it.copy(route = route, addingWebsite = false, showPaste = false) }
@@ -1825,6 +1827,7 @@ class NovaViewModel : ViewModel() {
     }
 
     fun stopPlayback() {
+        DiagTrace.log("PLAY", "stopPlayback()")
         menuHold?.invoke()
         menuHold = null
         chrome.clear()

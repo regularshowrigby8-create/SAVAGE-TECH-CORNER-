@@ -1,5 +1,7 @@
 package dev.nova.tv.finder.engines
 
+import dev.nova.tv.data.model.Stream
+import dev.nova.tv.data.model.StreamHints
 import dev.nova.tv.finder.website.NativeServers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -233,5 +235,25 @@ class DynamicAndProbingEnginesTest {
 
         assertEquals(14_000L, StreamValidatorEngine.DEFAULT_TIMEOUT_MS)
         assertEquals(4, dev.nova.tv.finder.streamflix.extractors.FmhyEmbedSniffExtractor.MAX_CONCURRENT_WEBVIEWS)
+    }
+
+    @Test
+    fun sourceCategories_separatesAddedWebsitesFromServers_andLiveTraceEmits() {
+        val srv = Stream(name = "Vidzee", url = "https://cdn.example/a.m3u8", behaviorHints = StreamHints(bingeGroup = "website:native:vidzee"))
+        val site = Stream(name = "MySite", url = "https://mysite.example/b.m3u8", behaviorHints = StreamHints(bingeGroup = "website:site:mysite.example"))
+        val direct = Stream(name = "Pasted", url = "https://direct.example/c.m3u8", behaviorHints = StreamHints(bingeGroup = "website:direct:tmdb:1"))
+        val sections = dev.nova.tv.finder.SourceCategories.sections(listOf(srv, site, direct))
+        assertEquals(listOf("Added websites", "Imported links", "Servers"), sections.map { it.first })
+        // Preserves original ranked indices for play(i) & failover!
+        assertEquals(1, sections[0].second.single().first)
+        assertEquals(2, sections[1].second.single().first)
+        assertEquals(0, sections[2].second.single().first)
+
+        // DiagTrace live StateFlow updates immediately as events happen.
+        dev.nova.tv.data.repo.DiagTrace.clear()
+        val before = dev.nova.tv.data.repo.DiagTrace.liveCount.value
+        dev.nova.tv.data.repo.DiagTrace.log("TEST", "live-event-123")
+        assertTrue(dev.nova.tv.data.repo.DiagTrace.liveCount.value > before)
+        assertTrue(dev.nova.tv.data.repo.DiagTrace.liveLines.value.any { "live-event-123" in it })
     }
 }

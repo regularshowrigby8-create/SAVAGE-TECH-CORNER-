@@ -125,7 +125,9 @@ fun NovaPlayerHost(
     }
 
     DisposableEffect(request.token) {
+        dev.nova.tv.data.repo.DiagTrace.log("PLAY", "host mount title=${request.title} token=${request.token}")
         onDispose {
+            dev.nova.tv.data.repo.DiagTrace.log("PLAY", "host dispose -> release title=${request.title} token=${request.token}")
             if (player.session.value.started && !player.session.value.ended) {
                 viewModel.saveProgress(request, player.resumePosition(), player.durationMs(), player.session.value.current)
             }

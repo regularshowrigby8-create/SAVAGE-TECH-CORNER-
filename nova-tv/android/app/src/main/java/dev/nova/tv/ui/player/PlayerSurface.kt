@@ -42,6 +42,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.ui.PlayerView
 import androidx.compose.foundation.lazy.LazyColumn
@@ -105,6 +107,15 @@ fun PlayerSurface(
     val buffering by player.buffering.collectAsStateWithLifecycle()
     val panel = ui.playerPanel
     val failure = session.failure
+
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        dev.nova.tv.data.repo.DiagTrace.log("LIFECYCLE", "TvPlayer ON_PAUSE -> pause()")
+        player.pause()
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        dev.nova.tv.data.repo.DiagTrace.log("LIFECYCLE", "TvPlayer ON_STOP -> pause()")
+        player.pause()
+    }
 
     LaunchedEffect(engine.isPlaying, engine.isBuffering, session.ended, failure) {
         viewModel.chrome.update {

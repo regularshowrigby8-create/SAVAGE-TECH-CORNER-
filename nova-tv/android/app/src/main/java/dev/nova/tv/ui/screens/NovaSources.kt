@@ -56,7 +56,9 @@ import dev.nova.tv.ui.theme.NovaPalette
 import dev.nova.tv.ui.theme.NovaSpace
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.nova.tv.data.repo.CrashLog
+import dev.nova.tv.data.repo.DiagTrace
 import dev.nova.tv.ui.theme.NovaType
 
 /**
@@ -159,18 +161,21 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                     }
                 }
                 item {
+                    val liveTrace by DiagTrace.liveLines.collectAsStateWithLifecycle()
+                    val liveTotal by DiagTrace.liveCount.collectAsStateWithLifecycle()
                     Column {
-                        Text("Resolve trace · " + state.traceLines.size + " lines", style = NovaType.body)
-                        if (state.traceLines.isEmpty()) {
-                            Text("No trace yet — open any title and play a source, then refresh.", style = NovaType.meta)
+                        Text("Live trace · $liveTotal events (LIVE)", style = NovaType.body)
+                        if (liveTrace.isEmpty()) {
+                            Text("Waiting for live events… open any title, play, pause, or navigate.", style = NovaType.meta)
                         } else {
-                            Text(state.traceLines.takeLast(40).joinToString("\n"), style = NovaType.meta, maxLines = 24, overflow = TextOverflow.Ellipsis)
+                            Text(liveTrace.takeLast(50).joinToString("\n"), style = NovaType.meta, maxLines = 28, overflow = TextOverflow.Ellipsis)
                             Spacer(Modifier.height(8.dp))
-                            SecondaryButton("Copy trace log") {
-                                clipboard.setText(AnnotatedString(state.traceLines.joinToString("\n")))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                SecondaryButton("Copy full trace") {
+                                    clipboard.setText(AnnotatedString(DiagTrace.lines().joinToString("\n")))
+                                }
+                                SecondaryButton("Clear") { DiagTrace.clear() }
                             }
-                            Spacer(Modifier.height(6.dp))
-                            SecondaryButton("Refresh trace") { viewModel.refreshTrace() }
                         }
                     }
                 }

@@ -41,25 +41,35 @@ class MobileActivity : ComponentActivity() {
         }
     }
 
+    override fun onPause() {
+        dev.nova.tv.data.repo.DiagTrace.log("LIFECYCLE", "MobileActivity onPause inPip=$inPip active=${MobilePlayback.active}")
+        super.onPause()
+    }
+
+    override fun onStop() {
+        dev.nova.tv.data.repo.DiagTrace.log("LIFECYCLE", "MobileActivity onStop inPip=$inPip active=${MobilePlayback.active}")
+        super.onStop()
+    }
+
     override fun onDestroy() {
+        dev.nova.tv.data.repo.DiagTrace.log("LIFECYCLE", "MobileActivity onDestroy")
         if (MobilePlayback.listener === pipListener) MobilePlayback.listener = null
         super.onDestroy()
     }
 
     private fun pipParams(autoEnter: Boolean): PictureInPictureParams =
         PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).apply {
-            // Android 12+: the system animates straight into PiP on Home.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setAutoEnterEnabled(autoEnter).setSeamlessResizeEnabled(true)
+            // Never auto-hijack app exit into background playback; only enter PiP on explicit user action.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setAutoEnterEnabled(false).setSeamlessResizeEnabled(true)
         }.build()
 
     private fun onPlaybackChanged(active: Boolean) {
-        runCatching { setPictureInPictureParams(pipParams(active)) }
+        runCatching { setPictureInPictureParams(pipParams(false)) }
     }
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        // Older versions have no auto-enter, so enter by hand.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && MobilePlayback.active) enterPip()
+        dev.nova.tv.data.repo.DiagTrace.log("LIFECYCLE", "MobileActivity onUserLeaveHint active=${MobilePlayback.active}")
     }
 
     /** Float the player over other apps. Returns false when the device refuses. */

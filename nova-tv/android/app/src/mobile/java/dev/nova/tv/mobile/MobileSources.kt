@@ -65,7 +65,9 @@ import dev.nova.tv.ui.screens.Route
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.nova.tv.data.repo.CrashLog
+import dev.nova.tv.data.repo.DiagTrace
 import dev.nova.tv.ui.theme.NovaPalette
 
 /** The More tab: the pages that do not need a tab of their own. */
@@ -165,16 +167,19 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                     }
                 }
                 item {
+                    val liveTrace by DiagTrace.liveLines.collectAsStateWithLifecycle()
+                    val liveTotal by DiagTrace.liveCount.collectAsStateWithLifecycle()
                     Column(Modifier.padding(horizontal = 4.dp)) {
-                        Text("Resolve trace · " + state.traceLines.size + " lines", style = MType.body)
-                        if (state.traceLines.isEmpty()) {
-                            Text("No trace yet — open any title and play a source, then refresh.", style = MType.meta)
+                        Text("Live trace · $liveTotal events (LIVE)", style = MType.body)
+                        if (liveTrace.isEmpty()) {
+                            Text("Waiting for live events… open any title, play, pause, or navigate.", style = MType.meta)
                         } else {
-                            Text(state.traceLines.takeLast(40).joinToString("\n"), style = MType.meta, maxLines = 24, overflow = TextOverflow.Ellipsis)
+                            Text(liveTrace.takeLast(50).joinToString("\n"), style = MType.meta, maxLines = 28, overflow = TextOverflow.Ellipsis)
                             Spacer(Modifier.height(8.dp))
-                            Button(onClick = { clipboard.setText(AnnotatedString(state.traceLines.joinToString("\n"))) }) { Text("Copy trace log") }
-                            Spacer(Modifier.height(6.dp))
-                            Button(onClick = { viewModel.refreshTrace() }) { Text("Refresh trace") }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { clipboard.setText(AnnotatedString(DiagTrace.lines().joinToString("\n"))) }) { Text("Copy full trace") }
+                                TextButton(onClick = { DiagTrace.clear() }) { Text("Clear") }
+                            }
                         }
                     }
                 }

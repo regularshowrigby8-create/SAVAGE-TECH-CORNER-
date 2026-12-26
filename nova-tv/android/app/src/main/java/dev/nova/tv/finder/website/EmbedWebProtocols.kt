@@ -65,7 +65,8 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
         return host == "vidlink.pro" || host == "vidsrc.ru" ||
             host == "vidfast.pro" || host == "vidfast.vc" || host == "vidfast.in" ||
             host == "iframe.pstream.org" || host == "movie-src.xyz" ||
-            dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsHost(host)
+            dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsHost(host) ||
+            dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsDynamicHost(host)
     }
 
     override suspend fun extract(url: String): List<ResolvedMedia> {
@@ -78,145 +79,165 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
             host == "vidfast.pro" || host == "vidfast.vc" || host == "vidfast.in" -> sniffMedia(url, origin)
             host == "iframe.pstream.org" -> sniffMedia(url, "https://iframe.pstream.org")
             host == "movie-src.xyz" -> sniffMedia(url, "https://movie-src.xyz")
-            dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsHost(host) -> sniffMedia(url, origin)
+            dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsHost(host) ||
+                dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsDynamicHost(host) -> sniffMedia(url, origin)
             else -> emptyList()
+        }
+    }
+
+    /** Always stops media/JS and destroys the WebView on the Main Looper (prevents leaked background audio). */
+    private fun destroyViewSafely(view: WebView, handler: Handler) {
+        handler.post {
+            runCatching {
+                view.onPause()
+                view.loadUrl("about:blank")
+                view.stopLoading()
+                view.webViewClient = WebViewClient()
+                view.removeJavascriptInterface("Android")
+                view.removeJavascriptInterface("NovaMedia")
+                view.destroy()
+            }
         }
     }
 
     // -- VidLink: fetch-hook capture of the /api/b/ stream blob -------------
 
-    private suspend fun vidlink(url: String): List<ResolvedMedia> = withContext(Dispatchers.Main) {
-        withTimeoutOrNull(30_000L) {
-            suspendCancellableCoroutine { cont ->
-                val view = WebView(appContext)
-                hardenWebView(view)
-                view.settings.javaScriptEnabled = true
-                val handler = Handler(Looper.getMainLooper())
-                val timeout = Runnable {
-                    if (cont.isActive) {
-                        cont.resumeWithException(Exception("VidLink timeout"))
-                        view.destroy()
+    private suspend fun vidlink(url: String): List<ResolvedMedia> = sniffGate.withPermit {
+        withContext(Dispatchers.Main) {
+            withTimeoutOrNull(30_000L) {
+                suspendCancellableCoroutine { cont ->
+                    val view = WebView(appContext)
+                    hardenWebView(view)
+                    view.settings.javaScriptEnabled = true
+                    val handler = Handler(Looper.getMainLooper())
+                    val timeout = Runnable {
+                        if (cont.isActive) {
+                            cont.resumeWithException(Exception("VidLink timeout"))
+                            destroyViewSafely(view, handler)
+                        }
                     }
-                }
-                handler.postDelayed(timeout, 30_000L)
+                    handler.postDelayed(timeout, 30_000L)
 
-                view.addJavascriptInterface(object : Any() {
-                    // Called from the page's fetch hook with the /api/b/ JSON.
-                    @JavascriptInterface
-                    fun onStreamFound(jsonData: String) {
-                        if (!cont.isActive) return
-                        try {
-                            val stream = JSONObject(jsonData).optJSONObject("stream")
-                            val playlist = stream?.optString("playlist").orEmpty()
-                            if (playlist.isNotBlank()) {
-                                handler.removeCallbacks(timeout)
-                                cont.resume(listOf(ResolvedMedia(playlist, "https://vidlink.pro")))
-                                handler.post { runCatching { view.destroy() } }
+                    view.addJavascriptInterface(object : Any() {
+                        // Called from the page's fetch hook with the /api/b/ JSON.
+                        @JavascriptInterface
+                        fun onStreamFound(jsonData: String) {
+                            if (!cont.isActive) return
+                            try {
+                                val stream = JSONObject(jsonData).optJSONObject("stream")
+                                val playlist = stream?.optString("playlist").orEmpty()
+                                if (playlist.isNotBlank()) {
+                                    handler.removeCallbacks(timeout)
+                                    cont.resume(listOf(ResolvedMedia(playlist, "https://vidlink.pro")))
+                                    destroyViewSafely(view, handler)
+                                }
+                                // blank/malformed blob: keep waiting (the old
+                                // finally-destroy killed the page on any blob)
+                            } catch (e: Exception) {
+                                // keep waiting for a well-formed blob
                             }
-                            // blank/malformed blob: keep waiting (the old
-                            // finally-destroy killed the page on any blob)
-                        } catch (e: Exception) {
-                            // keep waiting for a well-formed blob
+                        }
+                    }, "Android")
+
+                    view.webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(
+                            v: WebView?,
+                            request: WebResourceRequest?
+                        ): Boolean = !SniffMediaFilter.isAllowedNavigation(url, request?.url?.toString().orEmpty())
+
+                        override fun shouldInterceptRequest(
+                            v: WebView?,
+                            request: WebResourceRequest?
+                        ): WebResourceResponse? {
+                            val reqUrl = request?.url?.toString().orEmpty()
+                            if (SniffMediaFilter.isBlockedAdOrTracker(reqUrl)) {
+                                return emptyBlockedResponse()
+                            }
+                            return super.shouldInterceptRequest(v, request)
+                        }
+
+                        override fun onPageStarted(
+                            v: WebView?,
+                            startedUrl: String?,
+                            favicon: Bitmap?
+                        ) {
+                            super.onPageStarted(v, startedUrl, favicon)
+                            v?.evaluateJavascript(vidlinkHookJs, null)
+                        }
+
+                        override fun onPageFinished(v: WebView?, finishedUrl: String?) {
+                            super.onPageFinished(v, finishedUrl)
+                            v?.evaluateJavascript(vidlinkHookJs, null)
                         }
                     }
-                }, "Android")
 
-                view.webViewClient = object : WebViewClient() {
-                    override fun shouldOverrideUrlLoading(
-                        v: WebView?,
-                        request: WebResourceRequest?
-                    ): Boolean = !SniffMediaFilter.isAllowedNavigation(url, request?.url?.toString().orEmpty())
-
-                    override fun shouldInterceptRequest(
-                        v: WebView?,
-                        request: WebResourceRequest?
-                    ): WebResourceResponse? {
-                        val reqUrl = request?.url?.toString().orEmpty()
-                        if (SniffMediaFilter.isBlockedAdOrTracker(reqUrl)) {
-                            return emptyBlockedResponse()
-                        }
-                        return super.shouldInterceptRequest(v, request)
+                    cont.invokeOnCancellation {
+                        handler.removeCallbacks(timeout)
+                        destroyViewSafely(view, handler)
                     }
-
-                    override fun onPageStarted(
-                        v: WebView?,
-                        startedUrl: String?,
-                        favicon: Bitmap?
-                    ) {
-                        super.onPageStarted(v, startedUrl, favicon)
-                        v?.evaluateJavascript(vidlinkHookJs, null)
-                    }
-
-                    override fun onPageFinished(v: WebView?, finishedUrl: String?) {
-                        super.onPageFinished(v, finishedUrl)
-                        v?.evaluateJavascript(vidlinkHookJs, null)
-                    }
+                    view.loadUrl(url)
                 }
-
-                cont.invokeOnCancellation {
-                    handler.removeCallbacks(timeout)
-                    runCatching { view.stopLoading(); view.destroy() }
-                }
-                view.loadUrl(url)
-            }
-        }.orEmpty()
+            }.orEmpty()
+        }
     }
 
     // -- VidSrc.ru: sniff the /file2/*.m3u8 media request -------------------
 
-    private suspend fun vidsrcRu(url: String): List<ResolvedMedia> = withContext(Dispatchers.Main) {
-        withTimeoutOrNull(30_000L) {
-            suspendCancellableCoroutine { cont ->
-                val view = WebView(appContext)
-                hardenWebView(view)
-                view.settings.apply {
-                    javaScriptEnabled = true
-                    domStorageEnabled = true
-                }
-                val handler = Handler(Looper.getMainLooper())
-                val timeout = Runnable {
-                    if (cont.isActive) {
-                        cont.resumeWithException(Exception("VidSrc.ru timeout"))
-                        view.destroy()
+    private suspend fun vidsrcRu(url: String): List<ResolvedMedia> = sniffGate.withPermit {
+        withContext(Dispatchers.Main) {
+            withTimeoutOrNull(30_000L) {
+                suspendCancellableCoroutine { cont ->
+                    val view = WebView(appContext)
+                    hardenWebView(view)
+                    view.settings.apply {
+                        javaScriptEnabled = true
+                        domStorageEnabled = true
                     }
-                }
-                handler.postDelayed(timeout, 30_000L)
-
-                view.webViewClient = object : WebViewClient() {
-                    override fun shouldOverrideUrlLoading(
-                        v: WebView?,
-                        request: WebResourceRequest?
-                    ): Boolean = !SniffMediaFilter.isAllowedNavigation(url, request?.url?.toString().orEmpty())
-
-                    override fun shouldInterceptRequest(
-                        v: WebView?,
-                        request: WebResourceRequest?
-                    ): WebResourceResponse? {
-                        val u = request?.url?.toString().orEmpty()
-                        if (SniffMediaFilter.isBlockedAdOrTracker(u)) {
-                            return emptyBlockedResponse()
+                    val handler = Handler(Looper.getMainLooper())
+                    val timeout = Runnable {
+                        if (cont.isActive) {
+                            cont.resumeWithException(Exception("VidSrc.ru timeout"))
+                            destroyViewSafely(view, handler)
                         }
-                        val path = u.substringBefore("?").lowercase()
-                        val isStaticAsset = path.endsWith(".js") || path.endsWith(".css") ||
-                            path.endsWith(".png") || path.endsWith(".jpg") || path.endsWith(".jpeg") ||
-                            path.endsWith(".svg") || path.endsWith(".woff") || path.endsWith(".woff2") ||
-                            path.endsWith(".ico") || path.endsWith(".html")
-                        if (cont.isActive && "/file2/" in path && !isStaticAsset) {
-                            handler.removeCallbacks(timeout)
-                            cont.resume(listOf(ResolvedMedia(u, "https://vidsrc.ru")))
-                            handler.post { runCatching { view.destroy() } }
-                        }
-                        return super.shouldInterceptRequest(v, request)
                     }
-                }
+                    handler.postDelayed(timeout, 30_000L)
 
-                cont.invokeOnCancellation {
-                    handler.removeCallbacks(timeout)
-                    runCatching { view.stopLoading(); view.destroy() }
+                    view.webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(
+                            v: WebView?,
+                            request: WebResourceRequest?
+                        ): Boolean = !SniffMediaFilter.isAllowedNavigation(url, request?.url?.toString().orEmpty())
+
+                        override fun shouldInterceptRequest(
+                            v: WebView?,
+                            request: WebResourceRequest?
+                        ): WebResourceResponse? {
+                            val u = request?.url?.toString().orEmpty()
+                            if (SniffMediaFilter.isBlockedAdOrTracker(u)) {
+                                return emptyBlockedResponse()
+                            }
+                            val path = u.substringBefore("?").lowercase()
+                            val isStaticAsset = path.endsWith(".js") || path.endsWith(".css") ||
+                                path.endsWith(".png") || path.endsWith(".jpg") || path.endsWith(".jpeg") ||
+                                path.endsWith(".svg") || path.endsWith(".woff") || path.endsWith(".woff2") ||
+                                path.endsWith(".ico") || path.endsWith(".html")
+                            if (cont.isActive && "/file2/" in path && !isStaticAsset) {
+                                handler.removeCallbacks(timeout)
+                                cont.resume(listOf(ResolvedMedia(u, "https://vidsrc.ru")))
+                                destroyViewSafely(view, handler)
+                            }
+                            return super.shouldInterceptRequest(v, request)
+                        }
+                    }
+
+                    cont.invokeOnCancellation {
+                        handler.removeCallbacks(timeout)
+                        destroyViewSafely(view, handler)
+                    }
+                    view.loadUrl(url)
                 }
-                view.loadUrl(url)
-            }
-        }.orEmpty()
+            }.orEmpty()
+        }
     }
 
     // -- Generic JS-player sniff (§57): VidFast / PStream / MovieSrc -------
@@ -274,7 +295,7 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                         val timeout = Runnable {
                             if (cont.isActive) {
                                 cont.resumeWithException(Exception("sniff timeout"))
-                                runCatching { view.destroy() }
+                                destroyViewSafely(view, handler)
                             }
                         }
                         handler.postDelayed(timeout, 18_000L)
@@ -283,7 +304,7 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                             if (cont.isActive && SniffMediaFilter.isCandidateStream(candidate)) {
                                 handler.removeCallbacks(timeout)
                                 cont.resume(listOf(ResolvedMedia(candidate, referer)))
-                                handler.post { runCatching { view.destroy() } }
+                                destroyViewSafely(view, handler)
                             }
                         }
 
@@ -342,7 +363,7 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                         }
                         cont.invokeOnCancellation {
                             handler.removeCallbacks(timeout)
-                            runCatching { view.stopLoading(); view.destroy() }
+                            destroyViewSafely(view, handler)
                         }
                         view.loadUrl(url)
                     }

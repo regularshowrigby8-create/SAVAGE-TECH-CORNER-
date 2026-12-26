@@ -1,5 +1,8 @@
 package dev.nova.tv.data.repo
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 import java.io.FileWriter
 import java.text.SimpleDateFormat
@@ -26,6 +29,11 @@ object DiagTrace {
     private const val MAX_RING = 5000
 
     private val ring = ArrayDeque<String>(MAX_RING)
+    private val _liveLines = MutableStateFlow<List<String>>(emptyList())
+    /** Live stream of trace lines; diagnostics UI collects this so logs appear as they happen. */
+    val liveLines: StateFlow<List<String>> = _liveLines.asStateFlow()
+    private val _liveCount = MutableStateFlow(0L)
+    val liveCount: StateFlow<Long> = _liveCount.asStateFlow()
     private var writer: FileWriter? = null
     private var traceFile: File? = null
     private var bytesWritten = 0L
@@ -101,6 +109,8 @@ object DiagTrace {
         val line = "${stampFormat.format(Date(now))} +${now - startMs}ms $tag $message"
         ring.addLast(line)
         while (ring.size > MAX_RING) ring.removeFirst()
+        _liveLines.value = ring.takeLast(MAX_LIVE_SNAPSHOT)
+        _liveCount.value = _liveCount.value + 1L
         runCatching {
             val w = writer
             if (w != null) {
@@ -112,6 +122,17 @@ object DiagTrace {
             }
         }
     }
+
+    /** Clear the in-memory ring & live diagnostics view. */
+    @Synchronized
+    fun clear() {
+        ring.clear()
+        _liveLines.value = emptyList()
+        _liveCount.value = 0L
+        logLocked("TRACE", "cleared")
+    }
+
+    private const val MAX_LIVE_SNAPSHOT = 300
 
     /** Everything currently in the ring, oldest first. */
     @Synchronized

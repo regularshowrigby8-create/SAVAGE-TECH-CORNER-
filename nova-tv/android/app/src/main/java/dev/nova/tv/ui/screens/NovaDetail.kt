@@ -349,28 +349,24 @@ private fun SourceSheet(
         withFrameNanos { }
         runCatching { first.requestFocus() }
     }
-    // Presentation lanes (dual/multi first); ranking inside a lane and
-    // failover order are unchanged — entries keep their ranked index.
-    val grouped = remember(streams) { dev.nova.tv.finder.DualAudio.groupByLane(streams) }
-    // §52 state captions (Listed/Checking/Failed) keyed by media URL.
+    // Separate Added websites, Imported links, and Servers into distinct sections
+    // while keeping every entry's original ranked index intact for play() & failover.
     val entryByUrl = remember(entries) {
         entries.mapNotNull { e -> e.stream?.url?.let { it to e } }.toMap()
     }
-    // Servers-only edition: every source is a server - one list, no categories.
-    // Entries keep their ranked index into the full list for play().
-    val sections = remember(grouped) {
-        grouped.filter { (_, entries) -> entries.isNotEmpty() }.toList()
+    val sections = remember(streams) {
+        dev.nova.tv.finder.SourceCategories.sections(streams)
     }
     val listState = rememberLazyListState()
     LaunchedEffect(fromDualAudio, sections) {
         if (fromDualAudio) {
             var pos = 0
-            for ((lane, entries) in sections) {
-                if (lane == dev.nova.tv.finder.DualAudio.AudioLane.DUAL) {
+            for ((label, laneEntries) in sections) {
+                if (label.contains("Dual Audio", ignoreCase = true)) {
                     listState.scrollToItem(pos)
                     break
                 }
-                pos += 1 + entries.size
+                pos += 1 + laneEntries.size
             }
         }
     }
@@ -442,10 +438,10 @@ private fun SourceSheet(
             modifier = Modifier.arvioDpadFocusGroup(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            sections.forEach { (lane, entries) ->
-                item(key = "lane:$lane") {
+            sections.forEach { (sectionLabel, entries) ->
+                item(key = "sec:$sectionLabel") {
                     Text(
-                        lane?.label ?: "Servers",
+                        "$sectionLabel (${entries.size})",
                         style = NovaType.meta,
                         color = NovaPalette.accent,
                         modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)
@@ -467,7 +463,7 @@ private fun SourceSheet(
                             if (isReady) Badge("Ready")
                             else if (isResolving) Badge("Checking")
                             else if (isFailed) Badge("Failed")
-                            else if (stream.isWebsiteServer) Badge("Server")
+                            else Badge(dev.nova.tv.finder.SourceCategories.categoryOf(stream).badge)
                             if (dev.nova.tv.finder.DualAudio.hasEnglishPlusOther(stream)) Badge("Dual")
                             stream.quality.takeIf { it.isNotBlank() }?.let { Badge(it) }
                         }
