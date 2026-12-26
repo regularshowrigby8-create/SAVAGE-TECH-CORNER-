@@ -149,9 +149,11 @@ object UniversalProbingEngine {
         }
 
         val lowBody = body.lowercase(Locale.ROOT)
-        // Parked / ad-monetised redirect domains caught by real-Chromium lab (xprime, embed.su).
-        if (listOf("xml.dlserve.ai", "gatekeeperconsent.com", "cdn.delivrfy.cloud", "parkingcrew.net", "sedoparking.com")
-                .any { it in lowBody }
+        // Parked / ad-monetised redirect & fake placeholder decoy domains caught by real-Chromium lab (xprime, embed.su, smashystream).
+        if (listOf(
+                "xml.dlserve.ai", "gatekeeperconsent.com", "cdn.delivrfy.cloud",
+                "parkingcrew.net", "sedoparking.com", "raw.githubusercontent.com/fuocy/video"
+            ).any { it in lowBody }
         ) {
             return verdict(
                 targetUrl, httpStatus, contentType, body.length, latencyMs,

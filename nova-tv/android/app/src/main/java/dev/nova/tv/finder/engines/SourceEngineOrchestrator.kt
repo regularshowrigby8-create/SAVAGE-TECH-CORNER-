@@ -448,7 +448,7 @@ class SourceEngineOrchestrator(
             "vixsrc", "vidrock", "vidzee", "vidzee-dcloud", "vidzee-v6-en", "vidzee-v4-en", "vidzee-tik",
             "vidlink", "2embed-online", "multiembed",
             // Live Chromium 5/5 & 4/5 winners promoted straight into Wave 1:
-            "vidnest-fun", "flixer", "vidsrc-su", "anyembed", "mapple", "vidsrc-pm",
+            "vidnest-fun", "flixer", "vidsrc-su", "anyembed", "pressplayz", "mapple", "vidsrc-pm",
             "wolftv", "arrowtv", "reelix"
         )
 

@@ -45,7 +45,10 @@ CTX.check_hostname = False
 CTX.verify_mode = ssl.CERT_NONE
 
 CF_MARKERS = ("just a moment...", "cf-browser-verification", "challenges.cloudflare.com", "turnstile", "ddos-guard")
-PARKED_MARKERS = ("xml.dlserve.ai", "gatekeeperconsent.com", "cdn.delivrfy.cloud", "parkingcrew.net", "sedoparking.com")
+PARKED_MARKERS = (
+    "xml.dlserve.ai", "gatekeeperconsent.com", "cdn.delivrfy.cloud",
+    "parkingcrew.net", "sedoparking.com", "raw.githubusercontent.com/fuocy/video",
+)
 MEDIA_RE = re.compile(r'https?://[^\s"\'<>\\]+\.(?:m3u8|mpd|mp4|webm)(?:\?[^\s"\'<>\\]*)?', re.I)
 AD_RE = re.compile(r'(doubleclick|googlesyndication|adsterra|popads|analytics|googletagmanager|recaptcha|xml\.dlserve\.ai|gatekeeperconsent|delivrfy)', re.I)
 
