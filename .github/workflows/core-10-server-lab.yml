@@ -1,0 +1,56 @@
+name: Nova Core-10 + Supabase AI Lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      round:
+        description: "Test round label (e.g. round-1, round-2, round-3)"
+        required: false
+        default: "round-1"
+  push:
+    paths:
+      - "scripts/core_10_lab.py"
+      - ".github/workflows/core-10-server-lab.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  core10-lab:
+    name: Benchmark Core-10 + Supabase AI Fallback
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright & Chromium
+        run: python3 -m pip install --quiet playwright && python3 -m playwright install chromium
+      - name: Run Core-10 + Supabase Lab
+        env:
+          LAB_ROUND: ${{ github.event.inputs.round || 'round-1' }}
+        run: |
+          mkdir -p artifacts/core10-lab
+          python3 -u scripts/core_10_lab.py 2>&1 | tee artifacts/core10-lab/run.log
+      - name: Summary
+        if: always()
+        run: cat artifacts/core10-lab/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core10-lab-results
+          path: artifacts/core10-lab/
+      - name: Commit lab report
+        if: always()
+        run: |
+          git config user.name "nova-lab[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/core10-lab/report.md artifacts/core10-lab/results.json artifacts/core10-lab/round-*.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(core10-lab): benchmark ${{ github.event.inputs.round || 'round-1' }} (run ${{ github.run_id }})"
+          git pull --rebase origin "${{ github.ref_name }}" || true
+          git push origin "HEAD:${{ github.ref_name }}" || true
