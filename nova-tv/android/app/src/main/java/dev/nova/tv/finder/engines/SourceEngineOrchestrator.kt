@@ -1,0 +1,506 @@
+package dev.nova.tv.finder.engines
+
+import dev.nova.tv.data.model.ProxyHeaders
+import dev.nova.tv.data.model.Stream
+import dev.nova.tv.data.model.StreamHints
+import dev.nova.tv.data.remote.HttpClient
+import dev.nova.tv.data.repo.DiagTrace
+import dev.nova.tv.finder.FinderRules
+import dev.nova.tv.finder.website.NativeProvider
+import dev.nova.tv.finder.website.WebsiteRules
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Coordinates all 6 source-handling engines as one verified-only pipeline:
+ *
+ *   1. [ProviderHealthEngine]   — persisted circuit breakers + EWMA latency + scores
+ *   2. [ParallelRaceEngine]     — bounded Tier-1 fast wave + conditional Tier-2 wave
+ *   3. [StreamValidatorEngine]  — deep pre-playback HTTP/HLS-segment/DASH/HTML verification
+ *   4. [StreamDedupeRankEngine] — live canonical CDN dedupe + composite ranking
+ *   5. [RecipePackEngine]       — declarative JSON recipes + scalable server catalog
+ *   6. [TitleStreamCacheEngine] — expiry-aware instant response cache + 404 negative cache
+ */
+class SourceEngineOrchestrator(
+    val health: ProviderHealthEngine = ProviderHealthEngine(),
+    val validator: StreamValidatorEngine? = null,
+    val racer: ParallelRaceEngine = ParallelRaceEngine(
+        tier1Concurrency = 100,
+        tier2Concurrency = 100,
+        tier1ItemTimeoutMs = 12_000L,
+        tier2ItemTimeoutMs = 20_000L,
+        waveHardCapMs = 25_000L,
+        wave2HardCapMs = 60_000L,
+        globalConcurrency = ParallelRaceEngine.DEFAULT_GLOBAL_CONCURRENCY,
+        perHostConcurrency = ParallelRaceEngine.DEFAULT_PER_HOST_CONCURRENCY,
+        parallelAll = true
+    ),
+    val recipes: RecipePackEngine = RecipePackEngine(),
+    val titleCache: TitleStreamCacheEngine = TitleStreamCacheEngine(),
+    val pool: ServerPoolEngine = ServerPoolEngine(),
+    val registries: SourceRegistryEngine = SourceRegistryEngine(pool = pool),
+    val jsRuntime: NuvioJsPluginRuntime? = null,
+    val poolSweeper: PoolSweepCoordinator? = null,
+    val dynamicPool: DynamicServerPoolEngine = DynamicServerPoolEngine(),
+    private val tier1DirectIds: Set<String> = DEFAULT_TIER1_DIRECT_IDS
+) {
+    init {
+        dynamicPool.seedFromRoster(
+            activeProviders = dev.nova.tv.finder.website.NativeServers.ALL,
+            standbyRecords = dev.nova.tv.finder.website.NativeServers.STANDBY_REPROBE
+        )
+    }
+
+    /**
+     * Dynamically orders providers by live [ProviderHealthEngine] score
+     * (healthy & fast first), skipping any provider whose circuit is OPEN,
+     * quarantined in [dynamicPool], or known to return 404 for [titleKey].
+     * Also appends any dynamically promoted standby replacements from [dynamicPool]!
+     */
+    fun rankSeeded(
+        providers: List<NativeProvider>,
+        skipOpen: Boolean = true,
+        titleKey: String = ""
+    ): List<NativeProvider> {
+        val baseIds = providers.mapTo(HashSet()) { it.id }
+        val expanded = providers + dynamicPool.promotedExtras(baseIds)
+        val eligible = expanded.filter { p ->
+            (!skipOpen || (!health.isOpen(p.id) && !dynamicPool.isQuarantined(p.id))) &&
+                (titleKey.isBlank() || !titleCache.isAbsent(titleKey, p.id))
+        }
+        val base = if (eligible.isEmpty() && skipOpen) emptyList() else eligible
+        DiagTrace.log(
+            "DYNAMIC_POOL",
+            "rank in=${providers.size} expanded=${expanded.size} eligible=${base.size} ${dynamicPool.statusSummary()}"
+        )
+        val scored = base.sortedByDescending { p ->
+            val h = health.score(p.id)
+            val tierBonus = if (p.id in tier1DirectIds) 20 else 0
+            val deliveryBonus = if (p.delivery != dev.nova.tv.finder.website.SourceDelivery.EMBED_ONLY) 10 else 0
+            val relBonus = (health.reliability(p.id) * 15.0).toInt()
+            h + tierBonus + deliveryBonus + relBonus
+        }
+        return interleaveByFamily(scored, familyCap = DEFAULT_FAMILY_CAP)
+    }
+
+    /**
+     * Races [entries] in bounded parallel waves, deep-validates every resolved
+     * candidate (including first HLS segment!), deduplicates shared CDNs LIVE
+     * before calling [onValid], records health + per-title 404 cache entries,
+     * and caches the final verified winners for instant (<5ms) revisit responses.
+     */
+    suspend fun raceAndValidate(
+        entries: List<Stream>,
+        titleKey: String = "",
+        minWorking: Int = 4,
+        continuousMode: Boolean = true,
+        onProgress: suspend (checked: Int, total: Int, found: Int) -> Unit = { _, _, _ -> },
+        resolveOne: suspend (Stream) -> Stream?,
+        onValid: suspend (StreamDedupeRankEngine.RankedStream) -> Unit = {}
+    ): List<StreamDedupeRankEngine.RankedStream> {
+        // Live canonical CDN dedupe map: prevents emitting both VidRock and
+        // Vidzee DCloud for the same `cdn2.ngcloud.app` stream before the wave finishes.
+        val liveByCanonical = ConcurrentHashMap<String, StreamDedupeRankEngine.RankedStream>()
+
+        val protocolCounts = LinkedHashMap<AccessProtocol, Int>()
+        val tasks = entries.mapNotNull { entry ->
+            val pid = providerIdOf(entry) ?: return@mapNotNull null
+            if (health.isOpen(pid)) {
+                DiagTrace.logStage("ENGINE", pid, "SKIP_OPEN_CIRCUIT", "circuit breaker open from recent failures", "SKIP")
+                return@mapNotNull null
+            }
+            if (dynamicPool.isQuarantined(pid)) {
+                DiagTrace.logStage("ENGINE", pid, "SKIP_QUARANTINED", "quarantined in DynamicServerPoolEngine", "SKIP", dynamicPool.statusSummary())
+                return@mapNotNull null
+            }
+            if (titleKey.isNotBlank() && titleCache.isAbsent(titleKey, pid)) {
+                DiagTrace.logStage("ENGINE", pid, "SKIP_CACHED_404", "previously absent for $titleKey", "SKIP")
+                return@mapNotNull null
+            }
+            val accessProfile = SourceAccessClassifierEngine.classify(
+                providerId = pid,
+                url = entry.url.orEmpty(),
+                homeUrl = entry.requestHeaders["Referer"].orEmpty()
+            )
+            protocolCounts[accessProfile.protocol] = (protocolCounts[accessProfile.protocol] ?: 0) + 1
+            val isFastTier = accessProfile.isTier1Fast || pid in tier1DirectIds
+            val hostKey = runCatching { java.net.URI(entry.url.orEmpty()).host.orEmpty() }.getOrDefault("")
+            ParallelRaceEngine.Task(
+                id = pid,
+                isTier1Direct = isFastTier,
+                hostKey = hostKey,
+                run = runLabel@{
+                    val resolved = resolveOne(entry) ?: return@runLabel null
+                    val tx = validator?.let { v ->
+                        AccessTransactionEngine.transactValidate(
+                            stream = resolved,
+                            validator = v,
+                            providerId = pid,
+                            refererFallback = entry.requestHeaders["Referer"].orEmpty()
+                        )
+                    }
+                    val winningStream = tx?.stream ?: resolved
+                    val check = tx?.result
+                    when (check) {
+                        is StreamValidatorEngine.Result.Invalid -> {
+                            health.recordFailure(pid, check.failureType, check.reason)
+                            pool.recordOutcome(pid, hit = false)
+                            if (titleKey.isNotBlank() && check.failureType == ProviderHealthEngine.FailureType.HTTP_NOT_FOUND) {
+                                titleCache.markAbsent(titleKey, pid)
+                            }
+                            DiagTrace.log("ENGINE", "reject $pid proto=${tx?.profile?.protocol?.name} reason=${check.reason} url=${DiagTrace.urlPreview(resolved.url)}")
+                            null
+                        }
+                        is StreamValidatorEngine.Result.Valid -> {
+                            health.recordSuccess(pid, check.latencyMs)
+                            pool.recordOutcome(pid, hit = true)
+                            // Tag confirmed HLS streams (including extensionless CDN URLs)
+                            // so ExoPlayer always selects APPLICATION_M3U8.
+                            val taggedStream = if (check.kind == FinderRules.StreamKind.HLS &&
+                                winningStream.behaviorHints?.bingeGroup != "website:direct:hls" &&
+                                winningStream.url?.substringBefore('?')?.endsWith(".m3u8", ignoreCase = true) != true &&
+                                winningStream.url?.startsWith("data:", ignoreCase = true) != true
+                            ) {
+                                winningStream.copy(
+                                    behaviorHints = (winningStream.behaviorHints ?: StreamHints())
+                                        .copy(bingeGroup = "website:direct:hls")
+                                )
+                            } else winningStream
+                            val cand = StreamDedupeRankEngine.Candidate(
+                                providerId = pid,
+                                stream = taggedStream,
+                                kind = check.kind,
+                                latencyMs = check.latencyMs,
+                                resolutionHint = check.resolutionHint,
+                                healthScore = health.score(pid),
+                                isDirectApi = isFastTier
+                            )
+                            val canon = StreamDedupeRankEngine.canonicalKey(taggedStream.url.orEmpty(), pid)
+                            val ranked = StreamDedupeRankEngine.RankedStream(
+                                providerId = pid,
+                                stream = taggedStream,
+                                kind = check.kind,
+                                score = StreamDedupeRankEngine.score(cand),
+                                latencyMs = check.latencyMs,
+                                resolutionHint = check.resolutionHint,
+                                canonicalKey = canon
+                            )
+                            val prev = liveByCanonical.putIfAbsent(canon, ranked)
+                            if (prev == null) {
+                                onValid(ranked)
+                            } else {
+                                DiagTrace.log("ENGINE", "dedupe live drop=$pid kept=${prev.providerId} key=$canon")
+                            }
+                            cand
+                        }
+                        null -> {
+                            val kind = (FinderRules.classifyStream(resolved) as? FinderRules.Verdict.Playable)?.kind
+                                ?: return@runLabel null
+                            health.recordSuccess(pid, 200L)
+                            val cand = StreamDedupeRankEngine.Candidate(
+                                providerId = pid,
+                                stream = resolved,
+                                kind = kind,
+                                latencyMs = 200L,
+                                resolutionHint = 0,
+                                healthScore = health.score(pid),
+                                isDirectApi = pid in tier1DirectIds
+                            )
+                            val canon = StreamDedupeRankEngine.canonicalKey(resolved.url.orEmpty(), pid)
+                            val ranked = StreamDedupeRankEngine.RankedStream(
+                                providerId = pid,
+                                stream = resolved,
+                                kind = kind,
+                                score = StreamDedupeRankEngine.score(cand),
+                                latencyMs = 200L,
+                                resolutionHint = 0,
+                                canonicalKey = canon
+                            )
+                            val prev = liveByCanonical.putIfAbsent(canon, ranked)
+                            if (prev == null) {
+                                onValid(ranked)
+                            }
+                            cand
+                        }
+                    }
+                }
+            )
+        }
+
+        val outcomes = racer.race(
+            tasks = tasks,
+            minWorking = minWorking,
+            continuousMode = continuousMode,
+            onProgress = onProgress
+        )
+        val valid = outcomes.mapNotNull { it.value }
+        val ranked = StreamDedupeRankEngine.dedupeAndRank(valid)
+        if (titleKey.isNotBlank() && ranked.isNotEmpty()) {
+            titleCache.putStreams(titleKey, ranked)
+        }
+        health.flush()
+        pool.flush()
+        val protoSummary = protocolCounts.entries.joinToString(",") { "${it.key.name.lowercase()}=${it.value}" }
+        DiagTrace.log("ENGINE", "race done tasks=${tasks.size} valid=${valid.size} unique=${ranked.size} title=$titleKey continuous=$continuousMode pool=${pool.size} protocols=[$protoSummary]")
+        return ranked
+    }
+
+    /**
+     * Pulls the next ranked batch of candidate stream entries from the
+     * 15,000-entry [pool] (skipping open circuits, per-title 404s, and
+     * [excludeIds] already queued from built-in providers).
+     */
+    fun poolCandidates(
+        tmdbId: Long,
+        isSeries: Boolean,
+        season: Int,
+        episode: Int,
+        titleKey: String = "",
+        excludeIds: Set<String> = emptySet(),
+        maxCount: Int = MAX_POOL_BATCH_PER_TITLE
+    ): List<Stream> = pool.nextBatch(
+        maxCount = maxCount,
+        isSeries = isSeries,
+        excludeIds = excludeIds,
+        isOpen = { id -> health.isOpen(id) },
+        isAbsent = { id -> titleKey.isNotBlank() && titleCache.isAbsent(titleKey, id) }
+    ).filter { entry ->
+        val path = entry.homeUrl.substringBefore('?').substringBefore('#').lowercase()
+        !path.endsWith(".js") && !path.endsWith(".cs3") && !SourceRegistryEngine.isAddonOrTorrent(entry.homeUrl)
+    }.mapNotNull { entry ->
+        entry.toStreamEntry(tmdbId, isSeries, season, episode)
+    }
+
+    /** Returns enabled Nuvio-compatible `.js` provider entries to run via [jsRuntime]. */
+    fun jsPluginEntries(
+        isSeries: Boolean,
+        titleKey: String = "",
+        excludeIds: Set<String> = emptySet(),
+        maxCount: Int = MAX_JS_PLUGINS_PER_TITLE
+    ): List<ServerPoolEngine.Entry> = pool.nextJsBatch(
+        maxCount = maxCount,
+        excludeIds = excludeIds,
+        isOpen = { id -> health.isOpen(id) || health.isOpen("js:$id") },
+        isAbsent = { id -> titleKey.isNotBlank() && (titleCache.isAbsent(titleKey, id) || titleCache.isAbsent(titleKey, "js:$id")) }
+    )
+
+    /**
+     * Runs enabled Nuvio JS provider scripts inside [jsRuntime] concurrently,
+     * validates every emitted stream URL through [validator], deduplicates live,
+     * records pool/health telemetry, and invokes [onValid] for each survivor.
+     */
+    suspend fun runJsPlugins(
+        tmdbId: Long,
+        isSeries: Boolean,
+        season: Int,
+        episode: Int,
+        titleKey: String = "",
+        excludeIds: Set<String> = emptySet(),
+        onValid: suspend (StreamDedupeRankEngine.RankedStream) -> Unit = {}
+    ): List<StreamDedupeRankEngine.RankedStream> {
+        val rt = jsRuntime ?: return emptyList()
+        val plugins = jsPluginEntries(isSeries = isSeries, titleKey = titleKey, excludeIds = excludeIds)
+        if (plugins.isEmpty()) return emptyList()
+        val seenCanon = ConcurrentHashMap<String, Boolean>()
+        val winners = coroutineScope {
+            plugins.map { entry ->
+                async {
+                    val startNs = System.nanoTime()
+                    var failureMsg: String? = null
+                    val emitted = try {
+                        rt.runProvider(entry, tmdbId, isSeries, season, episode)
+                    } catch (ce: kotlinx.coroutines.CancellationException) {
+                        throw ce
+                    } catch (e: Exception) {
+                        failureMsg = e.message?.take(80) ?: e.javaClass.simpleName
+                        emptyList()
+                    }
+                    val elapsedMs = ((System.nanoTime() - startNs) / 1_000_000L).coerceAtLeast(1L)
+                    if (emitted.isEmpty()) {
+                        DiagTrace.log("JSPLUGIN", "${entry.id} empty=${failureMsg ?: "0 streams"} ${elapsedMs}ms")
+                        pool.recordOutcome(entry.id, hit = false)
+                        return@async emptyList()
+                    }
+                    DiagTrace.log("JSPLUGIN", "${entry.id} emitted=${emitted.size} ${elapsedMs}ms")
+                    val validOut = ArrayList<StreamDedupeRankEngine.RankedStream>()
+                    for (stream in emitted) {
+                        val url = stream.url.orEmpty()
+                        val v = validator
+                        val kind = if (v != null) {
+                            when (val vr = v.validate(stream)) {
+                                is StreamValidatorEngine.Result.Valid -> vr.kind
+                                is StreamValidatorEngine.Result.Invalid -> {
+                                    DiagTrace.log("JSPLUGIN", "reject ${entry.id} reason=${vr.reason}")
+                                    continue
+                                }
+                            }
+                        } else {
+                            FinderRules.StreamKind.HLS
+                        }
+                        val ms = ((System.nanoTime() - startNs) / 1_000_000L).coerceAtLeast(1L)
+                        val canon = StreamDedupeRankEngine.canonicalKey(url, entry.id)
+                        if (seenCanon.putIfAbsent(canon, true) != null) continue
+                        val cand = StreamDedupeRankEngine.Candidate(
+                            providerId = "js:${entry.id}",
+                            stream = stream,
+                            kind = kind,
+                            latencyMs = ms,
+                            resolutionHint = 0,
+                            healthScore = health.score("js:${entry.id}"),
+                            isDirectApi = false
+                        )
+                        val ranked = StreamDedupeRankEngine.RankedStream(
+                            providerId = "js:${entry.id}",
+                            stream = stream,
+                            kind = kind,
+                            score = StreamDedupeRankEngine.score(cand),
+                            latencyMs = ms,
+                            resolutionHint = 0,
+                            canonicalKey = canon
+                        )
+                        health.recordSuccess("js:${entry.id}", ms)
+                        pool.recordOutcome(entry.id, hit = true)
+                        validOut.add(ranked)
+                        onValid(ranked)
+                    }
+                    validOut
+                }
+            }.awaitAll().flatten()
+        }
+        if (titleKey.isNotBlank() && winners.isNotEmpty()) {
+            titleCache.putStreams(titleKey, winners)
+        }
+        health.flush()
+        pool.flush()
+        return winners
+    }
+
+    /** Executes bundled JSON recipes concurrently for a title request. */
+    suspend fun runBundledRecipes(
+        tmdbId: Long,
+        isSeries: Boolean,
+        season: Int,
+        episode: Int
+    ): List<Stream> {
+        val pack = runCatching { recipes.parse(RecipePackEngine.BUNDLED_PACK_JSON) }.getOrNull()
+            ?: return emptyList()
+        val inputs = mapOf(
+            "type" to if (isSeries) "series" else "movie",
+            "tmdb" to tmdbId.toString(),
+            "season" to season.coerceAtLeast(1).toString(),
+            "episode" to episode.coerceAtLeast(1).toString()
+        )
+        return coroutineScope {
+            pack.recipes.filter { it.defaultEnabled && !health.isOpen("recipe:${it.id}") }
+                .map { recipe ->
+                    async {
+                        val emitted = runCatching { recipes.runRecipe(recipe, inputs) }.getOrDefault(emptyList())
+                        emitted.map { e ->
+                            Stream(
+                                url = e.url,
+                                name = e.title,
+                                title = e.title,
+                                behaviorHints = StreamHints(
+                                    proxyHeaders = ProxyHeaders(
+                                        request = e.headers.ifEmpty {
+                                            mapOf("User-Agent" to WebsiteRules.BROWSER_UA)
+                                        }
+                                    ),
+                                    bingeGroup = "website:recipe:${e.recipeId}"
+                                ),
+                                sourceName = e.title
+                            )
+                        }
+                    }
+                }.awaitAll().flatten()
+        }
+    }
+
+    companion object {
+        const val MAX_POOL_BATCH_PER_TITLE = 100
+        const val MAX_JS_PLUGINS_PER_TITLE = 24
+        const val DEFAULT_FAMILY_CAP = 3
+        const val TARGET_MIN_WORKING = 10
+
+        /**
+         * Spreads providers across outage families in the leading wave without
+         * dropping a single source: at most [familyCap] entries per family move
+         * ahead of the overflow tail so one family outage never eats the budget.
+         */
+        fun interleaveByFamily(
+            ordered: List<NativeProvider>,
+            familyCap: Int = DEFAULT_FAMILY_CAP
+        ): List<NativeProvider> {
+            if (familyCap <= 0 || ordered.size <= familyCap) return ordered
+            val counts = HashMap<String, Int>()
+            val lead = ArrayList<NativeProvider>(ordered.size)
+            val tail = ArrayList<NativeProvider>()
+            for (p in ordered) {
+                val used = counts[p.family] ?: 0
+                if (used < familyCap) {
+                    counts[p.family] = used + 1
+                    lead += p
+                } else {
+                    tail += p
+                }
+            }
+            return lead + tail
+        }
+
+        val DEFAULT_TIER1_DIRECT_IDS: Set<String> = setOf(
+            "vixsrc", "vidrock", "vidzee", "vidzee-dcloud", "vidzee-v6-en", "vidzee-v4-en", "vidzee-tik",
+            "vidlink", "2embed-online", "multiembed",
+            // Live Chromium 5/5 & 4/5 winners promoted straight into Wave 1:
+            "vidnest-fun", "flixer", "vidsrc-su", "anyembed", "pressplayz", "mapple", "vidsrc-pm",
+            "wolftv", "arrowtv", "reelix"
+        )
+
+        fun providerIdOf(entry: Stream): String? =
+            entry.behaviorHints?.bingeGroup
+                ?.removePrefix("website:native:")
+                ?.takeIf { it.isNotBlank() && ':' !in it }
+
+        fun create(
+            http: HttpClient,
+            healthStore: ProviderHealthEngine.HealthStore,
+            cacheStore: TitleStreamCacheEngine.CacheStore = TitleStreamCacheEngine.InMemoryCacheStore(),
+            poolStore: ServerPoolEngine.PoolEngineStore = ServerPoolEngine.InMemoryPoolEngineStore(),
+            registryStore: SourceRegistryEngine.RegistryStore = SourceRegistryEngine.InMemoryRegistryStore(),
+            dynamicStore: DynamicServerPoolEngine.DynamicStore = DynamicServerPoolEngine.InMemoryDynamicStore(),
+            jsRuntime: NuvioJsPluginRuntime? = null
+        ): SourceEngineOrchestrator {
+            val health = ProviderHealthEngine(store = healthStore)
+            val validator = StreamValidatorEngine(http)
+            val recipes = RecipePackEngine(http)
+            val titleCache = TitleStreamCacheEngine(store = cacheStore)
+            val pool = ServerPoolEngine(store = poolStore)
+            val registries = SourceRegistryEngine(http = http, pool = pool, store = registryStore)
+            val poolSweeper = PoolSweepCoordinator(pool = pool, health = health, http = http)
+            val dynamicPool = DynamicServerPoolEngine(store = dynamicStore, minActive = 100)
+            return SourceEngineOrchestrator(
+                health = health,
+                validator = validator,
+                racer = ParallelRaceEngine(
+                    tier1Concurrency = 100,
+                    tier2Concurrency = 100,
+                    tier1ItemTimeoutMs = 12_000L,
+                    tier2ItemTimeoutMs = 20_000L,
+                    waveHardCapMs = 25_000L,
+                    wave2HardCapMs = 60_000L,
+                    globalConcurrency = ParallelRaceEngine.DEFAULT_GLOBAL_CONCURRENCY,
+                    perHostConcurrency = ParallelRaceEngine.DEFAULT_PER_HOST_CONCURRENCY,
+                    parallelAll = true
+                ),
+                recipes = recipes,
+                titleCache = titleCache,
+                pool = pool,
+                registries = registries,
+                jsRuntime = jsRuntime,
+                poolSweeper = poolSweeper,
+                dynamicPool = dynamicPool
+            )
+        }
+    }
+}

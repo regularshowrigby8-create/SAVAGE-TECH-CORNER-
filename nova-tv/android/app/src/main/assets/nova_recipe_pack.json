@@ -1,0 +1,205 @@
+{
+  "version": "3.4.0",
+  "recipes": [
+    {
+      "id": "vidzee-dcloud",
+      "name": "Vidzee DCloud (Recipe)",
+      "rank": 10,
+      "vars": {
+        "core": "https://core.vidzee.wtf",
+        "player": "https://player.vidzee.wtf"
+      },
+      "steps": [
+        { "op": "set", "as": "path", "value": "movie/{{tmdb | digits}}" },
+        { "op": "set", "as": "path", "value": "tv/{{tmdb | digits}}/{{season}}/{{episode}}", "when": { "value": "{{type}}", "equals": "series" } },
+        {
+          "op": "get",
+          "url": "{{core}}/streams/{{path}}",
+          "query": { "s": "dcloud", "e": "0" },
+          "headers": { "Referer": "{{player}}/", "Origin": "{{player}}" },
+          "response": "json",
+          "as": "reply"
+        },
+        { "op": "require", "value": "{{reply.url}}", "msg": "no stream" },
+        {
+          "op": "emit",
+          "stream": {
+            "title": "Vidzee DCloud",
+            "url": "{{reply.url}}",
+            "format": "hls",
+            "headers": { "Referer": "{{player}}/", "Origin": "{{player}}" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "vidzee-v6-en",
+      "name": "Vidzee V6 EN (Recipe)",
+      "rank": 12,
+      "vars": {
+        "core": "https://core.vidzee.wtf",
+        "player": "https://player.vidzee.wtf"
+      },
+      "steps": [
+        { "op": "set", "as": "path", "value": "movie/{{tmdb | digits}}" },
+        { "op": "set", "as": "path", "value": "tv/{{tmdb | digits}}/{{season}}/{{episode}}", "when": { "value": "{{type}}", "equals": "series" } },
+        {
+          "op": "get",
+          "url": "{{core}}/streams/{{path}}",
+          "query": { "s": "v6:English", "e": "0" },
+          "headers": { "Referer": "{{player}}/", "Origin": "{{player}}" },
+          "response": "json",
+          "as": "reply"
+        },
+        { "op": "require", "value": "{{reply.url}}", "msg": "no stream" },
+        {
+          "op": "emit",
+          "stream": {
+            "title": "Vidzee V6 EN",
+            "url": "{{reply.url}}",
+            "format": "hls",
+            "headers": { "Referer": "{{player}}/", "Origin": "{{player}}" }
+          }
+        }
+      ]
+    }
+  ],
+  "directServers": [
+    {
+      "id": "vixsrc",
+      "name": "VixSrc",
+      "homeUrl": "https://vixsrc.to",
+      "movieUrl": "https://vixsrc.to/api/movie/{tmdb}",
+      "tvUrl": "https://vixsrc.to/api/tv/{tmdb}/{s}/{e}",
+      "tier": 1
+    },
+    {
+      "id": "vidrock",
+      "name": "VidRock",
+      "homeUrl": "https://vidrock.net",
+      "movieUrl": "https://vidrock.net/api/movie/{tmdb}",
+      "tvUrl": "https://vidrock.net/api/tv/{tmdb}/{s}/{e}",
+      "tier": 1
+    },
+    {
+      "id": "vidzee-dcloud",
+      "name": "Vidzee DCloud",
+      "homeUrl": "https://player.vidzee.wtf",
+      "movieUrl": "https://core.vidzee.wtf/streams/movie/{tmdb}?s=dcloud&e=0",
+      "tvUrl": "https://core.vidzee.wtf/streams/tv/{tmdb}/{s}/{e}?s=dcloud&e=0",
+      "tier": 1
+    },
+    {
+      "id": "vidzee-v6-en",
+      "name": "Vidzee V6 EN",
+      "homeUrl": "https://player.vidzee.wtf",
+      "movieUrl": "https://core.vidzee.wtf/streams/movie/{tmdb}?s=v6%3AEnglish&e=0",
+      "tvUrl": "https://core.vidzee.wtf/streams/tv/{tmdb}/{s}/{e}?s=v6%3AEnglish&e=0",
+      "tier": 1
+    },
+    {
+      "id": "flixer",
+      "name": "Flixer",
+      "homeUrl": "https://flixer.su",
+      "movieUrl": "https://flixer.su/watch/movie/{tmdb}",
+      "tvUrl": "https://flixer.su/watch/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "vidsrc-pm",
+      "name": "VidSrc.pm",
+      "homeUrl": "https://vidsrc.pm",
+      "movieUrl": "https://vidsrc.pm/embed/movie/{tmdb}",
+      "tvUrl": "https://vidsrc.pm/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "vidbox",
+      "name": "VidBox",
+      "homeUrl": "https://vidbox.wtf",
+      "movieUrl": "https://vidbox.wtf/movie/{tmdb}",
+      "tvUrl": "https://vidbox.wtf/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "bingebox",
+      "name": "BingeBox",
+      "homeUrl": "https://bingebox.bz",
+      "movieUrl": "https://bingebox.bz/embed/movie/{tmdb}",
+      "tvUrl": "https://bingebox.bz/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 1
+    },
+    {
+      "id": "vidsrc-cc",
+      "name": "VidSrc.cc",
+      "homeUrl": "https://vidsrc.cc",
+      "movieUrl": "https://vidsrc.cc/v2/embed/movie/{tmdb}",
+      "tvUrl": "https://vidsrc.cc/v2/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 1
+    },
+    {
+      "id": "vidrock-ru",
+      "name": "VidRock RU",
+      "homeUrl": "https://vidrock.ru",
+      "movieUrl": "https://vidrock.ru/movie/{tmdb}",
+      "tvUrl": "https://vidrock.ru/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "vidjoy",
+      "name": "VidJoy",
+      "homeUrl": "https://vidjoy.pro",
+      "movieUrl": "https://vidjoy.pro/embed/movie/{tmdb}",
+      "tvUrl": "https://vidjoy.pro/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "vidify",
+      "name": "Vidify",
+      "homeUrl": "https://vidify.top",
+      "movieUrl": "https://vidify.top/embed/movie/{tmdb}",
+      "tvUrl": "https://vidify.top/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "123embed",
+      "name": "123Embed",
+      "homeUrl": "https://play.123embed.net",
+      "movieUrl": "https://play.123embed.net/movie/{tmdb}",
+      "tvUrl": "https://play.123embed.net/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "anyembed",
+      "name": "AnyEmbed",
+      "homeUrl": "https://anyembed.xyz",
+      "movieUrl": "https://anyembed.xyz/embed/movie/{tmdb}",
+      "tvUrl": "https://anyembed.xyz/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "nontongo",
+      "name": "Nontongo",
+      "homeUrl": "https://nontongo.win",
+      "movieUrl": "https://nontongo.win/embed/movie/{tmdb}",
+      "tvUrl": "https://nontongo.win/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    },
+    {
+      "id": "godriveplayer",
+      "name": "GoDrive",
+      "homeUrl": "https://godriveplayer.com",
+      "movieUrl": "https://godriveplayer.com/player.php?tmdb={tmdb}",
+      "tvUrl": "https://godriveplayer.com/player.php?tmdb={tmdb}&s={s}&e={e}",
+      "tier": 2
+    },
+    {
+      "id": "vidsrc-rip",
+      "name": "VidSrc.rip",
+      "homeUrl": "https://vidsrc.rip",
+      "movieUrl": "https://vidsrc.rip/embed/movie/{tmdb}",
+      "tvUrl": "https://vidsrc.rip/embed/tv/{tmdb}/{s}/{e}",
+      "tier": 2
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+package dev.nova.tv.data.repo
+
+import dev.nova.tv.data.model.MetaPreview
+import dev.nova.tv.data.model.NovaAddon
+import dev.nova.tv.data.model.Stream
+import dev.nova.tv.data.model.SubtitleRef
+import dev.nova.tv.data.remote.AddonClient
+import dev.nova.tv.finder.FinderRules
+import dev.nova.tv.finder.mergeIdentityAware
+import dev.nova.tv.finder.rankSubtitles
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+/**
+ * Owns the addon list and merges catalogues across all of them.
+ *
+ * Three deliberate choices:
+ *  - one addon failing must not empty the shelf, so errors are collected per
+ *    addon rather than thrown;
+ *  - duplicates across addons are merged by id, keeping the better rating;
+ *  - the user's addons are persisted. Previously [SettingsStore.saveAddons]
+ *    was never called and nothing read `addonUrls`, so every addon the user
+ *    added was gone on the next launch.
+ */
+class CatalogRepository(
+    private val client: AddonClient,
+    private val store: AddonUrlStore? = null
+) {
+    /** The persistence half of [SettingsStore], so tests can pass a fake. */
+    interface AddonUrlStore {
+        fun savedAddonUrls(): List<String>
+        fun saveAddonUrls(urls: List<String>)
+    }
+
+    private val _addons = MutableStateFlow<List<NovaAddon>>(emptyList())
+    val addons: StateFlow<List<NovaAddon>> = _addons.asStateFlow()
+
+    private val _lastErrors = MutableStateFlow<List<String>>(emptyList())
+    val lastErrors: StateFlow<List<String>> = _lastErrors.asStateFlow()
+
+    suspend fun installDefaults() = coroutineScope {
+        if (_addons.value.isNotEmpty()) return@coroutineScope
+        val builtIns = FinderRules.DEFAULT_SOURCES
+        val saved = store?.savedAddonUrls().orEmpty()
+        val loaded = (builtIns.map { it to true } + saved.map { it to false }).map { (url, builtIn) ->
+            async {
+                // One saved server that no longer answers must not hold the
+                // shelf hostage: each manifest gets its own deadline.
+                withTimeoutOrNull(INSTALL_TIMEOUT_MS) {
+                    runCatching { client.loadAddon(url).copy(isBuiltIn = builtIn) }.getOrNull()
+                }
+            }
+        }.awaitAll().filterNotNull()
+        _addons.value = loaded.distinctBy { it.baseUrl.lowercase() }
+    }
+
+    suspend fun add(baseUrl: String): Result<NovaAddon> = runCatching {
+        val addon = client.loadAddon(baseUrl)
+        // §51 capability split: addons are metadata/stream providers, not
+        // server sources. A catalogue/meta of the same work still serves
+        // as the title identity when merging.
+        require(addon.supportsStreams()) {
+            "${addon.name} offers no streams and cannot act as a source."
+        }
+        _addons.value = (_addons.value.filterNot { same(it.baseUrl, addon.baseUrl) } + addon)
+        persist()
+        addon
+    }
+
+    fun remove(baseUrl: String) {
+        _addons.value = _addons.value.filterNot { same(it.baseUrl, baseUrl) && !it.isBuiltIn }
+        persist()
+    }
+
+    fun isInstalled(baseUrl: String): Boolean = _addons.value.any { same(it.baseUrl, baseUrl) }
+
+    private fun persist() {
+        store?.saveAddonUrls(_addons.value.filterNot { it.isBuiltIn }.map { it.baseUrl })
+    }
+
+    suspend fun loadRow(type: String): List<MetaPreview> = coroutineScope {
+        val enabled = _addons.value.filter { it.enabled && it.supportsCatalog(type) }
+        val errors = mutableListOf<String>()
+        val results = enabled.map { addon ->
+            async {
+                val catalog = addon.catalogDefs.firstOrNull { it.type == type && it.extra.none { e -> e.isRequired } }
+                    ?: return@async emptyList<MetaPreview>()
+                runCatching<List<MetaPreview>> { client.fetchCatalog(addon, catalog) }
+                    .onFailure { synchronized(errors) { errors += "${addon.name}: ${it.message}" } }
+                    .getOrElse { emptyList() }
+            }
+        }.awaitAll()
+        _lastErrors.value = errors
+        mergeIdentityAware(results.flatten())
+    }
+
+    /**
+     * One page of one catalogue, for endless rows: Popular / Featured / New,
+     * optionally narrowed to a genre, from the first addon that declares it
+     * (Cinemeta for the built-in rows). `skip` is the number already shown.
+     */
+    suspend fun loadPage(type: String, catalogId: String, genre: String? = null, skip: Int = 0): List<MetaPreview> {
+        val pair = _addons.value.filter { it.enabled }.firstNotNullOfOrNull { addon ->
+            addon.catalogDefs.firstOrNull { it.type == type && it.id == catalogId }?.let { addon to it }
+        } ?: return emptyList()
+        val (addon, def) = pair
+        if (genre == null && def.extra.any { it.isRequired && it.name == "genre" }) return emptyList()
+        val extra = buildMap {
+            if (genre != null) put("genre", genre)
+            if (skip > 0) put("skip", skip.toString())
+        }
+        return withTimeoutOrNull(PAGE_TIMEOUT_MS) {
+            runCatching { client.fetchCatalog(addon, def, extra) }.getOrDefault(emptyList())
+        }.orEmpty().filter { it.id.isNotBlank() && it.name.isNotBlank() }
+    }
+
+    /** Genres the first matching catalogue offers ("Action", "Comedy", ...). */
+    fun genres(type: String, catalogId: String = "top"): List<String> =
+        _addons.value.firstNotNullOfOrNull { addon ->
+            addon.catalogDefs.firstOrNull { it.type == type && it.id == catalogId }
+                ?.extra?.firstOrNull { it.name == "genre" }?.options
+        }.orEmpty()
+
+    /** Full details with episodes, from the first addon that serves `meta` for this id. */
+    suspend fun loadMeta(type: String, id: String): MetaPreview? {
+        val addons = _addons.value.filter { it.enabled && it.supportsMeta() && it.acceptsId(id) }
+        for (addon in addons) {
+            val meta = withTimeoutOrNull(PAGE_TIMEOUT_MS) { client.fetchMeta(addon, type, id) }
+            if (meta != null) return meta
+        }
+        return null
+    }
+
+    /** Ask every addon that declares a search catalogue. */
+    suspend fun search(query: String): List<MetaPreview> = coroutineScope {
+        if (query.isBlank()) return@coroutineScope emptyList()
+        val calls = _addons.value.filter { it.enabled }.flatMap { addon ->
+            addon.catalogDefs.filter { def -> def.extra.any { it.name == "search" } }
+                .distinctBy { it.type }
+                .map { addon to it }
+        }
+        val addonResults = calls.map { (addon, catalog) ->
+            async {
+                withTimeoutOrNull(SEARCH_TIMEOUT_MS) {
+                    runCatching { client.searchCatalog(addon, catalog, query) }.getOrDefault(emptyList())
+                }.orEmpty()
+            }
+        }.awaitAll().flatten()
+        // Direct TMDB results fill gaps addon search misses; addon hits win
+        // on id collisions because distinctBy keeps the first copy.
+        val direct = withTimeoutOrNull(SEARCH_TIMEOUT_MS) {
+            runCatching { searchDirect(query) }.getOrDefault(emptyList())
+        }.orEmpty()
+        mergeIdentityAware(addonResults + direct)
+    }
+
+    /**
+     * TMDB multi-search, used when no addon catalogue exposes search.
+     * Dormant until [TMDB_API_KEY] is set (this build ships no key — paste a
+     * free TMDB v3 key there to enable). Results use `tmdb:` ids, which
+     * TMDB-catalogue addons resolve for streams.
+     */
+    suspend fun searchDirect(query: String): List<MetaPreview> {
+        if (TMDB_API_KEY.isBlank() || query.isBlank()) return emptyList()
+        val encoded = java.net.URLEncoder.encode(query.trim(), "UTF-8")
+        val url = "https://api.themoviedb.org/3/search/multi?api_key=$TMDB_API_KEY&query=$encoded&include_adult=false&page=1"
+        val body = client.fetchText(url)
+        val results = Json.parseToJsonElement(body).jsonObject["results"]?.jsonArray ?: return emptyList()
+        return results.mapNotNull { element ->
+            val item = element.jsonObject
+            val mediaType = item["media_type"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            if (mediaType != "movie" && mediaType != "tv") return@mapNotNull null
+            val tmdbId = item["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            val name = (item["title"] ?: item["name"])?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            val posterPath = item["poster_path"]?.jsonPrimitive?.contentOrNull
+            val backdropPath = item["backdrop_path"]?.jsonPrimitive?.contentOrNull
+            val date = (item["release_date"] ?: item["first_air_date"])?.jsonPrimitive?.contentOrNull
+            MetaPreview(
+                id = "tmdb:$tmdbId",
+                type = mediaType,
+                name = name,
+                poster = posterPath?.let { "https://image.tmdb.org/t/p/w342$it" },
+                background = backdropPath?.let { "https://image.tmdb.org/t/p/w780$it" },
+                year = date?.take(4),
+                description = item["overview"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                moviedbId = tmdbId.toLongOrNull()
+            )
+        }
+    }
+
+    /**
+     * Enabled addons whose manifest no longer answers (dead catalogue check).
+     * Callers must not prune when every addon is dead — that means the
+     * network is down, not that the addons are.
+     */
+    suspend fun deadAddons(): List<NovaAddon> = coroutineScope {
+        _addons.value.filter { it.enabled }.map { addon ->
+            async {
+                val alive = withTimeoutOrNull(ADDON_CHECK_TIMEOUT_MS) {
+                    runCatching { client.fetchText(addon.baseUrl.trimEnd('/') + "/manifest.json") }.isSuccess
+                } ?: false
+                if (alive) null else addon
+            }
+        }.awaitAll().filterNotNull()
+    }
+
+    suspend fun loadStreams(type: String, id: String): List<Stream> = coroutineScope {
+        val enabled = _addons.value.filter { it.enabled && it.supportsStreams() && it.acceptsId(id) }
+        val all = enabled.map { addon ->
+            async {
+                // One hung addon must not hold the fast path open: the caller
+                // has no time bound of its own around this call.
+                withTimeoutOrNull(STREAM_TIMEOUT_MS) {
+                    runCatching { client.fetchStreams(addon, type, id) }.getOrDefault(emptyList())
+                }.orEmpty()
+            }
+        }.awaitAll().flatten()
+        AddonClient.rank(all)
+    }
+
+    /**
+     * External subtitles from addons that declare a `subtitles` resource (OpenSubtitles v3).
+     * Falls back directly to [FinderRules.OPENSUBTITLES_URL] when the built-in addon
+     * wasn't loaded during startup (e.g. cold-start timeout), so subtitles always resolve.
+     */
+    suspend fun loadSubtitles(type: String, id: String): List<SubtitleRef> = coroutineScope {
+        val normType = if (type.equals("series", true) || type.equals("tv", true)) "series" else "movie"
+        val configured = _addons.value.filter { it.enabled && it.supportsSubtitles() }
+        val hasOpenSubtitles = configured.any { it.baseUrl.contains("opensubtitles", ignoreCase = true) }
+        val addonJobs = configured.map { addon ->
+            async {
+                withTimeoutOrNull(SEARCH_TIMEOUT_MS) {
+                    runCatching { client.fetchSubtitles(addon, normType, id) }.getOrDefault(emptyList())
+                }.orEmpty()
+            }
+        }
+        val fallbackJobs = if (!hasOpenSubtitles) {
+            listOf(
+                async {
+                    withTimeoutOrNull(SEARCH_TIMEOUT_MS) {
+                        runCatching { client.fetchSubtitlesFromBase(FinderRules.OPENSUBTITLES_URL, normType, id) }
+                            .getOrDefault(emptyList())
+                    }.orEmpty()
+                }
+            )
+        } else emptyList()
+        (addonJobs + fallbackJobs).awaitAll().flatten().let { rankSubtitles(it) }
+    }
+
+    /** De-duplicate by id, preferring the higher-rated copy. */
+    internal fun merge(items: List<MetaPreview>): List<MetaPreview> =
+        items.groupBy { it.id }
+            .mapNotNull { (_, copies) -> copies.maxByOrNull { it.rating } }
+            .sortedByDescending { it.rating }
+
+    private fun same(a: String, b: String): Boolean =
+        a.trim().trimEnd('/').equals(b.trim().trimEnd('/'), ignoreCase = true)
+
+    private companion object {
+        /** Set a free TMDB v3 API key to enable direct search; blank = addon search only. */
+        private const val TMDB_API_KEY = ""
+
+        const val ADDON_CHECK_TIMEOUT_MS = 6_000L
+        const val SEARCH_TIMEOUT_MS = 8_000L
+        const val STREAM_TIMEOUT_MS = 10_000L
+        const val PAGE_TIMEOUT_MS = 10_000L
+        const val INSTALL_TIMEOUT_MS = 12_000L
+    }
+}
