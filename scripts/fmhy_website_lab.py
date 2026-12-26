@@ -42,7 +42,13 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional, Tuple
 
-FMHY_VIDEO_URL = "https://raw.githubusercontent.com/fmhy/edit/main/docs/video.md"
+FMHY_VIDEO_URLS = [
+    "https://raw.githubusercontent.com/fmhy/edit/main/docs/video.md",
+    "https://raw.githubusercontent.com/fmhy/edit/refs/heads/main/docs/video.md",
+    "https://raw.githubusercontent.com/wiki/fmhy/FMHY/%F0%9F%93%BA-Movies---TV---Anime---Sports.md",
+    "https://raw.githubusercontent.com/fmhy/edit/main/docs/videopiracyguide.md",
+]
+FMHY_VIDEO_URL = FMHY_VIDEO_URLS[0]
 BROWSER_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -775,26 +781,49 @@ def main() -> int:
     parser.add_argument("--out-dir", default="artifacts/website-lab")
     args = parser.parse_args()
 
-    print(f"Fetching FMHY video guide: {FMHY_VIDEO_URL}")
-    code, _, md, ms, err = fetch_url(FMHY_VIDEO_URL, timeout=20)
-    if code != 200 or not md:
-        print(f"ERROR fetching FMHY list: HTTP {code} {err}", file=sys.stderr)
-        return 1
-    print(f"Fetched FMHY list ({len(md)} bytes in {ms}ms).")
-
-    seeds = parse_fmhy_sites(md, max_sites=args.max_sites)
-    print(f"Parsed {len(seeds)} unique candidate sites. Probing with {args.workers} workers...")
+    md = ""
+    used_url = ""
+    for candidate in FMHY_VIDEO_URLS:
+        print(f"Fetching FMHY video guide: {candidate}", flush=True)
+        code, _, body, ms, err = fetch_url(candidate, timeout=20)
+        print(f"  -> HTTP {code} bytes={len(body)} ms={ms} err={err}", flush=True)
+        if code == 200 and len(body) > 1000:
+            md = body
+            used_url = candidate
+            break
+    if not md:
+        print("WARN: Could not fetch remote FMHY guide; falling back to core seed list.", flush=True)
+        seeds = [
+            SiteSeed("https://wlext.is/", "WLEXT (User)", "User Reported", query="Lola Volcan"),
+            SiteSeed("https://anisuge.tv/", "AniSuge (User)", "User Reported", query="Re Zero"),
+        ]
+    else:
+        print(f"Fetched FMHY list from {used_url} ({len(md)} bytes).", flush=True)
+        seeds = parse_fmhy_sites(md, max_sites=args.max_sites)
+    print(f"Parsed {len(seeds)} unique candidate sites. Probing with {args.workers} workers...", flush=True)
 
     results: List[SiteResult] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futs = [pool.submit(probe_one_site, s) for s in seeds]
+        fut_to_seed = {pool.submit(probe_one_site, s): s for s in seeds}
         done = 0
-        for fut in concurrent.futures.as_completed(futs):
+        for fut in concurrent.futures.as_completed(fut_to_seed):
             done += 1
-            r = fut.result()
+            seed = fut_to_seed[fut]
+            try:
+                r = fut.result()
+            except Exception as e:
+                r = SiteResult(
+                    name=seed.name,
+                    url=seed.url,
+                    section=seed.section,
+                    query_used=seed.query,
+                    outcome="EXCEPTION",
+                    stuck_at="SCRIPT_ERROR",
+                    error=f"{type(e).__name__}: {str(e)[:100]}",
+                )
             results.append(r)
             if done % 20 == 0 or done == len(seeds) or r.section == "User Reported":
-                print(f"[{done}/{len(seeds)}] {r.name}: {r.http_status} {r.platform} -> {r.outcome} ({r.stuck_at})")
+                print(f"[{done}/{len(seeds)}] {r.name}: {r.http_status} {r.platform} -> {r.outcome} ({r.stuck_at})", flush=True)
 
     # Keep user-reported sites at the top, then sort by outcome + name
     results.sort(key=lambda r: (0 if r.section == "User Reported" else 1, r.outcome, r.name.lower()))

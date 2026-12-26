@@ -33,22 +33,26 @@ jobs:
 
       - name: Run FMHY Universal Website Engine Lab
         run: |
-          python3 scripts/fmhy_website_lab.py \
+          mkdir -p artifacts/website-lab
+          python3 -u scripts/fmhy_website_lab.py \
             --max-sites "${{ github.event.inputs.max_sites || '180' }}" \
             --workers 20 \
-            --out-dir artifacts/website-lab
+            --out-dir artifacts/website-lab 2>&1 | tee artifacts/website-lab/run.log
 
       - name: Print summary report to job summary
+        if: always()
         run: |
           head -n 120 artifacts/website-lab/fmhy-report.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Upload lab artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: fmhy-website-lab-report
           path: artifacts/website-lab/
 
       - name: Commit report back to working branch
+        if: always()
         run: |
           git config user.name "nova-website-lab[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
