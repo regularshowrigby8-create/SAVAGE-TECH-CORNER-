@@ -1,7 +1,7 @@
 package dev.nova.tv.finder.engines
 
 import dev.nova.tv.data.remote.HttpClient
-import dev.nova.tv.finder.SavedWebsite
+import dev.nova.tv.finder.website.SavedWebsite
 import dev.nova.tv.finder.website.WebsiteRules
 import kotlinx.coroutines.withTimeoutOrNull
 import java.net.URL
