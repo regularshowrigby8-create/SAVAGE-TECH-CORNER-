@@ -12,8 +12,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:extractTvReleaseNativeSymbolTables FROM-CACHE
 > Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:generateTvReleaseBuildConfig
+> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
 > Task :app:compileTvReleaseNavigationResources FROM-CACHE
@@ -26,9 +26,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:extractDeepLinksTvRelease FROM-CACHE
 > Task :app:processTvReleaseMainManifest
 > Task :app:processTvReleaseManifest
-> Task :app:mergeTvReleaseResources
-> Task :app:javaPreCompileTvRelease FROM-CACHE
 > Task :app:processTvReleaseManifestForPackage
+> Task :app:javaPreCompileTvRelease FROM-CACHE
 > Task :app:mergeTvReleaseArtProfile
 > Task :app:extractProguardFiles
 > Task :app:mergeTvReleaseStartupProfile
@@ -37,7 +36,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:generateTvReleaseAssets UP-TO-DATE
 > Task :app:mergeTvReleaseAssets
 > Task :app:compressTvReleaseAssets
-> Task :app:processTvReleaseResources
+> Task :app:mergeTvReleaseResources
 
 > Task :app:ensureNovaKeystore
 nova: generated development keystore at /home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/keystore/nova-release.jks
@@ -57,6 +56,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 
 > Task :app:extractMobileReleaseNativeSymbolTables FROM-CACHE
 > Task :app:mergeMobileReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:processTvReleaseResources
 > Task :app:checkMobileReleaseDuplicateClasses
 > Task :app:generateMobileReleaseBuildConfig
 > Task :app:checkMobileReleaseAarMetadata
@@ -141,5 +141,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 6m 15s
+BUILD SUCCESSFUL in 4m 41s
 101 actionable tasks: 84 executed, 17 from cache

@@ -42,9 +42,9 @@ Daemon will be stopped at the end of the build
 > Task :app:stripTvDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
-> Task :app:mergeTvDebugJavaResource
 > Task :app:validateSigningTvDebug
 > Task :app:writeTvDebugAppMetadata
+> Task :app:mergeTvDebugJavaResource
 > Task :app:writeTvDebugSigningConfigVersions
 > Task :app:preMobileDebugBuild UP-TO-DATE
 > Task :app:mergeMobileDebugNativeDebugMetadata NO-SOURCE
@@ -66,12 +66,12 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:processMobileDebugMainManifest
 > Task :app:processMobileDebugManifest
 > Task :app:javaPreCompileMobileDebug FROM-CACHE
+> Task :app:processMobileDebugManifestForPackage
 > Task :app:mergeMobileDebugShaders
 > Task :app:compileMobileDebugShaders NO-SOURCE
 > Task :app:generateMobileDebugAssets UP-TO-DATE
 > Task :app:mergeMobileDebugAssets
 > Task :app:compressMobileDebugAssets FROM-CACHE
-> Task :app:processMobileDebugManifestForPackage
 > Task :app:checkMobileDebugDuplicateClasses
 > Task :app:desugarMobileDebugFileDependencies FROM-CACHE
 > Task :app:mergeExtDexMobileDebug FROM-CACHE
@@ -105,5 +105,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileDebugApkListingFileRedirect
 > Task :app:assembleMobileDebug
 
-BUILD SUCCESSFUL in 2m
+BUILD SUCCESSFUL in 1m 29s
 78 actionable tasks: 45 executed, 13 from cache, 20 up-to-date
