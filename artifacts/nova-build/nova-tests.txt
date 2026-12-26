@@ -24,8 +24,8 @@ Daemon will be stopped at the end of the build
 > Task :app:parseTvDebugLocalResources
 > Task :app:createTvDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksTvDebug FROM-CACHE
-> Task :app:processTvDebugMainManifest
 > Task :app:mergeTvDebugResources
+> Task :app:processTvDebugMainManifest
 > Task :app:processTvDebugManifest
 > Task :app:javaPreCompileTvDebug FROM-CACHE
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
@@ -49,5 +49,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:processTvDebugUnitTestJavaRes
 > Task :app:testTvDebugUnitTest
 
-BUILD SUCCESSFUL in 1m 28s
+BUILD SUCCESSFUL in 1m 21s
 26 actionable tasks: 21 executed, 5 from cache
