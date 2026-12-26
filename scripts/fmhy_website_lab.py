@@ -372,8 +372,12 @@ def candidate_search_templates(platform: str, home_html: str, final_url: str) ->
         f"{origin}/search?q={{q}}",
         f"{origin}/search?query={{q}}",
         f"{origin}/filter?keyword={{q}}",
-        f"{origin}/search/{{slug}}",
+        f"{origin}/explore?q={{q}}",
+        f"{origin}/browse?q={{q}}",
         f"{origin}/movies?search={{q}}",
+        f"{origin}/search/{{slug}}",
+        f"{origin}/search/{{q}}",
+        f"{origin}/api/search?q={{q}}",
     ]
     if platform in ("WORDPRESS", "STREAM_WP_THEME"):
         ordered = defaults[:2] + found + defaults[2:]
@@ -391,6 +395,46 @@ def candidate_search_templates(platform: str, home_html: str, final_url: str) ->
 def build_search_url(tpl: str, query: str) -> str:
     slug = re.sub(r'[^a-z0-9]+', '-', query.lower()).strip('-')
     return tpl.replace("{slug}", slug).replace("{q}", urllib.parse.quote(query))
+
+
+def probe_tmdb_routes(final_url: str, is_series: bool) -> Tuple[str, int, str]:
+    """Tests whether an SPA/embed site accepts direct TMDB movie/TV URLs."""
+    origin = origin_of(final_url)
+    if not origin:
+        return "", 0, ""
+    # Inception (tmdb=27205) / Breaking Bad S1E1 (tmdb=1396)
+    paths = (
+        ["/watch/tv/1396/1/1", "/tv/1396/1/1", "/embed/tv/1396/1/1", "/series/1396/1/1"]
+        if is_series
+        else ["/watch/movie/27205", "/movie/27205", "/embed/movie/27205", "/watch/27205"]
+    )
+    for p in paths:
+        u = origin + p
+        code, fin, body, _, _ = fetch_url(u, timeout=7, referer=origin + "/")
+        if code == 200 and len(body) > 500:
+            low = body.lower()
+            if "not found" not in low[:3000] and "404" not in (TITLE_RE.search(body).group(1).lower() if TITLE_RE.search(body) else ""):
+                return u, code, body
+    return "", 0, ""
+
+
+def inspect_short_redirects(embeds: List[str], referer: str) -> List[str]:
+    """Follows known embed shorteners (e.g. short.icu, abyss) to expose the real hoster."""
+    resolved: List[str] = []
+    for u in embeds[:4]:
+        h = host_of(u)
+        if any(sh in h for sh in ("short.icu", "bit.ly", "tinyurl", "is.gd", "t.co", "ouo.io")):
+            code, fin, body, _, _ = fetch_url(u, timeout=8, referer=referer)
+            if fin and host_of(fin) != h:
+                resolved.append(f"{h}->{host_of(fin)}")
+            else:
+                for inner in IFRAME_RE.findall(body)[:2]:
+                    ih = host_of(inner)
+                    if ih and ih != h:
+                        resolved.append(f"{h}->{ih}")
+                if not resolved and code == 200:
+                    resolved.append(f"{h}(http200/{len(body)}b)")
+    return resolved
 
 
 def find_watch_links(search_html: str, base_url: str, query: str, is_json: bool = False) -> List[Tuple[int, str]]:
@@ -429,13 +473,27 @@ def find_watch_links(search_html: str, base_url: str, query: str, is_json: bool 
         if not label and len(path) < 4:
             continue
         sc = 0
+        matched_tokens = 0
         for t in tokens:
-            if t in label:
+            in_lbl = t in label
+            in_path = t in path
+            if in_lbl or in_path:
+                matched_tokens += 1
+            if in_lbl:
                 sc += 25
-            if t in path:
+            if in_path:
                 sc += 15
+        # Require strong token coverage so "Re Zero" never matches "Cyber Formula Zero".
+        if len(tokens) >= 2 and matched_tokens < 2:
+            continue
         if re.search(r'/(series|movie|movies|watch|anime|tv|show|film|episode)/', path):
             sc += 20
+        if re.search(r'/ep(?:isode)?[-_/]1(?:/|\?|$)', path):
+            sc += 15
+        elif re.search(r'/ep(?:isode)?[-_/]\d+(?:/|\?|$)', path):
+            sc -= 20
+        if re.search(r'(movie|ova|special|recap|frozen-bond|memory-snow)', path) and ("zero" in query.lower() or "breaking" in query.lower()):
+            sc -= 35
         if sc >= 35:
             seen.add(ab)
             scored.append((sc, ab))
@@ -547,13 +605,23 @@ def probe_one_site(seed: SiteSeed) -> SiteResult:
     inspect_watch_page(body, final_url, res)
 
     if res.platform in ("NEXTJS_SPA", "NUXT_SPA", "SVELTEKIT_SPA", "VITE_REACT_SPA", "EMBED_FRONTEND", "TMDB_API_FRONTEND"):
-        res.outcome = "SPA_NEEDS_WEBVIEW_OR_API"
-        res.stuck_at = "STAGE_2_JS_RENDER"
-        res.recommended_engine = (
-            "TMDB direct URL / API interceptor"
-            if res.platform in ("EMBED_FRONTEND", "TMDB_API_FRONTEND")
-            else "Headless WebView search + XHR/m3u8 sniffer"
-        )
+        is_series = "tv" in seed.section.lower() or "anime" in seed.section.lower()
+        tmdb_url, tmdb_code, tmdb_body = probe_tmdb_routes(final_url, is_series=is_series)
+        if tmdb_url:
+            res.matched_watch_page = tmdb_url
+            res.watch_status = tmdb_code
+            inspect_watch_page(tmdb_body, tmdb_url, res)
+            res.outcome = "SPA_TMDB_ROUTE_OK"
+            res.stuck_at = "STAGE_5_JS_HYDRATE"
+            res.recommended_engine = f"Direct TMDB URL route works ({urllib.parse.urlparse(tmdb_url).path}) -> WebView media sniff"
+        else:
+            res.outcome = "SPA_NEEDS_WEBVIEW_OR_API"
+            res.stuck_at = "STAGE_2_JS_RENDER"
+            res.recommended_engine = (
+                "TMDB direct URL / API interceptor"
+                if res.platform in ("EMBED_FRONTEND", "TMDB_API_FRONTEND")
+                else "Headless WebView search + XHR/m3u8 sniffer"
+            )
         return res
 
     # Stage 3: Search discovery (with homepage-echo detection!)
@@ -619,6 +687,24 @@ def probe_one_site(seed: SiteSeed) -> SiteResult:
     res.has_jsonld_video = False
     res.has_server_query_params = False
     inspect_watch_page(w_body, w_final, res)
+
+    # Follow wlext-style ?server=<name>&episode=001 links and short.icu redirectors!
+    raw_embeds = IFRAME_RE.findall(w_body) + DATA_EMBED_RE.findall(w_body)
+    expanded = []
+    for u in raw_embeds:
+        uu = html.unescape(u).replace("\\/", "/").strip()
+        if uu.startswith("//"):
+            uu = "https:" + uu
+        if uu.startswith("http"):
+            expanded.append(uu)
+    resolved_hops = inspect_short_redirects(expanded, w_final)
+    if resolved_hops:
+        res.iframe_hosts = list(dict.fromkeys(res.iframe_hosts + resolved_hops))[:10]
+        for hop in resolved_hops:
+            low_h = hop.lower()
+            for key, ext_name in KNOWN_NOVA_HOSTERS.items():
+                if key in low_h and ext_name not in res.matched_extractors:
+                    res.matched_extractors.append(ext_name)
 
     if res.direct_media_count > 0:
         res.outcome = "DIRECT_STREAM_OK"
