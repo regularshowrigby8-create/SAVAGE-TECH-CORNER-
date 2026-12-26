@@ -35,7 +35,7 @@ import java.util.concurrent.Executors
  */
 class HlsDownloadEngine(
     context: Context,
-    cacheDir: File,
+    private val cacheDir: File,
     private val httpClient: OkHttpClient,
     private val defaultUserAgent: String = "Nova/1.0 (Android)"
 ) {
