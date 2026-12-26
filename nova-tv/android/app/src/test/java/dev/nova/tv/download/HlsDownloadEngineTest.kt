@@ -31,6 +31,7 @@ class HlsDownloadEngineTest {
         val hlsJob = DownloadJob(
             id = "h1",
             title = "Test",
+            subtitle = "",
             url = "https://cdn.example.com/master.m3u8",
             path = "",
             status = DownloadStatus.RUNNING,
@@ -47,6 +48,7 @@ class HlsDownloadEngineTest {
         val progressive = DownloadJob(
             id = "p1",
             title = "Prog",
+            subtitle = "",
             url = "https://cdn.example.com/file.mp4",
             path = "/tmp/p.mp4",
             status = DownloadStatus.RUNNING,
