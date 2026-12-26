@@ -117,7 +117,7 @@ class MrNovaOrchestratorTest {
         // Live chat-friendly models lead ahead of Pollinations fallback (retired 404 Kilo IDs removed).
         val first = MrNovaKeylessRouter.PROVIDERS.first()
         val last = MrNovaKeylessRouter.PROVIDERS.last()
-        assertEquals("ovh_llama_70b", first.id)
+        assertEquals("apillmfree_35b", first.id)
         assertTrue("Pollinations should be last resort", last.id == "pollinations_last_resort")
         assertTrue(MrNovaKeylessRouter.PROVIDERS.none { it.id == "kilo_nemotron_ultra" })
         // Reasoning fallback extracts reasoning_content or reasoning when content is blank.
