@@ -1,0 +1,64 @@
+[
+  {
+    "id": "wolftv",
+    "url": "https://wolftv.st/watch/movie/27205",
+    "status": 200,
+    "verdict": "PLAYABLE",
+    "media": 3,
+    "iframes": [
+      "wolftv.st",
+      "vidbolt.st"
+    ]
+  },
+  {
+    "id": "reelix",
+    "url": "https://reelix.ac/watch/movie/27205",
+    "status": 200,
+    "verdict": "PLAYABLE",
+    "media": 3,
+    "iframes": [
+      "vidcore.to"
+    ]
+  },
+  {
+    "id": "snugtv",
+    "url": "https://snugtv.one/watch/movie/27205",
+    "status": 200,
+    "verdict": "IFRAMES",
+    "media": 0,
+    "iframes": [
+      "vidly.pro"
+    ]
+  },
+  {
+    "id": "arrowtv",
+    "url": "https://arrowtv.net/watch/movie/27205",
+    "status": 200,
+    "verdict": "PLAYABLE",
+    "media": 4,
+    "iframes": [
+      "player.cinezo.live"
+    ]
+  },
+  {
+    "id": "pressplay",
+    "url": "https://pressplayz.top/",
+    "status": 200,
+    "verdict": "NO_MEDIA",
+    "media": 0,
+    "iframes": []
+  },
+  {
+    "id": "wlext-lola",
+    "url": "https://wlext.is/series/mi-corazon-insiste-en-lola-volcan/",
+    "status": 200,
+    "verdict": "PLAYABLE",
+    "media": 1,
+    "iframes": [
+      "abyssplayer.com",
+      "t.dtscout.com",
+      "pxdrop.lijit.com",
+      "t.sharethis.com"
+    ]
+  }
+]
