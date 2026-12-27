@@ -900,7 +900,7 @@ class NovaViewModel : ViewModel() {
             target.isSeries -> "series"
             else -> "movie"
         }
-        val triedIds = target.sources.entries.map { it.id }.distinct()
+        val triedIds = target.sources.entries.map { it.refId }.distinct()
         _state.update { s ->
             val cur = s.detail ?: return@update s
             if (cur.streamId != id) return@update s
@@ -982,7 +982,7 @@ class NovaViewModel : ViewModel() {
             startIndex = 0
         )
         DiagTrace.log("SUPABASE_AI", "play suggestion id=${server.id} url=$targetUrl")
-        _state.update { it.copy(playback = req, route = Route.PLAYER) }
+        _state.update { it.copy(playback = req) }
     }
 
     /** Re-check every callable server AND refresh/discover direct-server repos (no addons, no torrents). */
