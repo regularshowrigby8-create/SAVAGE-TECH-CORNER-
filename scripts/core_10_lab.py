@@ -27,7 +27,7 @@ UA = (
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 
-ROUND_LABEL = os.environ.get("LAB_ROUND", "round-2")
+ROUND_LABEL = os.environ.get("LAB_ROUND", "round-3")
 
 TITLES = [
     {"key": "movie:27205", "type": "movie", "title": "Inception", "orig": "Inception", "tmdb": 27205, "anilist": None, "s": 0, "e": 0},
@@ -39,6 +39,7 @@ TITLES = [
     {"key": "telenovela:36700:1:1", "type": "telenovela", "title": "La Reina del Sur", "orig": "La Reina del Sur", "tmdb": 36700, "anilist": None, "s": 1, "e": 1},
     {"key": "classic:dragnet", "type": "classic", "title": "Dragnet", "orig": "Dragnet 1951", "tmdb": 2911, "anilist": None, "s": 1, "e": 1},
     {"key": "drama:93405:1:1", "type": "drama", "title": "Squid Game", "orig": "Squid Game", "tmdb": 93405, "anilist": None, "s": 1, "e": 1},
+    {"key": "drama:94796:1:1", "type": "drama", "title": "Crash Landing on You", "orig": "Crash Landing on You", "tmdb": 94796, "anilist": None, "s": 1, "e": 1},
 ]
 
 
@@ -215,6 +216,15 @@ def probe_vidlink(browser, t):
     else:
         url = f"https://vidlink.pro/tv/{t['tmdb']}/{t['s']}/{t['e']}"
     res = sniff_with_browser(browser, url, "https://vidlink.pro/", 18000, 16)
+    res["url"] = url
+    return res
+
+
+def probe_vidplus(browser, t):
+    if t["type"] != "anime" or not t["anilist"]:
+        return {"skip": True, "reason": "anime_only"}
+    url = f"https://player.vidplus.to/embed/anime/{t['anilist']}/{t['e']}?dub=false"
+    res = sniff_with_browser(browser, url, "https://player.vidplus.to/", 16000, 14)
     res["url"] = url
     return res
 
@@ -401,18 +411,15 @@ def main():
             print(f"\n--- Title: {t['title']} ({t['type']}, key={t['key']}) ---")
             row = {}
             checks = [
-                ("vidnest", lambda: probe_vidnest(browser, t)),
                 ("vidrock", lambda: probe_vidrock(browser, t)),
-                ("vixsrc", lambda: probe_vixsrc(browser, t)),
-                ("vidzee", lambda: probe_vidzee(t)),
-                ("vidlink", lambda: probe_vidlink(browser, t)),
-                ("2embed-online", lambda: probe_2embed_online(t)),
+                ("vidnest", lambda: probe_vidnest(browser, t)),
                 ("multiembed", lambda: probe_multiembed(browser, t)),
+                ("vidzee", lambda: probe_vidzee(t)),
+                ("vixsrc", lambda: probe_vixsrc(browser, t)),
+                ("2embed-online", lambda: probe_2embed_online(t)),
                 ("megaplay", lambda: probe_megaplay(browser, t)),
-                ("flixcloud", lambda: probe_flixcloud(browser, t)),
+                ("vidplus", lambda: probe_vidplus(browser, t)),
                 ("wlext", lambda: probe_wlext(t)),
-                ("okru", lambda: probe_okru(t)),
-                ("kisskh", lambda: probe_kisskh(t)),
                 ("internet-archive", lambda: probe_archive(t)),
             ]
             for sid, fn in checks:

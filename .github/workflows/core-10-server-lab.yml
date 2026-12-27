@@ -31,7 +31,7 @@ jobs:
         run: python3 -m pip install --quiet playwright && python3 -m playwright install chromium
       - name: Run Core-10 + Supabase Lab
         env:
-          LAB_ROUND: ${{ github.event.inputs.round || 'round-1' }}
+          LAB_ROUND: ${{ github.event.inputs.round || 'round-3' }}
         run: |
           mkdir -p artifacts/core10-lab
           python3 -u scripts/core_10_lab.py 2>&1 | tee artifacts/core10-lab/run.log
