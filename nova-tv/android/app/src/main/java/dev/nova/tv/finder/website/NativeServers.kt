@@ -224,9 +224,9 @@ object NativeServers {
             tvUrl = { id, s, e -> "https://vsembed.ru/embed/tv/$id/$s/$e" }
         ),
         NativeProvider(
-            id = "vidnest-fun", name = "VidNest", homeUrl = "https://vidnest.fun",
-            movieUrl = { id -> "https://vidnest.fun/movie/$id" },
-            tvUrl = { id, s, e -> "https://vidnest.fun/tv/$id/$s/$e" },
+            id = "vidnest-fun", name = "VidNest", homeUrl = "https://new.vidnest.fun",
+            movieUrl = { id -> "https://new.vidnest.fun/movie/$id" },
+            tvUrl = { id, s, e -> "https://new.vidnest.fun/tv/$id/$s/$e" },
             delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidnest"
         ),
         NativeProvider(

@@ -279,6 +279,30 @@ private fun Actions(
             modifier = Modifier.padding(top = 10.dp)
         )
     }
+    if (detail.aiFallbackLoading || detail.aiFallbackSuggestions.isNotEmpty() || (detail.aiFallbackMessage.isNotBlank() && !ready)) {
+        Column(
+            modifier = Modifier
+                .padding(top = 10.dp)
+                .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(10.dp))
+                .padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = if (detail.aiFallbackLoading) "AI probing backup servers\u2026"
+                else detail.aiFallbackMessage.ifBlank { "AI backup ready" },
+                style = NovaType.meta,
+                color = NovaPalette.accent
+            )
+            detail.aiFallbackSuggestions.take(2).forEach { srv ->
+                PrimaryButton(
+                    label = "Play on ${srv.name}",
+                    icon = Icons.Filled.PlayArrow
+                ) {
+                    viewModel.playAiSuggestion(srv)
+                }
+            }
+        }
+    }
     if (resume != null && ready) {
         Box(Modifier.padding(top = 12.dp).width(160.dp).height(3.dp).background(Color.White.copy(alpha = 0.2f))) {
             Box(Modifier.fillMaxWidth(resume.fraction.coerceIn(0.02f, 1f)).fillMaxHeight().background(NovaPalette.accent))

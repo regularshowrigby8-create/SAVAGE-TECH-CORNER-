@@ -283,6 +283,33 @@ private fun Actions(
             latestActivity.isNotBlank() -> latestActivity
             else -> ""
         }
+        if (detail.aiFallbackLoading || detail.aiFallbackSuggestions.isNotEmpty() || (detail.aiFallbackMessage.isNotBlank() && streams.isEmpty())) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = if (detail.aiFallbackLoading) "AI probing backup pool\u2026"
+                    else detail.aiFallbackMessage.ifBlank { "AI backup ready" },
+                    style = MType.meta.copy(color = NovaPalette.accent)
+                )
+                detail.aiFallbackSuggestions.take(3).forEach { srv ->
+                    Button(
+                        onClick = { viewModel.playAiSuggestion(srv) },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = NovaPalette.accent, contentColor = Color.Black),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(Icons.Filled.PlayArrow, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Play on ${srv.name}", style = MType.label)
+                    }
+                }
+            }
+        }
         if (statusLine.isNotBlank()) {
             Text(
                 statusLine,

@@ -132,7 +132,11 @@ data class DetailState(
     /** Identity fingerprint last resolved against (§51 diagnostics). */
     val resolvedIdentityFingerprint: String = "",
     /** Opened from the Dual Audio row: the source sheet starts at that lane. */
-    val fromDualAudio: Boolean = false
+    val fromDualAudio: Boolean = false,
+    /** Supabase AI zero-source fallback state (probes 126+ reserve servers). */
+    val aiFallbackLoading: Boolean = false,
+    val aiFallbackSuggestions: List<dev.nova.tv.finder.engines.SupabaseSourcesClient.FallbackServer> = emptyList(),
+    val aiFallbackMessage: String = ""
 ) {
     /** Preview + full merged field-by-field (§51) — never replaced. */
     val title: MetaPreview get() = meta.mergedWith(full ?: meta)
@@ -325,6 +329,13 @@ class NovaViewModel : ViewModel() {
         viewModelScope.launch {
             app.downloads.jobs.collect { jobs -> _state.update { it.copy(downloads = jobs) } }
         }
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { supabaseSources.fetchCoreConfig() }
+        }
+    }
+
+    val supabaseSources: dev.nova.tv.finder.engines.SupabaseSourcesClient by lazy {
+        dev.nova.tv.finder.engines.SupabaseSourcesClient(app.http.okHttp)
     }
 
     // -- navigation -----------------------------------------------------------
@@ -860,8 +871,118 @@ class NovaViewModel : ViewModel() {
                     DiagTrace.log("RESOLVE", "addon streams installed=" + snap.installed.size)
                     _state.update { it.copy(addons = repository.addons.value) }
                 }
+                if (titleSessionId.get() == mySession && snap.done && snap.streams.isEmpty()) {
+                    val curDetail = _state.value.detail
+                    if (curDetail != null && curDetail.streamId == id && !curDetail.aiFallbackLoading && curDetail.aiFallbackSuggestions.isEmpty()) {
+                        triggerAiZeroSourceFallback(curDetail, request, mySession)
+                    }
+                }
             }
         }
+    }
+
+    /**
+     * Zero-source AI recovery: asks the Supabase `nova-sources` backend to check cached
+     * title winners and probe the 126+ reserve pool in parallel, installs verified server(s)
+     * into [DynamicServerPoolEngine], and prompts the user to play on the new source.
+     */
+    fun triggerAiZeroSourceFallback(
+        d: DetailState? = _state.value.detail,
+        request: TitleRequest? = null,
+        sessionId: Long = titleSessionId.get()
+    ) {
+        val target = d ?: return
+        val id = target.streamId
+        val reqIdentity = request?.identity ?: CatalogueIdentity.from(target.title, target.season, target.episode)
+        val tmdbId = reqIdentity.tmdbId ?: 0L
+        val mediaType = when {
+            target.title.genres.any { it.equals("Anime", ignoreCase = true) || it.equals("Animation", ignoreCase = true) } && target.isSeries -> "anime"
+            target.isSeries -> "series"
+            else -> "movie"
+        }
+        val triedIds = target.sources.entries.map { it.id }.distinct()
+        _state.update { s ->
+            val cur = s.detail ?: return@update s
+            if (cur.streamId != id) return@update s
+            s.copy(detail = cur.copy(aiFallbackLoading = true, aiFallbackMessage = "No sources yet — AI is probing backup pool…"))
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val res = supabaseSources.probeZeroSourceFallback(
+                dev.nova.tv.finder.engines.SupabaseSourcesClient.FallbackProbeRequest(
+                    titleKey = id,
+                    mediaType = mediaType,
+                    tmdbId = tmdbId,
+                    title = target.title.name,
+                    originalTitle = target.title.name,
+                    season = target.season,
+                    episode = target.episode,
+                    triedServerIds = triedIds
+                )
+            )
+            res.found.forEach { srv ->
+                app.sourceOrchestrator.dynamicPool.installActive(srv.toDynamicRecord())
+            }
+            _state.update { s ->
+                val cur = s.detail ?: return@update s
+                if (titleSessionId.get() != sessionId || cur.streamId != id) return@update s
+                s.copy(
+                    detail = cur.copy(
+                        aiFallbackLoading = false,
+                        aiFallbackSuggestions = res.found,
+                        aiFallbackMessage = res.suggestion.ifBlank {
+                            if (res.found.isNotEmpty()) "AI installed ${res.found.size} backup server(s). Tap to play."
+                            else "No extra backup servers responded for this title."
+                        }
+                    )
+                )
+            }
+            if (res.found.isNotEmpty()) {
+                narrate("AI found backup server: ${res.found.first().name}")
+                toast("Backup found: ${res.found.first().name} — tap to play")
+            }
+        }
+    }
+
+    /** Installs & plays a backup server surfaced by the Supabase AI zero-source fallback. */
+    fun playAiSuggestion(server: dev.nova.tv.finder.engines.SupabaseSourcesClient.FallbackServer) {
+        val d = _state.value.detail ?: return
+        val targetUrl = server.url.ifBlank { server.homeUrl }
+        if (targetUrl.isBlank()) {
+            toast("Backup server has no playable URL.")
+            return
+        }
+        app.sourceOrchestrator.dynamicPool.installActive(server.toDynamicRecord())
+        viewModelScope.launch(Dispatchers.IO) {
+            supabaseSources.reportOutcome(
+                serverId = server.id,
+                titleKey = d.streamId,
+                ok = true,
+                latencyMs = server.latencyMs.toLong(),
+                streamUrl = targetUrl,
+                quality = server.quality,
+                audio = server.audio
+            )
+        }
+        val headers = if (server.headers.isNotEmpty()) ProxyHeaders(request = server.headers) else null
+        val stream = Stream(
+            name = "AI Backup · ${server.name}",
+            title = "${server.name}${if (server.latencyMs > 0) " (${server.latencyMs}ms)" else ""}",
+            url = targetUrl,
+            behaviorHints = StreamHints(
+                proxyHeaders = headers,
+                bingeGroup = "supabase-ai:${server.id}"
+            )
+        )
+        val req = PlaybackRequest(
+            title = d.title.name,
+            meta = d.title,
+            season = d.season,
+            episode = d.episode,
+            streams = listOf(stream),
+            startIndex = 0
+        )
+        DiagTrace.log("SUPABASE_AI", "play suggestion id=${server.id} url=$targetUrl")
+        _state.update { it.copy(playback = req, route = Route.PLAYER) }
     }
 
     /** Re-check every callable server AND refresh/discover direct-server repos (no addons, no torrents). */

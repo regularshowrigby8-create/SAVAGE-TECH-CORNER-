@@ -429,6 +429,18 @@ class DynamicServerPoolEngine(
 
     fun allRecords(): List<DynamicServerRecord> = records.values.sortedBy { it.id }
 
+    /** Installs or promotes a live backup server discovered by the Supabase AI backend. */
+    fun installActive(record: DynamicServerRecord) {
+        val active = record.copy(
+            state = State.ACTIVE.name,
+            quarantineUntilMs = 0L,
+            lastCheckedMs = clock()
+        )
+        records[active.id] = active
+        persist()
+        DiagTrace.log("DYNAMIC_POOL", "supabase_ai installed active=${active.id} (${active.name}) reason=${active.lastReason}")
+    }
+
     fun reset() {
         records.clear()
         swapCount = 0
