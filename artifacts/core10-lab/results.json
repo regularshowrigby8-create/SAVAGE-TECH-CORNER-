@@ -1,0 +1,706 @@
+{
+  "round": "round-1",
+  "timestamp": "2026-12-26T23:55:14Z",
+  "supabase": {
+    "health": {
+      "status": 503,
+      "ms": 551,
+      "body": "{\"code\":\"BOOT_ERROR\",\"message\":\"Function failed to start (please check logs)\"}"
+    },
+    "config": {
+      "status": 503,
+      "ms": 80,
+      "core_len": 0
+    },
+    "probe_fallback": {
+      "status": 503,
+      "ms": 92,
+      "found": 0,
+      "probed": 0,
+      "suggestion": ""
+    }
+  },
+  "titles": {
+    "movie:27205": {
+      "meta": {
+        "key": "movie:27205",
+        "type": "movie",
+        "title": "Inception",
+        "orig": "Inception",
+        "tmdb": 27205,
+        "anilist": null,
+        "s": 0,
+        "e": 0
+      },
+      "servers": {
+        "vidnest": {
+          "ok": true,
+          "status": 200,
+          "ms": 1161,
+          "media": [
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMk42VGpSTlJXUmFWa1pPU21Kc1pGZFViV3hWVWxSV1VHTnRXbTFhZW5CU1dUQlJNMDlJVms5TlYydzBUbXhDVkZadVl6UmlSRVoxVjBWb1FpOXBibVJsZUMxek1qRTJNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1Rnek5EZzFNRFF1TkM1bWQzVnZkWEJEWVdRelozVnZSVFJMWDNSZllUQnBJaXdpWlNJNk5Ua3NJbmdpT2pFM09UZ3pOREV6TURWOSIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDJONlRqUk5SV1JhVmtaT1NtSnNaRmRVYld4VlVsUldVR050V20xYWVuQlNXVEJSTTA5SVZrOU5WMncwVG14Q1ZGWnVZelJpUkVaMVYwVm9RaTlwYm1SbGVDMXpNVEE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UZ3pORGcxTURRdU5DNW1kM1Z2ZFhCRFlXUXpaM1Z2UlRSTFgzUmZZVEJwSWl3aVpTSTZOVGtzSW5naU9qRTNPVGd6TkRFek1EVjkiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wyTjZUalJOUldSYVZrWk9TbUpzWkZkVWJXeFZVbFJXVUdOdFdtMWFlbkJTV1RCUk0wOUlWazlOVjJ3MFRteENWRlp1WXpSaVJFWjFWMFZvUWk5cGJtUmxlQzF6TnpJd2NDMTJNUzFoTVM1dE0zVTRQM005Y3pFdU1UYzVPRE0wT0RVd05DNDBMbVozZFc5MWNFTmhaRE5uZFc5Rk5FdGZkRjloTUdraUxDSmxJam8xT1N3aWVDSTZNVGM1T0RNME1UTXdOWDAiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDJONlRqUk5SV1JhVmtaT1NtSnNaRmRVYld4VlVsUldVR050V20xYWVuQlNXVEJSTTA5SVZrOU5WMncwVG14Q1ZGWnVZelJpUkVaMVYwVm9RaTlwYm1SbGVDMXpORGd3Y0MxMk1TMWhNUzV0TTNVNFAzTTljekV1TVRjNU9ETTBPRFV3TkM0MExtWjNkVzkxY0VOaFpETm5kVzlGTkV0ZmRGOWhNR2tpTENKbElqbzFPU3dpZUNJNk1UYzVPRE0wTVRNd05YMCIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8"
+          ],
+          "error": "",
+          "url": "https://vidnest.fun/movie/27205"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 425,
+          "url": "https://vidrock.net/api/movie/27205",
+          "detail": "api_bytes=2132 ct=application/json; charset=utf-"
+        },
+        "rivestream": {
+          "ok": false,
+          "status": 403,
+          "ms": 8187,
+          "media": [],
+          "error": "",
+          "url": "https://www.rivestream.app/embed?type=movie&id=27205"
+        },
+        "vidzee": {
+          "ok": true,
+          "status": 200,
+          "ms": 1601,
+          "url": "https://core.vidzee.wtf/streams/movie/27205?s=dcloud&e=0",
+          "detail": "server=dcloud bytes=137"
+        },
+        "vidlink": {
+          "ok": false,
+          "status": 200,
+          "ms": 8578,
+          "media": [],
+          "error": "",
+          "url": "https://vidlink.pro/movie/27205"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "okru": {
+          "skip": true,
+          "reason": "niche_only"
+        },
+        "kisskh": {
+          "skip": true,
+          "reason": "drama_only"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "movie:157336": {
+      "meta": {
+        "key": "movie:157336",
+        "type": "movie",
+        "title": "Interstellar",
+        "orig": "Interstellar",
+        "tmdb": 157336,
+        "anilist": null,
+        "s": 0,
+        "e": 0
+      },
+      "servers": {
+        "vidnest": {
+          "ok": true,
+          "status": 200,
+          "ms": 1140,
+          "media": [
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWxxVW5SVmJFWTFXVlZTU1U5RVdtaFpiR3N5WkROb1MySkVWbmRrZW5CWVZqQkdSMVJyVmtwVmF6VktUVlJHYUZNeGNIcGlWMnhDVGpGc1UxZEljR1pPYlVwWlYxZDRkbGRxVmxkalJFSnRWbXBDUlV4V2JFb3ZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprNE16VXdOams0TGpRdWFsVXRZVW80TUY4MGMzbFNSSE16UjJScFdtNVNTU0lzSW1VaU9qSTJNaXdpZUNJNk1UYzVPRE0wTXpRNU9IMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFscVVuUlZiRVkxV1ZWU1NVOUVXbWhaYkdzeVpETm9TMkpFVm5ka2VuQllWakJHUjFSclZrcFZhelZLVFZSR2FGTXhjSHBpVjJ4Q1RqRnNVMWRJY0daT2JVcFpWMWQ0ZGxkcVZsZGpSRUp0Vm1wQ1JVeFdiRW92YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azRNelV3TmprNExqUXVhbFV0WVVvNE1GODBjM2xTUkhNelIyUnBXbTVTU1NJc0ltVWlPakkyTWl3aWVDSTZNVGM1T0RNME16UTVPSDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxbHFVblJWYkVZMVdWVlNTVTlFV21oWmJHc3laRE5vUzJKRVZuZGtlbkJZVmpCR1IxUnJWa3BWYXpWS1RWUkdhRk14Y0hwaVYyeENUakZzVTFkSWNHWk9iVXBaVjFkNGRsZHFWbGRqUkVKdFZtcENSVXhXYkVvdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGd6TlRBMk9UZ3VOQzVxVlMxaFNqZ3dYelJ6ZVZKRWN6TkhaR2xhYmxKSklpd2laU0k2TWpZeUxDSjRJam94TnprNE16UXpORGs0ZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFscVVuUlZiRVkxV1ZWU1NVOUVXbWhaYkdzeVpETm9TMkpFVm5ka2VuQllWakJHUjFSclZrcFZhelZLVFZSR2FGTXhjSHBpVjJ4Q1RqRnNVMWRJY0daT2JVcFpWMWQ0ZGxkcVZsZGpSRUp0Vm1wQ1JVeFdiRW92YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UZ3pOVEEyT1RndU5DNXFWUzFoU2pnd1h6UnplVkpFY3pOSFpHbGFibEpKSWl3aVpTSTZNall5TENKNElqb3hOems0TXpRek5EazRmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8"
+          ],
+          "error": "",
+          "url": "https://vidnest.fun/movie/157336"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 378,
+          "url": "https://vidrock.net/api/movie/157336",
+          "detail": "api_bytes=2189 ct=application/json; charset=utf-"
+        },
+        "rivestream": {
+          "ok": false,
+          "status": 403,
+          "ms": 8138,
+          "media": [],
+          "error": "",
+          "url": "https://www.rivestream.app/embed?type=movie&id=157336"
+        },
+        "vidzee": {
+          "ok": true,
+          "status": 200,
+          "ms": 461,
+          "url": "https://core.vidzee.wtf/streams/movie/157336?s=dcloud&e=0",
+          "detail": "server=dcloud bytes=137"
+        },
+        "vidlink": {
+          "ok": false,
+          "status": 200,
+          "ms": 8727,
+          "media": [],
+          "error": "",
+          "url": "https://vidlink.pro/movie/157336"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "okru": {
+          "skip": true,
+          "reason": "niche_only"
+        },
+        "kisskh": {
+          "skip": true,
+          "reason": "drama_only"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "tv:1396:1:1": {
+      "meta": {
+        "key": "tv:1396:1:1",
+        "type": "series",
+        "title": "Breaking Bad",
+        "orig": "Breaking Bad",
+        "tmdb": 1396,
+        "anilist": null,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": true,
+          "status": 200,
+          "ms": 1102,
+          "media": [
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMXBXVVhkT2FsWndXREZPY0dGVk1ETmpNVGxhVW0xa2JHVnVUakJrZW5CRVdXMVNkR05ZVm5kbGJXaFVVbXRzVjFwSFRuUlRNVnAxVmtSb1EySXlSbVppUkd4WFZrUmtSMHhXVW01aFZHUlpWREExVTFSc1RrSXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprNE16UTNPRFEyTGpRdWJ5MTRaV1JpWVZKclZDMVJZamw2WkVvMmNtSnZRU0lzSW1VaU9qUTJNU3dpZUNJNk1UYzVPRE0wTURZME4zMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFwV1VYZE9hbFp3V0RGT2NHRlZNRE5qTVRsYVVtMWtiR1Z1VGpCa2VuQkVXVzFTZEdOWVZuZGxiV2hVVW10c1YxcEhUblJUTVZwMVZrUm9RMkl5Um1aaVJHeFhWa1JrUjB4V1VtNWhWR1JaVkRBMVUxUnNUa0l2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azRNelEzT0RRMkxqUXVieTE0WldSaVlWSnJWQzFSWWpsNlpFbzJjbUp2UVNJc0ltVWlPalEyTVN3aWVDSTZNVGM1T0RNME1EWTBOMzAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxcFdVWGRPYWxad1dERk9jR0ZWTUROak1UbGFVbTFrYkdWdVRqQmtlbkJFV1cxU2RHTllWbmRsYldoVVVtdHNWMXBIVG5SVE1WcDFWa1JvUTJJeVJtWmlSR3hYVmtSa1IweFdVbTVoVkdSWlZEQTFVMVJzVGtJdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGd6TkRjNE5EWXVOQzV2TFhobFpHSmhVbXRVTFZGaU9YcGtTalp5WW05Qklpd2laU0k2TkRZeExDSjRJam94TnprNE16UXdOalEzZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFwV1VYZE9hbFp3V0RGT2NHRlZNRE5qTVRsYVVtMWtiR1Z1VGpCa2VuQkVXVzFTZEdOWVZuZGxiV2hVVW10c1YxcEhUblJUTVZwMVZrUm9RMkl5Um1aaVJHeFhWa1JrUjB4V1VtNWhWR1JaVkRBMVUxUnNUa0l2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UZ3pORGM0TkRZdU5DNXZMWGhsWkdKaFVtdFVMVkZpT1hwa1NqWnlZbTlCSWl3aVpTSTZORFl4TENKNElqb3hOems0TXpRd05qUTNmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMXBXVVhkT2FsWndXREZPY0dGVk1ETmpNVGxhVW0xa2JHVnVUakJrZW5CRVdXMVNkR05ZVm5kbGJXaFVVbXRzVjFwSFRuUlRNVnAxVmtSb1EySXlSbVppUkd4WFZrUmtSMHhXVW01aFZHUlpWREExVTFSc1RrSXZhVzVrWlhndGN6UTRNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1Rnek5EYzRORFl1TkM1dkxYaGxaR0poVW10VUxWRmlPWHBrU2paeVltOUJJaXdpWlNJNk5EWXhMQ0o0SWpveE56azRNelF3TmpRM2ZRIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8"
+          ],
+          "error": "",
+          "url": "https://vidnest.fun/tv/1396/1/1"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 384,
+          "url": "https://vidrock.net/api/tv/1396/1/1",
+          "detail": "api_bytes=2019 ct=application/json; charset=utf-"
+        },
+        "rivestream": {
+          "ok": false,
+          "status": 403,
+          "ms": 8123,
+          "media": [],
+          "error": "",
+          "url": "https://www.rivestream.app/embed?type=tv&id=1396&season=1&episode=1"
+        },
+        "vidzee": {
+          "ok": true,
+          "status": 200,
+          "ms": 993,
+          "url": "https://core.vidzee.wtf/streams/tv/1396/1/1?s=dcloud&e=0",
+          "detail": "server=dcloud bytes=134"
+        },
+        "vidlink": {
+          "ok": true,
+          "status": 200,
+          "ms": 2004,
+          "media": [
+            "https://surge.flooderrr.store/mp/resource/h265/bf2bc2a402a6ce9825052dc9a135e11b.mp4?sign=445e272aefc1c1a8a3d5a73e57a99a7f&t=1798200020&headers=%7B%7D&host=https%3A%2F%2Fbcdn.hakunaymatata.com"
+          ],
+          "error": "",
+          "url": "https://vidlink.pro/tv/1396/1/1"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "okru": {
+          "skip": true,
+          "reason": "niche_only"
+        },
+        "kisskh": {
+          "skip": true,
+          "reason": "drama_only"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "tv:125988:1:1": {
+      "meta": {
+        "key": "tv:125988:1:1",
+        "type": "series",
+        "title": "Silo",
+        "orig": "Silo",
+        "tmdb": 125988,
+        "anilist": null,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": true,
+          "status": 200,
+          "ms": 1121,
+          "media": [
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWxYU2xWYVdGb3pVekJrV2xsNlNuWmpWamgzVmxkT2NGbFRNVWhrZW5CUVVrY3dlRXhXUmt4aE0yUlFWVlJvTUZWdFdtdGFSMlJ2WkZoc1VHRnVVbFpqUlhScVRXMWFUMHhYVWpSVVJVNURVMjVXVmxWRVpISXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprNE16VXdNVEV5TGpRdWNtMVdVRkIxVTNCM2NYaHlZa1p3ZW1SdlpuTXhMU0lzSW1VaU9qUTRNU3dpZUNJNk1UYzVPRE0wTWpreE5IMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFsWFNsVmFXRm96VXpCa1dsbDZTblpqVmpoM1ZsZE9jRmxUTVVoa2VuQlFVa2N3ZUV4V1JreGhNMlJRVlZSb01GVnRXbXRhUjJSdlpGaHNVR0Z1VWxaalJYUnFUVzFhVDB4WFVqUlVSVTVEVTI1V1ZsVkVaSEl2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azRNelV3TVRFeUxqUXVjbTFXVUZCMVUzQjNjWGh5WWtad2VtUnZabk14TFNJc0ltVWlPalE0TVN3aWVDSTZNVGM1T0RNME1qa3hOSDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxbFhTbFZhV0ZvelV6QmtXbGw2U25aalZqaDNWbGRPY0ZsVE1VaGtlbkJRVWtjd2VFeFdSa3hoTTJSUVZWUm9NRlZ0V210YVIyUnZaRmhzVUdGdVVsWmpSWFJxVFcxYVQweFhValJVUlU1RFUyNVdWbFZFWkhJdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGd6TlRBeE1USXVOQzV5YlZaUVVIVlRjSGR4ZUhKaVJuQjZaRzltY3pFdElpd2laU0k2TkRneExDSjRJam94TnprNE16UXlPVEUwZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFsWFNsVmFXRm96VXpCa1dsbDZTblpqVmpoM1ZsZE9jRmxUTVVoa2VuQlFVa2N3ZUV4V1JreGhNMlJRVlZSb01GVnRXbXRhUjJSdlpGaHNVR0Z1VWxaalJYUnFUVzFhVDB4WFVqUlVSVTVEVTI1V1ZsVkVaSEl2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UZ3pOVEF4TVRJdU5DNXliVlpRVUhWVGNIZHhlSEppUm5CNlpHOW1jekV0SWl3aVpTSTZORGd4TENKNElqb3hOems0TXpReU9URTBmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8"
+          ],
+          "error": "",
+          "url": "https://vidnest.fun/tv/125988/1/1"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 375,
+          "url": "https://vidrock.net/api/tv/125988/1/1",
+          "detail": "api_bytes=1658 ct=application/json; charset=utf-"
+        },
+        "rivestream": {
+          "ok": false,
+          "status": 403,
+          "ms": 8139,
+          "media": [],
+          "error": "",
+          "url": "https://www.rivestream.app/embed?type=tv&id=125988&season=1&episode=1"
+        },
+        "vidzee": {
+          "ok": true,
+          "status": 200,
+          "ms": 298,
+          "url": "https://core.vidzee.wtf/streams/tv/125988/1/1?s=dcloud&e=0",
+          "detail": "server=dcloud bytes=134"
+        },
+        "vidlink": {
+          "ok": true,
+          "status": 200,
+          "ms": 1150,
+          "media": [
+            "https://surge.flooderrr.store/mp/tran-audio/20250525/new-34536258ae66115b385db5276ce96361.mp4?sign=4ef13e31b06447f9de73d1ba57e2851b&t=1798206686&headers=%7B%7D&host=https%3A%2F%2Fbcdn.hakunaymatata.com"
+          ],
+          "error": "",
+          "url": "https://vidlink.pro/tv/125988/1/1"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "okru": {
+          "skip": true,
+          "reason": "niche_only"
+        },
+        "kisskh": {
+          "skip": true,
+          "reason": "drama_only"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "anime:21355:1:1": {
+      "meta": {
+        "key": "anime:21355:1:1",
+        "type": "anime",
+        "title": "Re:ZERO",
+        "orig": "Re:Zero kara Hajimeru Isekai Seikatsu",
+        "tmdb": 65942,
+        "anilist": 21355,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": false,
+          "status": 404,
+          "ms": 8812,
+          "media": [],
+          "error": "",
+          "url": "https://vidnest.io/anime/21355/1/sub"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 368,
+          "url": "https://vidrock.net/api/tv/65942/1/1",
+          "detail": "api_bytes=1605 ct=application/json; charset=utf-"
+        },
+        "rivestream": {
+          "ok": false,
+          "status": 403,
+          "ms": 8148,
+          "media": [],
+          "error": "",
+          "url": "https://www.rivestream.app/embed?type=tv&id=65942&season=1&episode=1"
+        },
+        "vidzee": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "vidlink": {
+          "ok": false,
+          "status": 200,
+          "ms": 8547,
+          "media": [],
+          "error": "",
+          "url": "https://vidlink.pro/anime/21355/1/sub"
+        },
+        "megaplay": {
+          "ok": true,
+          "status": 200,
+          "ms": 450,
+          "url": "https://megaplay.buzz/stream/getSources?id=33293",
+          "detail": "epId=33293 bytes=798"
+        },
+        "flixcloud": {
+          "ok": true,
+          "status": 200,
+          "ms": 206,
+          "url": "https://reanime.cz/home",
+          "detail": "bytes=199928 html_ok"
+        },
+        "okru": {
+          "skip": true,
+          "reason": "niche_only"
+        },
+        "kisskh": {
+          "ok": true,
+          "status": 200,
+          "ms": 497,
+          "url": "https://kisskh.ovh/api/DramaList/Search?q=Re%3AZERO&type=0",
+          "detail": "mirror=https://kisskh.ovh hits=38 top=Absolute Zero"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "anime:16498:1:1": {
+      "meta": {
+        "key": "anime:16498:1:1",
+        "type": "anime",
+        "title": "Attack on Titan",
+        "orig": "Shingeki no Kyojin",
+        "tmdb": 1429,
+        "anilist": 16498,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": true,
+          "status": 200,
+          "ms": 1919,
+          "media": [
+            "https://upcloud.animanga.fun/proxy?url=https%3A%2F%2Fmedia.settlar.io%2Fv1%2Fobject%2Fv2.-1rHfC7hU2Wiw-cg.gXobCtshf8QiOWoggyJTA5QS4nM_XNI9wBqp0NT52eWA9MGr2q-Vu-8rT2mzrGt-Bz_mh7te4tokXG8KWBibBLsJqBb5bD2Mxxqxe6Y9kRe1Ofl5dM-mG15CdjqIvy_3xQE6TJSQQUhKbKdx6XOf4polAIpPIy9hj99baPd7R8HVXIDQqMElzKMF3eC1rCWhqxFKsOQIRJJkijmkmtxmgKlB0b3I4FAAdfEGX7msppDT6y4xNi42GnUSt9m10g-aQhQK4lVYe3E841kR8wSEHaZ3mlLRq7Nxh7D1hX89bgk142yvRQehcHWx3mPyC81VTogSYcqGwvAPF4gROXVORGHA6gx8mJZ_MIQz86pLLk1HKZVD32vYtQTXNPuH3L1MM5R2.Riuwwb5CXx8dgBr4siWnYw&headers=%7B%22user-agent%22%3A%22Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36%22%2C%22referer%22%3A%22https%3A%2F%2Fembed.settlar.io%2F%22%7D&gate=1&_cb=je4gq087"
+          ],
+          "error": "",
+          "url": "https://vidnest.fun/anime/16498/1/sub"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 368,
+          "url": "https://vidrock.net/api/tv/1429/1/1",
+          "detail": "api_bytes=3244 ct=application/json; charset=utf-"
+        },
+        "rivestream": {
+          "ok": false,
+          "status": 403,
+          "ms": 8159,
+          "media": [],
+          "error": "",
+          "url": "https://www.rivestream.app/embed?type=tv&id=1429&season=1&episode=1"
+        },
+        "vidzee": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "vidlink": {
+          "ok": false,
+          "status": 200,
+          "ms": 8466,
+          "media": [],
+          "error": "",
+          "url": "https://vidlink.pro/anime/16498/1/sub"
+        },
+        "megaplay": {
+          "ok": true,
+          "status": 200,
+          "ms": 208,
+          "url": "https://megaplay.buzz/stream/getSources?id=36088",
+          "detail": "epId=36088 bytes=1525"
+        },
+        "flixcloud": {
+          "ok": true,
+          "status": 200,
+          "ms": 209,
+          "url": "https://reanime.cz/home",
+          "detail": "bytes=199928 html_ok"
+        },
+        "okru": {
+          "skip": true,
+          "reason": "niche_only"
+        },
+        "kisskh": {
+          "ok": true,
+          "status": 200,
+          "ms": 418,
+          "url": "https://kisskh.ovh/api/DramaList/Search?q=Attack%20on%20Titan&type=0",
+          "detail": "mirror=https://kisskh.ovh hits=22 top=Attack on Titan Season 1"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "telenovela:36700:1:1": {
+      "meta": {
+        "key": "telenovela:36700:1:1",
+        "type": "telenovela",
+        "title": "Queen of the South",
+        "orig": "La Reina del Sur",
+        "tmdb": 36700,
+        "anilist": null,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": false,
+          "status": 404,
+          "ms": 8675,
+          "media": [],
+          "error": "",
+          "url": "https://vidnest.io/tv/36700/1/1"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 940,
+          "url": "https://vidrock.net/api/tv/36700/1/1",
+          "detail": "api_bytes=793 ct=application/json; charset=utf-"
+        },
+        "rivestream": {
+          "ok": false,
+          "status": 403,
+          "ms": 8175,
+          "media": [],
+          "error": "",
+          "url": "https://www.rivestream.app/embed?type=tv&id=36700&season=1&episode=1"
+        },
+        "vidzee": {
+          "ok": false,
+          "status": 520,
+          "ms": 323,
+          "url": "https://core.vidzee.wtf/streams/tv/36700/1/1?s=v6%3AEnglish&e=0",
+          "detail": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" l"
+        },
+        "vidlink": {
+          "ok": false,
+          "status": 200,
+          "ms": 8558,
+          "media": [],
+          "error": "",
+          "url": "https://vidlink.pro/tv/36700/1/1"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "okru": {
+          "ok": false,
+          "status": 200,
+          "ms": 16538,
+          "url": "https://ok.ru/video?st.cmd=searchResult&st.mode=Movie&st.query=La%20Reina%20del%20Sur",
+          "detail": "bytes=740 hits=0"
+        },
+        "kisskh": {
+          "ok": true,
+          "status": 200,
+          "ms": 481,
+          "url": "https://kisskh.ovh/api/DramaList/Search?q=Queen%20of%20the%20South&type=0",
+          "detail": "mirror=https://kisskh.ovh hits=45 top=Queen of Tears"
+        },
+        "internet-archive": {
+          "ok": true,
+          "status": 200,
+          "ms": 7014,
+          "url": "https://archive.org/download/Queen_of_The_South_Battles_2017/Queen_of_The_South_Battles_2017.mp4",
+          "detail": "docs=5 mp4s=1"
+        }
+      }
+    },
+    "classic:dragnet": {
+      "meta": {
+        "key": "classic:dragnet",
+        "type": "classic",
+        "title": "Dragnet",
+        "orig": "Dragnet 1951",
+        "tmdb": 2911,
+        "anilist": null,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "vidrock": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "rivestream": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "vidzee": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "vidlink": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "okru": {
+          "ok": false,
+          "status": 200,
+          "ms": 15592,
+          "url": "https://ok.ru/video?st.cmd=searchResult&st.mode=Movie&st.query=Dragnet%201951",
+          "detail": "bytes=172174 hits=0"
+        },
+        "kisskh": {
+          "skip": true,
+          "reason": "drama_only"
+        },
+        "internet-archive": {
+          "ok": true,
+          "status": 200,
+          "ms": 1956,
+          "url": "https://archive.org/download/Dragnet1951/Dragnet/Season%201/Dragnet%20%281951%29%20-%20S01E01%20-%20The%20Human%20Bomb.mp4",
+          "detail": "docs=5 mp4s=58"
+        }
+      }
+    },
+    "drama:93405:1:1": {
+      "meta": {
+        "key": "drama:93405:1:1",
+        "type": "drama",
+        "title": "Squid Game",
+        "orig": "Squid Game",
+        "tmdb": 93405,
+        "anilist": null,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": false,
+          "status": 404,
+          "ms": 8702,
+          "media": [],
+          "error": "",
+          "url": "https://vidnest.io/tv/93405/1/1"
+        },
+        "vidrock": {
+          "ok": false,
+          "status": 0,
+          "ms": 12037,
+          "media": [],
+          "error": "Page.goto: Timeout 12000ms exceeded.\nCall log:\n  - navigating to \"https://vidrock.net/tv/93405/1/1\", waiting until \"domcontentloaded\"\n",
+          "url": "https://vidrock.net/tv/93405/1/1"
+        },
+        "rivestream": {
+          "ok": false,
+          "status": 403,
+          "ms": 8160,
+          "media": [],
+          "error": "",
+          "url": "https://www.rivestream.app/embed?type=tv&id=93405&season=1&episode=1"
+        },
+        "vidzee": {
+          "ok": true,
+          "status": 200,
+          "ms": 2508,
+          "url": "https://core.vidzee.wtf/streams/tv/93405/1/1?s=tik&e=0",
+          "detail": "server=tik bytes=133"
+        },
+        "vidlink": {
+          "ok": true,
+          "status": 200,
+          "ms": 2046,
+          "media": [
+            "https://surge.flooderrr.store/mp/tran-audio/20250523/new-cf9435483aebe0f0ddf9c7e58368b540.mp4?sign=8b4efdaa3a58e98d95fb0077ae64bb8f&t=1798201887&headers=%7B%7D&host=https%3A%2F%2Fbcdn.hakunaymatata.com"
+          ],
+          "error": "",
+          "url": "https://vidlink.pro/tv/93405/1/1"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "okru": {
+          "ok": false,
+          "status": 200,
+          "ms": 16148,
+          "url": "https://ok.ru/video?st.cmd=searchResult&st.mode=Movie&st.query=Squid%20Game",
+          "detail": "bytes=172174 hits=0"
+        },
+        "kisskh": {
+          "ok": true,
+          "status": 200,
+          "ms": 464,
+          "url": "https://kisskh.ovh/api/DramaList/Search?q=Squid%20Game&type=0",
+          "detail": "mirror=https://kisskh.ovh hits=35 top=Game of True Love - Crazy Love Game"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    }
+  }
+}
