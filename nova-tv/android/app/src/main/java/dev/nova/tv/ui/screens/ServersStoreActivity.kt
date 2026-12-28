@@ -60,6 +60,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -122,6 +123,7 @@ class ServersStoreActivity : ComponentActivity() {
                 ServersStoreScreen(
                     library = library,
                     directory = directory,
+                    harvester = app.serverHarvester,
                     onBack = { finish() }
                 )
             }
@@ -153,10 +155,12 @@ private val SrvTextMuted = Color(0xFFB8ACD0)
 private fun ServersStoreScreen(
     library: LibraryStore,
     directory: ServerDirectory,
+    harvester: dev.nova.tv.finder.engines.ServerContinuousHarvester,
     onBack: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
+    val harvState by harvester.state.collectAsState()
 
     var tab by remember { mutableIntStateOf(0) }
     var search by remember { mutableStateOf("") }
@@ -308,6 +312,59 @@ private fun ServersStoreScreen(
                     fontSize = 12.sp,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )
+            }
+        }
+
+        // Engine 2: Rapid Continuous Server Scraper (grep.app / Sourcegraph / searchcode / crt.sh / SWH until Stop)
+        Spacer(Modifier.height(8.dp))
+        Surface(
+            color = if (harvState.running) Color(0xFF1E2434) else SrvSurfaceSoft,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        if (harvState.running) "Rapid Server Scraper · Live" else "Rapid Server Scraper",
+                        color = SrvTextMain,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                    val rateStr = "%.1f/s".format(harvState.ratePerSec)
+                    Text(
+                        if (harvState.running || harvState.admitted > 0) {
+                            "+${harvState.admitted} added · ${harvState.foundRaw} seen · $rateStr · ${harvState.activeFeed}"
+                        } else {
+                            "grep.app · Sourcegraph · searchcode · crt.sh · SWH"
+                        },
+                        color = SrvTextMuted,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    onClick = {
+                        if (harvState.running) harvester.stop() else harvester.start()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (harvState.running) SrvRed else SrvPurple
+                    ),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        if (harvState.running) "Stop" else "Scrape",
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         }
 

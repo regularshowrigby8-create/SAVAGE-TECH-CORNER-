@@ -102,6 +102,7 @@ class AddonManagerActivity : ComponentActivity() {
         val store = AddonManagerStore.create(applicationContext)
         val lane = AddonLaneEngine(store, applicationContext)
         val directory = StremioAddonDirectory()
+        val harvester = dev.nova.addon.AddonContinuousHarvester.shared(store)
 
         setContent {
             MaterialTheme(
@@ -122,6 +123,7 @@ class AddonManagerActivity : ComponentActivity() {
                     store = store,
                     lane = lane,
                     directory = directory,
+                    harvester = harvester,
                     onBack = { finish() }
                 )
             }
@@ -152,8 +154,10 @@ private fun SimpleAddonStoreScreen(
     store: AddonManagerStore,
     lane: AddonLaneEngine,
     directory: StremioAddonDirectory,
+    harvester: dev.nova.addon.AddonContinuousHarvester,
     onBack: () -> Unit
 ) {
+    val harvState by harvester.state.collectAsState()
     val scope = rememberCoroutineScope()
     val removedIds by store.removedIds.collectAsState()
     val customAddons by store.customAddons.collectAsState()
@@ -294,6 +298,59 @@ private fun SimpleAddonStoreScreen(
                     fontSize = 12.sp,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )
+            }
+        }
+
+        // Engine 1: Rapid Continuous Addon Scraper (runs mirror-first feeds until Stop)
+        Spacer(Modifier.height(8.dp))
+        Surface(
+            color = if (harvState.running) Color(0xFF23183A) else SurfaceSoft,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        if (harvState.running) "Rapid Addon Scraper · Live" else "Rapid Addon Scraper",
+                        color = TextMain,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                    val rateStr = "%.1f/s".format(harvState.ratePerSec)
+                    Text(
+                        if (harvState.running || harvState.admitted > 0) {
+                            "+${harvState.admitted} added · ${harvState.foundRaw} seen · $rateStr · ${harvState.activeFeed}"
+                        } else {
+                            "grep.app · Sourcegraph · searchcode · npm · SWH"
+                        },
+                        color = TextMuted,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    onClick = {
+                        if (harvState.running) harvester.stop() else harvester.start()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (harvState.running) Red else Purple
+                    ),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        if (harvState.running) "Stop" else "Scrape",
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         }
 

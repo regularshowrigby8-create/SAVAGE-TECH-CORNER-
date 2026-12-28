@@ -62,6 +62,13 @@ class NovaApplication : Application(), ImageLoaderFactory {
     val addonLaneEngine: dev.nova.addon.AddonLaneEngine by lazy {
         dev.nova.addon.AddonLaneEngine(addonManagerStore, this)
     }
+    /** Engine 2 — Continuous mirror-first server scraper (runs until user clicks Stop). */
+    val serverHarvester: dev.nova.tv.finder.engines.ServerContinuousHarvester by lazy {
+        dev.nova.tv.finder.engines.ServerContinuousHarvester(
+            pool = sourceOrchestrator.dynamicPool,
+            baseClient = http.okHttp
+        )
+    }
 
     val settings: SettingsStore by lazy { SettingsStore(getSharedPreferences("nova_settings", MODE_PRIVATE)) }
     val library: LibraryStore by lazy { LibraryStore(getSharedPreferences("nova_library", MODE_PRIVATE)) }
