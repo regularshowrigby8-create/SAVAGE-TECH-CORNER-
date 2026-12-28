@@ -1,0 +1,134 @@
+package dev.nova.addon
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/**
+ * Isolated persistence for the 100 hardcoded removable non-torrent addons
+ * (`assets/nova/seed-addons.json`) plus user-added custom HTTPS manifest URLs.
+ *
+ * Uses its own `nova_addons_lane` preferences file — ZERO shared state with
+ * `LibraryStore`, `DynamicServerPoolEngine`, or `SupabaseSourcesClient`.
+ */
+class AddonManagerStore(
+    private val prefs: SharedPreferences,
+    seedJson: String
+) {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    private val bundled: List<BundledAddon> = runCatching {
+        json.decodeFromString<SeedAddonsEnvelope>(seedJson).entries
+            .filter { AddonTorrentGuard.isSafeManifestUrl(it.manifestUrl) }
+    }.getOrDefault(emptyList())
+
+    private val _removedIds = MutableStateFlow(loadRemoved())
+    val removedIds: StateFlow<Set<String>> = _removedIds.asStateFlow()
+
+    private val _customAddons = MutableStateFlow(loadCustom())
+    val customAddons: StateFlow<List<BundledAddon>> = _customAddons.asStateFlow()
+
+    fun bundledCount(): Int = bundled.size
+
+    fun allBundledAndCustom(): List<BundledAddon> = bundled + _customAddons.value
+
+    fun activeAddons(): List<BundledAddon> {
+        val removed = _removedIds.value
+        return allBundledAndCustom().filter { it.id !in removed }
+    }
+
+    fun removedAddons(): List<BundledAddon> {
+        val removed = _removedIds.value
+        return bundled.filter { it.id in removed }
+    }
+
+    fun activeStreamAddons(): List<BundledAddon> =
+        activeAddons().filter { it.providesStreams }
+
+    fun isRemoved(id: String): Boolean = id in _removedIds.value
+
+    fun remove(id: String) {
+        val customList = _customAddons.value
+        if (customList.any { it.id == id }) {
+            val next = customList.filterNot { it.id == id }
+            _customAddons.value = next
+            prefs.edit().putString(KEY_CUSTOM, json.encodeToString(next)).apply()
+            return
+        }
+        val next = _removedIds.value + id
+        _removedIds.value = next
+        prefs.edit().putStringSet(KEY_REMOVED, next).apply()
+    }
+
+    fun restore(id: String) {
+        val next = _removedIds.value - id
+        _removedIds.value = next
+        prefs.edit().putStringSet(KEY_REMOVED, next).apply()
+    }
+
+    fun restoreAll() {
+        _removedIds.value = emptySet()
+        prefs.edit().remove(KEY_REMOVED).apply()
+    }
+
+    fun addCustom(name: String, rawManifestUrl: String): Result<BundledAddon> {
+        val url = rawManifestUrl.trim()
+        if (!AddonTorrentGuard.isSafeManifestUrl(url)) {
+            return Result.failure(IllegalArgumentException("Only HTTPS non-torrent /manifest.json URLs are allowed."))
+        }
+        val cleanName = name.trim().ifBlank {
+            url.removePrefix("https://").substringBefore('/').take(32)
+        }
+        if (!AddonTorrentGuard.isNonTorrentMetadata(cleanName, "", url)) {
+            return Result.failure(IllegalArgumentException("Torrent/debrid addons are blocked."))
+        }
+        val id = "custom-" + url.lowercase().hashCode().toUInt().toString(16)
+        if (allBundledAndCustom().any { it.id == id || it.manifestUrl.equals(url, ignoreCase = true) }) {
+            return Result.failure(IllegalArgumentException("Addon already installed."))
+        }
+        val entry = BundledAddon(
+            id = id,
+            name = cleanName,
+            category = "http_streams",
+            manifestUrl = url,
+            base = url.removeSuffix("/manifest.json"),
+            description = "Custom non-torrent HTTPS addon",
+            providesStreams = true,
+            source = "custom",
+            score = 80,
+            torrentFree = true,
+            removable = true,
+            isCustom = true
+        )
+        val next = listOf(entry) + _customAddons.value
+        _customAddons.value = next
+        prefs.edit().putString(KEY_CUSTOM, json.encodeToString(next)).apply()
+        return Result.success(entry)
+    }
+
+    private fun loadRemoved(): Set<String> =
+        prefs.getStringSet(KEY_REMOVED, emptySet())?.toSet().orEmpty()
+
+    private fun loadCustom(): List<BundledAddon> {
+        val raw = prefs.getString(KEY_CUSTOM, null) ?: return emptyList()
+        return runCatching { json.decodeFromString<List<BundledAddon>>(raw) }.getOrDefault(emptyList())
+    }
+
+    companion object {
+        private const val PREFS_NAME = "nova_addons_lane"
+        private const val KEY_REMOVED = "removed_ids"
+        private const val KEY_CUSTOM = "custom_addons"
+
+        fun create(context: Context): AddonManagerStore {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val seedJson = runCatching {
+                context.assets.open("nova/seed-addons.json").bufferedReader().use { it.readText() }
+            }.getOrDefault("""{"schema":3,"torrentFree":true,"count":0,"entries":[]}""")
+            return AddonManagerStore(prefs, seedJson)
+        }
+    }
+}

@@ -24,7 +24,7 @@ open class FilemoonExtractor(http: HttpClient) : Extractor(http) {
 
     override val name = "Filemoon"
     override val mainUrl = "https://filemoon.site"
-    override val aliasUrls = listOf("https://bf0skv.org","https://bysejikuar.com","https://moflix-stream.link","https://bysezoxexe.com","https://bysebuho.com","https://filemoon.sx","https://bysekoze.com","https://bysesayeveum.com")
+    override val aliasUrls = listOf("https://bf0skv.org","https://bysejikuar.com","https://moflix-stream.link","https://bysezoxexe.com","https://bysebuho.com","https://filemoon.sx","https://bysekoze.com","https://bysesayeveum.com","https://bysezejataos.com")
 
     private var deviceId = UUID.randomUUID().toString().replace("-", "")
 

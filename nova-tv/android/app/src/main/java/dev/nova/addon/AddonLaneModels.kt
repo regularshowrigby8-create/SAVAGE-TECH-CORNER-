@@ -1,0 +1,89 @@
+package dev.nova.addon
+
+import kotlinx.serialization.Serializable
+
+/**
+ * Pure models for the isolated non-torrent Addon Lane (`dev.nova.addon`).
+ * Kept completely separate from `dev.nova.tv.finder` and `dev.nova.tv.player`.
+ */
+@Serializable
+data class BundledAddon(
+    val id: String,
+    val name: String,
+    val category: String = "http_streams",
+    val manifestUrl: String,
+    val base: String = manifestUrl.removeSuffix("/manifest.json"),
+    val description: String = "",
+    val providesStreams: Boolean = true,
+    val source: String = "curated",
+    val score: Int = 50,
+    val torrentFree: Boolean = true,
+    val removable: Boolean = true,
+    val isCustom: Boolean = false
+)
+
+@Serializable
+data class AddonSubtitle(
+    val url: String,
+    val lang: String = "en",
+    val label: String = ""
+)
+
+@Serializable
+data class AddonStream(
+    val addonId: String,
+    val addonName: String,
+    val title: String,
+    val url: String,
+    val headers: Map<String, String> = emptyMap(),
+    val subtitles: List<AddonSubtitle> = emptyList(),
+    val qualityHint: String = ""
+)
+
+@Serializable
+data class SeedAddonsEnvelope(
+    val schema: Int = 3,
+    val torrentFree: Boolean = true,
+    val count: Int = 0,
+    val entries: List<BundledAddon> = emptyList()
+)
+
+data class AddonResolveResult(
+    val streams: List<AddonStream> = emptyList(),
+    val queriedAddons: Int = 0,
+    val respondingAddons: Int = 0,
+    val blockedTorrentCount: Int = 0
+)
+
+/** Hard non-torrent gate shared across the entire isolated Addon Lane. */
+object AddonTorrentGuard {
+    private val BAD_URL_TOKENS = listOf(
+        "magnet:", ".torrent", "btih:", "infohash", "info_hash",
+        "torrentio", "torrentsdb", "realdebrid", "real-debrid",
+        "alldebrid", "torbox", "premiumize"
+    )
+
+    fun isSafeManifestUrl(raw: String): Boolean {
+        val u = raw.trim()
+        if (!u.startsWith("https://", ignoreCase = true)) return false
+        if (!u.substringBefore('?').endsWith("/manifest.json", ignoreCase = true)) return false
+        val low = u.lowercase()
+        if ("localhost" in low || "127.0.0.1" in low || "0.0.0.0" in low) return false
+        return BAD_URL_TOKENS.none { it in low }
+    }
+
+    fun isPlayableNonTorrentUrl(rawUrl: String?, infoHash: String? = null): Boolean {
+        if (!infoHash.isNullOrBlank()) return false
+        val u = rawUrl?.trim().orEmpty()
+        if (u.isEmpty()) return false
+        val low = u.lowercase()
+        if (!low.startsWith("https://") && !low.startsWith("http://")) return false
+        if (BAD_URL_TOKENS.any { it in low }) return false
+        return true
+    }
+
+    fun isNonTorrentMetadata(name: String, description: String, url: String): Boolean {
+        val low = "$name $description $url".lowercase()
+        return BAD_URL_TOKENS.none { it in low }
+    }
+}

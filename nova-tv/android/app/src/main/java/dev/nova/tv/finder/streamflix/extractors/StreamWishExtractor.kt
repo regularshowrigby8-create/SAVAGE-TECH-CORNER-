@@ -20,6 +20,7 @@ open class StreamWishExtractor(http: HttpClient) : Extractor(http) {
     override val aliasUrls = listOf(
         "https://streamwish.com",
         "https://streamwish.to",
+        "https://hanerix.com",
         "https://ajmidyad.sbs",
         "https://khadhnayad.sbs",
         "https://yadmalik.sbs",

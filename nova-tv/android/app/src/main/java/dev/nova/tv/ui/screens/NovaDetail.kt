@@ -151,6 +151,14 @@ fun DetailScreen(state: NovaState, viewModel: NovaViewModel) {
             }
             Spacer(Modifier.height(26.dp))
             Actions(detail, viewModel, primary, state.finderLog.lastOrNull().orEmpty(), state.deadNativeCount)
+            Spacer(Modifier.height(14.dp))
+            dev.nova.addon.ui.AddonLaneDetailCard(
+                title = title.name,
+                imdbId = detail.streamId.ifBlank { title.id },
+                isSeries = detail.isSeries,
+                season = detail.season,
+                episode = detail.episode
+            )
 
             if (detail.isSeries && title.videos.isNotEmpty()) {
                 Spacer(Modifier.weight(1f))

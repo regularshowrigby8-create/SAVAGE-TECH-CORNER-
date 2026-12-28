@@ -8,6 +8,7 @@ import dev.nova.tv.finder.website.PackerUnpacker
 class HxfileExtractor(http: HttpClient) : Extractor(http) {
     override val name = "Hxfile"
     override val mainUrl = "https://hxfile.co"
+    override val aliasUrls = listOf("https://xshotcok.com")
 
     companion object {
         private const val DEFAULT_USER_AGENT =

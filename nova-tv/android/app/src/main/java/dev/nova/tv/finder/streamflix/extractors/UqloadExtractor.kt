@@ -9,7 +9,7 @@ import java.net.URL
 class UqloadExtractor(http: HttpClient) : Extractor(http) {
     override val name = "Uqload"
     override val mainUrl = "https://uqload.cx"
-    override val aliasUrls = listOf("https://uqload.is")
+    override val aliasUrls = listOf("https://uqload.is", "https://uqload.vc")
 
     override suspend fun extract(link: String): Video {
         val baseUrl = URL(link).protocol + "://" + URL(link).host

@@ -58,7 +58,8 @@ abstract class Extractor(
  */
 class ExtractorRegistry(
     private val http: HttpClient,
-    webSniff: (suspend (String) -> List<Pair<String, String>>)? = null
+    webSniff: (suspend (String) -> List<Pair<String, String>>)? = null,
+    webSniffRich: (suspend (String) -> List<dev.nova.tv.finder.website.ResolvedMedia>)? = null
 ) {
     val extractors: List<Extractor> = listOf(
         RabbitstreamExtractor(http),
@@ -164,7 +165,7 @@ class ExtractorRegistry(
         SmashyExtractor(http, webSniff),
         PStreamExtractor(http, webSniff),
         MovieSrcExtractor(http, webSniff),
-        FmhyEmbedSniffExtractor(http, webSniff)
+        FmhyEmbedSniffExtractor(http, webSniff, webSniffRich)
     )
 
     /** Precomputed normalized host -> extractor entries for deterministic pass 1 matching. */

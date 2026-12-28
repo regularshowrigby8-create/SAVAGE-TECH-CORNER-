@@ -185,7 +185,7 @@ class ServerPlaybackEngine(
             buildMap {
                 putAll(video.headers.orEmpty())
                 if (keys.none { it.equals("Referer", ignoreCase = true) }) {
-                    put("Referer", originOf(embed))
+                    put("Referer", embed)
                 }
                 if (keys.none { it.equals("User-Agent", ignoreCase = true) }) {
                     put("User-Agent", WebsiteRules.BROWSER_UA)

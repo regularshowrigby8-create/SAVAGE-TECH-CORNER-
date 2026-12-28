@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Many direct video hosts and user-added websites still serve plain http, and
-  refusing them cost Nova a large share of playable sources. Cleartext is
-  allowed; the guarded HttpClient still refuses private and loopback hosts,
-  so an addon cannot point the app at the local network.
+  Cleartext is permitted because direct video hosts and user-added websites
+  still serve plain http; HttpClient's URL/redirect guard refuses private and
+  loopback targets. ISRG Root X1 is bundled alongside system anchors so older
+  Android TV devices trust Let's Encrypt certificates without disabling TLS.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
+            <certificates src="@raw/isrg_root_x1" />
         </trust-anchors>
     </base-config>
 </network-security-config>

@@ -30,28 +30,26 @@ import androidx.compose.ui.unit.sp
  * other uses are the focus ring and the selected pill.
  */
 object NovaPalette {
-    val background = Color(0xFF0B0E14)
-    val backgroundBottom = Color(0xFF111827)
-    val surface = Color(0xFF151A24)
-    val surfaceHigh = Color(0xFF1C2230)
+    // Red & Purple retune: deep obsidian-violet surfaces with electric purple
+    // primary focus/action and crimson-red secondary accent (separate Addon lane badge).
+    val background = Color(0xFF0D0A14)
+    val backgroundBottom = Color(0xFF1A0D1C)
+    val surface = Color(0xFF161024)
+    val surfaceHigh = Color(0xFF211735)
 
-    /** Focus ring and primary action. Measured 5.44:1 on surface. */
-    val accent = Color(0xFF4C8DFF)
+    /** Focus ring and primary action (vibrant purple). */
+    val accent = Color(0xFF9B5CFF)
 
-    /** Near-white, not white. 16.2:1 on surface. */
+    /** Secondary brand accent (crimson red — matches new red & purple icon). */
+    val accentSecondary = Color(0xFFE63946)
+
+    /** Near-white, not white (prevents LCD halation at 10 feet). */
     val textPrimary = Color(0xFFF5F7FA)
 
-    /**
-     * Metadata only — year, runtime, rating.
-     *
-     * The plan said `#98A2B3` and claimed 7:1. Measured, it is 6.77:1 on surface
-     * and 7.50:1 on background, so it failed its own claim on the surface it is
-     * mostly used on. `#A6B0C0` measures 7.96:1 and keeps the same hue, which is
-     * the difference between "looks right" and "is legible in a lit room".
-     */
-    val textMuted = Color(0xFFA6B0C0)
+    /** Metadata only — year, runtime, rating (high contrast on dark violet). */
+    val textMuted = Color(0xFFB8ACD0)
 
-    val danger = Color(0xFFFF5A5F)
+    val danger = Color(0xFFFF4D5A)
 
     /** Focus glow. Alpha is applied at draw time so it can animate. */
     val accentSoft = accent
@@ -162,7 +160,9 @@ val LocalReduceMotion = staticCompositionLocalOf { false }
 
 private val NovaColors = darkColorScheme(
     primary = NovaPalette.accent,
-    onPrimary = NovaPalette.background,
+    onPrimary = Color(0xFFFFFFFF),
+    secondary = NovaPalette.accentSecondary,
+    onSecondary = Color(0xFFFFFFFF),
     background = NovaPalette.background,
     onBackground = NovaPalette.textPrimary,
     surface = NovaPalette.surface,

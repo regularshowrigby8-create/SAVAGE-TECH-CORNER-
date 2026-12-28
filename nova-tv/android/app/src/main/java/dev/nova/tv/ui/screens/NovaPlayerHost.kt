@@ -96,6 +96,52 @@ fun NovaPlayerHost(
         player.setSubtitles(request.subtitles)
     }
 
+    // Automatic OpenSubtitles v3 backup: only runs when primary streams/addons provided 0 captions.
+    LaunchedEffect(request.token) {
+        delay(1_500L)
+        if (player.session.value.subtitles.isEmpty() && request.meta.id.startsWith("tt")) {
+            val backupSubs = runCatching {
+                dev.nova.tv.player.subtitle.SubtitleEnricher.fetchOpenSubtitlesV3(
+                    http = app.http,
+                    imdbId = request.meta.id,
+                    isSeries = request.meta.type.equals("series", ignoreCase = true),
+                    season = request.season,
+                    episode = request.episode
+                )
+            }.getOrDefault(emptyList())
+            if (backupSubs.isNotEmpty() && player.session.value.subtitles.isEmpty()) {
+                player.setSubtitles(backupSubs)
+            }
+        }
+    }
+
+    // Automatic WebView Embed Fallback backup: only triggers if native ExoPlayer exhausted all streams.
+    val failure by player.failure.collectAsStateWithLifecycle()
+    val embedLaunched = remember(request.token) { java.util.concurrent.atomic.AtomicBoolean(false) }
+    LaunchedEffect(request.token, failure) {
+        if (failure != null && embedLaunched.compareAndSet(false, true)) {
+            val embedCandidate = request.streams.firstNotNullOfOrNull { s ->
+                val ref = s.requestHeaders["Referer"].orEmpty().trim()
+                val raw = s.url.orEmpty().trim()
+                when {
+                    ref.startsWith("https://") && !ref.substringBefore('?').lowercase().endsWith(".m3u8") && !ref.substringBefore('?').lowercase().endsWith(".mp4") ->
+                        ref to s.name.orEmpty()
+                    raw.startsWith("https://") && (raw.contains("/embed") || raw.contains("vidlink") || raw.contains("vidsrc") || raw.contains("vidrock")) ->
+                        raw to s.name.orEmpty()
+                    else -> null
+                }
+            }
+            if (embedCandidate != null) {
+                dev.nova.tv.player.embed.EmbedFallbackActivity.launch(
+                    context = context,
+                    embedUrl = embedCandidate.first,
+                    title = request.title,
+                    serverName = embedCandidate.second
+                )
+            }
+        }
+    }
+
     // Late sources join the failover queue only when they match this exact title + episode.
     val live = state.detail?.takeIf {
         it.meta.id == request.meta.id &&

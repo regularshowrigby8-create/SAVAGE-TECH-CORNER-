@@ -127,8 +127,33 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                                 val stream = JSONObject(jsonData).optJSONObject("stream")
                                 val playlist = stream?.optString("playlist").orEmpty()
                                 if (playlist.isNotBlank()) {
+                                    // Preserve VidLink captions instead of discarding them!
+                                    val subs = mutableListOf<ResolvedSubtitle>()
+                                    val caps = stream?.optJSONArray("captions")
+                                    if (caps != null) {
+                                        for (i in 0 until caps.length()) {
+                                            val c = caps.optJSONObject(i) ?: continue
+                                            val subUrl = c.optString("url").ifBlank { c.optString("file") }.trim()
+                                            if (subUrl.startsWith("http://") || subUrl.startsWith("https://")) {
+                                                val lang = c.optString("language").ifBlank { c.optString("lang") }
+                                                val label = c.optString("label").ifBlank { lang }.ifBlank { "Subtitle ${i + 1}" }
+                                                subs += ResolvedSubtitle(url = subUrl, label = label, lang = lang)
+                                            }
+                                        }
+                                    }
+                                    val headers = buildCapturedHeaders(playlist, "https://vidlink.pro", emptyMap())
+                                    runCatching { android.webkit.CookieManager.getInstance().flush() }
                                     handler.removeCallbacks(timeout)
-                                    cont.resume(listOf(ResolvedMedia(playlist, "https://vidlink.pro")))
+                                    cont.resume(
+                                        listOf(
+                                            ResolvedMedia(
+                                                url = playlist,
+                                                referer = "https://vidlink.pro/",
+                                                headers = headers,
+                                                subtitles = subs.distinctBy { it.url }
+                                            )
+                                        )
+                                    )
                                     destroyViewSafely(view, handler)
                                 }
                                 // blank/malformed blob: keep waiting (the old
@@ -150,6 +175,10 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                             request: WebResourceRequest?
                         ): WebResourceResponse? {
                             val reqUrl = request?.url?.toString().orEmpty()
+                            // CloudStream parity: never intercept challenge/captcha flows.
+                            if ("/cdn-cgi/" in reqUrl || "recaptcha" in reqUrl) {
+                                return super.shouldInterceptRequest(v, request)
+                            }
                             if (SniffMediaFilter.isBlockedAdOrTracker(reqUrl)) {
                                 return emptyBlockedResponse()
                             }
@@ -213,6 +242,9 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                             request: WebResourceRequest?
                         ): WebResourceResponse? {
                             val u = request?.url?.toString().orEmpty()
+                            if ("/cdn-cgi/" in u || "recaptcha" in u) {
+                                return super.shouldInterceptRequest(v, request)
+                            }
                             if (SniffMediaFilter.isBlockedAdOrTracker(u)) {
                                 return emptyBlockedResponse()
                             }
@@ -222,8 +254,19 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                                 path.endsWith(".svg") || path.endsWith(".woff") || path.endsWith(".woff2") ||
                                 path.endsWith(".ico") || path.endsWith(".html")
                             if (cont.isActive && "/file2/" in path && !isStaticAsset) {
+                                val cookie = runCatching { CookieManager.getInstance().getCookie(u) }.getOrNull().orEmpty()
+                                val origin = runCatching {
+                                    val uri = java.net.URI(url)
+                                    if (uri.scheme != null && uri.host != null) "${uri.scheme}://${uri.host}" else "https://vidsrc.ru"
+                                }.getOrDefault("https://vidsrc.ru")
+                                val headers = buildMap {
+                                    put("Referer", url)
+                                    put("Origin", origin)
+                                    if (realWebViewUa.isNotBlank()) put("User-Agent", realWebViewUa)
+                                    if (cookie.isNotBlank()) put("Cookie", cookie)
+                                }
                                 handler.removeCallbacks(timeout)
-                                cont.resume(listOf(ResolvedMedia(u, "https://vidsrc.ru")))
+                                cont.resume(listOf(ResolvedMedia(url = u, referer = url, headers = headers)))
                                 destroyViewSafely(view, handler)
                             }
                             return super.shouldInterceptRequest(v, request)
@@ -278,6 +321,61 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
         }
     }
 
+    @Volatile
+    private var realWebViewUa: String? = null
+
+    private fun buildCapturedHeaders(
+        mediaUrl: String,
+        fallbackReferer: String,
+        rawRequestHeaders: Map<String, String>
+    ): Map<String, String> {
+        val out = LinkedHashMap<String, String>()
+        // ResBox + vidlink-m3u8 parity: preserve the exact iframe Referer, and
+        // default to the FULL embed page URL (not just scheme://host/).
+        val ref = rawRequestHeaders.entries.firstOrNull { it.key.equals("Referer", true) }?.value
+            ?.takeIf { it.isNotBlank() } ?: fallbackReferer.ifBlank { mediaUrl }
+        out["Referer"] = ref
+        val origin = rawRequestHeaders.entries.firstOrNull { it.key.equals("Origin", true) }?.value
+            ?.takeIf { it.isNotBlank() }
+            ?: runCatching {
+                val u = java.net.URI(ref)
+                if (u.scheme != null && u.host != null) "${u.scheme}://${u.host}" else null
+            }.getOrNull()
+        if (origin != null) {
+            out["Origin"] = origin
+        }
+        // CloudStream parity: prefer the device's real WebView User-Agent so
+        // Sec-CH-UA / UA headers match what Chromium actually sent.
+        val ua = rawRequestHeaders.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value
+            ?.takeIf { it.isNotBlank() }
+            ?: realWebViewUa?.takeIf { it.isNotBlank() }
+            ?: dev.nova.tv.data.remote.SF_BROWSER_UA
+        out["User-Agent"] = ua
+        val cookie = runCatching { android.webkit.CookieManager.getInstance().getCookie(mediaUrl) }
+            .getOrNull()?.trim().orEmpty()
+        if (cookie.isNotEmpty()) {
+            out["Cookie"] = cookie
+        }
+        return out
+    }
+
+    private fun isSubtitleUrl(url: String): Boolean {
+        val low = url.lowercase().substringBefore('?').substringBefore('#')
+        return (low.startsWith("http://") || low.startsWith("https://")) &&
+            (low.endsWith(".vtt") || low.endsWith(".srt") || low.endsWith(".ass") || low.endsWith(".ttml"))
+    }
+
+    private fun isLikelyMasterManifest(url: String): Boolean {
+        val low = url.lowercase()
+        return ("master" in low || "playlist" in low || "index" in low) &&
+            (".m3u8" in low || ".mpd" in low)
+    }
+
+    private fun subtitleLabelFromUrl(url: String, index: Int): String {
+        val file = url.substringBefore('?').substringAfterLast('/').substringBeforeLast('.')
+        return if (file.length in 2..24) file else "Subtitle ${index + 1}"
+    }
+
     private suspend fun sniffMedia(url: String, referer: String): List<ResolvedMedia> =
         sniffGate.withPermit {
             withContext(Dispatchers.Main) {
@@ -289,22 +387,69 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                             javaScriptEnabled = true
                             domStorageEnabled = true
                             mediaPlaybackRequiresUserGesture = false
-                            userAgentString = dev.nova.tv.data.remote.SF_BROWSER_UA
+                            // CloudStream WebViewResolver parity: DO NOT override
+                            // userAgentString — overriding it causes Sec-CH-UA mismatch
+                            // and triggers Cloudflare/Turnstile 403 loops.
+                            realWebViewUa = userAgentString
                         }
                         val handler = Handler(Looper.getMainLooper())
+                        val candidates = ArrayList<ResolvedMedia>()
+                        val capturedSubs = LinkedHashMap<String, ResolvedSubtitle>()
+                        var finishRunnable: Runnable? = null
+
+                        fun finishBest() {
+                            if (!cont.isActive) return
+                            handler.removeCallbacksAndMessages(null)
+                            runCatching { android.webkit.CookieManager.getInstance().flush() }
+                            val subs = capturedSubs.values.toList()
+                            // Prefer master/multi-variant manifests over single-quality child playlists.
+                            val sorted = candidates.sortedByDescending { c ->
+                                (if (isLikelyMasterManifest(c.url)) 10 else 0) +
+                                    (if (".m3u8" in c.url.lowercase()) 4 else 0) +
+                                    (if (".mpd" in c.url.lowercase()) 3 else 0)
+                            }.map { it.copy(subtitles = (it.subtitles + subs).distinctBy { s -> s.url }) }
+                            cont.resume(sorted)
+                            destroyViewSafely(view, handler)
+                        }
+
                         val timeout = Runnable {
-                            if (cont.isActive) {
+                            if (candidates.isNotEmpty()) {
+                                finishBest()
+                            } else if (cont.isActive) {
                                 cont.resumeWithException(Exception("sniff timeout"))
                                 destroyViewSafely(view, handler)
                             }
                         }
                         handler.postDelayed(timeout, 18_000L)
 
-                        fun reportIfStream(candidate: String) {
-                            if (cont.isActive && SniffMediaFilter.isCandidateStream(candidate)) {
-                                handler.removeCallbacks(timeout)
-                                cont.resume(listOf(ResolvedMedia(candidate, referer)))
-                                destroyViewSafely(view, handler)
+                        fun reportSubtitle(subUrl: String) {
+                            if (!cont.isActive || !isSubtitleUrl(subUrl) || SniffMediaFilter.isBlockedAdOrTracker(subUrl)) return
+                            if (subUrl !in capturedSubs && capturedSubs.size < 20) {
+                                val label = subtitleLabelFromUrl(subUrl, capturedSubs.size)
+                                capturedSubs[subUrl] = ResolvedSubtitle(url = subUrl, label = label)
+                            }
+                        }
+
+                        fun reportIfStream(candidate: String, reqHeaders: Map<String, String> = emptyMap()) {
+                            if (!cont.isActive || !SniffMediaFilter.isCandidateStream(candidate)) return
+                            runCatching { android.webkit.CookieManager.getInstance().flush() }
+                            val headers = buildCapturedHeaders(candidate, url, reqHeaders)
+                            val actualReferer = headers["Referer"] ?: referer
+                            if (candidates.none { it.url == candidate }) {
+                                candidates.add(
+                                    ResolvedMedia(
+                                        url = candidate,
+                                        referer = actualReferer,
+                                        headers = headers
+                                    )
+                                )
+                            }
+                            // Wait briefly (1.6s) after the first hit so nested master playlists
+                            // and .vtt/.srt subtitle tracks arriving right after have time to land.
+                            if (finishRunnable == null) {
+                                val r = Runnable { finishBest() }
+                                finishRunnable = r
+                                handler.postDelayed(r, 1_600L)
                             }
                         }
 
@@ -333,11 +478,19 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                                 request: WebResourceRequest?
                             ): WebResourceResponse? {
                                 val u = request?.url?.toString().orEmpty()
+                                // CloudStream parity: leave Cloudflare/captcha flows untouched.
+                                if ("/cdn-cgi/" in u || "recaptcha" in u) {
+                                    return super.shouldInterceptRequest(v, request)
+                                }
                                 if (SniffMediaFilter.isBlockedAdOrTracker(u)) {
                                     DiagTrace.log("SNIFF", "blocked ad " + DiagTrace.urlPreview(u))
                                     return emptyBlockedResponse()
                                 }
-                                reportIfStream(u)
+                                val reqHeaders = request?.requestHeaders.orEmpty()
+                                handler.post {
+                                    reportSubtitle(u)
+                                    reportIfStream(u, reqHeaders)
+                                }
                                 return super.shouldInterceptRequest(v, request)
                             }
 

@@ -51,6 +51,18 @@ class NovaApplication : Application(), ImageLoaderFactory {
     val http: HttpClient by lazy { HttpClient() }
     val addonClient: AddonClient by lazy { AddonClient(http) }
 
+    /**
+     * Completely isolated non-torrent Addon Lane (`dev.nova.addon` + restored
+     * purple-version `dev.nova.finder.addon`). Zero shared wiring or player
+     * with `engine`, `serverPlaybackEngine`, or `sourceOrchestrator`.
+     */
+    val addonManagerStore: dev.nova.addon.AddonManagerStore by lazy {
+        dev.nova.addon.AddonManagerStore.create(this)
+    }
+    val addonLaneEngine: dev.nova.addon.AddonLaneEngine by lazy {
+        dev.nova.addon.AddonLaneEngine(addonManagerStore, this)
+    }
+
     val settings: SettingsStore by lazy { SettingsStore(getSharedPreferences("nova_settings", MODE_PRIVATE)) }
     val library: LibraryStore by lazy { LibraryStore(getSharedPreferences("nova_library", MODE_PRIVATE)) }
     val repository: CatalogRepository by lazy { CatalogRepository(addonClient, settings) }
@@ -100,9 +112,11 @@ class NovaApplication : Application(), ImageLoaderFactory {
         dev.nova.tv.finder.website.EmbedWebProtocols(this)
     }
     val extractorRegistry: ExtractorRegistry by lazy {
-        ExtractorRegistry(http, webSniff = { url ->
-            embedWeb.extract(url).map { it.url to it.referer }
-        })
+        ExtractorRegistry(
+            http = http,
+            webSniff = { url -> embedWeb.extract(url).map { it.url to it.referer } },
+            webSniffRich = { url -> embedWeb.extract(url) }
+        )
     }
 
     /** Sandboxed WebView JS runtime for user-added Nuvio direct-server manifests. */
@@ -186,13 +200,20 @@ class NovaApplication : Application(), ImageLoaderFactory {
      * poster URL from an addon cannot reach a private address either.
      */
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
-        .okHttpClient { http.okHttp }
+        .okHttpClient { http.imageHttp }
         .crossfade(true)
         .respectCacheHeaders(false)
         .build()
 
     override fun onCreate() {
         super.onCreate()
+        // Install Conscrypt (BoringSSL TLS 1.3) at provider slot 1 before any
+        // OkHttp client initializes (Flixclusive / Streamflix / Nuvio parity).
+        runCatching {
+            java.security.Security.insertProviderAt(org.conscrypt.Conscrypt.newProvider(), 1)
+        }
+        // Evict stale pooled sockets whenever DNS provider/cache resets (ARVIO pattern).
+        dev.nova.tv.data.remote.NovaDns.onChange = { http.evictPools() }
         // Crash capture FIRST: every uncaught exception from here on is
         // persisted to filesDir/crashes and readable in Sources ->
         // Diagnostics on the next launch.

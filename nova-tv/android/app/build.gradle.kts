@@ -22,8 +22,8 @@ android {
         applicationId = "dev.nova.tv"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 480
-        versionName = "3.18.0-core10-supabase-ai"
+        versionCode = 490
+        versionName = "3.19.0-red-purple-addons"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -267,6 +267,8 @@ dependencies {
     // Networking + JSON — HttpClient.kt uses OkHttp, Models.kt uses serialization
     implementation(libs.okhttp)
     implementation(libs.okhttp.doh)
+    // Conscrypt (BoringSSL TLS 1.3 parity — Flixclusive / Streamflix / Nuvio stack)
+    implementation(libs.conscrypt)
     // §58: Streamflix extractor corpus (Jsoup document parsing, Rhino AADecoder).
     implementation(libs.jsoup)
     implementation(libs.rhino)

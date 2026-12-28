@@ -12,6 +12,7 @@ class VidHideExtractor(http: HttpClient) : Extractor(http) {
 
     override val aliasUrls = listOf(
         "https://peytonepre.com",
+        "https://morencius.com",
         "https://vidhideplus.com/",
         "https://mivalyo",
         "https://dinisglows",

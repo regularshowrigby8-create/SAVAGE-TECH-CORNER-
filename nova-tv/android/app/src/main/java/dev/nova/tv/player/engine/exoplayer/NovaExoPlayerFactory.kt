@@ -24,6 +24,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.upstream.BandwidthMeter
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
+import dev.nova.tv.player.exoplayer.AdBlockHlsPlaylistParserFactory
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
@@ -35,18 +36,25 @@ class NovaExoPlayerBundle internal constructor(
     /** Measured throughput, used by NovaPlayer's quality-downshift fallback. */
     val bandwidthMeter: BandwidthMeter,
     private val mediaSources: DefaultMediaSourceFactory,
+    private val hlsSourceFactory: androidx.media3.exoplayer.hls.HlsMediaSource.Factory,
     private val defaultUserAgent: String
 ) {
     /**
      * Build the source for one stream with its own retry policy. ARVIO fails
      * fast on 400/404/410 only for progressive files and manifests; a single
      * missing HLS segment must not end the stream.
+     * HLS playlists also pass through [AdBlockHlsPlaylistParserFactory].
      */
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-    fun mediaSource(item: androidx.media3.common.MediaItem, progressive: Boolean): androidx.media3.exoplayer.source.MediaSource =
-        mediaSources
-            .setLoadErrorHandlingPolicy(VodLoadErrorHandlingPolicy(progressive))
-            .createMediaSource(item)
+    fun mediaSource(item: androidx.media3.common.MediaItem, progressive: Boolean): androidx.media3.exoplayer.source.MediaSource {
+        val isHls = item.localConfiguration?.mimeType == androidx.media3.common.MimeTypes.APPLICATION_M3U8
+        val policy = VodLoadErrorHandlingPolicy(progressive)
+        return if (isHls) {
+            hlsSourceFactory.setLoadErrorHandlingPolicy(policy).createMediaSource(item)
+        } else {
+            mediaSources.setLoadErrorHandlingPolicy(policy).createMediaSource(item)
+        }
+    }
 
     /** Per-stream headers (Referer, User-Agent...) for the next prepare.
      *  When [bare] is true, clears the factory default browser User-Agent too
@@ -103,6 +111,8 @@ object NovaExoPlayerFactory {
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
         val mediaSourceFactory = DefaultMediaSourceFactory(context)
             .setDataSourceFactory(dataSourceFactory)
+        val hlsSourceFactory = androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSourceFactory)
+            .setPlaylistParserFactory(AdBlockHlsPlaylistParserFactory())
 
         // Nova anti-buffering: ARVIO starts after 450 ms of media, which is
         // quick but means the first network dip is a visible stall. 1.2 s is
@@ -171,6 +181,6 @@ object NovaExoPlayerFactory {
                 setSeekParameters(SeekParameters.CLOSEST_SYNC)
             }
 
-        return NovaExoPlayerBundle(player, renderers, http, bandwidthMeter, mediaSourceFactory, userAgent)
+        return NovaExoPlayerBundle(player, renderers, http, bandwidthMeter, mediaSourceFactory, hlsSourceFactory, userAgent)
     }
 }

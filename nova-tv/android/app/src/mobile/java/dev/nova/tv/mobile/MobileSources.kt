@@ -303,6 +303,17 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
             }
 
             item { SectionHeader("Added by you", state.websites.size + state.directSources.size, addedOpen) { addedOpen = !addedOpen } }
+            item {
+                val addonCtx = androidx.compose.ui.platform.LocalContext.current
+                Button(
+                    onClick = { dev.nova.addon.ui.AddonManagerActivity.launch(addonCtx) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Manage 100 Non-Torrent Addons", style = MType.label)
+                }
+            }
             if (addedOpen) {
                 item { Section("Your Websites (test & logs)") }
                 item {

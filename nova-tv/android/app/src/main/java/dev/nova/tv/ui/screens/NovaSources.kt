@@ -300,6 +300,12 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
             }
 
             item { SectionHeader("Added by you", state.websites.size + state.directSources.size, addedOpen) { addedOpen = !addedOpen } }
+            item {
+                val addonCtx = androidx.compose.ui.platform.LocalContext.current
+                PrimaryButton("Manage 100 Non-Torrent Addons", icon = Icons.Filled.Add) {
+                    dev.nova.addon.ui.AddonManagerActivity.launch(addonCtx)
+                }
+            }
             if (addedOpen) {
                 item { SectionLabel("Your Websites (test & logs)") }
                 item { PrimaryButton("Add website", icon = Icons.Filled.Add, modifier = Modifier.focusRequester(addSite), onClick = viewModel::startAddWebsite) }

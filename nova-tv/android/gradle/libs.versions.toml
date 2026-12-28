@@ -61,6 +61,8 @@ coil = "2.7.0"
 
 # Network + serialization
 okhttp = "4.12.0"
+# BoringSSL / TLS 1.3 parity (verified in flixclusiveorg/Flixclusive libs.versions.toml)
+conscrypt = "2.5.3"
 # §58: Jsoup (Streamflix extractor document parsing) + Rhino
 # (AADecoder JS eval) were never Nova deps — the old stack regex-parsed
 # HTML and hand-rolled its packer. Now explicit, not transitive.
@@ -103,6 +105,7 @@ coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coi
 
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 okhttp-doh = { group = "com.squareup.okhttp3", name = "okhttp-dnsoverhttps", version.ref = "okhttp" }
+conscrypt = { module = "org.conscrypt:conscrypt-android", version.ref = "conscrypt" }
 jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 rhino = { group = "org.mozilla", name = "rhino", version.ref = "rhino" }
 media3-datasource = { group = "androidx.media3", name = "media3-datasource", version.ref = "media3" }

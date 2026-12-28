@@ -20,13 +20,19 @@ import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
 /**
- * In-memory, RFC-6265-matching OkHttp CookieJar (zero extra deps — avoids
- * adding okhttp-urlconnection). Preserves Set-Cookie across redirects and
- * multi-hop extractor chains while pruning expired entries and replacing
- * cookies with matching (name, domain, path).
+ * Hybrid CookieJar mirroring Streamflix Reborn (`git.gay/streamflix-reborn2/streamflix`
+ * `NetworkClient.kt`): bridges OkHttp cookies with Android WebView's [android.webkit.CookieManager]
+ * so Cloudflare (`cf_clearance`) and session cookies solved in [EmbedWebProtocols] flow
+ * automatically into OkHttp extractors and ExoPlayer playback.
+ *
+ * Falls back transparently to pure in-memory storage on JVM unit tests (where Android's
+ * `CookieManager` is unavailable).
  */
 internal class SessionCookieJar : CookieJar {
     private val store = ConcurrentHashMap<String, MutableList<Cookie>>()
+    private val webCookieManager: android.webkit.CookieManager? by lazy {
+        runCatching { android.webkit.CookieManager.getInstance() }.getOrNull()
+    }
 
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
         if (cookies.isEmpty()) return
@@ -45,22 +51,44 @@ internal class SessionCookieJar : CookieJar {
                 }
             }
         }
+        val cm = webCookieManager ?: return
+        runCatching {
+            val urlStr = url.toString()
+            for (cookie in cookies) {
+                cm.setCookie(urlStr, cookie.toString())
+            }
+            cm.flush()
+        }
     }
 
     override fun loadForRequest(url: HttpUrl): List<Cookie> {
         val now = System.currentTimeMillis()
         val host = url.host.lowercase()
-        val matched = ArrayList<Cookie>()
+        val byName = LinkedHashMap<String, Cookie>()
+        // 1. Seed from Android WebView CookieManager (picks up cf_clearance solved in WebView).
+        webCookieManager?.let { cm ->
+            runCatching {
+                val raw = cm.getCookie(url.toString())
+                if (!raw.isNullOrBlank()) {
+                    for (pair in raw.split(";")) {
+                        val trimmed = pair.trim()
+                        if (trimmed.isEmpty()) continue
+                        Cookie.parse(url, trimmed)?.let { byName[it.name] = it }
+                    }
+                }
+            }
+        }
+        // 2. Overlay in-memory RFC-6265 jar (more recent OkHttp responses win).
         for ((domain, bucket) in store) {
             if (host != domain && !host.endsWith(".$domain")) continue
             synchronized(bucket) {
                 bucket.removeAll { it.expiresAt <= now }
                 for (cookie in bucket) {
-                    if (cookie.matches(url)) matched.add(cookie)
+                    if (cookie.matches(url)) byName[cookie.name] = cookie
                 }
             }
         }
-        return matched
+        return byName.values.toList()
     }
 }
 
@@ -88,29 +116,93 @@ class HttpClient internal constructor(
     ) : this(userAgent, maxBytes, ::isAllowedUrl, NovaDns)
 
     /**
-     * Shared with the player's data source so playback and addon calls reuse
-     * one connection pool and cookie jar.
-     *
-     * Redirects used to be followed blindly, which made [isAllowedUrl] a
-     * check on the first hop only: a public addon could 302 to
-     * http://192.168.1.1/ and the response came back through the UI. The
-     * network interceptor re-applies the guard on every hop.
+     * Separate connection pools (ARVIO OkHttpProvider parity) so 100 concurrent
+     * scraper probes can never starve live HLS video segments or poster images.
+     */
+    private val sharedCookieJar = SessionCookieJar()
+    private val scraperPool = okhttp3.ConnectionPool(100, 5, TimeUnit.MINUTES)
+    private val playbackPool = okhttp3.ConnectionPool(32, 5, TimeUnit.MINUTES)
+    private val imagePool = okhttp3.ConnectionPool(8, 30, TimeUnit.SECONDS)
+
+    private val noCacheErrorsInterceptor = okhttp3.Interceptor { chain ->
+        val response = chain.proceed(chain.request())
+        if (response.isSuccessful) response
+        else response.newBuilder().header("Cache-Control", "no-store").build()
+    }
+
+    /**
+     * Shared with scraper/API callers (large pool + dispatcher for wide sweeps).
+     * Redirects re-run [urlGuard] on every hop so a public host cannot 302 to
+     * a private/loopback address.
      */
     val okHttp: OkHttpClient = OkHttpClient.Builder()
-        .cookieJar(SessionCookieJar())
+        .cookieJar(sharedCookieJar)
+        .socketFactory(NoDelaySocketFactory)
+        .connectionSpecs(
+            listOf(
+                okhttp3.ConnectionSpec.Builder(okhttp3.ConnectionSpec.MODERN_TLS)
+                    .tlsVersions(
+                        okhttp3.TlsVersion.TLS_1_3,
+                        okhttp3.TlsVersion.TLS_1_2,
+                        okhttp3.TlsVersion.TLS_1_1,
+                        okhttp3.TlsVersion.TLS_1_0
+                    )
+                    .build(),
+                okhttp3.ConnectionSpec.COMPATIBLE_TLS,
+                okhttp3.ConnectionSpec.CLEARTEXT
+            )
+        )
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .callTimeout(30, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
-        // ARVIO: a larger pool keeps video hosts' connections warm between
-        // seeks and source switches; DNS is cached and IPv4-first (NovaDns).
-        .connectionPool(okhttp3.ConnectionPool(100, 5, TimeUnit.MINUTES))
-        // Servers-only edition leans on very wide parallel search: the
-        // default 64-request dispatcher would queue most of it.
+        .connectionPool(scraperPool)
         .dispatcher(Dispatcher().apply { maxRequests = 256; maxRequestsPerHost = 20 })
         .dns(dns)
         .retryOnConnectionFailure(true)
+        .addInterceptor(noCacheErrorsInterceptor)
+        // Streamflix Reborn (git.gay NetworkClient.kt) browser-parity headers:
+        // fill Accept / Accept-Language / Sec-Fetch-* ONLY when unset, and never
+        // force document/navigate headers onto CORS calls or media segments.
+        .addInterceptor { chain ->
+            val orig = chain.request()
+            val path = orig.url.encodedPath.lowercase()
+            val isMedia = orig.header("Range") != null ||
+                path.endsWith(".m3u8") || path.endsWith(".mpd") ||
+                path.endsWith(".ts") || path.endsWith(".m4s") ||
+                path.endsWith(".mp4") || path.endsWith(".mkv") ||
+                path.endsWith(".vtt") || path.endsWith(".srt") ||
+                path.endsWith(".aac")
+            val isCors = orig.header("Sec-Fetch-Mode") == "cors" ||
+                orig.header("Sec-Fetch-Dest") == "empty" ||
+                orig.method != "GET" ||
+                path.contains("/api/") ||
+                path.endsWith(".json")
+            val b = orig.newBuilder()
+            if (!isMedia) {
+                if (orig.header("Accept") == null) {
+                    b.header(
+                        "Accept",
+                        if (isCors) "application/json, text/plain, */*"
+                        else "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+                    )
+                }
+                if (orig.header("Accept-Language") == null) {
+                    b.header("Accept-Language", "en-US,en;q=0.9")
+                }
+                if (!isCors) {
+                    if (orig.header("Sec-Fetch-Dest") == null) b.header("Sec-Fetch-Dest", "document")
+                    if (orig.header("Sec-Fetch-Mode") == null) b.header("Sec-Fetch-Mode", "navigate")
+                    if (orig.header("Sec-Fetch-Site") == null) b.header("Sec-Fetch-Site", "none")
+                    if (orig.header("Upgrade-Insecure-Requests") == null) b.header("Upgrade-Insecure-Requests", "1")
+                } else {
+                    if (orig.header("Sec-Fetch-Dest") == null) b.header("Sec-Fetch-Dest", "empty")
+                    if (orig.header("Sec-Fetch-Mode") == null) b.header("Sec-Fetch-Mode", "cors")
+                }
+            }
+            chain.proceed(b.build())
+        }
         .apply { if (mockInterceptor != null) addInterceptor(mockInterceptor) }
         .addNetworkInterceptor { chain ->
             val url = chain.request().url.toString()
@@ -118,6 +210,52 @@ class HttpClient internal constructor(
             chain.proceed(chain.request())
         }
         .build()
+
+    /**
+     * Dedicated ExoPlayer / preloader client (shares cookies & TLS specs,
+     * isolated pool + dispatcher + NoDelaySocketFactory so scraping never
+     * stalls live HLS playback).
+     */
+    val playbackHttp: OkHttpClient by lazy {
+        okHttp.newBuilder()
+            .connectionPool(playbackPool)
+            .dispatcher(Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 12 })
+            .connectTimeout(12, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(0, TimeUnit.SECONDS)
+            .build()
+    }
+
+    /**
+     * Dedicated artwork client for Coil (ARVIO OkHttpProvider parity: short 10s
+     * timeouts + isolated pool so dead scrapers never freeze poster grids).
+     */
+    val imageHttp: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .socketFactory(NoDelaySocketFactory)
+            .connectionPool(imagePool)
+            .dispatcher(Dispatcher().apply { maxRequests = 32; maxRequestsPerHost = 12 })
+            .dns(dns)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
+            .addInterceptor(noCacheErrorsInterceptor)
+            .addNetworkInterceptor { chain ->
+                val url = chain.request().url.toString()
+                if (!urlGuard(url)) throw HttpFailure("refused unsafe redirect: $url")
+                chain.proceed(chain.request())
+            }
+            .build()
+    }
+
+    /** Call after changing DNS provider so stale pooled sockets reconnect cleanly. */
+    fun evictPools() {
+        runCatching { scraperPool.evictAll() }
+        runCatching { playbackPool.evictAll() }
+        runCatching { imagePool.evictAll() }
+    }
 
     private val client get() = okHttp
 

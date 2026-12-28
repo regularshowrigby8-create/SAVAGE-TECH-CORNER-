@@ -140,6 +140,15 @@ fun MobileDetail(state: NovaState, viewModel: NovaViewModel) {
             }
             item(key = "info") { InfoLine(detail) }
             item(key = "actions") { Actions(detail, viewModel, state.finderLog.lastOrNull().orEmpty(), state.deadNativeCount) }
+            item(key = "addon_lane") {
+                dev.nova.addon.ui.AddonLaneDetailCard(
+                    title = title.name,
+                    imdbId = detail.streamId.ifBlank { title.id },
+                    isSeries = detail.isSeries,
+                    season = detail.season,
+                    episode = detail.episode
+                )
+            }
             item(key = "overview") { Overview(detail) }
             if (detail.isSeries && title.videos.isNotEmpty()) {
                 item(key = "seasons") { Seasons(detail, viewModel) }

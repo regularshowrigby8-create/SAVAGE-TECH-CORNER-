@@ -103,6 +103,9 @@ class SourceEngineOrchestrator(
         // Live canonical CDN dedupe map: prevents emitting both VidRock and
         // Vidzee DCloud for the same `cdn2.ngcloud.app` stream before the wave finishes.
         val liveByCanonical = ConcurrentHashMap<String, StreamDedupeRankEngine.RankedStream>()
+        // Separate concurrency lane for heavy WebView-sniff / challenge providers so slow
+        // WebViews never starve fast direct HTTP/API extractors (CloudStream / Nuvio pattern).
+        val webViewLane = kotlinx.coroutines.sync.Semaphore(2)
 
         val protocolCounts = LinkedHashMap<AccessProtocol, Int>()
         val tasks = entries.mapNotNull { entry ->
@@ -126,13 +129,25 @@ class SourceEngineOrchestrator(
             )
             protocolCounts[accessProfile.protocol] = (protocolCounts[accessProfile.protocol] ?: 0) + 1
             val isFastTier = accessProfile.isTier1Fast || pid in tier1DirectIds
+            val needsWebViewLane = accessProfile.protocol == AccessProtocol.SPA_WEBVIEW_EMBED ||
+                accessProfile.protocol == AccessProtocol.OBFUSCATED_CONTAINER ||
+                accessProfile.protocol == AccessProtocol.JS_PLUGIN_MANIFEST
             val hostKey = runCatching { java.net.URI(entry.url.orEmpty()).host.orEmpty() }.getOrDefault("")
             ParallelRaceEngine.Task(
                 id = pid,
                 isTier1Direct = isFastTier,
                 hostKey = hostKey,
                 run = runLabel@{
-                    val resolved = resolveOne(entry) ?: return@runLabel null
+                    val resolved = if (needsWebViewLane) {
+                        webViewLane.acquire()
+                        try {
+                            resolveOne(entry)
+                        } finally {
+                            webViewLane.release()
+                        }
+                    } else {
+                        resolveOne(entry)
+                    } ?: return@runLabel null
                     val tx = validator?.let { v ->
                         AccessTransactionEngine.transactValidate(
                             stream = resolved,
@@ -233,6 +248,7 @@ class SourceEngineOrchestrator(
             tasks = tasks,
             minWorking = minWorking,
             continuousMode = continuousMode,
+            graceMs = if (continuousMode) 0L else 2_500L,
             onProgress = onProgress
         )
         val valid = outcomes.mapNotNull { it.value }

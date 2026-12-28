@@ -3,8 +3,21 @@ package dev.nova.tv.finder.website
 /** A website the user added. Only its address and search templates are stored. */
 data class SavedWebsite(val url: String, val name: String, val templates: List<String> = emptyList())
 
-/** One resolved direct-media URL and the page Referer its CDN expects. */
-data class ResolvedMedia(val url: String, val referer: String)
+/** One subtitle track captured during embed/API resolution. */
+data class ResolvedSubtitle(
+    val url: String,
+    val label: String = "",
+    val lang: String = ""
+)
+
+/** One resolved direct-media URL, its CDN Referer, optional real request headers/cookies, and subtitles. */
+data class ResolvedMedia(
+    val url: String,
+    val referer: String,
+    val headers: Map<String, String> = emptyMap(),
+    val subtitles: List<ResolvedSubtitle> = emptyList(),
+    val qualityHint: String = ""
+)
 
 /** Full-result site search (§51): streams plus the outcome a miss carries. */
 data class SiteFindResult(

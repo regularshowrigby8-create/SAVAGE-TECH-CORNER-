@@ -86,24 +86,38 @@ class StreamValidatorEngine(
 
         val startedNs = System.nanoTime()
         val headers = stream.requestHeaders
-        val reqBuilder = Request.Builder().url(url).get()
-        if (sendRange) reqBuilder.header("Range", "bytes=0-4095")
-        for ((k, v) in headers) {
-            if (v.isNotBlank()) reqBuilder.header(k, v)
+        val looksLikeManifest = pathOnly.endsWith(".m3u8") || pathOnly.endsWith(".mpd") ||
+            kind == FinderRules.StreamKind.HLS || kind == FinderRules.StreamKind.DASH
+        // Do NOT force Range: bytes=0-4095 on HLS/DASH manifests: several CDNs
+        // answer 400/403/416 to ranged playlist GETs or truncate master variants.
+        val useRange = sendRange && !looksLikeManifest
+
+        fun buildReq(withRange: Boolean): Request {
+            val b = Request.Builder().url(url).get()
+            if (withRange) b.header("Range", "bytes=0-4095")
+            for ((k, v) in headers) {
+                if (v.isNotBlank()) b.header(k, v)
+            }
+            return b.build()
         }
 
         try {
-            probeClient.newCall(reqBuilder.build()).execute().use { resp ->
+            var resp = probeClient.newCall(buildReq(useRange)).execute()
+            if (useRange && (resp.code == 400 || resp.code == 403 || resp.code == 416)) {
+                resp.close()
+                resp = probeClient.newCall(buildReq(false)).execute()
+            }
+            resp.use { r ->
                 val latencyMs = ((System.nanoTime() - startedNs) / 1_000_000L).coerceAtLeast(1L)
-                val code = resp.code
+                val code = r.code
                 checkHttpStatus(code)?.let { return@withContext it }
 
-                val ct = resp.header("Content-Type").orEmpty().lowercase()
-                val buf = ByteArray(4096)
-                val source = resp.body?.source()
-                val read = if (source != null) {
-                    runCatching { source.read(buf) }.getOrDefault(0).coerceAtLeast(0)
-                } else 0
+                val ct = r.header("Content-Type").orEmpty().lowercase()
+                // Read up to 32 KB so master HLS playlists with multiple ABR variants
+                // and #EXT-X-MEDIA:TYPE=SUBTITLES entries are never truncated.
+                val maxRead = if (looksLikeManifest) 32_768 else 4_096
+                val buf = readUpTo(r.body?.source(), maxRead)
+                val read = buf.size
                 val sample = if (read > 0) String(buf, 0, read, Charsets.UTF_8) else ""
                 val sampleTrim = sample.trimStart().lowercase()
 
@@ -127,12 +141,16 @@ class StreamValidatorEngine(
                             failureType = ProviderHealthEngine.FailureType.INVALID_MEDIA
                         )
                     }
+                    // AES-128 / SAMPLE-AES encrypted playlists have random ciphertext segments
+                    // (no 0x47 / ftyp magic bytes). Flag them so valid encrypted CDNs aren't killed.
+                    val isEncrypted = sample.contains("#EXT-X-KEY", ignoreCase = true) &&
+                        !sample.contains("METHOD=NONE", ignoreCase = true)
                     // Deep HLS segment check (catches servers like Vidzee Tik that
                     // serve 200 on .m3u8 and 500/403 on the actual media segment).
                     if (probeHlsSegment) {
                         val firstUri = firstPlaylistUri(sample, url)
                         if (firstUri != null) {
-                            val segErr = verifyFirstHlsTarget(firstUri, headers, depth = 0)
+                            val segErr = verifyFirstHlsTarget(firstUri, headers, depth = 0, encrypted = isEncrypted)
                             if (segErr != null) return@withContext segErr
                         }
                     }
@@ -205,16 +223,34 @@ class StreamValidatorEngine(
         }
     }
 
+    private fun readUpTo(source: okio.BufferedSource?, maxBytes: Int): ByteArray {
+        if (source == null || maxBytes <= 0) return ByteArray(0)
+        val out = java.io.ByteArrayOutputStream(minOf(maxBytes, 4096))
+        val chunk = ByteArray(4096)
+        var total = 0
+        while (total < maxBytes) {
+            val n = runCatching { source.read(chunk, 0, minOf(chunk.size, maxBytes - total)) }.getOrDefault(-1)
+            if (n <= 0) break
+            out.write(chunk, 0, n)
+            total += n
+        }
+        return out.toByteArray()
+    }
+
     private fun verifyFirstHlsTarget(
         targetUrl: String,
         headers: Map<String, String>,
-        depth: Int
+        depth: Int,
+        encrypted: Boolean = false
     ): Result.Invalid? {
         if (depth > 1 || (!targetUrl.startsWith("http://") && !targetUrl.startsWith("https://"))) {
             return null
         }
         val b = Request.Builder().url(targetUrl).get()
-            .header("Range", "bytes=0-1023")
+        // Only range-probe likely media segments, not nested .m3u8 playlists.
+        if (!targetUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
+            b.header("Range", "bytes=0-1023")
+        }
         for ((k, v) in headers) {
             if (v.isNotBlank()) b.header(k, v)
         }
@@ -231,18 +267,33 @@ class StreamValidatorEngine(
                 }
                 val isSubPlaylist = targetUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true) ||
                     ct.contains("mpegurl")
-                val buf = ByteArray(4096)
-                val src = resp.body?.source()
-                val n = if (src != null) runCatching { src.read(buf) }.getOrDefault(0).coerceAtLeast(0) else 0
+                val buf = readUpTo(resp.body?.source(), if (isSubPlaylist) 16_384 else 4_096)
+                val n = buf.size
                 if (isSubPlaylist && depth == 0) {
                     val text = if (n > 0) String(buf, 0, n, Charsets.UTF_8) else ""
+                    val subEncrypted = encrypted ||
+                        (text.contains("#EXT-X-KEY", ignoreCase = true) && !text.contains("METHOD=NONE", ignoreCase = true))
                     val nextUri = firstPlaylistUri(text, targetUrl)
-                    if (nextUri != null) return verifyFirstHlsTarget(nextUri, headers, depth = 1)
+                    if (nextUri != null) return verifyFirstHlsTarget(nextUri, headers, depth = 1, encrypted = subEncrypted)
                 } else if (n >= 16 && !isSubPlaylist) {
                     val head = String(buf, 0, minOf(n, 128), Charsets.UTF_8).trimStart().lowercase()
                     val isTextError = head.startsWith("<!doctype") || head.startsWith("<html") ||
                         head.startsWith("<script") || head.startsWith("{") || head.startsWith("error")
-                    if (isTextError || (!looksLikeHlsSegment(buf, n))) {
+                    if (isTextError) {
+                        return Result.Invalid(
+                            reason = "HLS segment returned error text/HTML instead of media",
+                            statusCode = resp.code,
+                            failureType = ProviderHealthEngine.FailureType.INVALID_MEDIA
+                        )
+                    }
+                    // Allow encrypted HLS ciphertext and binary segments served under disguised
+                    // extensions/types (image/*, application/octet-stream, video/mp2t) — modern
+                    // CDNs routinely wrap or disguise TS segments.
+                    val disguisedOk = encrypted ||
+                        ct.startsWith("image/") ||
+                        ct.contains("video/mp2t") ||
+                        ct.contains("octet-stream")
+                    if (!disguisedOk && !looksLikeHlsSegment(buf, n)) {
                         return Result.Invalid(
                             reason = "HLS segment missing TS/fMP4 sync byte (malformed media)",
                             statusCode = resp.code,

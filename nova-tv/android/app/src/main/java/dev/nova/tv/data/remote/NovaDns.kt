@@ -36,6 +36,9 @@ object NovaDns : Dns {
 
     @Volatile var provider: DnsProvider = DnsProvider.AUTO
 
+    /** Invoked on cache clears / provider switches so HTTP clients drop stale pooled sockets (ARVIO pattern). */
+    @Volatile var onChange: (() -> Unit)? = null
+
     private class Entry(val addresses: List<InetAddress>, val expiresAt: Long)
     private val cache = ConcurrentHashMap<String, Entry>()
 
@@ -54,7 +57,10 @@ object NovaDns : Dns {
         return resolved
     }
 
-    fun clearCache() = cache.clear()
+    fun clearCache() {
+        cache.clear()
+        onChange?.invoke()
+    }
 
     private fun resolve(host: String): List<InetAddress> {
         val choice = provider

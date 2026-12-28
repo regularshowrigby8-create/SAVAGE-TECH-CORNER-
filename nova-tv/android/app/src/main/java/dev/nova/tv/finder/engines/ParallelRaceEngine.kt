@@ -54,6 +54,7 @@ class ParallelRaceEngine(
         tasks: List<Task<T>>,
         minWorking: Int = 3,
         continuousMode: Boolean = false,
+        graceMs: Long = 0L,
         onProgress: suspend (checked: Int, total: Int, found: Int) -> Unit = { _, _, _ -> },
         onResult: suspend (Outcome<T>) -> Unit = {}
     ): List<Outcome<T>> {
@@ -79,6 +80,7 @@ class ParallelRaceEngine(
                 concurrency = globalConcurrency,
                 perHostCap = perHostConcurrency,
                 hardCapMs = burstCap,
+                graceMs = if (continuousMode) 0L else graceMs,
                 onResult = wrappedOnResult
             )
         }
@@ -111,6 +113,7 @@ class ParallelRaceEngine(
         concurrency: Int,
         perHostCap: Int,
         hardCapMs: Long,
+        graceMs: Long = 0L,
         onResult: suspend (Outcome<T>) -> Unit
     ): List<Outcome<T>> {
         if (tasks.isEmpty()) return emptyList()
@@ -120,28 +123,56 @@ class ParallelRaceEngine(
         val hostGates = ConcurrentHashMap<String, Semaphore>()
         val ioDispatcher = Dispatchers.IO.limitedParallelism(burstConcurrency.coerceAtLeast(16))
         val done = java.util.Collections.synchronizedList(ArrayList<Outcome<T>>(tasks.size))
+        val lastWinnerNs = java.util.concurrent.atomic.AtomicLong(0L)
         withTimeoutOrNull(hardCapMs) {
             coroutineScope {
-                tasks.map { task ->
+                val jobs = tasks.map { task ->
                     val itemTimeoutMs = if (task.isTier1Direct) tier1ItemTimeoutMs else tier2ItemTimeoutMs
                     val hostKey = task.hostKey.trim().lowercase()
                     async(ioDispatcher) {
                         val hostGate = if (hostKey.isNotEmpty()) {
                             hostGates.computeIfAbsent(hostKey) { Semaphore(hostLimit) }
                         } else null
+                        val wrapped: suspend (Outcome<T>) -> Unit = { out ->
+                            if (out.value != null && graceMs > 0L) {
+                                lastWinnerNs.set(System.nanoTime())
+                            }
+                            onResult(out)
+                        }
                         if (hostGate != null) {
                             hostGate.withPermit {
                                 globalGate.withPermit {
-                                    executeTask(task, itemTimeoutMs, done, onResult)
+                                    executeTask(task, itemTimeoutMs, done, wrapped)
                                 }
                             }
                         } else {
                             globalGate.withPermit {
-                                executeTask(task, itemTimeoutMs, done, onResult)
+                                executeTask(task, itemTimeoutMs, done, wrapped)
                             }
                         }
                     }
-                }.awaitAll()
+                }
+                if (graceMs > 0L) {
+                    // movynuvio collectResults() parity: stop stalling on dead
+                    // upstreams once graceMs has elapsed after the newest winner.
+                    val watcher = kotlinx.coroutines.launch {
+                        while (true) {
+                            kotlinx.coroutines.delay(150L)
+                            val last = lastWinnerNs.get()
+                            if (last > 0L && (System.nanoTime() - last) >= graceMs * 1_000_000L) {
+                                jobs.forEach { it.cancel() }
+                                break
+                            }
+                        }
+                    }
+                    try {
+                        jobs.forEach { runCatching { it.await() } }
+                    } finally {
+                        watcher.cancel()
+                    }
+                } else {
+                    jobs.awaitAll()
+                }
             }
         }
         return synchronized(done) { done.toList() }

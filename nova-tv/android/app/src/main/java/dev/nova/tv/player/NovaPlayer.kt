@@ -96,19 +96,19 @@ class NovaPlayer(
     private val playbackUserAgent: String = WebsiteRules.BROWSER_UA
 
     private val bundle: NovaExoPlayerBundle = NovaExoPlayerFactory.create(
-        context, http.okHttp, playbackUserAgent,
+        context, http.playbackHttp, playbackUserAgent,
         preferredAudioLanguage = preferredAudioLanguage,
         initialBitrateEstimate = initialBitrateEstimate,
         cache = cache
     )
 
     /** FastStream-style pre-download into the cache the player reads. */
-    private val preloader = FragmentPreloader(cache, http.okHttp, playbackUserAgent)
+    private val preloader = FragmentPreloader(cache, http.playbackHttp, playbackUserAgent)
     val preloadStatus: StateFlow<FragmentPreloader.Status> get() = preloader.status
     private var preloadMode: PreloadMode = initialPreload
     private var preloadTicker: Job? = null
 
-    private val probe = StreamProbe(http.okHttp)
+    private val probe = StreamProbe(http.playbackHttp)
     private val exo: ExoPlayer = bundle.player
     @Volatile private var released: Boolean = false
 
@@ -260,9 +260,11 @@ class NovaPlayer(
         clearQualityCeiling()
         serverEngine.resetForTitle()
         autoFailoverStartedAt = System.currentTimeMillis()
-        _session.value = Session(sources = playable, index = start, tried = setOf(start), subtitles = subtitles)
         val first = playable[start]
-        DiagTrace.log("PLAY", "load sources=" + playable.size + " start=" + start + " first=" + (first.name ?: "-") + " nativeEntry=" + first.isNativeServerEntry + " url=" + DiagTrace.urlPreview(first.url) + " group=" + first.behaviorHints?.bingeGroup)
+        val initialSubs = if (first.videoSubtitles.isEmpty()) subtitles
+            else dev.nova.tv.finder.rankSubtitles((subtitles + first.videoSubtitles).distinctBy { it.url })
+        _session.value = Session(sources = playable, index = start, tried = setOf(start), subtitles = initialSubs)
+        DiagTrace.log("PLAY", "load sources=" + playable.size + " start=" + start + " first=" + (first.name ?: "-") + " nativeEntry=" + first.isNativeServerEntry + " subs=" + initialSubs.size + " url=" + DiagTrace.urlPreview(first.url) + " group=" + first.behaviorHints?.bingeGroup)
         if (first.isNativeServerEntry && serverResolver != null) {
             resolveAndPlay(start, first, startPositionMs)
         } else {
@@ -284,7 +286,9 @@ class NovaPlayer(
         // the "no source" screen until another Play press.
         if (current.sources.isEmpty()) {
             _failure.value = null
-            _session.value = Session(sources = fresh, index = 0, tried = setOf(0), subtitles = current.subtitles)
+            val mergedSubs = if (fresh.first().videoSubtitles.isEmpty()) current.subtitles
+            else dev.nova.tv.finder.rankSubtitles((current.subtitles + fresh.first().videoSubtitles).distinctBy { it.url })
+        _session.value = Session(sources = fresh, index = 0, tried = setOf(0), subtitles = mergedSubs)
             val first = fresh[0]
             if (first.isNativeServerEntry && serverResolver != null) resolveAndPlay(0, first, 0L)
             else prepareCurrent(0L)
@@ -1140,15 +1144,8 @@ class NovaPlayer(
         }
 
         /** ARVIO defaults unknown subtitle files to SubRip; so does Nova. */
-        internal fun subtitleMime(url: String): String {
-            val path = url.substringBefore('?').lowercase()
-            return when {
-                path.endsWith(".vtt") -> MimeTypes.TEXT_VTT
-                path.endsWith(".ass") || path.endsWith(".ssa") -> MimeTypes.TEXT_SSA
-                path.endsWith(".ttml") || path.endsWith(".dfxp") -> MimeTypes.APPLICATION_TTML
-                else -> MimeTypes.APPLICATION_SUBRIP
-            }
-        }
+        internal fun subtitleMime(url: String): String =
+            dev.nova.tv.player.subtitle.SubtitleEnricher.subtitleMimeFor(url)
     }
 }
 

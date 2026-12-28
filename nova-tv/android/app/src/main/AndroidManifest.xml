@@ -17,5 +17,27 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:theme="@style/Theme.Nova" />
+        android:theme="@style/Theme.Nova">
+
+        <!-- Completely isolated non-torrent Addon Lane player & manager -->
+        <activity
+            android:name="dev.nova.addon.player.AddonPlayerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.Nova" />
+        <activity
+            android:name="dev.nova.addon.ui.AddonManagerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.Nova" />
+
+        <!-- Hardened HTTPS-only WebView embed fallback (separate from Addon Lane) -->
+        <activity
+            android:name="dev.nova.tv.player.embed.EmbedFallbackActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.Nova" />
+    </application>
 </manifest>
