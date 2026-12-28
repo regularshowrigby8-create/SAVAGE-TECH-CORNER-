@@ -21,9 +21,9 @@
      7092  1981-01-01 01:01   res/yn.png
       221  1981-01-01 01:01   res/z-.9.png
       468  1981-01-01 01:01   res/zZ.xml
-   385376  1981-01-01 01:01   resources.arsc
+   388828  1981-01-01 01:01   resources.arsc
 ---------                     -------
- 16120521                     331 files
+ 16194185                     331 files
 == nova-tv/android/app/build/outputs/apk/mobile/release/app-mobile-release.apk ==
       880  1981-01-01 01:01   res/t6.xml
       265  1981-01-01 01:01   res/tK.png
@@ -49,7 +49,7 @@
       468  1981-01-01 01:01   res/zZ.xml
    414128  1981-01-01 01:01   resources.arsc
 ---------                     -------
- 16290596                     331 files
+ 16330821                     331 files
 == nova-tv/android/app/build/outputs/apk/tv/debug/app-tv-debug.apk ==
     10175  1981-01-01 01:01   META-INF/androidx/collection/collection/LICENSE.txt
     10175  1981-01-01 01:01   META-INF/androidx/lifecycle/lifecycle-common-java8/LICENSE.txt
@@ -75,7 +75,7 @@
      2579  1981-01-01 01:01   org/mozilla/javascript/tools/debugger/test.js
      8222  1981-01-01 01:01   org/mozilla/javascript/tools/resources/Messages.properties
 ---------                     -------
- 86620134                     409 files
+ 86734549                     409 files
 == nova-tv/android/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk ==
     10175  1981-01-01 01:01   META-INF/androidx/collection/collection/LICENSE.txt
     10175  1981-01-01 01:01   META-INF/androidx/lifecycle/lifecycle-common-java8/LICENSE.txt
@@ -101,4 +101,4 @@
      2579  1981-01-01 01:01   org/mozilla/javascript/tools/debugger/test.js
      8222  1981-01-01 01:01   org/mozilla/javascript/tools/resources/Messages.properties
 ---------                     -------
- 87556930                     409 files
+ 87690705                     409 files
