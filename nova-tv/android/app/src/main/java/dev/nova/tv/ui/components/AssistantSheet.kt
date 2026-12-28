@@ -126,7 +126,7 @@ private fun TvThinkingBubble() {
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("MR. NOVA", color = Color(0xFF00E5FF), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text("MR. NOVA", color = NovaPalette.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.width(10.dp))
         listOf(d1, d2, d3).forEach { off ->
             Box(
@@ -134,7 +134,7 @@ private fun TvThinkingBubble() {
                     .offset(y = off.dp)
                     .size(7.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF00E5FF))
+                    .background(NovaPalette.accent)
             )
         }
         Spacer(Modifier.width(10.dp))
@@ -300,7 +300,7 @@ fun AssistantSheet(
                                     color = when {
                                         entry.isUser -> NovaPalette.textMuted
                                         entry.blocked -> Color(0xFFFBBF24)
-                                        else -> Color(0xFF00E5FF)
+                                        else -> NovaPalette.accent
                                     }
                                 )
                                 if (entry.modeLabel.isNotBlank()) {
@@ -399,8 +399,8 @@ fun AssistantSheet(
             val tvBorderColor by animateColorAsState(
                 targetValue = when {
                     busy -> Color(0xFFF59E0B).copy(alpha = 0.75f)
-                    tvInputFocused && draft.isNotBlank() -> Color(0xFF00E5FF).copy(alpha = tvBorderPulse)
-                    tvInputFocused -> Color(0xFF00E5FF).copy(alpha = 0.85f)
+                    tvInputFocused && draft.isNotBlank() -> NovaPalette.accent.copy(alpha = tvBorderPulse)
+                    tvInputFocused -> NovaPalette.accent.copy(alpha = 0.85f)
                     else -> Color(0x3300E5FF)
                 },
                 animationSpec = tween(200),
@@ -434,7 +434,7 @@ fun AssistantSheet(
                         onValueChange = { draft = it },
                         interactionSource = tvInputInteraction,
                         textStyle = NovaType.body.copy(color = NovaPalette.textPrimary),
-                        cursorBrush = SolidColor(Color(0xFF00E5FF)),
+                        cursorBrush = SolidColor(NovaPalette.accent),
                         singleLine = false,
                         maxLines = 3,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),

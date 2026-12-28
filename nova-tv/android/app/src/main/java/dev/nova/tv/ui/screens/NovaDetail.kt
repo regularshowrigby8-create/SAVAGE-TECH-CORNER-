@@ -15,6 +15,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.focusGroup
@@ -174,14 +176,18 @@ fun DetailScreen(state: NovaState, viewModel: NovaViewModel) {
             modifier = Modifier.align(Alignment.CenterEnd)
         ) {
             SourceSheet(
-                detail.sources.streams,
-                detail.resolving,
-                detail.fromDualAudio,
-                detail.streamId,
-                viewModel,
-                detail.sources.entries,
-                state.finderLog.lastOrNull().orEmpty(),
-                state.deadNativeCount
+                titleName = title.name,
+                isSeries = detail.isSeries,
+                season = detail.season,
+                episode = detail.episode,
+                streams = detail.sources.streams,
+                resolving = detail.resolving,
+                fromDualAudio = detail.fromDualAudio,
+                streamId = detail.streamId.ifBlank { title.id },
+                viewModel = viewModel,
+                entries = detail.sources.entries,
+                latestActivity = state.finderLog.lastOrNull().orEmpty(),
+                deadNativeCount = state.deadNativeCount
             )
         }
     }
@@ -211,6 +217,7 @@ private fun Badge(text: String) {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Actions(
     detail: DetailState,
@@ -222,7 +229,10 @@ private fun Actions(
     val streams = detail.sources.streams
     val ready = streams.isNotEmpty()
     val resume = detail.resume
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         val label = when {
             ready && resume != null -> "Resume"
             ready -> "Play"
@@ -239,20 +249,16 @@ private fun Actions(
         if (ready && resume != null) SecondaryButton("From start") { viewModel.play(0, fromStart = true) }
         if (!ready && !detail.resolving) SecondaryButton("Try again", icon = Icons.Filled.Refresh, onClick = viewModel::retrySources)
         SecondaryButton(
-            if (detail.inList) "In My List" else "My List",
+            if (detail.inList) "Saved" else "My List",
             icon = if (detail.inList) Icons.Filled.Check else Icons.Filled.Add,
             onClick = viewModel::toggleMyList
         )
-        if (streams.size > 1 || detail.sources.entries.size > 1) SecondaryButton(
-            if (detail.sources.entries.isNotEmpty()) {
-                "Sources  ${detail.sources.readyCount} ready \u00b7 ${detail.sources.entries.size}"
-            } else {
-                "Sources  ${streams.size}"
-            },
+        SecondaryButton(
+            if (streams.isNotEmpty()) "Sources (${streams.size})" else "Sources",
             onClick = viewModel::toggleSourcesSheet
         )
         SecondaryButton(
-            if (detail.titleFinding) detail.findStatus.ifBlank { "Finding sources\u2026" } else "Find sources",
+            if (detail.titleFinding) "Finding…" else "Refresh",
             icon = Icons.Filled.Search,
             onClick = { if (!detail.titleFinding) viewModel.runTitleFinder() }
         )
@@ -364,9 +370,13 @@ private fun Episodes(detail: DetailState, viewModel: NovaViewModel) {
     }
 }
 
-/** Every ranked source, best first. Hidden until asked for. */
+/** Every ranked source, split cleanly into side-by-side **Servers** and **Addons** lanes. */
 @Composable
 private fun SourceSheet(
+    titleName: String,
+    isSeries: Boolean,
+    season: Int,
+    episode: Int,
     streams: List<Stream>,
     resolving: Boolean,
     fromDualAudio: Boolean,
@@ -376,13 +386,15 @@ private fun SourceSheet(
     latestActivity: String = "",
     deadNativeCount: Int = 0
 ) {
+    // Side-by-side player lanes:
+    //   "servers" -> server lane (plays in NovaPlayer)
+    //   "addons"  -> isolated addon lane (plays in AddonPlayerActivity)
+    var selectedLane by rememberSaveable(streamId, season, episode) { mutableStateOf("servers") }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         withFrameNanos { }
         runCatching { first.requestFocus() }
     }
-    // Separate Added websites, Imported links, and Servers into distinct sections
-    // while keeping every entry's original ranked index intact for play() & failover.
     val entryByUrl = remember(entries) {
         entries.mapNotNull { e -> e.stream?.url?.let { it to e } }.toMap()
     }
@@ -410,56 +422,88 @@ private fun SourceSheet(
             .background(NovaPalette.surface.copy(alpha = 0.98f))
             .padding(horizontal = 24.dp, vertical = NovaSpace.safeVertical)
             .focusGroup()
-            // Modal: D-pad stays in the sheet until Back closes it.
+            // Modal: D-pad stays in the sheet until Close or Back closes it.
             .focusProperties { onExit = { cancelFocusChange() } }
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Sources", style = NovaType.sectionTitle)
             Spacer(Modifier.weight(1f))
-            if (!resolving && deadNativeCount > 0) {
+            if (selectedLane == "servers" && !resolving && deadNativeCount > 0) {
                 SecondaryButton("Restore ($deadNativeCount)") { viewModel.reviveAllDeadNative() }
-                Spacer(Modifier.width(8.dp))
             }
-            if (!resolving) SecondaryButton("Sweep servers") { viewModel.sweepServers() }
-        }
-        val summary = remember(entries) {
-            val readyN = entries.count { it.state == SourceEntryState.READY }
-            val checkingN = entries.count { it.state == SourceEntryState.RESOLVING }
-            val listedN = entries.count { it.state == SourceEntryState.LISTED }
-            val failedN = entries.count { it.state == SourceEntryState.FAILED || it.state == SourceEntryState.UNAVAILABLE }
-            buildList {
-                if (readyN > 0) add("$readyN ready")
-                if (checkingN > 0) add("$checkingN checking")
-                if (listedN > 0) add("$listedN listed")
-                if (failedN > 0) add("$failedN failed")
-            }.joinToString(" \u00b7 ")
-        }
-        if (summary.isNotBlank() || latestActivity.isNotBlank()) {
-            Spacer(Modifier.height(6.dp))
-            Text(
-                when {
-                    resolving && latestActivity.isNotBlank() -> latestActivity
-                    summary.isNotBlank() && latestActivity.isNotBlank() -> "$summary \u00b7 $latestActivity"
-                    summary.isNotBlank() -> summary
-                    else -> latestActivity
-                },
-                style = NovaType.meta,
-                color = if (resolving) NovaPalette.accent else NovaPalette.textMuted,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+            if (selectedLane == "servers" && !resolving) {
+                SecondaryButton("Refresh") { viewModel.sweepServers() }
+            }
+            // Always focusable so the remote can never get trapped while resolving (fixes §0.1 #5).
+            SecondaryButton(
+                "Close",
+                modifier = if (firstIndex < 0 || selectedLane == "addons") Modifier.focusRequester(first) else Modifier,
+                onClick = viewModel::toggleSourcesSheet
             )
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
+        // Side-by-side lane tabs: Servers | Addons
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FilterChip(
+                label = if (streams.isNotEmpty()) "Servers (${streams.size})" else "Servers",
+                selected = selectedLane == "servers",
+                onClick = { selectedLane = "servers" }
+            )
+            FilterChip(
+                label = "Addons",
+                selected = selectedLane == "addons",
+                onClick = { selectedLane = "addons" }
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        if (selectedLane == "addons") {
+            LazyColumn(
+                modifier = Modifier.arvioDpadFocusGroup(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item(key = "tv_addons_panel") {
+                    dev.nova.addon.ui.AddonLaneSourcesPanel(
+                        title = titleName,
+                        imdbId = streamId,
+                        isSeries = isSeries,
+                        season = season,
+                        episode = episode,
+                        autoScan = true
+                    )
+                }
+            }
+            return@Column
+        }
+        val summary = remember(entries, streams) {
+            val readyN = entries.count { it.state == SourceEntryState.READY }
+            when {
+                resolving && readyN > 0 -> "$readyN ready · checking more…"
+                resolving -> "Checking servers…"
+                readyN > 0 -> "$readyN ready"
+                streams.isNotEmpty() -> "${streams.size} available"
+                else -> ""
+            }
+        }
+        if (summary.isNotBlank()) {
+            Text(
+                summary,
+                style = NovaType.meta,
+                color = if (resolving) NovaPalette.accent else NovaPalette.textMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(10.dp))
+        }
         if (resolving && streams.isEmpty()) {
-            Text(latestActivity.ifBlank { "Checking servers" } + dots(), style = NovaType.meta, color = NovaPalette.accent)
+            Text("Checking servers" + dots(), style = NovaType.meta, color = NovaPalette.accent)
             Spacer(Modifier.height(10.dp))
         }
         if (!resolving && streams.isEmpty()) {
             Text(
                 if (deadNativeCount > 0) {
-                    "$deadNativeCount server(s) paused from earlier failures. Restore them above or tap Sweep servers."
+                    "$deadNativeCount server(s) paused from earlier failures. Tap Restore or Refresh."
                 } else {
-                    "No playable streams yet — tap Sweep servers to probe listed hosts or paste a link under Sources."
+                    "No server streams yet — switch to Addons or tap Refresh."
                 },
                 style = NovaType.meta, color = NovaPalette.textMuted,
                 modifier = Modifier.padding(bottom = 10.dp)

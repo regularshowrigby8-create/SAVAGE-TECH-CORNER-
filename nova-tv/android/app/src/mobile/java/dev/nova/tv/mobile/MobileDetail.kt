@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
@@ -140,15 +141,6 @@ fun MobileDetail(state: NovaState, viewModel: NovaViewModel) {
             }
             item(key = "info") { InfoLine(detail) }
             item(key = "actions") { Actions(detail, viewModel, state.finderLog.lastOrNull().orEmpty(), state.deadNativeCount) }
-            item(key = "addon_lane") {
-                dev.nova.addon.ui.AddonLaneDetailCard(
-                    title = title.name,
-                    imdbId = detail.streamId.ifBlank { title.id },
-                    isSeries = detail.isSeries,
-                    season = detail.season,
-                    episode = detail.episode
-                )
-            }
             item(key = "overview") { Overview(detail) }
             if (detail.isSeries && title.videos.isNotEmpty()) {
                 item(key = "seasons") { Seasons(detail, viewModel) }
@@ -168,14 +160,18 @@ fun MobileDetail(state: NovaState, viewModel: NovaViewModel) {
 
         if (detail.showSources) {
             SourcesSheet(
-                detail.sources.streams,
-                detail.resolving,
-                detail.fromDualAudio,
-                detail.streamId,
-                viewModel,
-                detail.sources.entries,
-                state.finderLog.lastOrNull().orEmpty(),
-                state.deadNativeCount
+                titleName = title.name,
+                isSeries = detail.isSeries,
+                season = detail.season,
+                episode = detail.episode,
+                streams = detail.sources.streams,
+                resolving = detail.resolving,
+                fromDualAudio = detail.fromDualAudio,
+                streamId = detail.streamId.ifBlank { title.id },
+                viewModel = viewModel,
+                entries = detail.sources.entries,
+                latestActivity = state.finderLog.lastOrNull().orEmpty(),
+                deadNativeCount = state.deadNativeCount
             )
         }
     }
@@ -248,48 +244,40 @@ private fun Actions(
                 TextButton(onClick = { viewModel.play(0, fromStart = true) }) { Text("From start", style = MType.label) }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        // Four clean, balanced action columns — zero vertical letter wrapping on 360dp phones.
+        val sourceCount = detail.sources.streams.size
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             ActionIcon(
-                label = if (detail.inList) "In My List" else "My List",
+                label = if (detail.inList) "Saved" else "My List",
                 icon = if (detail.inList) Icons.Filled.Check else Icons.Filled.Add,
+                modifier = Modifier.weight(1f),
                 onClick = viewModel::toggleMyList
             )
             ActionIcon(
-                label = if (detail.sources.entries.isNotEmpty()) {
-                    "Sources  ${detail.sources.readyCount} ready \u00b7 ${detail.sources.entries.size}"
-                } else if (streams.isEmpty()) {
-                    "Sources"
-                } else {
-                    "Sources  ${streams.size}"
-                },
+                label = if (sourceCount > 0) "Sources ($sourceCount)" else "Sources",
                 icon = Icons.AutoMirrored.Filled.List,
+                modifier = Modifier.weight(1f),
                 onClick = viewModel::toggleSourcesSheet
             )
-            ActionIcon(label = "Download", icon = Icons.Filled.KeyboardArrowDown, onClick = viewModel::downloadBest)
             ActionIcon(
-                label = if (detail.titleFinding) detail.findStatus.ifBlank { "Finding\u2026" } else "Find sources",
-                icon = Icons.Filled.Search,
-                onClick = viewModel::runTitleFinder
+                label = "Download",
+                icon = Icons.Filled.Download,
+                modifier = Modifier.weight(1f),
+                onClick = viewModel::downloadBest
             )
-            ActionIcon(label = "Search again", icon = Icons.Filled.Refresh, onClick = viewModel::retrySources)
+            ActionIcon(
+                label = if (detail.titleFinding) "Finding…" else "Refresh",
+                icon = Icons.Filled.Refresh,
+                modifier = Modifier.weight(1f),
+                onClick = { if (!detail.titleFinding) viewModel.runTitleFinder() }
+            )
         }
         val statusLine = when {
-            detail.titleFinding && detail.findStatus.isNotBlank() -> detail.findStatus
-            detail.resolving && latestActivity.isNotBlank() -> latestActivity
-            detail.sources.entries.isNotEmpty() -> {
-                val readyN = detail.sources.entries.count { it.state == SourceEntryState.READY }
-                val checkingN = detail.sources.entries.count { it.state == SourceEntryState.RESOLVING }
-                val listedN = detail.sources.entries.count { it.state == SourceEntryState.LISTED }
-                val failedN = detail.sources.entries.count { it.state == SourceEntryState.FAILED || it.state == SourceEntryState.UNAVAILABLE }
-                buildList {
-                    if (readyN > 0) add("$readyN ready")
-                    if (checkingN > 0) add("$checkingN checking")
-                    if (listedN > 0) add("$listedN listed")
-                    if (failedN > 0) add("$failedN failed")
-                    if (deadNativeCount > 0) add("$deadNativeCount paused")
-                }.joinToString(" \u00b7 ")
-            }
-            latestActivity.isNotBlank() -> latestActivity
+            detail.titleFinding -> "Searching for more sources…"
+            detail.resolving && streams.isEmpty() -> "Finding streams…"
             else -> ""
         }
         if (detail.aiFallbackLoading || detail.aiFallbackSuggestions.isNotEmpty() || (detail.aiFallbackMessage.isNotBlank() && streams.isEmpty())) {
@@ -334,14 +322,25 @@ private fun Actions(
 }
 
 @Composable
-private fun ActionIcon(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+private fun ActionIcon(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
     Column(
-        Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
+        modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = NovaPalette.textPrimary)
+        Icon(icon, contentDescription = label, modifier = Modifier.size(22.dp), tint = NovaPalette.textPrimary)
         Spacer(Modifier.height(4.dp))
-        Text(label, style = MType.label.copy(color = NovaPalette.textMuted))
+        Text(
+            label,
+            style = MType.label.copy(color = NovaPalette.textMuted),
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -449,6 +448,10 @@ private fun EpisodeRow(v: Video, detail: DetailState, viewModel: NovaViewModel) 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SourcesSheet(
+    titleName: String,
+    isSeries: Boolean,
+    season: Int,
+    episode: Int,
     streams: List<Stream>,
     resolving: Boolean,
     fromDualAudio: Boolean,
@@ -458,8 +461,10 @@ private fun SourcesSheet(
     latestActivity: String = "",
     deadNativeCount: Int = 0
 ) {
-    // Separate Added websites, Imported links, and Servers into distinct sections
-    // while keeping every entry's original ranked index intact for play() & failover.
+    // Side-by-side player lanes:
+    //   "servers" -> main server pipeline (plays in NovaPlayer)
+    //   "addons"  -> isolated addon pipeline (plays in AddonPlayerActivity)
+    var selectedLane by rememberSaveable(streamId, season, episode) { mutableStateOf("servers") }
     val entryByUrl = remember(entries) {
         entries.mapNotNull { e -> e.stream?.url?.let { it to e } }.toMap()
     }
@@ -479,10 +484,6 @@ private fun SourcesSheet(
             }
         }
     }
-    // Open fully expanded: a partially-expanded start read as "stuck at
-    // the peek" with the source list hiding below the fold. With the
-    // partial anchor skipped, Expanded is the sheet's only resting
-    // place besides Hidden.
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     LaunchedEffect(sheet) { runCatching { sheet.expand() } }
     ModalBottomSheet(
@@ -490,36 +491,105 @@ private fun SourcesSheet(
         sheetState = sheet,
         containerColor = NovaPalette.surface
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text("Sources", style = MType.title, modifier = Modifier.weight(1f))
-            if (!resolving && deadNativeCount > 0) {
-                TextButton(onClick = viewModel::reviveAllDeadNative) { Text("Restore ($deadNativeCount)", style = MType.label) }
+            if (selectedLane == "servers") {
+                if (!resolving && deadNativeCount > 0) {
+                    TextButton(onClick = viewModel::reviveAllDeadNative) {
+                        Text("Restore ($deadNativeCount)", style = MType.label, maxLines = 1, softWrap = false)
+                    }
+                }
+                if (!resolving) {
+                    FilledTonalButton(onClick = viewModel::sweepServers) {
+                        Text("Refresh", style = MType.label, maxLines = 1, softWrap = false)
+                    }
+                } else {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = NovaPalette.accent)
+                }
             }
-            if (!resolving) FilledTonalButton(onClick = viewModel::sweepServers) { Text("Sweep servers", style = MType.label) }
-            if (resolving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = NovaPalette.accent)
         }
-        val summary = remember(entries) {
+        // Side-by-side lane selector: Servers (NovaPlayer) | Addons (AddonPlayerActivity).
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .background(NovaPalette.surfaceHigh, RoundedCornerShape(12.dp))
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            val serversSelected = selectedLane == "servers"
+            Box(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(if (serversSelected) NovaPalette.accent else Color.Transparent)
+                    .clickable { selectedLane = "servers" }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    if (streams.isNotEmpty()) "Servers (${streams.size})" else "Servers",
+                    style = MType.label.copy(color = if (serversSelected) Color.White else NovaPalette.textMuted),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            val addonsSelected = selectedLane == "addons"
+            Box(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(if (addonsSelected) NovaPalette.accentSecondary else Color.Transparent)
+                    .clickable { selectedLane = "addons" }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    "Addons",
+                    style = MType.label.copy(color = if (addonsSelected) Color.White else NovaPalette.textMuted),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+
+        if (selectedLane == "addons") {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                item(key = "addons_panel") {
+                    dev.nova.addon.ui.AddonLaneSourcesPanel(
+                        title = titleName,
+                        imdbId = streamId,
+                        isSeries = isSeries,
+                        season = season,
+                        episode = episode,
+                        autoScan = true
+                    )
+                }
+            }
+            return@ModalBottomSheet
+        }
+
+        val summary = remember(entries, streams) {
             val readyN = entries.count { it.state == SourceEntryState.READY }
-            val checkingN = entries.count { it.state == SourceEntryState.RESOLVING }
-            val listedN = entries.count { it.state == SourceEntryState.LISTED }
-            val failedN = entries.count { it.state == SourceEntryState.FAILED || it.state == SourceEntryState.UNAVAILABLE }
-            buildList {
-                if (readyN > 0) add("$readyN ready")
-                if (checkingN > 0) add("$checkingN checking")
-                if (listedN > 0) add("$listedN listed")
-                if (failedN > 0) add("$failedN failed")
-            }.joinToString(" \u00b7 ")
+            when {
+                resolving && readyN > 0 -> "$readyN ready · checking more…"
+                resolving -> "Checking servers…"
+                readyN > 0 -> "$readyN ready"
+                streams.isNotEmpty() -> "${streams.size} available"
+                else -> ""
+            }
         }
-        if (summary.isNotBlank() || latestActivity.isNotBlank()) {
+        if (summary.isNotBlank()) {
             Text(
-                when {
-                    resolving && latestActivity.isNotBlank() -> latestActivity
-                    summary.isNotBlank() && latestActivity.isNotBlank() -> "$summary \u00b7 $latestActivity"
-                    summary.isNotBlank() -> summary
-                    else -> latestActivity
-                },
+                summary,
                 style = MType.meta.copy(color = if (resolving) NovaPalette.accent else NovaPalette.textMuted),
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
             )
@@ -527,9 +597,9 @@ private fun SourcesSheet(
         if (streams.isEmpty()) {
             EmptyNote(
                 when {
-                    resolving -> latestActivity.ifBlank { "Checking servers…" }
-                    deadNativeCount > 0 -> "$deadNativeCount server(s) paused — tap Restore or Sweep servers"
-                    else -> "No streams yet — tap Sweep servers"
+                    resolving -> "Checking servers…"
+                    deadNativeCount > 0 -> "$deadNativeCount server(s) paused — tap Restore or Refresh"
+                    else -> "No server streams yet — try Addons or tap Refresh"
                 }
             )
         } else {

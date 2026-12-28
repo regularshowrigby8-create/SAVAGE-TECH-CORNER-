@@ -25,8 +25,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -52,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -75,10 +79,10 @@ import dev.nova.tv.ui.theme.NovaPalette
 fun MoreScreen(onOpen: (Route) -> Unit, onDownloads: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(top = 12.dp)) {
         Text("NOVA", style = MType.wordmark, modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 12.dp))
-        MoreRow("Downloads", Icons.Filled.KeyboardArrowDown, onDownloads)
+        MoreRow("Downloads", Icons.Filled.Download, onDownloads)
         MoreRow("My List", Icons.Filled.Favorite) { onOpen(Route.MY_LIST) }
-        MoreRow("Dual Audio", Icons.Filled.Star) { onOpen(Route.DUAL_AUDIO) }
-        MoreRow("Sources", Icons.Filled.Search) { onOpen(Route.SOURCES) }
+        MoreRow("Dual Audio", Icons.Filled.Language) { onOpen(Route.DUAL_AUDIO) }
+        MoreRow("Sources & Addons", Icons.Filled.Extension) { onOpen(Route.SOURCES) }
         MoreRow("Settings", Icons.Filled.Settings) { onOpen(Route.SETTINGS) }
     }
 }
@@ -101,7 +105,7 @@ private fun MoreRow(label: String, icon: ImageVector, onClick: () -> Unit) {
 fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit) {
     val clipboard = LocalClipboardManager.current
     LaunchedEffect(Unit) { viewModel.refreshCrashes() }
-    var activityOpen by rememberSaveable { mutableStateOf(true) }
+    var activityOpen by rememberSaveable { mutableStateOf(false) }
     var reposOpen by rememberSaveable { mutableStateOf(true) }
     var nativeOpen by rememberSaveable { mutableStateOf(true) }
     var builtinOpen by rememberSaveable { mutableStateOf(false) }
@@ -116,124 +120,89 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
     }
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("Sources", onBack = onBack)
-        LazyColumn(contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { SectionHeader("Activity", state.finderLog.size, activityOpen) { activityOpen = !activityOpen } }
-            if (activityOpen) {
-                if (state.finderLog.isEmpty()) {
-                    item {
-                        Text(
-                            "Extraction and finder runs narrate here as they happen.",
-                            style = MType.meta,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-                        )
-                    }
-                } else {
-                    item(key = "log:assistant") {
-                        AssistantCard(state.finderLog.last(), Modifier.padding(horizontal = 4.dp, vertical = 4.dp), onAsk = { viewModel.openAssistant() })
-                    }
-                    val logRest = state.finderLog.dropLast(1).takeLast(5).reversed()
-                    itemsIndexed(logRest, key = { i, _ -> "log:$i" }) { _, line ->
-                        Text(
-                            line,
-                            style = MType.meta,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-            }
-
-            item { SectionHeader("Diagnostics", state.crashes.size, diagOpen) { diagOpen = !diagOpen } }
-            if (diagOpen) {
-                if (state.crashes.isEmpty()) {
-                    item { Text("No crashes recorded. If the app dies, the trace is kept here for the next launch.", style = MType.meta, modifier = Modifier.padding(horizontal = 4.dp)) }
-                } else {
-                    val crash = state.crashes.first()
-                    item(key = "crash:last") {
-                        Column(Modifier.padding(horizontal = 4.dp)) {
-                            Text(crash.summary, style = MType.body)
-                            Text(CrashLog.timeLabel(crash.atMs) + " \u00b7 thread " + crash.thread, style = MType.meta)
-                            Spacer(Modifier.height(8.dp))
-                            Text(crash.stackTrace, style = MType.meta, maxLines = 12, overflow = TextOverflow.Ellipsis)
-                            Spacer(Modifier.height(8.dp))
-                            Button(onClick = { clipboard.setText(AnnotatedString(CrashLog.fullText(state.crashes))) }) { Text("Copy crash log") }
-                            if (state.crashes.size > 1) {
-                                Spacer(Modifier.height(6.dp))
-                                Text("${state.crashes.size - 1} older crash(es) kept below.", style = MType.meta)
-                            }
-                        }
-                    }
-                    items(state.crashes.drop(1), key = { "crash:${it.atMs}" }) { older ->
-                        Text("${older.summary} \u00b7 ${CrashLog.timeLabel(older.atMs)}", style = MType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
-                    }
-                }
-                item {
-                    val liveTrace by DiagTrace.liveLines.collectAsStateWithLifecycle()
-                    val liveTotal by DiagTrace.liveCount.collectAsStateWithLifecycle()
-                    Column(Modifier.padding(horizontal = 4.dp)) {
-                        Text("Live trace · $liveTotal events (LIVE)", style = MType.body)
-                        if (liveTrace.isEmpty()) {
-                            Text("Waiting for live events… open any title, play, pause, or navigate.", style = MType.meta)
-                        } else {
-                            Text(liveTrace.takeLast(50).joinToString("\n"), style = MType.meta, maxLines = 28, overflow = TextOverflow.Ellipsis)
-                            Spacer(Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = { clipboard.setText(AnnotatedString(DiagTrace.lines().joinToString("\n"))) }) { Text("Copy full trace") }
-                                TextButton(onClick = { DiagTrace.clear() }) { Text("Clear") }
-                            }
-                        }
-                    }
-                }
-            }
-
-            item { Section("Paste a link") }
+        LazyColumn(
+            contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 108.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Primary user actions first: Addons & Paste link (clean, zero engineering wall).
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val addonCtx = androidx.compose.ui.platform.LocalContext.current
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = { dev.nova.addon.ui.AddonManagerActivity.launch(addonCtx) },
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = NovaPalette.accentSecondary,
+                            contentColor = androidx.compose.ui.graphics.Color.White
+                        )
+                    ) {
+                        Icon(Icons.Filled.Extension, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Manage Addons", style = MType.label, maxLines = 1, softWrap = false)
+                    }
                     Button(onClick = viewModel::startPaste) {
                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Paste a link", style = MType.label)
+                        Text("Add a link", style = MType.label, maxLines = 1, softWrap = false)
                     }
-                    Text(
-                        "Paste a watch or embed link and Nova extracts its servers.",
-                        style = MType.meta,
-                        modifier = Modifier.padding(horizontal = 4.dp)
-                    )
                 }
             }
+            item {
+                Text(
+                    "Manage addons, extensions, and custom websites in one place.",
+                    style = MType.meta,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+            }
 
-            item { SectionHeader("Direct repo manifests (JS providers)", state.directRegistries.size, reposOpen) { reposOpen = !reposOpen } }
+            item { SectionHeader("Extensions", state.directRegistries.size, reposOpen) { reposOpen = !reposOpen } }
             if (reposOpen) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            state.poolProbeReport.summaryLine +
-                                " · NO addons, NO torrents.",
+                            if (state.poolProbeReport.running) {
+                                "Checking sources…"
+                            } else if (state.poolSize > 0) {
+                                "${state.poolSize} sources available"
+                            } else {
+                                "Add an extension URL or tap Refresh to discover sources."
+                            },
                             style = MType.meta,
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // FlowRow so buttons never crush into vertical letters like "Re / fre / sh".
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Button(onClick = {
                                 if (state.poolProbeReport.running) viewModel.cancelPoolProbe()
                                 else viewModel.probeEntirePool()
                             }) {
                                 Text(
-                                    if (state.poolProbeReport.running) "Stop probe"
-                                    else "Probe all (${state.poolSize})",
-                                    style = MType.label
+                                    if (state.poolProbeReport.running) "Stop"
+                                    else "Check all (${state.poolSize})",
+                                    style = MType.label,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                             Button(onClick = {
                                 val pasted = clipboard.getText()?.text.orEmpty().trim()
                                 if (pasted.isBlank()) {
-                                    viewModel.toast("Copy an HTTPS manifest.json URL to clipboard first.")
+                                    viewModel.toast("Copy a manifest URL first.")
                                 } else {
                                     viewModel.addDirectRegistry(pasted)
                                 }
                             }) {
-                                Text("Paste manifest", style = MType.label)
+                                Text("Add URL", style = MType.label, maxLines = 1, softWrap = false)
                             }
-                            Button(onClick = viewModel::refreshDirectRegistries) {
-                                Text("Refresh", style = MType.label)
+                            FilledTonalButton(onClick = viewModel::refreshDirectRegistries) {
+                                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Refresh", style = MType.label, maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -241,7 +210,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 if (state.directRegistries.isEmpty()) {
                     item {
                         Text(
-                            "No external direct repos added yet — paste a manifest.json URL or tap Refresh repos.",
+                            "No extensions added yet.",
                             style = MType.meta,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                         )
@@ -255,11 +224,11 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 }
             }
 
-            item { SectionHeader("Native servers", state.nativeProviders.size, nativeOpen) { nativeOpen = !nativeOpen } }
+            item { SectionHeader("Servers", state.nativeProviders.size, nativeOpen) { nativeOpen = !nativeOpen } }
             if (state.deadNativeCount > 0) {
                 item {
                     Button(onClick = viewModel::reviveAllDeadNative) {
-                        Text("Restore paused servers (${state.deadNativeCount})", style = MType.label)
+                        Text("Restore paused servers (${state.deadNativeCount})", style = MType.label, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -268,9 +237,9 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                     item {
                         Text(
                             if (state.deadNativeCount > 0) {
-                                "${state.deadNativeCount} native server(s) are currently paused after repeated failures."
+                                "${state.deadNativeCount} server(s) paused after failures."
                             } else {
-                                "No native servers are active right now."
+                                "No active servers right now."
                             },
                             style = MType.meta,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
@@ -282,51 +251,19 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                 }
             }
 
-            item { SectionHeader("Searchable sites", state.builtinWebsites.size, builtinOpen) { builtinOpen = !builtinOpen } }
-            item { Text("No built-in site directory is bundled in this build. Add your own sites below to search by title + year + episode.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            if (builtinOpen) {
-                item { Text("Only user-added sites are searched automatically.", style = MType.meta) }
-                if (state.builtinWebsites.isEmpty()) {
-                    item { Text("No built-in sites bundled — add a site under Added by you.", style = MType.meta) }
-                }
-                val builtinShown = if (builtinShowAll) state.builtinWebsites else state.builtinWebsites.take(25)
-                itemsIndexed(builtinShown, key = { idx, site -> "b:$idx:${site.url}" }) { _, site ->
-                    ItemRow(site.name, site.url) { viewModel.removeBuiltinWebsite(site.url) }
-                }
-                if (state.builtinWebsites.size > 25) {
-                    item {
-                        SettingRow(if (builtinShowAll) "Show fewer sites" else "Show all ${state.builtinWebsites.size} sites", onClick = { builtinShowAll = !builtinShowAll }) {
-                            Text(if (builtinShowAll) "Less" else "All", style = MType.meta)
-                        }
-                    }
-                }
-            }
-
-            item { SectionHeader("Added by you", state.websites.size + state.directSources.size, addedOpen) { addedOpen = !addedOpen } }
-            item {
-                val addonCtx = androidx.compose.ui.platform.LocalContext.current
-                Button(
-                    onClick = { dev.nova.addon.ui.AddonManagerActivity.launch(addonCtx) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Manage 100 Non-Torrent Addons", style = MType.label)
-                }
-            }
+            item { SectionHeader("Your websites", state.websites.size + state.directSources.size, addedOpen) { addedOpen = !addedOpen } }
             if (addedOpen) {
-                item { Section("Your Websites (test & logs)") }
                 item {
                     Button(onClick = viewModel::startAddWebsite) {
                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Add website", style = MType.label)
+                        Text("Add website", style = MType.label, maxLines = 1, softWrap = false)
                     }
                 }
                 if (state.websites.isEmpty()) {
                     item {
                         Text(
-                            "Nothing added yet — add a website and Nova will immediately run a 6-stage test showing PASS / PARTIAL / FAIL and exact failure logs.",
+                            "Add a website URL to search and test it automatically.",
                             style = MType.meta,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                         )
@@ -344,8 +281,8 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                         ItemRow(
                             title = if (report != null) "${site.name}  [${report.verdict.name}]" else site.name,
                             subtitle = when {
-                                testing -> "Testing 6 stages (Reach → Classify → Search → Watch → Extract)…"
-                                report != null -> "${report.platform.name} · ${report.summary}"
+                                testing -> "Testing…"
+                                report != null -> report.summary
                                 else -> site.url
                             }
                         ) { viewModel.removeWebsite(site.url) }
@@ -358,7 +295,7 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                                 onClick = { viewModel.testWebsite(site.url) },
                                 enabled = !testing
                             ) {
-                                Text(if (testing) "Testing…" else if (report == null) "Test as source" else "Retest")
+                                Text(if (testing) "Testing…" else if (report == null) "Test" else "Retest")
                             }
                             if (report != null && report.whyNotInPool.isNotBlank()) {
                                 Text(
@@ -386,9 +323,78 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                     }
                 }
                 if (state.directSources.isNotEmpty()) {
-                    item { Section("Imported for titles") }
+                    item { Section("Saved links") }
                     itemsIndexed(state.directSources, key = { idx, src -> "d:$idx:${src.titleKey}|${src.url}" }) { _, src ->
                         ItemRow(src.label, src.url) { viewModel.removeDirectSource(src.titleKey, src.url) }
+                    }
+                }
+            }
+
+            // Advanced / troubleshooting sections live cleanly at the bottom, collapsed by default.
+            item { SectionHeader("Activity", state.finderLog.size, activityOpen) { activityOpen = !activityOpen } }
+            if (activityOpen) {
+                if (state.finderLog.isEmpty()) {
+                    item {
+                        Text(
+                            "Recent search activity appears here.",
+                            style = MType.meta,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+                    }
+                } else {
+                    val logRest = state.finderLog.takeLast(6).reversed()
+                    itemsIndexed(logRest, key = { i, _ -> "log:$i" }) { _, line ->
+                        Text(
+                            line.replace("Timed out waiting for 30000 ms", "Timed out")
+                                .replace("Timed out waiting for 15000 ms", "Timed out"),
+                            style = MType.meta,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+            }
+
+            item { SectionHeader("Diagnostics", state.crashes.size, diagOpen) { diagOpen = !diagOpen } }
+            if (diagOpen) {
+                if (state.crashes.isEmpty()) {
+                    item { Text("No crashes recorded.", style = MType.meta, modifier = Modifier.padding(horizontal = 4.dp)) }
+                } else {
+                    val crash = state.crashes.first()
+                    item(key = "crash:last") {
+                        Column(Modifier.padding(horizontal = 4.dp)) {
+                            Text(crash.summary, style = MType.body)
+                            Text(CrashLog.timeLabel(crash.atMs) + " \u00b7 thread " + crash.thread, style = MType.meta)
+                            Spacer(Modifier.height(8.dp))
+                            Text(crash.stackTrace, style = MType.meta, maxLines = 12, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(8.dp))
+                            Button(onClick = { clipboard.setText(AnnotatedString(CrashLog.fullText(state.crashes))) }) { Text("Copy crash log") }
+                            if (state.crashes.size > 1) {
+                                Spacer(Modifier.height(6.dp))
+                                Text("${state.crashes.size - 1} older crash(es) kept below.", style = MType.meta)
+                            }
+                        }
+                    }
+                    items(state.crashes.drop(1), key = { "crash:${it.atMs}" }) { older ->
+                        Text("${older.summary} \u00b7 ${CrashLog.timeLabel(older.atMs)}", style = MType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
+                    }
+                }
+                item {
+                    val liveTrace by DiagTrace.liveLines.collectAsStateWithLifecycle()
+                    val liveTotal by DiagTrace.liveCount.collectAsStateWithLifecycle()
+                    Column(Modifier.padding(horizontal = 4.dp)) {
+                        Text("Live trace · $liveTotal events", style = MType.body)
+                        if (liveTrace.isEmpty()) {
+                            Text("Waiting for events…", style = MType.meta)
+                        } else {
+                            Text(liveTrace.takeLast(50).joinToString("\n"), style = MType.meta, maxLines = 28, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { clipboard.setText(AnnotatedString(DiagTrace.lines().joinToString("\n"))) }) { Text("Copy trace") }
+                                TextButton(onClick = { DiagTrace.clear() }) { Text("Clear") }
+                            }
+                        }
                     }
                 }
             }

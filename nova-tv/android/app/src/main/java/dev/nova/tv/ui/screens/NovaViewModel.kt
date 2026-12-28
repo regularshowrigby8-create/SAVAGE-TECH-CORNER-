@@ -1784,8 +1784,8 @@ class NovaViewModel : ViewModel() {
             putExtra("referer", stream.requestHeaders["Referer"])
             addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        runCatching { app.startActivity(intent) }
-        return true
+        val launched = runCatching { app.startActivity(intent) }.isSuccess
+        return launched
     }
 
     fun play(index: Int = 0, fromStart: Boolean = false) {
@@ -1975,15 +1975,22 @@ class NovaViewModel : ViewModel() {
     // -- search ---------------------------------------------------------------------
 
     fun setQuery(query: String) {
-        _state.update { it.copy(query = query, results = if (query.isBlank()) emptyList() else it.results) }
+        val trimmed = query.trim()
         searchJob?.cancel()
-        if (query.trim().length < 2) {
-            _state.update { it.copy(searching = false) }
+        if (trimmed.length < 2) {
+            _state.update {
+                it.copy(
+                    query = query,
+                    results = if (query.isBlank()) emptyList() else it.results,
+                    searching = false
+                )
+            }
             return
         }
+        // Mark searching immediately so "No results" doesn't flash during debounce (§0.1 #8).
+        _state.update { it.copy(query = query, searching = true) }
         searchJob = viewModelScope.launch {
             delay(SEARCH_DEBOUNCE_MS)
-            _state.update { it.copy(searching = true) }
             val found = runCatching { repository.search(query) }.getOrDefault(emptyList())
                 .filter { it.name.isNotBlank() }
                 .sortedByDescending { if (it.name.equals(query.trim(), true)) 100.0 else it.rating }

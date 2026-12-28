@@ -82,7 +82,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
     // screen takes focus on its own when the route is clicked in the rail.
     val firstRow = remember { FocusRequester() }
     RegisterContentEntry(firstRow)
-    var activityOpen by rememberSaveable { mutableStateOf(true) }
+    var activityOpen by rememberSaveable { mutableStateOf(false) }
     var nativeOpen by rememberSaveable { mutableStateOf(true) }
     var reposOpen by rememberSaveable { mutableStateOf(true) }
     var builtinOpen by rememberSaveable { mutableStateOf(false) }
@@ -186,32 +186,37 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
                 }
             }
 
-            item { SectionHeader("Direct repo manifests (JS providers)", state.directRegistries.size, reposOpen) { reposOpen = !reposOpen } }
+            item { SectionHeader("Extensions", state.directRegistries.size, reposOpen) { reposOpen = !reposOpen } }
             if (reposOpen) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            state.poolProbeReport.summaryLine +
-                                " · NO addons, NO torrents.",
+                            if (state.poolProbeReport.running) {
+                                "Checking sources…"
+                            } else if (state.poolSize > 0) {
+                                "${state.poolSize} sources available"
+                            } else {
+                                "Add an extension URL or tap Refresh to discover sources."
+                            },
                             style = NovaType.meta
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             PrimaryButton(
-                                if (state.poolProbeReport.running) "Stop probe"
-                                else "Probe all (${state.poolSize})"
+                                if (state.poolProbeReport.running) "Stop"
+                                else "Check all (${state.poolSize})"
                             ) {
                                 if (state.poolProbeReport.running) viewModel.cancelPoolProbe()
                                 else viewModel.probeEntirePool()
                             }
-                            SecondaryButton("Paste manifest URL") {
+                            SecondaryButton("Add URL") {
                                 val pasted = clipboard.getText()?.text.orEmpty().trim()
                                 if (pasted.isBlank()) {
-                                    viewModel.toast("Copy an HTTPS manifest.json URL to clipboard first.")
+                                    viewModel.toast("Copy a manifest URL first.")
                                 } else {
                                     viewModel.addDirectRegistry(pasted)
                                 }
                             }
-                            SecondaryButton("Refresh repos") {
+                            SecondaryButton("Refresh") {
                                 viewModel.refreshDirectRegistries()
                             }
                         }
@@ -307,7 +312,7 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
             item { SectionHeader("Added by you", state.websites.size + state.directSources.size, addedOpen) { addedOpen = !addedOpen } }
             item {
                 val addonCtx = androidx.compose.ui.platform.LocalContext.current
-                PrimaryButton("Manage 100 Non-Torrent Addons", icon = Icons.Filled.Add) {
+                PrimaryButton("Manage Addons", icon = Icons.Filled.Add) {
                     dev.nova.addon.ui.AddonManagerActivity.launch(addonCtx)
                 }
             }

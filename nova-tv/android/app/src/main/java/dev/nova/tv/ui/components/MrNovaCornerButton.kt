@@ -48,9 +48,9 @@ fun MrNovaTvCornerButton(
         modifier = modifier,
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(percent = 50)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color(0xE60B1018),
+            containerColor = Color(0xEB161024),
             contentColor = NovaPalette.textPrimary,
-            focusedContainerColor = Color(0xFF132238),
+            focusedContainerColor = Color(0xFF211735),
             focusedContentColor = Color.White
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = if (LocalReduceMotion.current) 1f else 1.07f)
@@ -70,8 +70,8 @@ fun MrNovaMobileCornerButton(
         modifier = modifier
             .shadow(10.dp, RoundedCornerShape(50), clip = false)
             .clip(RoundedCornerShape(50))
-            .background(Color(0xEB0B1018))
-            .border(1.2.dp, if (busy) Color(0xFF6366F1) else Color(0x9900E5FF), RoundedCornerShape(50))
+            .background(Color(0xEB161024))
+            .border(1.2.dp, if (busy) NovaPalette.accentSecondary else NovaPalette.accent.copy(alpha = 0.85f), RoundedCornerShape(50))
             .clickable(onClick = onClick)
     ) {
         MrNovaChipContent(online = online, busy = busy, compact = false)
@@ -93,20 +93,20 @@ private fun MrNovaChipContent(online: Boolean, busy: Boolean, compact: Boolean) 
                 modifier = Modifier
                     .size(34.dp)
                     .clip(CircleShape)
-                    .border(1.2.dp, Color(0xFF00E5FF), CircleShape)
+                    .border(1.2.dp, NovaPalette.accent, CircleShape)
             )
             Box(
                 modifier = Modifier
                     .size(10.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF0B1018))
+                    .background(Color(0xFF161024))
                     .padding(1.5.dp)
                     .clip(CircleShape)
                     .background(
                         when {
-                            busy -> Color(0xFFFBBF24)
+                            busy -> NovaPalette.accentSecondary
                             online -> Color(0xFF22C55E)
-                            else -> Color(0xFF38BDF8)
+                            else -> NovaPalette.accent
                         }
                     )
             )

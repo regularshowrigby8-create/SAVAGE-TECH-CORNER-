@@ -527,6 +527,9 @@ class DownloadManager(
         _jobs.value = stored.map { job ->
             val target = File(job.path)
             when {
+                // HLS jobs persist into Media3's cache dir with path="" — do not falsely
+                // mark completed HLS downloads as "File removed" on relaunch (fixes N-D4).
+                job.isHls && job.status == DownloadStatus.DONE -> job
                 // A finished file that the viewer deleted is not still finished.
                 job.status == DownloadStatus.DONE && !target.isFile ->
                     job.copy(status = DownloadStatus.FAILED, error = "File removed")

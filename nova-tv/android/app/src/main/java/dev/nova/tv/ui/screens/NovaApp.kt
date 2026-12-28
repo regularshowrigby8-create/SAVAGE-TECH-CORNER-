@@ -31,15 +31,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Tv
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -356,12 +356,12 @@ private fun RailItem(
 
 internal fun icon(route: Route): ImageVector = when (route) {
     Route.HOME -> Icons.Filled.Home
-    Route.MOVIES -> Icons.Filled.PlayArrow
-    Route.SERIES -> Icons.AutoMirrored.Filled.List
-    Route.DUAL_AUDIO -> Icons.Filled.Star
+    Route.MOVIES -> Icons.Filled.Movie
+    Route.SERIES -> Icons.Filled.Tv
+    Route.DUAL_AUDIO -> Icons.Filled.Language
     Route.SEARCH -> Icons.Filled.Search
     Route.MY_LIST -> Icons.Filled.Favorite
     Route.DOWNLOADS -> Icons.Filled.Download
-    Route.SOURCES -> Icons.Filled.Build
+    Route.SOURCES -> Icons.Filled.Extension
     Route.SETTINGS -> Icons.Filled.Settings
 }

@@ -27,11 +27,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -66,8 +66,8 @@ import dev.nova.tv.ui.theme.NovaPalette
 /** Bottom tabs. Five is the most a phone bar holds; the rest live under More. */
 enum class Tab(val label: String, val icon: ImageVector) {
     HOME("Home", Icons.Filled.Home),
-    MOVIES("Movies", Icons.Filled.PlayArrow),
-    SERIES("Series", Icons.AutoMirrored.Filled.List),
+    MOVIES("Movies", Icons.Filled.Movie),
+    SERIES("Series", Icons.Filled.Tv),
     SEARCH("Search", Icons.Filled.Search),
     MORE("More", Icons.Filled.Menu)
 }
@@ -110,6 +110,7 @@ fun MobileApp(viewModel: NovaViewModel = viewModel()) {
         BackHandler(enabled = true) {
             when {
                 state.assistantSheetOpen -> viewModel.closeAssistant()
+                state.showPaste -> viewModel.cancelPaste()
                 state.playback != null -> if (state.playerPanel != null) viewModel.closePlayerPanel() else viewModel.stopPlayback()
                 state.detail != null || state.addingWebsite -> viewModel.back()
                 downloadsOpen -> downloadsOpen = false
