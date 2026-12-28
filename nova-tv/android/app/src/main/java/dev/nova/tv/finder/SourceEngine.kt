@@ -1123,7 +1123,7 @@ class SourceEngine(
                     var bCount = 0
                     try {
                         val bag = app.nova.plane.api.IdBag(
-                            tmdbId = tmdbForRace,
+                            tmdbId = tmdbForRace.toInt(),
                             type = if (request.meta.isSeries) app.nova.plane.api.MediaType.TV else app.nova.plane.api.MediaType.MOVIE,
                             imdb = identity.imdbId?.takeIf { it.startsWith("tt") },
                             title = request.meta.name,
