@@ -52,7 +52,7 @@ class FmhySourcesTest {
     fun `every native server has unique id and matches a registered extractor`() {
         val ids = NativeServers.ALL.map { it.id }
         assertEquals("duplicate ids in NativeServers.ALL", ids.size, ids.toSet().size)
-        assertTrue("expected expanded verified English roster (25..40), got ${ids.size}", ids.size in 25..40)
+        assertTrue("expected expanded verified English roster (25..50), got ${ids.size}", ids.size in 25..50)
 
         for (provider in NativeServers.ALL) {
             val movieUrl = provider.movieUrl(550L)
@@ -64,6 +64,18 @@ class FmhySourcesTest {
                 assertTrue("${provider.id} tvUrl invalid: $tvUrl", tvUrl.startsWith("https://"))
                 assertTrue("${provider.id} tvUrl has no extractor: $tvUrl", registry.supports(tvUrl))
             }
+        }
+    }
+
+    @Test
+    fun `vidmoly_vidcore_vidfast_1movies_123series_vidsrcme_registered`() {
+        val ids = NativeServers.ALL.map { it.id }.toSet()
+        for (expected in listOf(
+            "1movies-stream", "123serieshd", "vidfast-vc",
+            "vidcore-net", "vidcore-org", "vidmoly-to",
+            "vidsrcme-ru", "vidsrc-in"
+        )) {
+            assertTrue("Expected hardcoded server $expected in NativeServers.ALL", expected in ids)
         }
     }
 

@@ -77,7 +77,9 @@ fun List<AddonStream>.groupByAddonSource(): List<AddonSourceGroup> {
         grouped.getOrPut(key) { mutableListOf() }.add(idx to s)
     }
     return grouped.map { (_, pairs) ->
-        val bestPair = pairs.maxByOrNull { qualityRank(it.second.qualityHint, it.second.title) } ?: pairs.first()
+        val bestPair = pairs.maxByOrNull {
+            qualityRank(it.second.qualityHint, it.second.title) + containerPriorityBonus(it.second.url, it.second.title)
+        } ?: pairs.first()
         val qualities = pairs.mapNotNull { (_, s) ->
             s.qualityHint.trim().uppercase().takeIf { it.isNotBlank() }
         }.distinctBy { it }
@@ -110,6 +112,23 @@ private fun qualityRank(qualityHint: String, title: String): Int {
         "480P" in blob -> 100
         "360P" in blob -> 60
         else -> 50
+    }
+}
+
+/**
+ * Prefers adaptive HLS/DASH and standard MP4 over extensionless download blobs
+ * or `.mkv` files (ExoPlayer rejects zlib-compressed MKV with `ContentCompAlgo 0`
+ * as seen in real HDHub/Pixeldrain device traces).
+ */
+private fun containerPriorityBonus(url: String, title: String): Int {
+    val path = url.substringBefore('?').substringBefore('#').lowercase()
+    val lowTitle = title.lowercase()
+    val lowUrl = url.lowercase()
+    return when {
+        path.endsWith(".m3u8") || path.endsWith(".mpd") -> 180
+        path.endsWith(".mp4") -> 140
+        "pixeldrain" in lowUrl || ".mkv" in path || ".mkv" in lowTitle -> -160
+        else -> 0
     }
 }
 

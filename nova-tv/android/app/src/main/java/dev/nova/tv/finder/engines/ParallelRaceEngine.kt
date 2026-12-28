@@ -221,7 +221,10 @@ class ParallelRaceEngine(
             }
             if (res == null) {
                 val elapsedMs = (System.nanoTime() - startNs) / 1_000_000L
-                if (elapsedMs >= itemTimeoutMs - 50L) timedOut = true
+                if (elapsedMs >= itemTimeoutMs - 50L) {
+                    timedOut = true
+                    dev.nova.tv.data.repo.DiagTrace.log("RACE", "timeout id=${task.id} after ${elapsedMs}ms (limit=${itemTimeoutMs}ms)")
+                }
             }
             res
         } catch (e: kotlinx.coroutines.CancellationException) {

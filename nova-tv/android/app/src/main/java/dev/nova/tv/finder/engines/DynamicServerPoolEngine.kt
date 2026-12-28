@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class DynamicServerPoolEngine(
     private val store: DynamicStore = InMemoryDynamicStore(),
-    private val minActive: Int = 100,
+    private val minActive: Int = 45,
     private val dnsQuarantineThreshold: Int = 2,
     private val hardFailQuarantineThreshold: Int = 3,
     private val dnsCooldownMs: Long = 6L * 60 * 60 * 1000L,
@@ -424,7 +424,7 @@ class DynamicServerPoolEngine(
      */
     private fun isKnownBrokenStandby(r: DynamicServerRecord): Boolean {
         val text = (r.name + " " + r.lastReason).lowercase()
-        return listOf("retired dns", "parked ad", "cf turnstile", "http 403", "decoy").any { it in text }
+        return listOf("retired", "standby", "parked ad", "cf turnstile", "http 403", "decoy").any { it in text }
     }
 
     fun allRecords(): List<DynamicServerRecord> = records.values.sortedBy { it.id }

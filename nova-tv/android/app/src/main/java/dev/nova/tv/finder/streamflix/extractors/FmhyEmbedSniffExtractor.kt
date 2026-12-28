@@ -56,7 +56,15 @@ object FmhySniffHosts {
         "wolftv.st",
         "reelix.ac",
         "snugtv.one",
-        "pressplayz.top"
+        "pressplayz.top",
+        // 3.25.0: Compact 3-server shells & Dec 2026 verified mirrors.
+        "1movies.stream",
+        "123serieshd.org",
+        "vidfast.vc",
+        "vidcore.net",
+        "vidcore.org",
+        "vidsrcme.ru",
+        "vidsrc.in"
     )
 
     /** Additional hosts whose primary HTTP extractors fall back to WebView sniff. */

@@ -112,6 +112,60 @@ object NativeServers {
             delivery = SourceDelivery.JSON_LINKS, tier = SourceTier.S, family = "vidrock",
             subServers = listOf("Orion", "Luna")
         ),
+        // --- 3.25.0: Compact 3-server shells & verified Dec 2026 mirrors ---
+        // (1movies.stream: 1Movies / Vidmoly / Vidcore; 123serieshd.org: UpCloud / Vidsrc / Vidfast)
+        NativeProvider(
+            id = "1movies-stream", name = "1Movies", homeUrl = "https://1movies.stream",
+            movieUrl = { id -> "https://1movies.stream/movie/$id" },
+            tvUrl = { id, s, e -> "https://1movies.stream/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "1movies",
+            subServers = listOf("1Movies", "Vidmoly", "Vidcore")
+        ),
+        NativeProvider(
+            id = "123serieshd", name = "123SeriesHD (UpCloud)", homeUrl = "https://123serieshd.org",
+            movieUrl = { id -> "https://123serieshd.org/movie/$id" },
+            tvUrl = { id, s, e -> "https://123serieshd.org/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "upcloud",
+            subServers = listOf("UpCloud", "Vidsrc", "Vidfast")
+        ),
+        NativeProvider(
+            id = "vidfast-vc", name = "VidFast", homeUrl = "https://vidfast.vc",
+            movieUrl = { id -> "https://vidfast.vc/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidfast.vc/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "vidfast",
+            subServers = listOf("VidFast-HLS", "Multi-Server", "Soft-Subs")
+        ),
+        NativeProvider(
+            id = "vidcore-net", name = "VidCore", homeUrl = "https://vidcore.net",
+            movieUrl = { id -> "https://vidcore.net/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidcore.net/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "vidcore",
+            subServers = listOf("VidCore-HLS", "Multi-Sub", "Auto-HD")
+        ),
+        NativeProvider(
+            id = "vidcore-org", name = "VidCore.org", homeUrl = "https://vidcore.org",
+            movieUrl = { id -> "https://vidcore.org/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidcore.org/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidcore"
+        ),
+        NativeProvider(
+            id = "vidmoly-to", name = "Vidmoly", homeUrl = "https://vidmoly.to",
+            movieUrl = { id -> "https://vidmoly.to/embed-$id.html" },
+            tvUrl = { id, s, e -> "https://vidmoly.to/embed-$id-${s}x${e}.html" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidmoly"
+        ),
+        NativeProvider(
+            id = "vidsrcme-ru", name = "VidSrc.ru (2026)", homeUrl = "https://vidsrcme.ru",
+            movieUrl = { id -> "https://vidsrcme.ru/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrcme.ru/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "vidsrc", acceptsImdb = true
+        ),
+        NativeProvider(
+            id = "vidsrc-in", name = "VidSrc.in", homeUrl = "https://vidsrc.in",
+            movieUrl = { id -> "https://vidsrc.in/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://vidsrc.in/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidsrc", acceptsImdb = true
+        ),
         NativeProvider(
             id = "vidnest-fun", name = "VidNest", homeUrl = "https://new.vidnest.fun",
             movieUrl = { id -> "https://new.vidnest.fun/movie/$id" },

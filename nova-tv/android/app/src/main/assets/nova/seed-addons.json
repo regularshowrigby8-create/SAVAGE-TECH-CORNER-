@@ -1,7 +1,7 @@
 {
   "schema": 5,
   "torrentFree": true,
-  "count": 12,
+  "count": 13,
   "entries": [
     {
       "id": "hdhub-http",
@@ -104,6 +104,19 @@
       "providesStreams": true,
       "source": "curated",
       "score": 88,
+      "torrentFree": true,
+      "removable": true
+    },
+    {
+      "id": "stremsrc-vidsrc",
+      "name": "StremSRC",
+      "category": "http_streams",
+      "manifestUrl": "https://stremsrc.theditor.xyz/manifest.json",
+      "base": "https://stremsrc.theditor.xyz",
+      "description": "VidSrc mirror movie and series streams",
+      "providesStreams": true,
+      "source": "curated",
+      "score": 87,
       "torrentFree": true,
       "removable": true
     },

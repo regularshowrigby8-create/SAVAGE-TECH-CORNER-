@@ -27,12 +27,12 @@ class SourceEngineOrchestrator(
     val health: ProviderHealthEngine = ProviderHealthEngine(),
     val validator: StreamValidatorEngine? = null,
     val racer: ParallelRaceEngine = ParallelRaceEngine(
-        tier1Concurrency = 100,
-        tier2Concurrency = 100,
-        tier1ItemTimeoutMs = 12_000L,
-        tier2ItemTimeoutMs = 20_000L,
-        waveHardCapMs = 25_000L,
-        wave2HardCapMs = 60_000L,
+        tier1Concurrency = 60,
+        tier2Concurrency = 40,
+        tier1ItemTimeoutMs = 20_000L,
+        tier2ItemTimeoutMs = 35_000L,
+        waveHardCapMs = 35_000L,
+        wave2HardCapMs = 70_000L,
         globalConcurrency = ParallelRaceEngine.DEFAULT_GLOBAL_CONCURRENCY,
         perHostConcurrency = ParallelRaceEngine.DEFAULT_PER_HOST_CONCURRENCY,
         parallelAll = true
@@ -43,7 +43,7 @@ class SourceEngineOrchestrator(
     val registries: SourceRegistryEngine = SourceRegistryEngine(pool = pool),
     val jsRuntime: NuvioJsPluginRuntime? = null,
     val poolSweeper: PoolSweepCoordinator? = null,
-    val dynamicPool: DynamicServerPoolEngine = DynamicServerPoolEngine(),
+    val dynamicPool: DynamicServerPoolEngine = DynamicServerPoolEngine(minActive = 45),
     private val tier1DirectIds: Set<String> = DEFAULT_TIER1_DIRECT_IDS
 ) {
     init {
@@ -494,17 +494,17 @@ class SourceEngineOrchestrator(
             val pool = ServerPoolEngine(store = poolStore)
             val registries = SourceRegistryEngine(http = http, pool = pool, store = registryStore)
             val poolSweeper = PoolSweepCoordinator(pool = pool, health = health, http = http)
-            val dynamicPool = DynamicServerPoolEngine(store = dynamicStore, minActive = 100)
+            val dynamicPool = DynamicServerPoolEngine(store = dynamicStore, minActive = 45)
             return SourceEngineOrchestrator(
                 health = health,
                 validator = validator,
                 racer = ParallelRaceEngine(
-                    tier1Concurrency = 100,
-                    tier2Concurrency = 100,
-                    tier1ItemTimeoutMs = 12_000L,
-                    tier2ItemTimeoutMs = 20_000L,
-                    waveHardCapMs = 25_000L,
-                    wave2HardCapMs = 60_000L,
+                    tier1Concurrency = 60,
+                    tier2Concurrency = 40,
+                    tier1ItemTimeoutMs = 20_000L,
+                    tier2ItemTimeoutMs = 35_000L,
+                    waveHardCapMs = 35_000L,
+                    wave2HardCapMs = 70_000L,
                     globalConcurrency = ParallelRaceEngine.DEFAULT_GLOBAL_CONCURRENCY,
                     perHostConcurrency = ParallelRaceEngine.DEFAULT_PER_HOST_CONCURRENCY,
                     parallelAll = true

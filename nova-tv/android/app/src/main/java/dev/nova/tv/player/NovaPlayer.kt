@@ -167,6 +167,8 @@ class NovaPlayer(
     private var stallJob: Job? = null
     private var resolveJob: Job? = null
     private val recoveredOnce = mutableSetOf<String>()
+    /** Extensionless URLs (e.g. addon /proxy/bound?...) promoted to HLS after NoDeclaredBrand. */
+    private val forcedHlsUrls = mutableSetOf<String>()
     /** Sources whose bitrate was already capped after a stall. */
     private val downshifted = mutableSetOf<String>()
     private val stalls = StallTracker()
@@ -244,7 +246,34 @@ class NovaPlayer(
                     DiagTrace.log("PLAY", "playerError recovered same-source")
                     return
                 }
-                val problem = classify(error)
+                // Extensionless addon/proxy URLs (e.g. CNCVerse /proxy/bound?d=...) are
+                // classified as DIRECT progressive media by FinderRules and fail with
+                // ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED / NoDeclaredBrand. Retry once
+                // forcing HlsMediaSource before burning a failover slot!
+                val curUrl = _session.value.current?.url
+                val errText = buildString {
+                    append(error.message.orEmpty()).append(' ')
+                    append(cause?.message.orEmpty()).append(' ')
+                    append(root?.message.orEmpty())
+                }
+                if (error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED &&
+                    !curUrl.isNullOrBlank() &&
+                    !curUrl.substringBefore('?').substringBefore('#').lowercase().let { p ->
+                        p.endsWith(".mp4") || p.endsWith(".mkv") || p.endsWith(".webm") || p.endsWith(".avi")
+                    } &&
+                    recoveredOnce.add("hls-retry:$curUrl")
+                ) {
+                    forcedHlsUrls.add(curUrl)
+                    val resumeAt = if (_session.value.started) exo.currentPosition.coerceAtLeast(0L) else 0L
+                    DiagTrace.log("PLAY", "NoDeclaredBrand/unsupported container -> one-shot HLS retry url=" + DiagTrace.urlPreview(curUrl))
+                    prepareCurrent(resumeAt)
+                    return
+                }
+                val problem = if (errText.contains("ContentCompAlgo", ignoreCase = true)) {
+                    PlaybackFailure("container", "Unsupported MKV compression.", retryable = false)
+                } else {
+                    classify(error)
+                }
                 DiagTrace.log("PLAY", "playerError classified " + problem)
                 fail(problem)
             }
@@ -768,7 +797,7 @@ class NovaPlayer(
         val safeHeaders = stream.requestHeaders.safePlaybackHeaders()
         val bareForCdn = safeHeaders.isEmpty() && rawUrl.lowercase().contains("hakunaymatata.com")
         bundle.setRequestHeaders(safeHeaders, bare = bareForCdn)
-        val kind = if (isInlineHls) {
+        val kind = if (isInlineHls || rawUrl in forcedHlsUrls) {
             FinderRules.StreamKind.HLS
         } else {
             (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
