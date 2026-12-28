@@ -300,10 +300,18 @@ object SniffMediaFilter {
         return out.values.toList()
     }
 
+    private val NON_EMBED_ASSET_EXTENSIONS = listOf(
+        ".js", ".css", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg",
+        ".woff", ".woff2", ".ico", ".json", ".vtt", ".srt", ".ass", ".ttml",
+        ".ts", ".m4s"
+    )
+
     /**
      * Extracts HTTP(S) embed/player URLs from deferred AJAX JSON payloads such as
      * `1movies.stream/ajax/ajax.php` (`[{"name":"...","link":"https://..."}]`)
      * or `vidsrc.sh/vs_src.php` (`{"src":"https://..."}`).
+     * Deliberately permits `.html`/`.htm` embed pages (e.g. `kaembed.net/embed-*.html`,
+     * `vidmoly.to/embed-*.html`).
      */
     fun extractJsonEmbedUrls(jsonText: String): List<String> {
         val text = jsonText.replace("\\/", "/")
@@ -314,8 +322,7 @@ object SniffMediaFilter {
             val u = m.groupValues[1].trim()
             if (!isAllowedEmbedHop(u, hopDepth = 0)) continue
             val lowPath = u.lowercase().substringBefore('?').substringBefore('#')
-            if (STATIC_EXTENSIONS.any { lowPath.endsWith(it) }) continue
-            if (lowPath.endsWith(".vtt") || lowPath.endsWith(".srt") || lowPath.endsWith(".json")) continue
+            if (NON_EMBED_ASSET_EXTENSIONS.any { lowPath.endsWith(it) }) continue
             out.add(u)
             if (out.size >= 16) break
         }
@@ -326,6 +333,7 @@ object SniffMediaFilter {
      * Extracts server-tab `(name, embedUrl)` pairs from AJAX HTML fragments such
      * as `123serieshd.org/ajax/ajax.php?vdkz=...`
      * (`<a data-srv="UpCloud" data-id="https://0123movie.space/...">`).
+     * Deliberately permits `.html`/`.htm` embed pages (e.g. `kaembed.net/embed-*.html`).
      */
     fun extractHtmlServerLinks(html: String, baseUrl: String): List<Pair<String, String>> {
         if (html.isBlank()) return emptyList()
@@ -341,7 +349,7 @@ object SniffMediaFilter {
             val resolved = if (rawUrl.startsWith("//")) "https:$rawUrl" else rawUrl
             if (!isAllowedEmbedHop(resolved, hopDepth = 0)) continue
             val lowPath = resolved.lowercase().substringBefore('?').substringBefore('#')
-            if (STATIC_EXTENSIONS.any { lowPath.endsWith(it) }) continue
+            if (NON_EMBED_ASSET_EXTENSIONS.any { lowPath.endsWith(it) }) continue
             val baseHost = hostOf(baseUrl)
             val targetHost = hostOf(resolved)
             // Ignore plain same-site navigation links unless they explicitly carry a server attribute
