@@ -48,6 +48,139 @@ class AdBlockHlsPlaylistParserFactory(
         )
 
         /**
+         * Aniyomi `PlaylistUtils.parseHlsMasterPlaylist` port (3.27.0):
+         * matches every `#EXT-X-STREAM-INF` variant to its own referenced
+         * `AUDIO` and `SUBTITLES` group IDs and preserves absolute signed URLs
+         * **byte-for-byte** (never re-encoding or normalizing query tokens).
+         */
+        data class HlsMediaTrack(
+            val type: String,
+            val groupId: String,
+            val name: String,
+            val lang: String,
+            val url: String,
+            val isDefault: Boolean = false,
+            val autoSelect: Boolean = false
+        )
+
+        data class HlsVariant(
+            val url: String,
+            val bandwidth: Long = 0L,
+            val width: Int = 0,
+            val height: Int = 0,
+            val codecs: String = "",
+            val audioGroupId: String = "",
+            val subtitlesGroupId: String = "",
+            val audioTracks: List<HlsMediaTrack> = emptyList(),
+            val subtitleTracks: List<HlsMediaTrack> = emptyList()
+        )
+
+        data class HlsMasterInfo(
+            val variants: List<HlsVariant> = emptyList(),
+            val audioTracks: List<HlsMediaTrack> = emptyList(),
+            val subtitleTracks: List<HlsMediaTrack> = emptyList()
+        )
+
+        private val HLS_ATTR_RE = Regex("""([A-Z0-9\-]+)=("([^"]*)"|[^,]*)""")
+
+        fun parseHlsMasterPlaylist(masterM3u8: String, baseUrl: String = ""): HlsMasterInfo {
+            if (!masterM3u8.contains("#EXT-X-STREAM-INF", ignoreCase = true) &&
+                !masterM3u8.contains("#EXT-X-MEDIA", ignoreCase = true)
+            ) {
+                return HlsMasterInfo()
+            }
+            val audio = mutableListOf<HlsMediaTrack>()
+            val subs = mutableListOf<HlsMediaTrack>()
+            val pendingVariants = mutableListOf<HlsVariant>()
+            val lines = masterM3u8.lines()
+            var i = 0
+            while (i < lines.size) {
+                val line = lines[i].trim()
+                when {
+                    line.startsWith("#EXT-X-MEDIA:", ignoreCase = true) -> {
+                        val attrs = parseHlsAttributes(line.substringAfter(':'))
+                        val type = attrs["TYPE"].orEmpty().uppercase()
+                        val rawUri = attrs["URI"].orEmpty()
+                        val resolvedUri = resolvePreserveSignedUrl(baseUrl, rawUri)
+                        val track = HlsMediaTrack(
+                            type = type,
+                            groupId = attrs["GROUP-ID"].orEmpty(),
+                            name = attrs["NAME"].orEmpty(),
+                            lang = attrs["LANGUAGE"].orEmpty(),
+                            url = resolvedUri,
+                            isDefault = attrs["DEFAULT"].equals("YES", ignoreCase = true),
+                            autoSelect = attrs["AUTOSELECT"].equals("YES", ignoreCase = true)
+                        )
+                        if (type == "AUDIO") audio += track
+                        else if (type == "SUBTITLES") subs += track
+                    }
+                    line.startsWith("#EXT-X-STREAM-INF:", ignoreCase = true) -> {
+                        val attrs = parseHlsAttributes(line.substringAfter(':'))
+                        var j = i + 1
+                        var streamUri = ""
+                        while (j < lines.size) {
+                            val next = lines[j].trim()
+                            if (next.isNotEmpty() && !next.startsWith("#")) {
+                                streamUri = next
+                                i = j
+                                break
+                            }
+                            j++
+                        }
+                        if (streamUri.isNotEmpty()) {
+                            val res = attrs["RESOLUTION"].orEmpty()
+                            val width = res.substringBefore('x', "").toIntOrNull() ?: 0
+                            val height = res.substringAfter('x', "").toIntOrNull() ?: 0
+                            pendingVariants += HlsVariant(
+                                url = resolvePreserveSignedUrl(baseUrl, streamUri),
+                                bandwidth = attrs["AVERAGE-BANDWIDTH"]?.toLongOrNull()
+                                    ?: attrs["BANDWIDTH"]?.toLongOrNull() ?: 0L,
+                                width = width,
+                                height = height,
+                                codecs = attrs["CODECS"].orEmpty(),
+                                audioGroupId = attrs["AUDIO"].orEmpty(),
+                                subtitlesGroupId = attrs["SUBTITLES"].orEmpty()
+                            )
+                        }
+                    }
+                }
+                i++
+            }
+            val matched = pendingVariants.map { v ->
+                v.copy(
+                    audioTracks = if (v.audioGroupId.isEmpty()) emptyList() else audio.filter { it.groupId == v.audioGroupId },
+                    subtitleTracks = if (v.subtitlesGroupId.isEmpty()) emptyList() else subs.filter { it.groupId == v.subtitlesGroupId }
+                )
+            }.sortedWith(compareByDescending<HlsVariant> { it.height }.thenByDescending { it.bandwidth })
+            return HlsMasterInfo(
+                variants = matched,
+                audioTracks = audio,
+                subtitleTracks = subs
+            )
+        }
+
+        private fun parseHlsAttributes(raw: String): Map<String, String> {
+            val out = LinkedHashMap<String, String>()
+            for (m in HLS_ATTR_RE.findAll(raw)) {
+                val key = m.groupValues[1].uppercase()
+                val value = if (m.groupValues[2].startsWith('"')) m.groupValues[3] else m.groupValues[2]
+                out[key] = value
+            }
+            return out
+        }
+
+        /** Keeps absolute http(s) URLs byte-for-byte so CDN signature tokens are never mutated. */
+        private fun resolvePreserveSignedUrl(baseUrl: String, ref: String): String {
+            val trimmed = ref.trim()
+            if (trimmed.isEmpty()) return ""
+            if (trimmed.startsWith("https://", ignoreCase = true) || trimmed.startsWith("http://", ignoreCase = true)) {
+                return trimmed
+            }
+            if (baseUrl.isBlank()) return trimmed
+            return runCatching { URI(baseUrl).resolve(trimmed).toString() }.getOrDefault(trimmed)
+        }
+
+        /**
          * Pure JVM-testable sanitizer. Returns `(cleanedPlaylist, removedSegmentCount)`.
          * Never removes blocks from master playlists or streams lacking `#EXTINF:`.
          */

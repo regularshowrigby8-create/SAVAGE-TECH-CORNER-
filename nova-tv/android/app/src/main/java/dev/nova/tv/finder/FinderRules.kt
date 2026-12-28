@@ -45,10 +45,28 @@ object FinderRules {
      */
     const val OPENSUBTITLES_URL = "https://opensubtitles-v3.strem.io"
 
-    val DEFAULT_SOURCES = listOf(
+    /**
+     * Hardwired big public zero-config **catalogue & metadata** addons discovered
+     * from the Stremio community (Reddit r/StremioAddons & GitHub). All are pure
+     * metadata/catalog/subtitle services (zero torrents, zero debrid, zero P2P).
+     * Cinemeta and OpenSubtitles v3 stay first as the primary backbone.
+     */
+    val DEFAULT_CATALOG_ADDONS: List<String> = listOf(
         "https://v3-cinemeta.strem.io",
-        OPENSUBTITLES_URL
+        OPENSUBTITLES_URL,
+        // Anime Kitsu: trending, top airing, most popular & highest rated anime + metadata.
+        "https://anime-kitsu.strem.fun",
+        // IMDb Catalogs: curated IMDb movie & series discovery lists.
+        "https://1fe84bc728af-imdb-catalogs.baby-beamup.club",
+        // Streaming Catalogs: Netflix, Disney+, Prime Video, Max, Apple TV+, Hulu, Peacock, Paramount+.
+        "https://7a82163c306e-stremio-netflix-catalog-addon.baby-beamup.club",
+        // Music Concerts catalog (official community baby-beamup host).
+        "https://7a82163c306e-stremio-concerts.baby-beamup.club",
+        // Official Stremio YouTube channels catalog.
+        "https://v3-channels.strem.io"
     )
+
+    val DEFAULT_SOURCES = DEFAULT_CATALOG_ADDONS
 
     /**
      * core.js publicHttpsUrl: https only, no credentials in the URL, no IP

@@ -414,20 +414,9 @@ class SourceEngine(
         DiagTrace.log("PASTE", "direct extract -> " + out.size + " hit(s)")
         val client = http
         if (out.isEmpty() && client != null) {
-            val originRef = runCatching {
-                val u = java.net.URL(url)
-                "${u.protocol}://${u.authority}/"
-            }.getOrDefault(url)
+            val reqHeaders = dev.nova.tv.finder.website.HeaderPolicy.buildBrowserHeaders(url)
             val html = runCatching {
-                client.get(
-                    url,
-                    headers = mapOf(
-                        "User-Agent" to WebsiteRules.BROWSER_UA,
-                        "Referer" to originRef,
-                        "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                        "Accept-Language" to "en-US,en;q=0.9"
-                    )
-                )
+                dev.nova.tv.finder.website.HeaderPolicy.getWithBareHeaderFallback(client, url, reqHeaders)
             }.getOrNull()
             if (!html.isNullOrBlank() && !dev.nova.tv.finder.website.SniffMediaFilter.isParkedOrForSaleHtml(html)) {
                 val watch = runCatching { WebsiteRules.parseWatch(html, url) }.getOrNull()
@@ -437,19 +426,47 @@ class SourceEngine(
                         out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
                     }
                     for (direct in watch.direct.take(3)) {
-                        out += NativeHit(url = direct, referer = url)
+                        out += NativeHit(
+                            url = direct,
+                            referer = url,
+                            headers = dev.nova.tv.finder.website.HeaderPolicy.buildBrowserHeaders(direct, referer = url),
+                            mimeHint = dev.nova.tv.finder.website.HeaderPolicy.canonicalMimeHint(direct),
+                            parentEmbedUrl = url
+                        )
                     }
                 }
-                // Backup method (3.26.0): escalate deferred/lazy AJAX shells to generic WebView hydration.
+                // Backup method (3.26.0–3.27.0): escalate deferred/lazy AJAX shells to generic WebView hydration,
+                // carrying captured per-track headers, subtitles, parentEmbedUrl, and MIME hints forward.
                 val hydrator = pageHydrator
                 if ((out.isEmpty() || WebsiteRules.isLazyAjaxShell(html)) && hydrator != null) {
                     val hydrated = runCatching { hydrator.invoke(url) }.getOrNull()
                     if (hydrated != null) {
+                        val pageSubs = hydrated.subtitles.map { sub ->
+                            dev.nova.tv.data.model.SubtitleRef(id = sub.label.ifBlank { sub.lang }, url = sub.url, lang = sub.lang, label = sub.label)
+                        }
                         for (embed in hydrated.embeds.take(6)) {
-                            out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
+                            out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList()).map { hit ->
+                                hit.copy(
+                                    subtitles = (hit.subtitles + pageSubs).distinctBy { it.url },
+                                    parentEmbedUrl = hit.parentEmbedUrl.ifBlank { embed }
+                                )
+                            }
                         }
                         for (m in hydrated.media.take(3)) {
-                            out += NativeHit(url = m.url, referer = m.referer.ifBlank { url })
+                            val ref = m.referer.ifBlank { url }
+                            val mergedSubs = (m.subtitles.map { sub ->
+                                dev.nova.tv.data.model.SubtitleRef(id = sub.label.ifBlank { sub.lang }, url = sub.url, lang = sub.lang, label = sub.label)
+                            } + pageSubs).distinctBy { it.url }
+                            out += NativeHit(
+                                url = m.url,
+                                referer = ref,
+                                headers = m.headers.ifEmpty {
+                                    dev.nova.tv.finder.website.HeaderPolicy.buildBrowserHeaders(m.url, referer = ref)
+                                },
+                                subtitles = mergedSubs,
+                                mimeHint = m.mimeHint.ifBlank { dev.nova.tv.finder.website.HeaderPolicy.canonicalMimeHint(m.url) },
+                                parentEmbedUrl = m.parentEmbedUrl.ifBlank { url }
+                            )
                         }
                     }
                 }
@@ -457,11 +474,32 @@ class SourceEngine(
                 val hydrator = pageHydrator
                 val hydrated = if (hydrator != null) runCatching { hydrator.invoke(url) }.getOrNull() else null
                 if (hydrated != null) {
+                    val pageSubs = hydrated.subtitles.map { sub ->
+                        dev.nova.tv.data.model.SubtitleRef(id = sub.label.ifBlank { sub.lang }, url = sub.url, lang = sub.lang, label = sub.label)
+                    }
                     for (embed in hydrated.embeds.take(6)) {
-                        out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
+                        out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList()).map { hit ->
+                            hit.copy(
+                                subtitles = (hit.subtitles + pageSubs).distinctBy { it.url },
+                                parentEmbedUrl = hit.parentEmbedUrl.ifBlank { embed }
+                            )
+                        }
                     }
                     for (m in hydrated.media.take(3)) {
-                        out += NativeHit(url = m.url, referer = m.referer.ifBlank { url })
+                        val ref = m.referer.ifBlank { url }
+                        val mergedSubs = (m.subtitles.map { sub ->
+                            dev.nova.tv.data.model.SubtitleRef(id = sub.label.ifBlank { sub.lang }, url = sub.url, lang = sub.lang, label = sub.label)
+                        } + pageSubs).distinctBy { it.url }
+                        out += NativeHit(
+                            url = m.url,
+                            referer = ref,
+                            headers = m.headers.ifEmpty {
+                                dev.nova.tv.finder.website.HeaderPolicy.buildBrowserHeaders(m.url, referer = ref)
+                            },
+                            subtitles = mergedSubs,
+                            mimeHint = m.mimeHint.ifBlank { dev.nova.tv.finder.website.HeaderPolicy.canonicalMimeHint(m.url) },
+                            parentEmbedUrl = m.parentEmbedUrl.ifBlank { url }
+                        )
                     }
                 }
             }
@@ -504,7 +542,17 @@ class SourceEngine(
         var best: Pair<WebsiteRules.Candidate, Int>? = null
         for (template in templates) {
             val searchUrl = runCatching { WebsiteRules.buildSearchUrl(template, searchText) }.getOrNull() ?: continue
-            val html = runCatching { client.get(searchUrl, headers = ua) }.getOrNull() ?: continue
+            val isAjax = template.contains("/livesearch", ignoreCase = true) ||
+                template.contains("/ajax/", ignoreCase = true) ||
+                template.contains("/api/", ignoreCase = true)
+            val searchHeaders = dev.nova.tv.finder.website.HeaderPolicy.buildBrowserHeaders(
+                targetUrl = searchUrl,
+                referer = dev.nova.tv.finder.website.HeaderPolicy.originRefererOf(site.url),
+                ajax = isAjax
+            )
+            val html = runCatching {
+                dev.nova.tv.finder.website.HeaderPolicy.getWithBareHeaderFallback(client, searchUrl, searchHeaders)
+            }.getOrNull() ?: continue
             if (homeHtml.isNotBlank() && WebsiteRules.isFakeHomepageEcho(homeHtml, html)) {
                 DiagTrace.log("SITE", "echo skipped ${site.name} tpl=${template.take(48)}")
                 continue
@@ -542,20 +590,9 @@ class SourceEngine(
      */
     private suspend fun hitsFromWatchPage(pageUrl: String): List<NativeHit> {
         val client = http ?: return emptyList()
-        val originRef = runCatching {
-            val u = java.net.URL(pageUrl)
-            "${u.protocol}://${u.authority}/"
-        }.getOrDefault(pageUrl)
+        val reqHeaders = dev.nova.tv.finder.website.HeaderPolicy.buildBrowserHeaders(pageUrl)
         val html = runCatching {
-            client.get(
-                pageUrl,
-                headers = mapOf(
-                    "User-Agent" to WebsiteRules.BROWSER_UA,
-                    "Referer" to originRef,
-                    "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                    "Accept-Language" to "en-US,en;q=0.9"
-                )
-            )
+            dev.nova.tv.finder.website.HeaderPolicy.getWithBareHeaderFallback(client, pageUrl, reqHeaders)
         }.getOrNull().orEmpty()
         if (html.isNotBlank() && dev.nova.tv.finder.website.SniffMediaFilter.isParkedOrForSaleHtml(html)) {
             return emptyList()
@@ -565,26 +602,65 @@ class SourceEngine(
         val watch = if (html.isNotBlank()) runCatching { WebsiteRules.parseWatch(html, pageUrl) }.getOrNull() else null
         if (watch != null) {
             for (embed in watch.embeds.take(4)) {
-                out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
+                out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList()).map { hit ->
+                    hit.copy(parentEmbedUrl = hit.parentEmbedUrl.ifBlank { embed })
+                }
             }
             for (direct in watch.direct.take(2)) {
-                out += NativeHit(url = direct, referer = pageUrl)
+                out += NativeHit(
+                    url = direct,
+                    referer = pageUrl,
+                    headers = dev.nova.tv.finder.website.HeaderPolicy.buildBrowserHeaders(direct, referer = pageUrl),
+                    mimeHint = dev.nova.tv.finder.website.HeaderPolicy.canonicalMimeHint(direct),
+                    parentEmbedUrl = pageUrl
+                )
             }
         }
-        // Method 2 (backup, 3.26.0): escalate empty or lazy AJAX/click-to-load shells
-        // to the generic WebView page-hydrator and fan ALL discovered server tabs out
-        // through Nova's 97 HTTP extractors + sniffer.
+        // Method 2 (backup, 3.26.0–3.27.0): escalate empty or lazy AJAX/click-to-load shells
+        // to the generic WebView page-hydrator, preserving ALL captured headers, subtitles,
+        // parentEmbedUrl, and MIME hints (never dropping them).
         val needsHydrate = out.isEmpty() || WebsiteRules.isLazyAjaxShell(html)
         val hydrator = pageHydrator
         if (needsHydrate && hydrator != null) {
             val hydrated = runCatching { hydrator.invoke(pageUrl) }.getOrNull()
             if (hydrated != null) {
                 DiagTrace.log("HYDRATE", "page embeds=${hydrated.embeds.size} media=${hydrated.media.size} subs=${hydrated.subtitles.size}")
+                val pageSubs = hydrated.subtitles.map { sub ->
+                    dev.nova.tv.data.model.SubtitleRef(
+                        id = sub.label.ifBlank { sub.lang },
+                        url = sub.url,
+                        lang = sub.lang,
+                        label = sub.label
+                    )
+                }
                 for (embed in hydrated.embeds.take(6)) {
-                    out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
+                    out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList()).map { hit ->
+                        hit.copy(
+                            subtitles = (hit.subtitles + pageSubs).distinctBy { it.url },
+                            parentEmbedUrl = hit.parentEmbedUrl.ifBlank { embed }
+                        )
+                    }
                 }
                 for (m in hydrated.media.take(3)) {
-                    out += NativeHit(url = m.url, referer = m.referer.ifBlank { pageUrl })
+                    val ref = m.referer.ifBlank { pageUrl }
+                    val mergedSubs = (m.subtitles.map { sub ->
+                        dev.nova.tv.data.model.SubtitleRef(
+                            id = sub.label.ifBlank { sub.lang },
+                            url = sub.url,
+                            lang = sub.lang,
+                            label = sub.label
+                        )
+                    } + pageSubs).distinctBy { it.url }
+                    out += NativeHit(
+                        url = m.url,
+                        referer = ref,
+                        headers = m.headers.ifEmpty {
+                            dev.nova.tv.finder.website.HeaderPolicy.buildBrowserHeaders(m.url, referer = ref)
+                        },
+                        subtitles = mergedSubs,
+                        mimeHint = m.mimeHint.ifBlank { dev.nova.tv.finder.website.HeaderPolicy.canonicalMimeHint(m.url) },
+                        parentEmbedUrl = m.parentEmbedUrl.ifBlank { pageUrl }
+                    )
                 }
             }
         }
@@ -696,30 +772,28 @@ class SourceEngine(
      */
     private fun nativeServerEntry(provider: NativeProvider, request: TitleRequest, tmdb: Long): Stream {
         val identity = request.identity
-        val embed = if (request.meta.isSeries) {
-            val s = request.season.coerceAtLeast(1)
-            val e = request.episode.coerceAtLeast(1)
-            provider.tvMetaUrl?.invoke(
-                tmdb, s, e, identity.title, identity.year.take(4), identity.imdbId.orEmpty()
-            ) ?: provider.tvUrl(tmdb, s, e)
-        } else {
-            provider.movieMetaUrl?.invoke(
-                tmdb, identity.title, identity.year.take(4), identity.imdbId.orEmpty()
-            ) ?: provider.movieUrl(tmdb)
-        }
+        val embed = dev.nova.tv.finder.website.HeaderPolicy.resolveProviderUrl(
+            provider = provider,
+            tmdbId = tmdb,
+            title = identity.title,
+            year = identity.year,
+            imdbId = identity.imdbId.orEmpty(),
+            isSeries = request.meta.isSeries,
+            season = request.season,
+            episode = request.episode
+        )
         val title = request.meta.name +
             if (request.meta.isSeries) " S${request.season.coerceAtLeast(1)}E${request.episode.coerceAtLeast(1)}" else ""
+        val requestHeaders = dev.nova.tv.finder.website.HeaderPolicy.buildBrowserHeaders(
+            targetUrl = embed,
+            referer = dev.nova.tv.finder.website.HeaderPolicy.originRefererOf(provider.homeUrl)
+        )
         return Stream(
             url = embed,
             name = provider.name,
             title = title,
             behaviorHints = StreamHints(
-                proxyHeaders = ProxyHeaders(
-                    request = mapOf(
-                        "Referer" to provider.homeUrl,
-                        "User-Agent" to WebsiteRules.BROWSER_UA
-                    )
-                ),
+                proxyHeaders = ProxyHeaders(request = requestHeaders),
                 bingeGroup = "website:native:${provider.id}"
             ),
             sourceName = provider.name,

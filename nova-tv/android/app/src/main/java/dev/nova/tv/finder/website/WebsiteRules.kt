@@ -455,10 +455,15 @@ object WebsiteRules {
         val origin = "${u.protocol}://${u.authority}"
         val roots = linkedSetOf(origin, abs("./", u.toString()).trimEnd('/'))
         // WordPress `/?s={q}` is first so `.take(4)` never cuts it off (fixed wlext.is).
+        // 3.27.0: added `/livesearch?q={q}` & `/ajax/search?q={q}` & `/api/search?q={q}`
+        // (1movies.stream / 123serieshd.org shared PHP CMS family); all prior templates kept.
         val suffixes = listOf(
             "/?s={q}",
             "/search?keyword={q}",
             "/search?q={q}",
+            "/livesearch?q={q}",
+            "/ajax/search?q={q}",
+            "/api/search?q={q}",
             "/search?query={q}",
             "/filter?keyword={q}",
             "/explore?q={q}",
@@ -557,8 +562,13 @@ object WebsiteRules {
         out = out.replace(Regex("""(/(?:ep|episode)[-_/])(\d+)(/?(?:[?#].*)?)$""", I), "$1$episode$3")
         out = out.replace(Regex("""(-ep(?:isode)?-)(\d+)(/?(?:[?#].*)?)$""", I), "$1$episode$3")
         out = out.replace(Regex("""(/season[-_/])(\d+)(/episode[-_/])(\d+)""", I), "$1$season$3$episode")
+        // 3.27.0: support s{SS}-e{EE}, s{S}-e{E}, /{s}-{e}/, and {s}x{e} episode slugs (keeping prior rules).
+        val s2 = season.toString().padStart(2, '0')
+        val e2 = episode.toString().padStart(2, '0')
+        out = out.replace(Regex("""(\bs)\d{1,2}([-_]e)\d{1,4}\b""", I), "$1$s2$2$e2")
+        out = out.replace(Regex("""(\bseason[-_]?)\d{1,2}([-_]?(?:ep|episode)[-_]?)\d{1,4}\b""", I), "$1$season$2$episode")
         if (Regex("""/(tv|series|show|anime)/""", I).containsMatchIn(out)) {
-            out = out.replace(Regex("""(/)(\d{1,3})/(\d{1,4})(/?(?:[?#].*)?)$"""), "$1$season/$episode$4")
+            out = out.replace(Regex("""(/)(\d{1,3})[-/](\d{1,4})(/?(?:[?#].*)?)$"""), "$1$season/$episode$4")
         }
         return out
     }
@@ -589,7 +599,11 @@ object WebsiteRules {
             Regex("""[?&](?:ep|episode|episode_id)=$episode(?:[&#]|$)""", I),
             Regex("""[?&]s=$season&e=$episode(?:[&#]|$)""", I),
             Regex("""[?&]e=$episode(?:&|[?#].*?[?&]s=$season)(?:[&#]|$)""", I),
-            Regex("""[?&]season=$season&episode=$episode(?:[&#]|$)""", I)
+            Regex("""[?&]season=$season&episode=$episode(?:[&#]|$)""", I),
+            // 3.27.0: s01-e05 / s1_e5 / /1-5/ / 1x05 episode URL shapes (all prior patterns kept as backups).
+            Regex("""(?:^|[/\-_])s0?$season[-_]?e0?$episode(?:[/?#\-_]|$)""", I),
+            Regex("""/$season-0?$episode(?:[/?#]|$)""", I),
+            Regex("""(?:^|[/\-_])0?$season[x]0?$episode(?:[/?#\-_]|$)""", I)
         )
         for (m in Regex("""<a\s[^>]*href\s*=\s*"([^"]+)"[^>]*>([\s\S]{0,500}?)</a>""", I).findAll(html)) {
             val url = abs(decodeEntities(m.groupValues[1]), base)

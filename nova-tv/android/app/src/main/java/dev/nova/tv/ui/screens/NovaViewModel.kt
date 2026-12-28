@@ -103,7 +103,9 @@ data class Shelf(
     val progress: Map<String, Float> = emptyMap(),
     /** Dual Audio rows keep only international titles, so they page by [cursor], not item count. */
     val international: Boolean = false,
-    val cursor: Int = 0
+    val cursor: Int = 0,
+    /** Explicit addon base URL for non-Cinemeta catalog addons (Kitsu, IMDb Catalogs, Streaming Catalogs). */
+    val addonBaseUrl: String? = null
 )
 
 /** Movies / Series screens: one genre at a time, endless grid. */
@@ -428,7 +430,7 @@ class NovaViewModel : ViewModel() {
             }
             shelfPlan = planShelves()
             val first = shelfPlan.take(INITIAL_SHELVES)
-            val loaded = first.map { shelf -> async { shelf.copy(items = repository.loadPage(shelf.type, shelf.catalog, shelf.genre)) } }
+            val loaded = first.map { shelf -> async { shelf.copy(items = repository.loadPage(shelf.type, shelf.catalog, shelf.genre, addonBaseUrl = shelf.addonBaseUrl)) } }
                 .awaitAll().filter { it.items.isNotEmpty() }
             // Cross-shelf dedupe: a title already on Continue Watching / My
             // List or an earlier shelf is not repeated further down.
@@ -474,7 +476,16 @@ class NovaViewModel : ViewModel() {
                 seriesGenres.getOrNull(i)?.let { Shelf("series:top:$it", "$it Series", "series", "top", it) }
             )
         }
-        return base + genreShelves
+        val extraCatalogs = repository.extraCatalogShelves().map { ext ->
+            Shelf(
+                key = ext.key,
+                title = ext.title,
+                type = ext.type,
+                catalog = ext.catalogId,
+                addonBaseUrl = ext.addonBaseUrl
+            )
+        }
+        return base + extraCatalogs + genreShelves
     }
 
     private fun libraryShelves(): List<Shelf> = buildList {
@@ -530,7 +541,7 @@ class NovaViewModel : ViewModel() {
         val next = shelfPlan.filter { it.key !in loadedKeys }.take(MORE_SHELVES)
         if (next.isEmpty()) return
         shelfJobs[KEY_MORE] = viewModelScope.launch {
-            val loaded = next.map { shelf -> async { shelf.copy(items = repository.loadPage(shelf.type, shelf.catalog, shelf.genre)) } }
+            val loaded = next.map { shelf -> async { shelf.copy(items = repository.loadPage(shelf.type, shelf.catalog, shelf.genre, addonBaseUrl = shelf.addonBaseUrl)) } }
                 .awaitAll()
             // Empty genre rows are dropped from the plan, not shown.
             shelfPlan = shelfPlan.filterNot { p -> loaded.any { it.key == p.key && it.items.isEmpty() } }
@@ -562,7 +573,7 @@ class NovaViewModel : ViewModel() {
             return
         }
         shelfJobs[key] = viewModelScope.launch {
-            val page = repository.loadPage(shelf.type, shelf.catalog, shelf.genre, skip = shelf.items.size)
+            val page = repository.loadPage(shelf.type, shelf.catalog, shelf.genre, skip = shelf.items.size, addonBaseUrl = shelf.addonBaseUrl)
             updateShelf(key) { current ->
                 val fresh = page.filter { p -> current.items.none { it.id == p.id } }
                 current.copy(items = current.items + fresh, loading = false, exhausted = fresh.isEmpty())
@@ -637,7 +648,7 @@ class NovaViewModel : ViewModel() {
         val out = LinkedHashMap<String, MetaPreview>()
         var cursor = start
         repeat(DUAL_PAGES) {
-            val page = runCatching { repository.loadPage(shelf.type, shelf.catalog, shelf.genre, skip = cursor) }.getOrDefault(emptyList())
+            val page = runCatching { repository.loadPage(shelf.type, shelf.catalog, shelf.genre, skip = cursor, addonBaseUrl = shelf.addonBaseUrl) }.getOrDefault(emptyList())
             if (page.isEmpty()) return Triple(out.values.toList(), cursor, true)
             cursor += page.size
             page.filter { DualAudio.isInternational(it) }.forEach { out.putIfAbsent(it.id, it) }

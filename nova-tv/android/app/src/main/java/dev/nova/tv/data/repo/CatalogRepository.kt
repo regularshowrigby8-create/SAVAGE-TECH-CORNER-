@@ -106,11 +106,23 @@ class CatalogRepository(
 
     /**
      * One page of one catalogue, for endless rows: Popular / Featured / New,
-     * optionally narrowed to a genre, from the first addon that declares it
-     * (Cinemeta for the built-in rows). `skip` is the number already shown.
+     * optionally narrowed to a genre. When [addonBaseUrl] is provided, targets
+     * that exact addon (so Kitsu / IMDb Catalogs / Streaming Catalogs never
+     * collide with Cinemeta on shared ids like `top`).
      */
-    suspend fun loadPage(type: String, catalogId: String, genre: String? = null, skip: Int = 0): List<MetaPreview> {
-        val pair = _addons.value.filter { it.enabled }.firstNotNullOfOrNull { addon ->
+    suspend fun loadPage(
+        type: String,
+        catalogId: String,
+        genre: String? = null,
+        skip: Int = 0,
+        addonBaseUrl: String? = null
+    ): List<MetaPreview> {
+        val candidates = if (!addonBaseUrl.isNullOrBlank()) {
+            _addons.value.filter { it.enabled && same(it.baseUrl, addonBaseUrl) }
+        } else {
+            _addons.value.filter { it.enabled }
+        }
+        val pair = candidates.firstNotNullOfOrNull { addon ->
             addon.catalogDefs.firstOrNull { it.type == type && it.id == catalogId }?.let { addon to it }
         } ?: return emptyList()
         val (addon, def) = pair
@@ -122,6 +134,51 @@ class CatalogRepository(
         return withTimeoutOrNull(PAGE_TIMEOUT_MS) {
             runCatching { client.fetchCatalog(addon, def, extra) }.getOrDefault(emptyList())
         }.orEmpty().filter { it.id.isNotBlank() && it.name.isNotBlank() }
+    }
+
+    /** Descriptor for an extra browse shelf contributed by a non-Cinemeta catalog addon. */
+    data class ExtraCatalogShelf(
+        val key: String,
+        val title: String,
+        val type: String,
+        val catalogId: String,
+        val addonBaseUrl: String
+    )
+
+    /**
+     * Lists ready-to-load shelves from all installed non-Cinemeta catalog addons
+     * (Anime Kitsu, IMDb Catalogs, Streaming Catalogs, Music Concerts, Channels, etc.).
+     * Skips catalogs with required extra filters so every shelf loads cleanly on scroll.
+     */
+    fun extraCatalogShelves(maxPerAddon: Int = 10, maxTotal: Int = 40): List<ExtraCatalogShelf> {
+        val out = mutableListOf<ExtraCatalogShelf>()
+        val seenKeys = HashSet<String>()
+        val supportedTypes = setOf("movie", "series", "anime")
+        for (addon in _addons.value) {
+            if (!addon.enabled) continue
+            if (addon.baseUrl.contains("v3-cinemeta.strem.io", ignoreCase = true)) continue
+            val addonTag = addon.name.ifBlank { addon.manifest.id }.trim()
+            var addedForAddon = 0
+            for (def in addon.catalogDefs) {
+                if (addedForAddon >= maxPerAddon || out.size >= maxTotal) break
+                val t = def.type.lowercase()
+                if (t !in supportedTypes) continue
+                if (def.extra.any { it.isRequired }) continue
+                val key = "cat:${addon.baseUrl.lowercase()}:$t:${def.id}"
+                if (!seenKeys.add(key)) continue
+                val rawName = def.name.trim().ifBlank { def.id.replace('-', ' ').replace('_', ' ') }
+                val label = if (rawName.contains(addonTag, ignoreCase = true)) rawName else "$addonTag · $rawName"
+                out += ExtraCatalogShelf(
+                    key = key,
+                    title = label,
+                    type = def.type,
+                    catalogId = def.id,
+                    addonBaseUrl = addon.baseUrl
+                )
+                addedForAddon++
+            }
+        }
+        return out
     }
 
     /** Genres the first matching catalogue offers ("Action", "Comedy", ...). */

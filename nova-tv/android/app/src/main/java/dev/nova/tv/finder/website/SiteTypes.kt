@@ -10,13 +10,15 @@ data class ResolvedSubtitle(
     val lang: String = ""
 )
 
-/** One resolved direct-media URL, its CDN Referer, optional real request headers/cookies, and subtitles. */
+/** One resolved direct-media URL, its CDN Referer, optional real request headers/cookies, subtitles, and playback hints. */
 data class ResolvedMedia(
     val url: String,
     val referer: String,
     val headers: Map<String, String> = emptyMap(),
     val subtitles: List<ResolvedSubtitle> = emptyList(),
-    val qualityHint: String = ""
+    val qualityHint: String = "",
+    val mimeHint: String = "",
+    val parentEmbedUrl: String = ""
 )
 
 /**

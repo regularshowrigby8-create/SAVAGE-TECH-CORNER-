@@ -73,7 +73,8 @@ data class PluginRequest(
     val isSeries: Boolean,
     val season: Int,
     val episode: Int,
-    val siteQuery: WebsiteRules.Query
+    val siteQuery: WebsiteRules.Query,
+    val imdbId: String = ""
 ) {
     val type: String get() = if (isSeries) "series" else "movie"
 }
@@ -287,7 +288,9 @@ data class NativeHit(
     val url: String,
     val referer: String,
     val headers: Map<String, String> = emptyMap(),
-    val subtitles: List<SubtitleRef> = emptyList()
+    val subtitles: List<SubtitleRef> = emptyList(),
+    val mimeHint: String = "",
+    val parentEmbedUrl: String = ""
 )
 
 class NativeStreamPlugin(
@@ -309,11 +312,10 @@ class NativeStreamPlugin(
         val url = if (request.isSeries) {
             val s = request.season.coerceAtLeast(1)
             val e = request.episode.coerceAtLeast(1)
-            // PluginRequest carries no imdb id; the API accepts empty.
-            provider.tvMetaUrl?.invoke(tmdb, s, e, request.title, request.year, "")
+            provider.tvMetaUrl?.invoke(tmdb, s, e, request.title, request.year, request.imdbId)
                 ?: provider.tvUrl(tmdb, s, e)
         } else {
-            provider.movieMetaUrl?.invoke(tmdb, request.title, request.year, "")
+            provider.movieMetaUrl?.invoke(tmdb, request.title, request.year, request.imdbId)
                 ?: provider.movieUrl(tmdb)
         }
         if (url.isBlank()) return emptyList()

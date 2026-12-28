@@ -119,13 +119,27 @@ object NativeServers {
             id = "0123movie-space", name = "0123Movie (UpCloud)", homeUrl = "https://0123movie.space",
             movieUrl = { id -> "https://0123movie.space/mv/$id/$id/" },
             tvUrl = { id, s, e -> "https://0123movie.space/pl/$id/$s/$e/" },
+            movieMetaUrl = { tmdb, _, _, imdb ->
+                val imdbPart = imdb.trim().takeIf { it.startsWith("tt") } ?: tmdb.toString()
+                "https://0123movie.space/mv/$imdbPart/$tmdb/"
+            },
+            tvMetaUrl = { tmdb, s, e, _, _, _ -> "https://0123movie.space/pl/$tmdb/$s/$e/" },
             delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "upcloud",
+            acceptsImdb = true,
             subServers = listOf("UpCloud", "Byse-JW8")
         ),
         NativeProvider(
             id = "1movies-stream", name = "1Movies (AJAX Shell)", homeUrl = "https://1movies.stream",
             movieUrl = { id -> "https://1movies.stream/search?keyword=$id" },
             tvUrl = { id, s, e -> "https://1movies.stream/search?keyword=$id&s=$s&e=$e" },
+            movieMetaUrl = { tmdb, title, _, _ ->
+                val q = title.trim().ifBlank { tmdb.toString() }
+                "https://1movies.stream/search?keyword=${qEncode(q)}"
+            },
+            tvMetaUrl = { tmdb, s, e, title, _, _ ->
+                val q = title.trim().ifBlank { tmdb.toString() }
+                "https://1movies.stream/search?keyword=${qEncode(q)}&s=$s&e=$e"
+            },
             delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "1movies",
             subServers = listOf("1Movies", "Vidmoly", "Vidcore")
         ),
@@ -133,6 +147,14 @@ object NativeServers {
             id = "123serieshd", name = "123SeriesHD (AJAX Backup)", homeUrl = "https://123serieshd.org",
             movieUrl = { id -> "https://123serieshd.org/search?keyword=$id" },
             tvUrl = { id, s, e -> "https://123serieshd.org/search?keyword=$id&s=$s&e=$e" },
+            movieMetaUrl = { tmdb, title, _, _ ->
+                val q = title.trim().ifBlank { tmdb.toString() }
+                "https://123serieshd.org/search?keyword=${qEncode(q)}"
+            },
+            tvMetaUrl = { tmdb, s, e, title, _, _ ->
+                val q = title.trim().ifBlank { tmdb.toString() }
+                "https://123serieshd.org/search?keyword=${qEncode(q)}&s=$s&e=$e"
+            },
             delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "upcloud",
             subServers = listOf("UpCloud", "Vidsrc", "Vidfast")
         ),

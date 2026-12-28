@@ -187,6 +187,11 @@ class ServerPlaybackEngine(
                 if (keys.none { it.equals("Referer", ignoreCase = true) }) {
                     put("Referer", embed)
                 }
+                val refValue = entries.firstOrNull { it.key.equals("Referer", ignoreCase = true) }?.value.orEmpty()
+                if (refValue.isNotBlank() && keys.none { it.equals("Origin", ignoreCase = true) }) {
+                    val refOrigin = dev.nova.tv.finder.website.HeaderPolicy.originOf(refValue)
+                    if (refOrigin.isNotEmpty()) put("Origin", refOrigin)
+                }
                 if (keys.none { it.equals("User-Agent", ignoreCase = true) }) {
                     put("User-Agent", WebsiteRules.BROWSER_UA)
                 }
@@ -199,7 +204,12 @@ class ServerPlaybackEngine(
                 bingeGroup = CHECKED_GROUP
             ),
             videoSubtitles = video.subtitles.map { sub ->
-                SubtitleRef(id = sub.label, url = sub.file, lang = sub.label)
+                SubtitleRef(
+                    id = sub.label,
+                    url = sub.file,
+                    lang = sub.label,
+                    label = sub.label
+                )
             }
         )
         // A "resolved" link that still classifies as a page is not media:

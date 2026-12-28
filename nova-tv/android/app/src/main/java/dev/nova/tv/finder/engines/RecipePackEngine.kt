@@ -15,6 +15,9 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
+import java.net.URI
 import java.net.URLEncoder
 
 /**
@@ -158,6 +161,30 @@ class RecipePackEngine(
                     }
                     val target = step.str("as")
                     if (target.isNotEmpty()) env[target] = found
+                }
+                "select" -> {
+                    // 3.27.0 (`ani-next` pattern): declarative CSS-lite selector with `a | b`
+                    // fallbacks, `@attr`, `::text`, and `html` extraction — zero APK rebuilds.
+                    val from = evalValue(step["from"], env)?.toString().orEmpty()
+                    val selector = evalValue(step["selector"], env)?.toString().orEmpty()
+                    val baseUrl = evalValue(step["baseUrl"], env)?.toString().orEmpty()
+                    val target = step.str("as")
+                    if (target.isNotEmpty()) {
+                        env[target] = selectCssLite(from, selector, baseUrl)
+                    }
+                }
+                "selectAll" -> {
+                    val from = evalValue(step["from"], env)?.toString().orEmpty()
+                    val itemsSelector = evalValue(step["items"], env)?.toString().orEmpty()
+                    val baseUrl = evalValue(step["baseUrl"], env)?.toString().orEmpty()
+                    val fieldsObj = step["fields"] as? JsonObject
+                    val target = step.str("as")
+                    if (target.isNotEmpty()) {
+                        val fieldMap = fieldsObj?.entries?.associate { (k, v) ->
+                            k to evalValue(v, env)?.toString().orEmpty()
+                        }.orEmpty()
+                        env[target] = selectCssLiteAll(from, itemsSelector, fieldMap, baseUrl)
+                    }
                 }
                 "get" -> {
                     val client = http ?: throw RequireStop("no HttpClient wired")
@@ -356,6 +383,111 @@ class RecipePackEngine(
         runCatching { this[key]?.jsonPrimitive?.contentOrNull }.getOrNull().orEmpty()
 
     companion object {
+        /**
+         * `Orbitlol/ani-next` declarative CSS-lite selector with `a | b` fallbacks.
+         * Supports:
+         *  - `selector @attr` (e.g. `a.server @data-embed`, `img @data-src | img @src`)
+         *  - `selector ::text` (text content of the matched node)
+         *  - `selector html` (inner HTML of the matched node)
+         *  - `@attr` / `::text` / `html` directly on the current root element
+         * Relative `href`/`src`/`data-src`/`data-embed`/`data-id` URLs resolve against [baseUrl].
+         */
+        fun selectCssLite(html: String, expr: String, baseUrl: String = ""): String {
+            if (html.isBlank() || expr.isBlank()) return ""
+            val doc = Jsoup.parse(html, baseUrl)
+            return selectFromElement(doc, expr, baseUrl)
+        }
+
+        /**
+         * Extracts a list of objects from [html] matching [itemsSelector] (`a | b` allowed).
+         * If [fields] is empty, returns inner HTML strings for each match; otherwise returns
+         * `Map<String, String>` records evaluated per item element.
+         */
+        fun selectCssLiteAll(
+            html: String,
+            itemsSelector: String,
+            fields: Map<String, String> = emptyMap(),
+            baseUrl: String = ""
+        ): List<Any> {
+            if (html.isBlank() || itemsSelector.isBlank()) return emptyList()
+            val doc = Jsoup.parse(html, baseUrl)
+            val branches = itemsSelector.split('|').map { it.trim() }.filter { it.isNotEmpty() }
+            var matched = emptyList<Element>()
+            for (css in branches) {
+                val found = runCatching { doc.select(css) }.getOrNull()
+                if (found != null && found.isNotEmpty()) {
+                    matched = found
+                    break
+                }
+            }
+            if (matched.isEmpty()) return emptyList()
+            if (fields.isEmpty()) return matched.map { it.outerHtml() }
+            return matched.map { el ->
+                fields.entries.associate { (k, fExpr) ->
+                    k to selectFromElement(el, fExpr, baseUrl)
+                }
+            }
+        }
+
+        private fun selectFromElement(root: Element, expr: String, baseUrl: String): String {
+            val branches = expr.split('|').map { it.trim() }.filter { it.isNotEmpty() }
+            for (branch in branches) {
+                val value = evalSingleSelector(root, branch, baseUrl)
+                if (value.isNotEmpty()) return value
+            }
+            return ""
+        }
+
+        private fun evalSingleSelector(root: Element, rawBranch: String, baseUrl: String): String {
+            val branch = rawBranch.trim()
+            if (branch.isEmpty()) return ""
+            var css = ""
+            var mode = "text"
+            var attrName = ""
+            when {
+                branch.endsWith("::text") -> {
+                    css = branch.removeSuffix("::text").trim()
+                    mode = "text"
+                }
+                branch.endsWith(" html") || branch == "html" -> {
+                    css = branch.removeSuffix("html").trim()
+                    mode = "html"
+                }
+                Regex("""(?:^|\s)@([A-Za-z0-9_:\-]+)$""").containsMatchIn(branch) -> {
+                    val m = Regex("""^(.*?)(?:^|\s)@([A-Za-z0-9_:\-]+)$""").find(branch)
+                    css = m?.groupValues?.getOrNull(1)?.trim().orEmpty()
+                    attrName = m?.groupValues?.getOrNull(2)?.trim().orEmpty()
+                    mode = "attr"
+                }
+                else -> {
+                    css = branch
+                    mode = "text"
+                }
+            }
+            val el: Element = if (css.isEmpty()) {
+                root
+            } else {
+                runCatching { root.selectFirst(css) }.getOrNull() ?: return ""
+            }
+            return when (mode) {
+                "html" -> el.html().trim()
+                "attr" -> {
+                    val v = el.attr(attrName).trim()
+                    if (v.isEmpty()) return ""
+                    if (baseUrl.isNotBlank() && isUrlAttribute(attrName) && !v.startsWith("http", true) && !v.startsWith("javascript:", true)) {
+                        runCatching { URI(baseUrl).resolve(v).toString() }.getOrDefault(v)
+                    } else v
+                }
+                else -> el.text().trim()
+            }
+        }
+
+        private fun isUrlAttribute(attr: String): Boolean {
+            val low = attr.lowercase()
+            return low == "href" || low == "src" || low == "data-src" ||
+                low == "data-embed" || low == "data-url" || low == "data-id" || low == "action"
+        }
+
         /** Built-in pure-JSON direct-API recipe pack (zero torrents, zero addons). */
         const val BUNDLED_PACK_JSON: String = """
         {
