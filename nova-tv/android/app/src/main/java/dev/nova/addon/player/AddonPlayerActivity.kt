@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,6 +51,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.TrackGroup
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -80,6 +85,8 @@ class AddonPlayerActivity : ComponentActivity() {
     private val positionMsState = mutableLongStateOf(0L)
     private val durationMsState = mutableLongStateOf(0L)
     private val autoFailovers = mutableIntStateOf(0)
+    private val qualityOptionsState = mutableStateOf<List<AddonQualityOption>>(emptyList())
+    private val selectedQualityLabelState = mutableStateOf("Auto")
 
     private val addonHttp: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -123,7 +130,10 @@ class AddonPlayerActivity : ComponentActivity() {
                     error = errorState.value,
                     positionMs = positionMsState.longValue,
                     durationMs = durationMsState.longValue,
+                    qualityOptions = qualityOptionsState.value,
+                    selectedQualityLabel = selectedQualityLabelState.value,
                     playerProvider = { player },
+                    onSelectQuality = { option -> selectQuality(option) },
                     onSelectStream = { idx ->
                         autoFailovers.intValue = 0
                         playAt(idx)
@@ -156,7 +166,12 @@ class AddonPlayerActivity : ComponentActivity() {
                 if (state == Player.STATE_READY) {
                     errorState.value = null
                     durationMsState.longValue = p.duration.coerceAtLeast(0L)
+                    refreshQualityOptions(p.currentTracks)
                 }
+            }
+
+            override fun onTracksChanged(tracks: Tracks) {
+                refreshQualityOptions(tracks)
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -181,6 +196,12 @@ class AddonPlayerActivity : ComponentActivity() {
         currentIndexState.intValue = index
         errorState.value = null
         isBufferingState.value = true
+        selectedQualityLabelState.value = "Auto"
+        qualityOptionsState.value = emptyList()
+        // Clear any previous manual quality override when changing streams.
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+            .build()
 
         val dsFactory = OkHttpDataSource.Factory(addonHttp).apply {
             val ua = stream.headers.entries.firstOrNull { it.key.equals("User-Agent", ignoreCase = true) }?.value
@@ -212,6 +233,50 @@ class AddonPlayerActivity : ComponentActivity() {
         p.setMediaSource(mediaSourceFactory.createMediaSource(item))
         p.prepare()
         p.playWhenReady = true
+    }
+
+    private fun refreshQualityOptions(tracks: Tracks) {
+        val out = mutableListOf<AddonQualityOption>()
+        out += AddonQualityOption(label = "Auto (Adaptive)", group = null, trackIndex = -1, height = Int.MAX_VALUE, bitrate = 0)
+        val seen = HashSet<String>()
+        for (group in tracks.groups) {
+            if (group.type != C.TRACK_TYPE_VIDEO) continue
+            val mediaGroup = group.mediaTrackGroup
+            for (i in 0 until mediaGroup.length) {
+                if (!group.isTrackSupported(i)) continue
+                val fmt = mediaGroup.getFormat(i)
+                val h = fmt.height.takeIf { it > 0 } ?: continue
+                val kbps = (fmt.bitrate.takeIf { it > 0 } ?: 0) / 1000
+                val dedupeKey = "${h}p_${kbps / 250}"
+                if (!seen.add(dedupeKey)) continue
+                val mbpsLabel = if (kbps >= 1000) " · %.1f Mbps".format(kbps / 1000.0) else if (kbps > 0) " · ${kbps} kbps" else ""
+                out += AddonQualityOption(
+                    label = "${h}p$mbpsLabel",
+                    group = mediaGroup,
+                    trackIndex = i,
+                    height = h,
+                    bitrate = fmt.bitrate.coerceAtLeast(0)
+                )
+            }
+        }
+        qualityOptionsState.value = out.sortedWith(
+            compareByDescending<AddonQualityOption> { it.group == null }
+                .thenByDescending { it.height }
+                .thenByDescending { it.bitrate }
+        )
+    }
+
+    private fun selectQuality(option: AddonQualityOption) {
+        val p = player ?: return
+        val builder = p.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+        if (option.group != null && option.trackIndex >= 0) {
+            builder.addOverride(TrackSelectionOverride(option.group, listOf(option.trackIndex)))
+            selectedQualityLabelState.value = option.label.substringBefore(" ·")
+        } else {
+            selectedQualityLabelState.value = "Auto"
+        }
+        p.trackSelectionParameters = builder.build()
     }
 
     private fun releasePlayer() {
@@ -263,6 +328,14 @@ class AddonPlayerActivity : ComponentActivity() {
     }
 }
 
+private data class AddonQualityOption(
+    val label: String,
+    val group: TrackGroup?,
+    val trackIndex: Int,
+    val height: Int,
+    val bitrate: Int
+)
+
 @Composable
 private fun AddonPlayerScreen(
     title: String,
@@ -273,7 +346,10 @@ private fun AddonPlayerScreen(
     error: String?,
     positionMs: Long,
     durationMs: Long,
+    qualityOptions: List<AddonQualityOption>,
+    selectedQualityLabel: String,
     playerProvider: () -> ExoPlayer?,
+    onSelectQuality: (AddonQualityOption) -> Unit,
     onSelectStream: (Int) -> Unit,
     onTogglePlay: () -> Unit,
     onSeekBy: (Long) -> Unit,
@@ -282,6 +358,7 @@ private fun AddonPlayerScreen(
     val activeStream = streams.getOrNull(currentIndex)
     var localPos by remember { mutableLongStateOf(positionMs) }
     var localDur by remember { mutableLongStateOf(durationMs) }
+    var showQualityMenu by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         while (true) {
             val p = playerProvider()
@@ -315,6 +392,7 @@ private fun AddonPlayerScreen(
                 .background(
                     Brush.verticalGradient(listOf(Color(0xCC0D0A14), Color.Transparent))
                 )
+                .statusBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -391,29 +469,110 @@ private fun AddonPlayerScreen(
                 .background(
                     Brush.verticalGradient(listOf(Color.Transparent, Color(0xE60D0A14)))
                 )
+                .navigationBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
+            if (showQualityMenu && qualityOptions.isNotEmpty()) {
+                Surface(
+                    color = Color(0xEE181129),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .padding(bottom = 10.dp)
+                        .fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                "Video quality",
+                                color = Color(0xFFF5F7FA),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "Close",
+                                color = Color(0xFFC4A1FF),
+                                fontSize = 12.sp,
+                                modifier = Modifier.clickable { showQualityMenu = false }
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            qualityOptions.forEach { opt ->
+                                val isAuto = opt.group == null
+                                val active = if (isAuto) {
+                                    selectedQualityLabel == "Auto"
+                                } else {
+                                    opt.label.startsWith(selectedQualityLabel)
+                                }
+                                Surface(
+                                    color = if (active) Color(0xFF9B5CFF) else Color(0xFF281C40),
+                                    shape = RoundedCornerShape(8.dp),
+                                    modifier = Modifier.clickable {
+                                        onSelectQuality(opt)
+                                        showQualityMenu = false
+                                    }
+                                ) {
+                                    Text(
+                                        opt.label,
+                                        color = Color.White,
+                                        fontSize = 12.sp,
+                                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Button(
                     onClick = { onSeekBy(-10_000L) },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF231833))
-                ) { Text("-10s", color = Color.White) }
+                ) { Text("-10s", color = Color.White, maxLines = 1, softWrap = false) }
                 Button(
                     onClick = onTogglePlay,
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9B5CFF))
-                ) { Text(if (isPlaying) "Pause" else "Play", color = Color.White, fontWeight = FontWeight.Bold) }
+                ) { Text(if (isPlaying) "Pause" else "Play", color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) }
                 Button(
                     onClick = { onSeekBy(10_000L) },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF231833))
-                ) { Text("+10s", color = Color.White) }
+                ) { Text("+10s", color = Color.White, maxLines = 1, softWrap = false) }
+                Button(
+                    onClick = { showQualityMenu = !showQualityMenu },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (showQualityMenu || selectedQualityLabel != "Auto") Color(0xFFE63946) else Color(0xFF231833)
+                    )
+                ) {
+                    Text(
+                        if (selectedQualityLabel == "Auto") "Quality" else "Quality · $selectedQualityLabel",
+                        color = Color.White,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
                 Spacer(Modifier.width(8.dp))
                 Text(
                     "${fmtTime(localPos)} / ${fmtTime(localDur)}",
                     color = Color(0xFFCBBFE0),
-                    fontSize = 13.sp
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
             if (streams.size > 1) {

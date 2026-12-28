@@ -75,6 +75,45 @@ class AddonManagerStore(
         prefs.edit().remove(KEY_REMOVED).apply()
     }
 
+    fun installFromDirectory(addon: BundledAddon): Result<BundledAddon> {
+        val url = addon.manifestUrl.trim()
+        if (!AddonTorrentGuard.isSafeManifestUrl(url)) {
+            return Result.failure(IllegalArgumentException("Only HTTPS non-torrent /manifest.json URLs are allowed."))
+        }
+        if (!AddonTorrentGuard.isNonTorrentMetadata(addon.name, addon.description, url)) {
+            return Result.failure(IllegalArgumentException("Torrent/debrid addons are blocked."))
+        }
+        // If it's a bundled addon that was removed, simply restore it.
+        if (bundled.any { it.id == addon.id || it.manifestUrl.equals(url, ignoreCase = true) }) {
+            val match = bundled.first { it.id == addon.id || it.manifestUrl.equals(url, ignoreCase = true) }
+            restore(match.id)
+            return Result.success(match)
+        }
+        if (_customAddons.value.any { it.id == addon.id || it.manifestUrl.equals(url, ignoreCase = true) }) {
+            return Result.failure(IllegalArgumentException("Addon already installed."))
+        }
+        val clean = addon.copy(
+            manifestUrl = url,
+            base = url.substringBefore('?').removeSuffix("/manifest.json"),
+            isCustom = true,
+            torrentFree = true,
+            removable = true
+        )
+        val next = listOf(clean) + _customAddons.value
+        _customAddons.value = next
+        prefs.edit().putString(KEY_CUSTOM, json.encodeToString(next)).apply()
+        return Result.success(clean)
+    }
+
+    fun isInstalled(manifestUrl: String): Boolean {
+        val target = manifestUrl.trim().substringBefore('?').lowercase().trimEnd('/')
+        val removed = _removedIds.value
+        return allBundledAndCustom().any {
+            it.id !in removed &&
+                it.manifestUrl.trim().substringBefore('?').lowercase().trimEnd('/') == target
+        }
+    }
+
     fun addCustom(name: String, rawManifestUrl: String): Result<BundledAddon> {
         val url = rawManifestUrl.trim()
         if (!AddonTorrentGuard.isSafeManifestUrl(url)) {

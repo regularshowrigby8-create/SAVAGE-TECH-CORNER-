@@ -90,6 +90,12 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
     private fun destroyViewSafely(view: WebView, handler: Handler) {
         handler.post {
             runCatching {
+                view.evaluateJavascript(
+                    "(function(){try{document.querySelectorAll('video,audio').forEach(function(e){try{e.muted=true;e.volume=0;e.pause();e.removeAttribute('src');e.load();}catch(_){}});}catch(_){}})()",
+                    null
+                )
+            }
+            runCatching {
                 view.onPause()
                 view.loadUrl("about:blank")
                 view.stopLoading()
@@ -100,6 +106,40 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
             }
         }
     }
+
+    /** Hard-mutes all existing and dynamically created media elements in headless sniff WebViews. */
+    private val muteAllMediaJs = """
+        (function(){
+          if(window.__novaMuteHook) return;
+          window.__novaMuteHook=true;
+          function silence(el){
+            try{
+              if(!el) return;
+              el.muted=true;
+              el.defaultMuted=true;
+              el.volume=0;
+            }catch(e){}
+          }
+          function sweep(){
+            try{
+              var list=document.querySelectorAll('video,audio');
+              for(var i=0;i<list.length;i++) silence(list[i]);
+            }catch(e){}
+          }
+          try{
+            var origPlay=HTMLMediaElement.prototype.play;
+            HTMLMediaElement.prototype.play=function(){
+              silence(this);
+              return origPlay.apply(this,arguments);
+            };
+          }catch(e){}
+          try{
+            new MutationObserver(sweep).observe(document.documentElement||document,{childList:true,subtree:true});
+          }catch(e){}
+          try{setInterval(sweep,250);}catch(e){}
+          sweep();
+        })()
+    """.trimIndent()
 
     // -- VidLink: fetch-hook capture of the /api/b/ stream blob -------------
 
@@ -192,11 +232,13 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                             favicon: Bitmap?
                         ) {
                             super.onPageStarted(v, startedUrl, favicon)
+                            v?.evaluateJavascript(muteAllMediaJs, null)
                             v?.evaluateJavascript(vidlinkHookJs, null)
                         }
 
                         override fun onPageFinished(v: WebView?, finishedUrl: String?) {
                             super.onPageFinished(v, finishedUrl)
+                            v?.evaluateJavascript(muteAllMediaJs, null)
                             v?.evaluateJavascript(vidlinkHookJs, null)
                         }
                     }
@@ -291,8 +333,9 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
 
     private val playClickJs = """
         (function(){function tap(el){try{if(!el)return;var r=el.getBoundingClientRect();var x=r.left+r.width/2,y=r.top+r.height/2;['pointerdown','mousedown','mouseup','pointerup','click'].forEach(function(t){try{el.dispatchEvent(new MouseEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y}));}catch(e){}});if(el.click)el.click();}catch(e){}}
+        try{document.querySelectorAll('video,audio').forEach(function(el){el.muted=true;el.defaultMuted=true;el.volume=0;});}catch(e){}
         try{document.querySelectorAll('.vjs-big-play-button,[class*="play-btn"],[class*="PlayButton"],[class*="play_btn"],button[aria-label*="play" i],[class*="jw-display-icon-container"],[data-play]').forEach(tap);}catch(e){}
-        try{var v=document.querySelector('video');if(v){v.muted=true;v.play().catch(function(){});}}catch(e){}
+        try{document.querySelectorAll('video').forEach(function(v){v.muted=true;v.defaultMuted=true;v.volume=0;v.play().catch(function(){});});}catch(e){}
         })()
     """.trimIndent()
 
@@ -501,16 +544,18 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                                 favicon: Bitmap?
                             ) {
                                 super.onPageStarted(v, startedUrl, favicon)
+                                v?.evaluateJavascript(muteAllMediaJs, null)
                                 v?.evaluateJavascript(mediaHookJs, null)
                             }
 
                             override fun onPageFinished(v: WebView?, finishedUrl: String?) {
                                 super.onPageFinished(v, finishedUrl)
+                                v?.evaluateJavascript(muteAllMediaJs, null)
                                 v?.evaluateJavascript(mediaHookJs, null)
                                 v?.evaluateJavascript(playClickJs, null)
                                 // Slow-hydrating players: click again once settled.
                                 handler.postDelayed(
-                                    { runCatching { v?.evaluateJavascript(playClickJs, null) } },
+                                    { runCatching { v?.evaluateJavascript(muteAllMediaJs, null); v?.evaluateJavascript(playClickJs, null) } },
                                     3_000L
                                 )
                             }

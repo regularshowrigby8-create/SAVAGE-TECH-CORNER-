@@ -39,8 +39,13 @@ data class NativeProvider(
     /** Shared outage family (e.g. `vidsrc`, `vidzee`, `vidrock`) capped per wave. */
     val family: String = id.substringBefore('-').substringBefore('.'),
     /** True when the host also documents IMDb `tt...` addressing. */
-    val acceptsImdb: Boolean = false
-)
+    val acceptsImdb: Boolean = false,
+    /** Internal sub-servers aggregated inside this host (meta-server label). */
+    val subServers: List<String> = emptyList()
+) {
+    /** True when this hardcoded server aggregates multiple internal sub-servers. */
+    val isMultiServer: Boolean get() = subServers.size >= 2
+}
 
 /**
  * Verified 2026-12 English-only native roster (25 sources — pruned from 73).
@@ -76,39 +81,59 @@ object NativeServers {
                 name = cfg.name,
                 homeUrl = "https://player.vidzee.wtf",
                 movieUrl = { id -> "https://core.vidzee.wtf/streams/movie/$id?s=$encoded&e=0" },
-                tvUrl = { id, s, e -> "https://core.vidzee.wtf/streams/tv/$id/$s/$e?s=$encoded&e=0" }
+                tvUrl = { id, s, e -> "https://core.vidzee.wtf/streams/tv/$id/$s/$e?s=$encoded&e=0" },
+                delivery = SourceDelivery.JSON_LINKS,
+                tier = SourceTier.S,
+                family = "vidzee",
+                subServers = listOf("dcloud", "tik", "ipcloud", "v6:English", "v4:English")
             )
         }
 
     val ALL: List<NativeProvider> = listOf(
-        // --- Tier 1: Proven + repaired direct JSON / HLS APIs ---
+        // --- Tier 1: Hardcoded multi-server meta-hosts + fast direct APIs ---
         NativeProvider(
             id = "vixsrc", name = "VixSrc", homeUrl = "https://vixsrc.to",
             movieUrl = { id -> "https://vixsrc.to/api/movie/$id" },
-            tvUrl = { id, s, e -> "https://vixsrc.to/api/tv/$id/$s/$e" }
+            tvUrl = { id, s, e -> "https://vixsrc.to/api/tv/$id/$s/$e" },
+            delivery = SourceDelivery.JSON_LINKS, tier = SourceTier.S, family = "vixsrc",
+            subServers = listOf("VixCloud-1080p", "VixCloud-720p", "Multi-Lang")
         ),
         NativeProvider(
             id = "vidlink", name = "VidLink", homeUrl = "https://vidlink.pro",
             movieUrl = { id -> "https://vidlink.pro/movie/$id" },
-            tvUrl = { id, s, e -> "https://vidlink.pro/tv/$id/$s/$e" }
+            tvUrl = { id, s, e -> "https://vidlink.pro/tv/$id/$s/$e" },
+            delivery = SourceDelivery.JSON_LINKS, tier = SourceTier.S, family = "vidlink",
+            subServers = listOf("Orion", "Luna", "HLS-Auto")
         ),
         NativeProvider(
             id = "vidrock", name = "VidRock", homeUrl = "https://vidrock.net",
             movieUrl = { id -> "https://vidrock.net/api/movie/$id" },
-            tvUrl = { id, s, e -> "https://vidrock.net/api/tv/$id/$s/$e" }
-        )
-    ) + vidzeeProviders() + listOf(
+            tvUrl = { id, s, e -> "https://vidrock.net/api/tv/$id/$s/$e" },
+            delivery = SourceDelivery.JSON_LINKS, tier = SourceTier.S, family = "vidrock",
+            subServers = listOf("Orion", "Luna")
+        ),
         NativeProvider(
-            id = "2embed-online", name = "2Embed", homeUrl = "https://www.2embed.online",
-            movieUrl = { id -> "https://www.2embed.online/embed/movie/$id" },
-            tvUrl = { id, s, e -> "https://www.2embed.online/embed/tv/$id/$s/$e" }
+            id = "vidnest-fun", name = "VidNest", homeUrl = "https://new.vidnest.fun",
+            movieUrl = { id -> "https://new.vidnest.fun/movie/$id" },
+            tvUrl = { id, s, e -> "https://new.vidnest.fun/tv/$id/$s/$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "vidnest",
+            subServers = listOf("FlixHQ", "YFlix", "VidZee", "RogFlix")
         ),
         NativeProvider(
             id = "multiembed", name = "MultiEmbed", homeUrl = "https://getsuperembed.link",
             movieUrl = { id -> "https://getsuperembed.link/?video_id=$id&tmdb=1" },
             tvUrl = { id, s, e -> "https://getsuperembed.link/?video_id=$id&tmdb=1&s=$s&e=$e" },
-            delivery = SourceDelivery.JSON_LINKS, tier = SourceTier.A, family = "superembed", acceptsImdb = true
+            delivery = SourceDelivery.JSON_LINKS, tier = SourceTier.S, family = "superembed", acceptsImdb = true,
+            subServers = listOf("SuperEmbed", "VIP-Mirror", "Multi-Mirror")
         ),
+        NativeProvider(
+            id = "2embed-online", name = "2Embed", homeUrl = "https://www.2embed.online",
+            movieUrl = { id -> "https://www.2embed.online/embed/movie/$id" },
+            tvUrl = { id, s, e -> "https://www.2embed.online/embed/tv/$id/$s/$e" },
+            delivery = SourceDelivery.JSON_LINKS, tier = SourceTier.A, family = "2embed", acceptsImdb = true,
+            subServers = listOf("2Embed-1", "2Embed-2", "2Embed-3")
+        )
+    ) + vidzeeProviders() + listOf(
         // --- 3.13.0-browser-verified: Real-Chromium playable winners + Phase B SSR-embed replacements ---
         NativeProvider(
             id = "111flix", name = "111Flix", homeUrl = "https://111flix.net",
@@ -222,12 +247,6 @@ object NativeServers {
             id = "vsembed", name = "VsEmbed", homeUrl = "https://vsembed.ru",
             movieUrl = { id -> "https://vsembed.ru/embed/movie/$id" },
             tvUrl = { id, s, e -> "https://vsembed.ru/embed/tv/$id/$s/$e" }
-        ),
-        NativeProvider(
-            id = "vidnest-fun", name = "VidNest", homeUrl = "https://new.vidnest.fun",
-            movieUrl = { id -> "https://new.vidnest.fun/movie/$id" },
-            tvUrl = { id, s, e -> "https://new.vidnest.fun/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidnest"
         ),
         NativeProvider(
             id = "pstream", name = "PStream", homeUrl = "https://iframe.pstream.org",

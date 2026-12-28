@@ -53,17 +53,33 @@ class FrameProbe(private val ctx: Context) {
                         return null
                     }
 
+                    override fun onPageStarted(v: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                        v?.evaluateJavascript(MUTE_ALL, null)
+                    }
+
                     override fun onPageFinished(v: WebView?, url: String?) {
+                        v?.evaluateJavascript(MUTE_ALL, null)
                         v?.evaluateJavascript(CLICK, null)
                     }
                 }
                 loadUrl(frameUrl)
             }
-            main.postDelayed({ if (latch.count > 0) view?.evaluateJavascript(CLICK, null) }, 2_500)
+            main.postDelayed({ if (latch.count > 0) { view.evaluateJavascript(MUTE_ALL, null); view.evaluateJavascript(CLICK, null) } }, 2_500)
             main.postDelayed({ latch.countDown() }, 9_000)
             Thread {
                 runCatching { latch.await(10, TimeUnit.SECONDS) }
-                main.post { runCatching { view.destroy() } }
+                main.post {
+                    runCatching {
+                        view.evaluateJavascript(
+                            "(function(){try{document.querySelectorAll('video,audio').forEach(function(e){e.muted=true;e.volume=0;e.pause();e.removeAttribute('src');e.load();});}catch(_){}})()",
+                            null
+                        )
+                        view.onPause()
+                        view.loadUrl("about:blank")
+                        view.stopLoading()
+                        view.destroy()
+                    }
+                }
             }.start()
         }
 
@@ -74,7 +90,14 @@ class FrameProbe(private val ctx: Context) {
     private companion object {
         const val UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
-        const val CLICK = "(function(){const s=['[class*=play i]','[id*=play i]','button','video'];" +
+        const val MUTE_ALL = "(function(){if(window.__novaProbeMute)return;window.__novaProbeMute=true;" +
+            "function m(e){try{e.muted=true;e.defaultMuted=true;e.volume=0;}catch(_){}}" +
+            "function s(){try{document.querySelectorAll('video,audio').forEach(m);}catch(_){}}" +
+            "try{var p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){m(this);return p.apply(this,arguments);};}catch(_){}" +
+            "try{new MutationObserver(s).observe(document.documentElement||document,{childList:true,subtree:true});}catch(_){}" +
+            "try{setInterval(s,250);}catch(_){}s();})()"
+        const val CLICK = "(function(){try{document.querySelectorAll('video,audio').forEach(function(e){e.muted=true;e.defaultMuted=true;e.volume=0;});}catch(_){}" +
+            "const s=['[class*=play i]','[id*=play i]','button','video'];" +
             "for(const q of s){const e=[...document.querySelectorAll(q)].find(x=>x.offsetParent);" +
             "if(e){e.click();return}}})()"
     }
