@@ -112,41 +112,49 @@ object NativeServers {
             delivery = SourceDelivery.JSON_LINKS, tier = SourceTier.S, family = "vidrock",
             subServers = listOf("Orion", "Luna")
         ),
-        // --- 3.25.0: Compact 3-server shells & verified Dec 2026 mirrors ---
-        // (1movies.stream: 1Movies / Vidmoly / Vidcore; 123serieshd.org: UpCloud / Vidsrc / Vidfast)
+        // --- 3.25.0–3.26.0: Compact 3-server shells & verified Dec 2026 mirrors ---
+        // All prior entries kept as backups (never thrown out). 0123movie-space is the
+        // direct TMDB UpCloud backend discovered inside 123serieshd.org's live HTML.
         NativeProvider(
-            id = "1movies-stream", name = "1Movies", homeUrl = "https://1movies.stream",
-            movieUrl = { id -> "https://1movies.stream/movie/$id" },
-            tvUrl = { id, s, e -> "https://1movies.stream/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "1movies",
+            id = "0123movie-space", name = "0123Movie (UpCloud)", homeUrl = "https://0123movie.space",
+            movieUrl = { id -> "https://0123movie.space/mv/$id/$id/" },
+            tvUrl = { id, s, e -> "https://0123movie.space/pl/$id/$s/$e/" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "upcloud",
+            subServers = listOf("UpCloud", "Byse-JW8")
+        ),
+        NativeProvider(
+            id = "1movies-stream", name = "1Movies (AJAX Shell)", homeUrl = "https://1movies.stream",
+            movieUrl = { id -> "https://1movies.stream/search?keyword=$id" },
+            tvUrl = { id, s, e -> "https://1movies.stream/search?keyword=$id&s=$s&e=$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "1movies",
             subServers = listOf("1Movies", "Vidmoly", "Vidcore")
         ),
         NativeProvider(
-            id = "123serieshd", name = "123SeriesHD (UpCloud)", homeUrl = "https://123serieshd.org",
-            movieUrl = { id -> "https://123serieshd.org/movie/$id" },
-            tvUrl = { id, s, e -> "https://123serieshd.org/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "upcloud",
+            id = "123serieshd", name = "123SeriesHD (AJAX Backup)", homeUrl = "https://123serieshd.org",
+            movieUrl = { id -> "https://123serieshd.org/search?keyword=$id" },
+            tvUrl = { id, s, e -> "https://123serieshd.org/search?keyword=$id&s=$s&e=$e" },
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "upcloud",
             subServers = listOf("UpCloud", "Vidsrc", "Vidfast")
         ),
         NativeProvider(
-            id = "vidfast-vc", name = "VidFast", homeUrl = "https://vidfast.vc",
+            id = "vidfast-vc", name = "VidFast.vc (Backup)", homeUrl = "https://vidfast.vc",
             movieUrl = { id -> "https://vidfast.vc/movie/$id" },
             tvUrl = { id, s, e -> "https://vidfast.vc/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "vidfast",
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "vidfast",
             subServers = listOf("VidFast-HLS", "Multi-Server", "Soft-Subs")
         ),
         NativeProvider(
-            id = "vidcore-net", name = "VidCore", homeUrl = "https://vidcore.net",
+            id = "vidcore-net", name = "VidCore (Backup)", homeUrl = "https://vidcore.net",
             movieUrl = { id -> "https://vidcore.net/movie/$id" },
             tvUrl = { id, s, e -> "https://vidcore.net/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "vidcore",
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "vidcore",
             subServers = listOf("VidCore-HLS", "Multi-Sub", "Auto-HD")
         ),
         NativeProvider(
-            id = "vidcore-org", name = "VidCore.org", homeUrl = "https://vidcore.org",
+            id = "vidcore-org", name = "VidCore.org (VidNest)", homeUrl = "https://vidcore.org",
             movieUrl = { id -> "https://vidcore.org/embed/movie/$id" },
             tvUrl = { id, s, e -> "https://vidcore.org/embed/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidcore"
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "vidcore"
         ),
         NativeProvider(
             id = "vidmoly-to", name = "Vidmoly", homeUrl = "https://vidmoly.to",
@@ -155,16 +163,16 @@ object NativeServers {
             delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidmoly"
         ),
         NativeProvider(
-            id = "vidsrcme-ru", name = "VidSrc.ru (2026)", homeUrl = "https://vidsrcme.ru",
+            id = "vidsrcme-ru", name = "VidSrc.ru (Backup)", homeUrl = "https://vidsrcme.ru",
             movieUrl = { id -> "https://vidsrcme.ru/embed/movie/$id" },
             tvUrl = { id, s, e -> "https://vidsrcme.ru/embed/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.S, family = "vidsrc", acceptsImdb = true
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "vidsrc", acceptsImdb = true
         ),
         NativeProvider(
-            id = "vidsrc-in", name = "VidSrc.in", homeUrl = "https://vidsrc.in",
+            id = "vidsrc-in", name = "VidSrc.in (Backup)", homeUrl = "https://vidsrc.in",
             movieUrl = { id -> "https://vidsrc.in/embed/movie/$id" },
             tvUrl = { id, s, e -> "https://vidsrc.in/embed/tv/$id/$s/$e" },
-            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.A, family = "vidsrc", acceptsImdb = true
+            delivery = SourceDelivery.EMBED_ONLY, tier = SourceTier.B, family = "vidsrc", acceptsImdb = true
         ),
         NativeProvider(
             id = "vidnest-fun", name = "VidNest", homeUrl = "https://new.vidnest.fun",

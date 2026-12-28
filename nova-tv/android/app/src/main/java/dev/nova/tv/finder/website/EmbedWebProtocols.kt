@@ -334,7 +334,7 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
     private val playClickJs = """
         (function(){function tap(el){try{if(!el)return;var r=el.getBoundingClientRect();var x=r.left+r.width/2,y=r.top+r.height/2;['pointerdown','mousedown','mouseup','pointerup','click'].forEach(function(t){try{el.dispatchEvent(new MouseEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y}));}catch(e){}});if(el.click)el.click();}catch(e){}}
         try{document.querySelectorAll('video,audio').forEach(function(el){el.muted=true;el.defaultMuted=true;el.volume=0;});}catch(e){}
-        try{document.querySelectorAll('.vjs-big-play-button,[class*="play-btn"],[class*="PlayButton"],[class*="play_btn"],button[aria-label*="play" i],[class*="jw-display-icon-container"],[data-play]').forEach(tap);}catch(e){}
+        try{document.querySelectorAll('.vjs-big-play-button,#btn-big-play,.wbp-play,.btn-play,[id*="big-play" i],[id*="play-btn" i],[class*="play-btn" i],[class*="PlayButton"],[class*="play_btn" i],button[aria-label*="play" i],[role="button"][aria-label*="play" i],[class*="jw-display-icon-container"],[data-play],.w_b-player,#series-player,.watch-player').forEach(tap);}catch(e){}
         try{document.querySelectorAll('video').forEach(function(v){v.muted=true;v.defaultMuted=true;v.volume=0;v.play().catch(function(){});});}catch(e){}
         })()
     """.trimIndent()
@@ -342,10 +342,27 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
     private val mediaHookJs = """
         (function(){if(window.__novaMediaHook)return;window.__novaMediaHook=true;
         function emit(u){try{if(typeof u==='string'&&(u.indexOf('.m3u8')>=0||u.indexOf('.mpd')>=0)){window.NovaMedia.onMedia(u);}}catch(e){}}
-        try{var of=window.fetch;if(of){window.fetch=function(a){try{emit(typeof a==='string'?a:(a&&a.url));}catch(e){}var p=of.apply(this,arguments);try{p.then(function(r){try{if(r&&r.url)emit(r.url);}catch(e){}}).catch(function(){});}catch(e){}return p;};}}catch(e){}
-        try{var oo=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{emit(u);}catch(e){}return oo.apply(this,arguments);};}catch(e){}
+        function emitEmbed(u){try{if(typeof u==='string'&&/^https?:\/\//i.test(u)&&window.NovaMedia.onEmbed){window.NovaMedia.onEmbed(u);}}catch(e){}}
+        function emitAjax(u,t){try{if(u&&t&&/(ajax|players|sources|servers|episode|vs_src|links\/view|subtitle|sub\.info|subget|\/api\/stream)/i.test(String(u))&&window.NovaMedia.onAjax){window.NovaMedia.onAjax(String(u),String(t).slice(0,24000));}}catch(e){}}
+        function scanDom(){
+          try{document.querySelectorAll('iframe').forEach(function(f){var s=f.getAttribute('src')||f.getAttribute('data-src')||'';if(s)emitEmbed(s);});}catch(e){}
+          try{document.querySelectorAll('#server-list a,.sv-item,[data-srv],[data-link],[data-embed],[data-src],[data-id]').forEach(function(el){
+            ['href','data-id','data-link','data-embed','data-src','data-url'].forEach(function(a){
+              var v=el.getAttribute(a)||'';
+              if(/^https?:\/\//i.test(v)) emitEmbed(v);
+              else if(/^\/\//.test(v)) emitEmbed('https:'+v);
+            });
+          });}catch(e){}
+        }
+        try{var of=window.fetch;if(of){window.fetch=function(a){var reqUrl=typeof a==='string'?a:(a&&a.url);try{emit(reqUrl);}catch(e){}var p=of.apply(this,arguments);try{p.then(function(r){try{var ru=(r&&r.url)||reqUrl;if(ru)emit(ru);if(r&&r.clone&&ru&&/(ajax|players|sources|servers|episode|vs_src|links\/view|subtitle|\/api\/stream)/i.test(ru)){r.clone().text().then(function(tx){emitAjax(ru,tx);}).catch(function(){});}}catch(e){}}).catch(function(){});}catch(e){}return p;};}}catch(e){}
+        try{var oo=XMLHttpRequest.prototype.open,os=XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.open=function(m,u){try{this.__novaUrl=u;emit(u);}catch(e){}return oo.apply(this,arguments);};
+        XMLHttpRequest.prototype.send=function(b){try{var x=this;x.addEventListener('load',function(){try{var tx=x.responseType==='json'&&x.response?JSON.stringify(x.response):x.responseText;emitAjax(x.__novaUrl,tx);}catch(e){}});}catch(e){}return os.apply(this,arguments);};}catch(e){}
         try{if(window.PerformanceObserver){new PerformanceObserver(function(l){l.getEntries().forEach(function(e){emit(e.name);});}).observe({entryTypes:['resource']});}}catch(e){}
-        try{window.addEventListener('message',function(e){var d=e.data;if(typeof d==='string'){emit(d);try{d=JSON.parse(d);}catch(_){return;}}if(d&&Array.isArray(d.sources)){d.sources.forEach(function(s){if(s&&s.file)emit(s.file);});}if(d&&typeof d.url==='string')emit(d.url);});}catch(e){}
+        try{window.addEventListener('message',function(e){var d=e.data;if(typeof d==='string'){emit(d);emitEmbed(d);try{d=JSON.parse(d);}catch(_){return;}}if(d&&Array.isArray(d.sources)){d.sources.forEach(function(s){if(s&&s.file)emit(s.file);if(s&&s.link)emitEmbed(s.link);});}if(d&&typeof d.url==='string')emit(d.url);if(d&&typeof d.link==='string')emitEmbed(d.link);if(d&&typeof d.src==='string')emitEmbed(d.src);});}catch(e){}
+        try{new MutationObserver(scanDom).observe(document.documentElement||document,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href','data-id','data-src']});}catch(e){}
+        try{setInterval(scanDom,800);}catch(e){}
+        scanDom();
         })()
     """.trimIndent()
 
@@ -409,6 +426,225 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
             (low.endsWith(".vtt") || low.endsWith(".srt") || low.endsWith(".ass") || low.endsWith(".ttml"))
     }
 
+    private fun isSubtitleSidecarJsonUrl(url: String): Boolean {
+        val low = url.lowercase()
+        val path = low.substringBefore('?').substringBefore('#')
+        return (low.startsWith("http://") || low.startsWith("https://")) &&
+            path.endsWith(".json") && ("subtitle" in low || "caption" in low || "sub.info" in low || "subget" in low)
+    }
+
+    /**
+     * Generic WebView page-hydrator (3.26.0): opens a deferred/lazy watch page
+     * (e.g. `1movies.stream`, `123serieshd.org`, FlixHQ/SFlix clones), triggers
+     * `#btn-big-play` / player-shell clicks, harvests ALL server-tab iframe URLs
+     * from both the DOM and AJAX JSON/HTML responses, captures adaptive streams,
+     * and parses `sub.info` / `subget` / subtitle JSON sidecars.
+     *
+     * Runs strictly as a backup alongside static HTML parsing and existing
+     * extractors — never throws.
+     */
+    suspend fun hydratePage(url: String): HydratedPage = sniffGate.withPermit {
+        val discoveredEmbeds = LinkedHashSet<String>()
+        val sidecarUrls = LinkedHashSet<String>()
+        val discoveredSubs = LinkedHashMap<String, ResolvedSubtitle>()
+        val capturedMedia = ArrayList<ResolvedMedia>()
+
+        // Seed any sidecar subtitle URLs already present in the initial URL query string.
+        SniffMediaFilter.extractSubtitleSidecarUrls(url).forEach { sidecarUrls.add(it) }
+
+        withContext(Dispatchers.Main) {
+            withTimeoutOrNull(14_000L) {
+                suspendCancellableCoroutine<Unit> { cont ->
+                    val view = WebView(appContext)
+                    hardenWebView(view)
+                    view.settings.apply {
+                        javaScriptEnabled = true
+                        domStorageEnabled = true
+                        mediaPlaybackRequiresUserGesture = false
+                        realWebViewUa = userAgentString
+                    }
+                    val handler = Handler(Looper.getMainLooper())
+                    var hopCount = 0
+
+                    fun finishHydrate() {
+                        if (!cont.isActive) return
+                        handler.removeCallbacksAndMessages(null)
+                        runCatching { android.webkit.CookieManager.getInstance().flush() }
+                        cont.resume(Unit)
+                        destroyViewSafely(view, handler)
+                    }
+
+                    val maxTimer = Runnable { finishHydrate() }
+                    handler.postDelayed(maxTimer, 13_000L)
+                    var settleTimer: Runnable? = null
+
+                    fun scheduleSettle(delayMs: Long = 2_800L) {
+                        if (settleTimer == null && cont.isActive) {
+                            val r = Runnable { finishHydrate() }
+                            settleTimer = r
+                            handler.postDelayed(r, delayMs)
+                        }
+                    }
+
+                    fun recordEmbed(candidate: String) {
+                        val clean = candidate.trim().let { if (it.startsWith("//")) "https:$it" else it }
+                        if (!SniffMediaFilter.isAllowedEmbedHop(clean, hopDepth = 0)) return
+                        val path = clean.lowercase().substringBefore('?').substringBefore('#')
+                        if (path.endsWith(".vtt") || path.endsWith(".srt") || path.endsWith(".ass") || path.endsWith(".json")) return
+                        if (discoveredEmbeds.size < 16 && discoveredEmbeds.add(clean)) {
+                            SniffMediaFilter.extractSubtitleSidecarUrls(clean).forEach { sidecarUrls.add(it) }
+                            DiagTrace.log("HYDRATE", "embed " + DiagTrace.urlPreview(clean))
+                            scheduleSettle(3_000L)
+                        }
+                    }
+
+                    fun recordAjax(ajaxUrl: String, body: String) {
+                        if (body.isBlank()) return
+                        SniffMediaFilter.extractSubtitleSidecarUrls(ajaxUrl).forEach { sidecarUrls.add(it) }
+                        if (body.trimStart().startsWith("[") || body.trimStart().startsWith("{")) {
+                            SniffMediaFilter.extractJsonEmbedUrls(body).forEach { recordEmbed(it) }
+                            SniffMediaFilter.parseSubtitleSidecarJson(body).forEach { s ->
+                                discoveredSubs.putIfAbsent(s.url, s)
+                            }
+                        } else {
+                            SniffMediaFilter.extractHtmlServerLinks(body, url).forEach { (_, link) -> recordEmbed(link) }
+                        }
+                    }
+
+                    fun recordMedia(candidate: String, reqHeaders: Map<String, String> = emptyMap()) {
+                        if (!cont.isActive || !SniffMediaFilter.isCandidateStream(candidate)) return
+                        val headers = buildCapturedHeaders(candidate, url, reqHeaders)
+                        if (capturedMedia.none { it.url == candidate }) {
+                            capturedMedia.add(
+                                ResolvedMedia(
+                                    url = candidate,
+                                    referer = headers["Referer"] ?: url,
+                                    headers = headers
+                                )
+                            )
+                            scheduleSettle(2_000L)
+                        }
+                    }
+
+                    view.addJavascriptInterface(object : Any() {
+                        @JavascriptInterface
+                        fun onMedia(candidate: String) {
+                            handler.post { recordMedia(candidate) }
+                        }
+
+                        @JavascriptInterface
+                        fun onEmbed(candidate: String) {
+                            handler.post { recordEmbed(candidate) }
+                        }
+
+                        @JavascriptInterface
+                        fun onAjax(ajaxUrl: String, body: String) {
+                            handler.post { recordAjax(ajaxUrl, body) }
+                        }
+                    }, "NovaMedia")
+
+                    view.webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(
+                            v: WebView?,
+                            request: WebResourceRequest?
+                        ): Boolean {
+                            val target = request?.url?.toString().orEmpty()
+                            if (SniffMediaFilter.isAllowedNavigation(url, target)) return false
+                            // Allow legitimate cross-origin embed/redirect hops up to 4 deep (ads/popups blocked).
+                            if (request?.isForMainFrame == false && SniffMediaFilter.isAllowedEmbedHop(target, hopCount)) {
+                                hopCount++
+                                recordEmbed(target)
+                                return false
+                            }
+                            return true
+                        }
+
+                        override fun shouldInterceptRequest(
+                            v: WebView?,
+                            request: WebResourceRequest?
+                        ): WebResourceResponse? {
+                            val u = request?.url?.toString().orEmpty()
+                            if ("/cdn-cgi/" in u || "recaptcha" in u) return super.shouldInterceptRequest(v, request)
+                            if (SniffMediaFilter.isBlockedAdOrTracker(u)) return emptyBlockedResponse()
+                            val reqHeaders = request?.requestHeaders.orEmpty()
+                            handler.post {
+                                if (isSubtitleUrl(u) && discoveredSubs.size < 25) {
+                                    discoveredSubs.putIfAbsent(u, ResolvedSubtitle(url = u, label = subtitleLabelFromUrl(u, discoveredSubs.size)))
+                                } else if (isSubtitleSidecarJsonUrl(u)) {
+                                    sidecarUrls.add(u)
+                                }
+                                SniffMediaFilter.extractSubtitleSidecarUrls(u).forEach { sidecarUrls.add(it) }
+                                recordMedia(u, reqHeaders)
+                            }
+                            return super.shouldInterceptRequest(v, request)
+                        }
+
+                        override fun onPageStarted(v: WebView?, startedUrl: String?, favicon: Bitmap?) {
+                            super.onPageStarted(v, startedUrl, favicon)
+                            v?.evaluateJavascript(muteAllMediaJs, null)
+                            v?.evaluateJavascript(mediaHookJs, null)
+                        }
+
+                        override fun onPageFinished(v: WebView?, finishedUrl: String?) {
+                            super.onPageFinished(v, finishedUrl)
+                            v?.evaluateJavascript(muteAllMediaJs, null)
+                            v?.evaluateJavascript(mediaHookJs, null)
+                            v?.evaluateJavascript(playClickJs, null)
+                            handler.postDelayed(
+                                { runCatching { v?.evaluateJavascript(muteAllMediaJs, null); v?.evaluateJavascript(playClickJs, null) } },
+                                2_200L
+                            )
+                        }
+                    }
+
+                    cont.invokeOnCancellation {
+                        handler.removeCallbacks(maxTimer)
+                        destroyViewSafely(view, handler)
+                    }
+                    view.loadUrl(url)
+                }
+            }
+        }
+
+        // Fetch any discovered JSON subtitle sidecars off the Main thread (bounded timeout).
+        val fetchedSubs = withContext(Dispatchers.IO) {
+            fetchSubtitleSidecars(sidecarUrls.toList().take(3), referer = url)
+        }
+        val allSubs = (discoveredSubs.values + fetchedSubs).distinctBy { it.url }.take(30)
+        val mergedMedia = capturedMedia.map { it.copy(subtitles = (it.subtitles + allSubs).distinctBy { s -> s.url }) }
+        HydratedPage(
+            embeds = discoveredEmbeds.toList().filterNot { it.equals(url, ignoreCase = true) },
+            media = mergedMedia,
+            subtitles = allSubs
+        )
+    }
+
+    private fun fetchSubtitleSidecars(urls: List<String>, referer: String): List<ResolvedSubtitle> {
+        if (urls.isEmpty()) return emptyList()
+        val out = LinkedHashMap<String, ResolvedSubtitle>()
+        for (su in urls) {
+            runCatching {
+                val conn = (java.net.URL(su).openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 4_000
+                    readTimeout = 4_000
+                    setRequestProperty("Referer", referer)
+                    setRequestProperty("User-Agent", realWebViewUa ?: dev.nova.tv.data.remote.SF_BROWSER_UA)
+                }
+                try {
+                    if (conn.responseCode in 200..299) {
+                        val body = conn.inputStream.bufferedReader().use { it.readText().take(80_000) }
+                        SniffMediaFilter.parseSubtitleSidecarJson(body).forEach { s ->
+                            out.putIfAbsent(s.url, s)
+                        }
+                    }
+                } finally {
+                    conn.disconnect()
+                }
+            }
+        }
+        return out.values.toList()
+    }
+
     private fun isLikelyMasterManifest(url: String): Boolean {
         val low = url.lowercase()
         return ("master" in low || "playlist" in low || "index" in low) &&
@@ -422,7 +658,9 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
 
     private suspend fun sniffMedia(url: String, referer: String): List<ResolvedMedia> =
         sniffGate.withPermit {
-            withContext(Dispatchers.Main) {
+            val sidecarCollector = LinkedHashSet<String>()
+            SniffMediaFilter.extractSubtitleSidecarUrls(url).forEach { sidecarCollector.add(it) }
+            val mainResults = withContext(Dispatchers.Main) {
                 withTimeoutOrNull(18_000L) {
                     suspendCancellableCoroutine { cont ->
                         val view = WebView(appContext)
@@ -439,7 +677,10 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                         val handler = Handler(Looper.getMainLooper())
                         val candidates = ArrayList<ResolvedMedia>()
                         val capturedSubs = LinkedHashMap<String, ResolvedSubtitle>()
+                        val sidecarUrls = sidecarCollector
+                        val discoveredEmbeds = LinkedHashSet<String>()
                         var finishRunnable: Runnable? = null
+                        var hopCount = 0
 
                         fun finishBest() {
                             if (!cont.isActive) return
@@ -502,6 +743,29 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                             fun onMedia(candidate: String) {
                                 handler.post { reportIfStream(candidate) }
                             }
+
+                            @JavascriptInterface
+                            fun onEmbed(candidate: String) {
+                                handler.post {
+                                    if (SniffMediaFilter.isAllowedEmbedHop(candidate, hopCount)) {
+                                        discoveredEmbeds.add(candidate)
+                                        SniffMediaFilter.extractSubtitleSidecarUrls(candidate).forEach { sidecarUrls.add(it) }
+                                    }
+                                }
+                            }
+
+                            @JavascriptInterface
+                            fun onAjax(ajaxUrl: String, body: String) {
+                                handler.post {
+                                    SniffMediaFilter.extractSubtitleSidecarUrls(ajaxUrl).forEach { sidecarUrls.add(it) }
+                                    if (body.trimStart().startsWith("[") || body.trimStart().startsWith("{")) {
+                                        SniffMediaFilter.extractJsonEmbedUrls(body).forEach { discoveredEmbeds.add(it) }
+                                        SniffMediaFilter.parseSubtitleSidecarJson(body).forEach { s ->
+                                            capturedSubs.putIfAbsent(s.url, s)
+                                        }
+                                    }
+                                }
+                            }
                         }, "NovaMedia")
 
                         view.webViewClient = object : WebViewClient() {
@@ -510,11 +774,16 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                                 request: WebResourceRequest?
                             ): Boolean {
                                 val target = request?.url?.toString().orEmpty()
-                                if (!SniffMediaFilter.isAllowedNavigation(url, target)) {
-                                    DiagTrace.log("SNIFF", "blocked nav " + DiagTrace.urlPreview(target))
-                                    return true
+                                if (SniffMediaFilter.isAllowedNavigation(url, target)) return false
+                                // Allow legitimate cross-origin embed iframes / server redirects (ads & popups stay blocked).
+                                if (request?.isForMainFrame == false && SniffMediaFilter.isAllowedEmbedHop(target, hopCount)) {
+                                    hopCount++
+                                    discoveredEmbeds.add(target)
+                                    DiagTrace.log("SNIFF", "iframe hop " + DiagTrace.urlPreview(target))
+                                    return false
                                 }
-                                return false
+                                DiagTrace.log("SNIFF", "blocked nav " + DiagTrace.urlPreview(target))
+                                return true
                             }
 
                             override fun shouldInterceptRequest(
@@ -533,6 +802,8 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                                 val reqHeaders = request?.requestHeaders.orEmpty()
                                 handler.post {
                                     reportSubtitle(u)
+                                    if (isSubtitleSidecarJsonUrl(u)) sidecarUrls.add(u)
+                                    SniffMediaFilter.extractSubtitleSidecarUrls(u).forEach { sidecarUrls.add(it) }
                                     reportIfStream(u, reqHeaders)
                                 }
                                 return super.shouldInterceptRequest(v, request)
@@ -567,6 +838,15 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                         view.loadUrl(url)
                     }
                 }.orEmpty()
+            }
+            if (mainResults.isEmpty() || sidecarCollector.isEmpty()) {
+                mainResults
+            } else {
+                val sidecarSubs = withContext(Dispatchers.IO) {
+                    fetchSubtitleSidecars(sidecarCollector.toList().take(3), referer = url)
+                }
+                if (sidecarSubs.isEmpty()) mainResults
+                else mainResults.map { m -> m.copy(subtitles = (m.subtitles + sidecarSubs).distinctBy { it.url }) }
             }
         }
 }

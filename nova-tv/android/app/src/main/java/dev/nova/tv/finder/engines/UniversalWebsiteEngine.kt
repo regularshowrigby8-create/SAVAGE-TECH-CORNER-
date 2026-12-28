@@ -119,6 +119,12 @@ object UniversalWebsiteEngine {
         "vidoza" to "VidozaExtractor",
         "bigwarp" to "BigWarpExtractor",
         "vidmoly" to "VidMoLyExtractor",
+        "kaembed" to "FmhyEmbedSniffExtractor",
+        "ntwwju5fb" to "FmhyEmbedSniffExtractor",
+        "0123movie" to "FmhyEmbedSniffExtractor",
+        "stellarconductornexus" to "VidsrcNetExtractor",
+        "videasy" to "VideasyExtractor",
+        "vidcore" to "FmhyEmbedSniffExtractor",
         "supervideo" to "SupervideoExtractor",
         "dropload" to "DroploadExtractor",
         "streamruby" to "StreamrubyExtractor",
@@ -268,17 +274,42 @@ object UniversalWebsiteEngine {
         stages += StageLog("1. Reach", true, "Loaded ${homeHtml.length} chars in ${latency}ms")
 
         val botWall = detectBotWall(homeHtml)
+        val parked = dev.nova.tv.finder.website.SniffMediaFilter.isParkedOrForSaleHtml(homeHtml)
         val vipHome = detectVipWall(homeHtml)
         val platform = classifyPlatform(homeHtml, target)
         stages += StageLog(
             "2. Classify",
-            botWall.isEmpty(),
+            botWall.isEmpty() && !parked,
             buildString {
                 append(platform.name)
+                if (parked) append(" · parked/for-sale domain")
                 if (botWall.isNotEmpty()) append(" · bot-wall=$botWall")
                 if (vipHome) append(" · VIP markers")
             }
         )
+
+        if (parked) {
+            return WebsiteTestReport(
+                url = target,
+                host = host,
+                verdict = Verdict.FAIL,
+                platform = platform,
+                httpStatus = 200,
+                latencyMs = latency,
+                botWall = "",
+                vipWall = false,
+                winningSearchTemplate = "",
+                matchedWatchPage = "",
+                directMediaCount = 0,
+                iframeHosts = emptyList(),
+                matchedExtractors = emptyList(),
+                serverSwitchLinks = emptyList(),
+                stuckStage = "STAGE_1_PARKED",
+                summary = "Parked / domain-for-sale page",
+                whyNotInPool = "Homepage returned HTTP 200 but contains domain-for-sale / parking markers (no streaming site hosted here).",
+                stages = stages
+            )
+        }
 
         if (botWall.isNotEmpty()) {
             return WebsiteTestReport(

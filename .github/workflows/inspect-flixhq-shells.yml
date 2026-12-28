@@ -2,10 +2,6 @@ name: Inspect FlixHQ Shells & Embed Wiring
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/inspect_round3.py"
-      - ".github/workflows/inspect-flixhq-shells.yml"
 
 permissions:
   contents: write

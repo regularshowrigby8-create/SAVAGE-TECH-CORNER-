@@ -114,9 +114,15 @@ object WebsiteRules {
             val src = attr(m.value, "src").ifEmpty { attr(m.value, "data-src") }.ifEmpty { attr(m.value, "data-lazy-src") }
             if (src.isNotEmpty()) addEmbed(src, guarded = false)
         }
-        for (m in Regex("""\bdata-(?:src|url|embed|video|link|player)\s*=\s*["']([^"']+)["']""", I).findAll(html)) {
-            val candidate = abs(decodeEntities(m.groupValues[1]), base)
-            if (candidate.isNotEmpty() && (embedScore(candidate) >= 30 || MEDIA.containsMatchIn(candidate))) addEmbed(candidate, true)
+        for (m in Regex("""\bdata-(?:src|url|embed|video|link|player|id|iframe)\s*=\s*["']([^"']+)["']""", I).findAll(html)) {
+            val raw = decodeEntities(m.groupValues[1]).trim()
+            // Only accept data-id when it actually carries an URL (ignores numeric IDs like data-id="8812")
+            if (m.value.startsWith("data-id", ignoreCase = true) && !raw.startsWith("http") && !raw.startsWith("//")) continue
+            val candidate = abs(if (raw.startsWith("//")) "https:$raw" else raw, base)
+            if (candidate.isNotEmpty() && (embedScore(candidate) >= 30 || MEDIA.containsMatchIn(candidate) ||
+                    Regex("""\bdata-(?:embed|video|iframe|player|id)\b""", I).containsMatchIn(m.value))) {
+                addEmbed(candidate, true)
+            }
         }
         // Server dropdowns: <option value="...embed..."> entries are the
         // site's own server list, presented before any iframe exists.
@@ -501,7 +507,39 @@ object WebsiteRules {
             val resolved = abs(m.groupValues[1].trim(), baseUrl)
             if (resolved.startsWith("http")) out.add(resolved)
         }
-        return out.toList().take(12)
+        // Also capture AJAX server-tab buttons carrying direct embed URLs (123serieshd.org pattern).
+        for ((_, embedUrl) in SniffMediaFilter.extractHtmlServerLinks(html, baseUrl)) {
+            out.add(embedUrl)
+        }
+        return out.toList().take(16)
+    }
+
+    /**
+     * True when a watch page appears to be a deferred/lazy AJAX player shell
+     * (empty `<iframe id="iframe-embed" src="">`, `data-token=`, `players_show`,
+     * `ajax/ajax.php`, `#server-list`, or `vdkz`/`vds` loader) so the engine
+     * escalates to the generic WebView page-hydrator instead of stopping at 0.
+     */
+    fun isLazyAjaxShell(html: String): Boolean {
+        if (html.isBlank()) return false
+        val low = html.lowercase()
+        val hasEmptyPlayerIframe = Regex("""<iframe\b[^>]*\bsrc\s*=\s*["']\s*["']""", I).containsMatchIn(html)
+        val markers = listOf(
+            "data-token=",
+            "players_show",
+            "ajax/ajax.php",
+            "id=\"server-list\"",
+            "id='server-list'",
+            "btn-big-play",
+            "series-player",
+            "ajax/episode/servers",
+            "ajax/episode/sources",
+            "ajax/links/list",
+            "data-vdkz",
+            "vdkz=",
+            "vds="
+        )
+        return hasEmptyPlayerIframe || markers.any { it in low }
     }
 
     fun buildSearchUrl(template: String, query: String): String =

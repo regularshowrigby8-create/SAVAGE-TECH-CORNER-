@@ -57,14 +57,21 @@ object FmhySniffHosts {
         "reelix.ac",
         "snugtv.one",
         "pressplayz.top",
-        // 3.25.0: Compact 3-server shells & Dec 2026 verified mirrors.
+        // 3.25.0: Compact 3-server shells & Dec 2026 verified mirrors (kept as backups).
         "1movies.stream",
         "123serieshd.org",
         "vidfast.vc",
         "vidcore.net",
         "vidcore.org",
         "vidsrcme.ru",
-        "vidsrc.in"
+        "vidsrc.in",
+        // 3.26.0: Live Playwright-discovered downstream embed targets.
+        "0123movie.space",
+        "kaembed.net",
+        "ntwwju5fb.org",
+        "stellarconductornexus.com",
+        "vidcore.to",
+        "vidnest.pro"
     )
 
     /** Additional hosts whose primary HTTP extractors fall back to WebView sniff. */
@@ -141,47 +148,55 @@ class FmhyEmbedSniffExtractor(
         .filter { it != "vidking.net" }
         .map { "https://$it" }
 
-    override suspend fun extract(link: String): Video {
+    /**
+     * Returns ALL valid sniffed candidates ranked by stream quality (master
+     * `.m3u8` first, then `.m3u8`, `.mpd`, API playlists) so callers keep
+     * backup streams instead of discarding everything after the first hit.
+     */
+    suspend fun extractAll(link: String): List<Video> {
         if (webSniffRich != null) {
-            val rich = sniffGate.withPermit {
-                webSniffRich.invoke(link)
-            }.firstOrNull { m ->
-                SniffMediaFilter.isCandidateStream(m.url)
-            } ?: throw Exception("FMHY Embed: sniff found no stream for ${FmhySniffHosts.originOf(link)}")
-            val fallbackOrigin = rich.referer.ifBlank { FmhySniffHosts.originOf(link) }.trimEnd('/')
-            val finalHeaders = LinkedHashMap<String, String>().apply {
-                putAll(rich.headers)
-                if (keys.none { it.equals("Referer", true) }) put("Referer", "$fallbackOrigin/")
-                if (keys.none { it.equals("User-Agent", true) }) put("User-Agent", dev.nova.tv.data.remote.SF_BROWSER_UA)
-            }
-            return Video(
-                source = rich.url,
-                headers = finalHeaders,
-                subtitles = rich.subtitles.mapIndexed { idx, s ->
-                    Video.Subtitle(
-                        label = s.label.ifBlank { s.lang }.ifBlank { "Subtitle ${idx + 1}" },
-                        file = s.url
-                    )
+            val richList = sniffGate.withPermit { webSniffRich.invoke(link) }
+                .filter { m -> SniffMediaFilter.isCandidateStream(m.url) }
+            if (richList.isEmpty()) return emptyList()
+            return richList.map { rich ->
+                val fallbackOrigin = rich.referer.ifBlank { FmhySniffHosts.originOf(link) }.trimEnd('/')
+                val finalHeaders = LinkedHashMap<String, String>().apply {
+                    putAll(rich.headers)
+                    if (keys.none { it.equals("Referer", true) }) put("Referer", "$fallbackOrigin/")
+                    if (keys.none { it.equals("User-Agent", true) }) put("User-Agent", dev.nova.tv.data.remote.SF_BROWSER_UA)
                 }
-            )
+                Video(
+                    source = rich.url,
+                    headers = finalHeaders,
+                    subtitles = rich.subtitles.mapIndexed { idx, s ->
+                        Video.Subtitle(
+                            label = s.label.ifBlank { s.lang }.ifBlank { "Subtitle ${idx + 1}" },
+                            file = s.url
+                        )
+                    }
+                )
+            }
         }
-        val sniff = webSniff ?: throw Exception("FMHY Embed: no WebView sniff available")
-        // Bound concurrent Android WebViews to avoid starving the single shared Chromium
-        // renderer process while all 100 HTTP/API probes run simultaneously at full speed.
-        val media = sniffGate.withPermit {
-            sniff.invoke(link)
-        }.firstOrNull { (u, _) ->
-            SniffMediaFilter.isCandidateStream(u)
-        } ?: throw Exception("FMHY Embed: sniff found no stream for ${FmhySniffHosts.originOf(link)}")
-        val origin = media.second.ifBlank { FmhySniffHosts.originOf(link) }
-        return Video(
-            source = media.first,
-            headers = mapOf(
-                "Referer" to "${origin.trimEnd('/')}/",
-                "Origin" to origin.trimEnd('/'),
-                "User-Agent" to dev.nova.tv.data.remote.SF_BROWSER_UA
-            )
-        )
+        val sniff = webSniff ?: return emptyList()
+        return sniffGate.withPermit { sniff.invoke(link) }
+            .filter { (u, _) -> SniffMediaFilter.isCandidateStream(u) }
+            .map { (u, ref) ->
+                val origin = ref.ifBlank { FmhySniffHosts.originOf(link) }
+                Video(
+                    source = u,
+                    headers = mapOf(
+                        "Referer" to "${origin.trimEnd('/')}/",
+                        "Origin" to origin.trimEnd('/'),
+                        "User-Agent" to dev.nova.tv.data.remote.SF_BROWSER_UA
+                    )
+                )
+            }
+    }
+
+    override suspend fun extract(link: String): Video {
+        val all = extractAll(link)
+        return all.firstOrNull()
+            ?: throw Exception("FMHY Embed: sniff found no stream for ${FmhySniffHosts.originOf(link)}")
     }
 
     companion object {

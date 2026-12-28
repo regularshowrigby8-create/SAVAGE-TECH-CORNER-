@@ -19,6 +19,17 @@ data class ResolvedMedia(
     val qualityHint: String = ""
 )
 
+/**
+ * Output of the universal WebView page-hydrator (3.26.0): deferred server-tab
+ * iframe URLs, intercepted AJAX JSON/HTML embed links, captured adaptive media,
+ * and parsed JSON/VTT subtitle sidecars from a lazy watch page.
+ */
+data class HydratedPage(
+    val embeds: List<String> = emptyList(),
+    val media: List<ResolvedMedia> = emptyList(),
+    val subtitles: List<ResolvedSubtitle> = emptyList()
+)
+
 /** Full-result site search (§51): streams plus the outcome a miss carries. */
 data class SiteFindResult(
     val streams: List<dev.nova.tv.data.model.Stream> = emptyList(),

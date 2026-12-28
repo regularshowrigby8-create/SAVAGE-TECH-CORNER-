@@ -185,7 +185,8 @@ class NovaApplication : Application(), ImageLoaderFactory {
             siteFinder = ServerFinder(this),
             serverEngine = serverPlaybackEngine,
             http = http,
-            orchestrator = sourceOrchestrator
+            orchestrator = sourceOrchestrator,
+            pageHydrator = { url -> embedWeb.hydratePage(url) }
         )
     }
 

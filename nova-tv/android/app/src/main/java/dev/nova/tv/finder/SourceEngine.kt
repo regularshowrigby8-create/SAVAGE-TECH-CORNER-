@@ -191,7 +191,9 @@ class SourceEngine(
     /** Raw HTTP for the saved-site search leg + paste-resolve (§58 Stage C). */
     private val http: dev.nova.tv.data.remote.HttpClient? = null,
     /** Unified 5-engine orchestrator (health ranking + parallel racing + validation + dedupe). */
-    private val orchestrator: SourceEngineOrchestrator? = null
+    private val orchestrator: SourceEngineOrchestrator? = null,
+    /** Generic WebView page-hydrator backup for lazy AJAX / empty-iframe watch pages (3.26.0). */
+    private val pageHydrator: (suspend (String) -> dev.nova.tv.finder.website.HydratedPage)? = null
 ) {
     /** At most [PARALLELISM] network calls at once, across every finder. */
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
@@ -412,10 +414,22 @@ class SourceEngine(
         DiagTrace.log("PASTE", "direct extract -> " + out.size + " hit(s)")
         val client = http
         if (out.isEmpty() && client != null) {
+            val originRef = runCatching {
+                val u = java.net.URL(url)
+                "${u.protocol}://${u.authority}/"
+            }.getOrDefault(url)
             val html = runCatching {
-                client.get(url, headers = mapOf("User-Agent" to WebsiteRules.BROWSER_UA))
+                client.get(
+                    url,
+                    headers = mapOf(
+                        "User-Agent" to WebsiteRules.BROWSER_UA,
+                        "Referer" to originRef,
+                        "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                        "Accept-Language" to "en-US,en;q=0.9"
+                    )
+                )
             }.getOrNull()
-            if (!html.isNullOrBlank()) {
+            if (!html.isNullOrBlank() && !dev.nova.tv.finder.website.SniffMediaFilter.isParkedOrForSaleHtml(html)) {
                 val watch = runCatching { WebsiteRules.parseWatch(html, url) }.getOrNull()
                 DiagTrace.log("PASTE", "parseWatch embeds=" + (watch?.embeds?.size ?: -1) + " direct=" + (watch?.direct?.size ?: -1))
                 if (watch != null) {
@@ -424,6 +438,28 @@ class SourceEngine(
                     }
                     for (direct in watch.direct.take(3)) {
                         out += NativeHit(url = direct, referer = url)
+                    }
+                }
+                // Backup method (3.26.0): escalate deferred/lazy AJAX shells to generic WebView hydration.
+                if ((out.isEmpty() || WebsiteRules.isLazyAjaxShell(html)) && pageHydrator != null) {
+                    val hydrated = runCatching { pageHydrator.invoke(url) }.getOrNull()
+                    if (hydrated != null) {
+                        for (embed in hydrated.embeds.take(6)) {
+                            out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
+                        }
+                        for (m in hydrated.media.take(3)) {
+                            out += NativeHit(url = m.url, referer = m.referer.ifBlank { url })
+                        }
+                    }
+                }
+            } else if (html.isNullOrBlank() && pageHydrator != null) {
+                val hydrated = runCatching { pageHydrator.invoke(url) }.getOrNull()
+                if (hydrated != null) {
+                    for (embed in hydrated.embeds.take(6)) {
+                        out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
+                    }
+                    for (m in hydrated.media.take(3)) {
+                        out += NativeHit(url = m.url, referer = m.referer.ifBlank { url })
                     }
                 }
             }
@@ -504,16 +540,50 @@ class SourceEngine(
      */
     private suspend fun hitsFromWatchPage(pageUrl: String): List<NativeHit> {
         val client = http ?: return emptyList()
+        val originRef = runCatching {
+            val u = java.net.URL(pageUrl)
+            "${u.protocol}://${u.authority}/"
+        }.getOrDefault(pageUrl)
         val html = runCatching {
-            client.get(pageUrl, headers = mapOf("User-Agent" to WebsiteRules.BROWSER_UA))
-        }.getOrNull() ?: return emptyList()
-        val watch = runCatching { WebsiteRules.parseWatch(html, pageUrl) }.getOrNull() ?: return emptyList()
-        val out = mutableListOf<NativeHit>()
-        for (embed in watch.embeds.take(3)) {
-            out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
+            client.get(
+                pageUrl,
+                headers = mapOf(
+                    "User-Agent" to WebsiteRules.BROWSER_UA,
+                    "Referer" to originRef,
+                    "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    "Accept-Language" to "en-US,en;q=0.9"
+                )
+            )
+        }.getOrNull().orEmpty()
+        if (html.isNotBlank() && dev.nova.tv.finder.website.SniffMediaFilter.isParkedOrForSaleHtml(html)) {
+            return emptyList()
         }
-        for (direct in watch.direct.take(2)) {
-            out += NativeHit(url = direct, referer = pageUrl)
+        val out = mutableListOf<NativeHit>()
+        // Method 1 (fastest, primary): static HTML parseWatch + direct media.
+        val watch = if (html.isNotBlank()) runCatching { WebsiteRules.parseWatch(html, pageUrl) }.getOrNull() else null
+        if (watch != null) {
+            for (embed in watch.embeds.take(4)) {
+                out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
+            }
+            for (direct in watch.direct.take(2)) {
+                out += NativeHit(url = direct, referer = pageUrl)
+            }
+        }
+        // Method 2 (backup, 3.26.0): escalate empty or lazy AJAX/click-to-load shells
+        // to the generic WebView page-hydrator and fan ALL discovered server tabs out
+        // through Nova's 97 HTTP extractors + sniffer.
+        val needsHydrate = out.isEmpty() || WebsiteRules.isLazyAjaxShell(html)
+        if (needsHydrate && pageHydrator != null) {
+            val hydrated = runCatching { pageHydrator.invoke(pageUrl) }.getOrNull()
+            if (hydrated != null) {
+                DiagTrace.log("HYDRATE", "page embeds=${hydrated.embeds.size} media=${hydrated.media.size} subs=${hydrated.subtitles.size}")
+                for (embed in hydrated.embeds.take(6)) {
+                    out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
+                }
+                for (m in hydrated.media.take(3)) {
+                    out += NativeHit(url = m.url, referer = m.referer.ifBlank { pageUrl })
+                }
+            }
         }
         return out.distinctBy { it.url }
     }
