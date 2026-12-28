@@ -424,7 +424,7 @@ class DynamicServerPoolEngine(
      */
     private fun isKnownBrokenStandby(r: DynamicServerRecord): Boolean {
         val text = (r.name + " " + r.lastReason).lowercase()
-        return listOf("retired", "standby", "parked ad", "cf turnstile", "http 403", "decoy").any { it in text }
+        return listOf("retired dns", "standby", "parked ad", "cf turnstile", "http 403", "decoy").any { it in text }
     }
 
     fun allRecords(): List<DynamicServerRecord> = records.values.sortedBy { it.id }
