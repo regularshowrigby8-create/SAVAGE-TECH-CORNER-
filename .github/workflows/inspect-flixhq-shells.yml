@@ -1,0 +1,52 @@
+name: Inspect FlixHQ Shells & Embed Wiring
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/inspect_flixhq_shells.py"
+      - ".github/workflows/inspect-flixhq-shells.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    name: Playwright HTML + XHR Inspection
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright & Chromium
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install chromium
+      - name: Run HTML + XHR inspector
+        run: |
+          mkdir -p artifacts/site-inspect
+          python3 -u scripts/inspect_flixhq_shells.py 2>&1 | tee artifacts/site-inspect/run.log
+      - name: Publish summary
+        if: always()
+        run: |
+          cat artifacts/site-inspect/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-inspect-report
+          path: artifacts/site-inspect/
+      - name: Commit report back to branch
+        if: always()
+        run: |
+          git config user.name "nova-site-inspect[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/site-inspect/report.md artifacts/site-inspect/report.json artifacts/site-inspect/run.log
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(site-inspect): HTML + XHR report (run ${{ github.run_id }})"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
