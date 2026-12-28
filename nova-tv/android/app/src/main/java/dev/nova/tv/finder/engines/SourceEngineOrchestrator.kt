@@ -43,7 +43,7 @@ class SourceEngineOrchestrator(
     val registries: SourceRegistryEngine = SourceRegistryEngine(pool = pool),
     val jsRuntime: NuvioJsPluginRuntime? = null,
     val poolSweeper: PoolSweepCoordinator? = null,
-    val dynamicPool: DynamicServerPoolEngine = DynamicServerPoolEngine(minActive = 45),
+    val dynamicPool: DynamicServerPoolEngine = DynamicServerPoolEngine(minActive = 120),
     private val tier1DirectIds: Set<String> = DEFAULT_TIER1_DIRECT_IDS
 ) {
     init {
@@ -105,7 +105,7 @@ class SourceEngineOrchestrator(
         val liveByCanonical = ConcurrentHashMap<String, StreamDedupeRankEngine.RankedStream>()
         // Separate concurrency lane for heavy WebView-sniff / challenge providers so slow
         // WebViews never starve fast direct HTTP/API extractors (CloudStream / Nuvio pattern).
-        val webViewLane = kotlinx.coroutines.sync.Semaphore(2)
+        val webViewLane = kotlinx.coroutines.sync.Semaphore(4)
 
         val protocolCounts = LinkedHashMap<AccessProtocol, Int>()
         val tasks = entries.mapNotNull { entry ->
@@ -435,10 +435,10 @@ class SourceEngineOrchestrator(
     }
 
     companion object {
-        const val MAX_POOL_BATCH_PER_TITLE = 100
-        const val MAX_JS_PLUGINS_PER_TITLE = 24
-        const val DEFAULT_FAMILY_CAP = 3
-        const val TARGET_MIN_WORKING = 10
+        const val MAX_POOL_BATCH_PER_TITLE = 250
+        const val MAX_JS_PLUGINS_PER_TITLE = 48
+        const val DEFAULT_FAMILY_CAP = 10
+        const val TARGET_MIN_WORKING = 24
 
         /**
          * Spreads providers across outage families in the leading wave without
@@ -494,7 +494,7 @@ class SourceEngineOrchestrator(
             val pool = ServerPoolEngine(store = poolStore)
             val registries = SourceRegistryEngine(http = http, pool = pool, store = registryStore)
             val poolSweeper = PoolSweepCoordinator(pool = pool, health = health, http = http)
-            val dynamicPool = DynamicServerPoolEngine(store = dynamicStore, minActive = 45)
+            val dynamicPool = DynamicServerPoolEngine(store = dynamicStore, minActive = 120)
             return SourceEngineOrchestrator(
                 health = health,
                 validator = validator,

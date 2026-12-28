@@ -266,6 +266,13 @@ class NovaApplication : Application(), ImageLoaderFactory {
                     }
             }
             runCatching {
+                assets.open("nova_mega_servers.json").bufferedReader().use { it.readText() }
+                    .let { raw ->
+                        val added = sourceOrchestrator.dynamicPool.ingestFeedJson(raw)
+                        DiagTrace.log("DYNAMIC_POOL", "loaded bundled mega_servers asset added=$added ${sourceOrchestrator.dynamicPool.statusSummary()}")
+                    }
+            }
+            runCatching {
                 sourceOrchestrator.registries.syncAll(SourceRegistryEngine.DEFAULT_REFRESH_INTERVAL_MS)
             }
         }

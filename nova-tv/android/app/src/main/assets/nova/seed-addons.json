@@ -1,7 +1,7 @@
 {
   "schema": 5,
   "torrentFree": true,
-  "count": 18,
+  "count": 21,
   "entries": [
     {
       "id": "hdhub-http",
@@ -234,6 +234,45 @@
       "providesStreams": false,
       "source": "curated",
       "score": 89,
+      "torrentFree": true,
+      "removable": true
+    },
+    {
+      "id": "stremy-http",
+      "name": "Stremy",
+      "category": "http_streams",
+      "manifestUrl": "https://stremy.eu/manifest.json",
+      "base": "https://stremy.eu",
+      "description": "Direct HTTPS curated movie & series streams (DE/EN audio)",
+      "providesStreams": true,
+      "source": "curated",
+      "score": 88,
+      "torrentFree": true,
+      "removable": true
+    },
+    {
+      "id": "nuvio-koyeb",
+      "name": "Nuvio Streams (Koyeb)",
+      "category": "http_streams",
+      "manifestUrl": "https://aesthetic-jodie-tapframe-ab46446c.koyeb.app/manifest.json",
+      "base": "https://aesthetic-jodie-tapframe-ab46446c.koyeb.app",
+      "description": "Direct HTTP streams (ShowBox, SoaperTV, HiAnime)",
+      "providesStreams": true,
+      "source": "curated",
+      "score": 87,
+      "torrentFree": true,
+      "removable": true
+    },
+    {
+      "id": "nuvio-vercel",
+      "name": "Nuvio Streams (Vercel)",
+      "category": "http_streams",
+      "manifestUrl": "https://nuvioaddon.vercel.app/manifest.json",
+      "base": "https://nuvioaddon.vercel.app",
+      "description": "Direct HTTP backup streams for movies & series",
+      "providesStreams": true,
+      "source": "curated",
+      "score": 84,
       "torrentFree": true,
       "removable": true
     }

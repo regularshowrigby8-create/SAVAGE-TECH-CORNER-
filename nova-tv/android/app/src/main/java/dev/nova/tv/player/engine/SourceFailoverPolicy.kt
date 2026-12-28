@@ -55,9 +55,10 @@ internal fun playingRequestIndex(streams: List<Stream>, playing: Stream?, url: S
 /**
  * Nova addition: the next index worth trying after [failedIndex], or -1.
  *
- * Walks forward then wraps, skipping anything already tried and anything that
- * is the same request as the one that just failed (two addons mirroring one
- * dead URL must not count as two attempts).
+ * Distinct-host-first: prefers untried sources on a different upstream host
+ * from any failed attempt already in [tried], so the 40-slot automatic failover
+ * budget spans 40 distinct CDNs/servers instead of wasting slots on one dead host.
+ * Falls back to same-host alternate tokens/mirrors once distinct hosts are tried.
  */
 internal fun nextFailoverIndex(
     streams: List<Stream>,
@@ -67,14 +68,26 @@ internal fun nextFailoverIndex(
     if (streams.isEmpty()) return -1
     val failed = streams.getOrNull(failedIndex)
     val failedIdentities = tried.mapNotNull { playbackRequestIdentity(streams.getOrNull(it)) }.toSet()
+    val failedHosts = (tried + failedIndex).mapNotNull { idx ->
+        streams.getOrNull(idx)?.url?.let(::hostKeyOf)
+    }.toSet()
+    var sameHostFallback = -1
     for (step in 1 until streams.size) {
         val index = (failedIndex + step).mod(streams.size)
         if (index in tried) continue
         val candidate = streams[index]
-        if (canTryFailoverSource(candidate, failed, failed?.url, failedIdentities)) return index
+        if (!canTryFailoverSource(candidate, failed, failed?.url, failedIdentities)) continue
+        val host = candidate.url?.let(::hostKeyOf)
+        if (host == null || host !in failedHosts) return index
+        if (sameHostFallback < 0) sameHostFallback = index
     }
-    return -1
+    return sameHostFallback
 }
+
+private fun hostKeyOf(url: String): String? =
+    runCatching { java.net.URI(url.trim()).host?.lowercase(Locale.ROOT)?.removePrefix("www.") }
+        .getOrNull()
+        ?.takeIf { it.isNotBlank() }
 
 /**
  * Nova addition (§49): the automatic failover budget. When a server

@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class DynamicServerPoolEngine(
     private val store: DynamicStore = InMemoryDynamicStore(),
-    private val minActive: Int = 45,
+    private val minActive: Int = 120,
     private val dnsQuarantineThreshold: Int = 2,
     private val hardFailQuarantineThreshold: Int = 3,
     private val dnsCooldownMs: Long = 6L * 60 * 60 * 1000L,

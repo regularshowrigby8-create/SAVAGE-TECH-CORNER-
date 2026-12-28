@@ -83,8 +83,8 @@ class DynamicAndProbingEnginesTest {
         val engine = DynamicServerPoolEngine(minActive = 100)
         val added = engine.ingestFeedJson(f.readText())
         assertEquals(100, added)
-        assertEquals(10, SourceEngineOrchestrator.TARGET_MIN_WORKING)
-        assertEquals(100, SourceEngineOrchestrator.MAX_POOL_BATCH_PER_TITLE)
+        assertEquals(24, SourceEngineOrchestrator.TARGET_MIN_WORKING)
+        assertEquals(250, SourceEngineOrchestrator.MAX_POOL_BATCH_PER_TITLE)
     }
 
     @Test

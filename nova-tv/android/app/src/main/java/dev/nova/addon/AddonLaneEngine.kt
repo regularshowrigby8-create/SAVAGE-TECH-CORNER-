@@ -77,7 +77,7 @@ class AddonLaneEngine(
         isSeries: Boolean,
         season: Int = 1,
         episode: Int = 1,
-        maxAddons: Int = 40,
+        maxAddons: Int = 120,
         forceRefresh: Boolean = false,
         onPartial: ((AddonResolveResult) -> Unit)? = null
     ): AddonResolveResult = withContext(Dispatchers.IO) {
@@ -109,9 +109,9 @@ class AddonLaneEngine(
         val subtitleAddons = store.activeAddons()
             .filter { it.category.equals("subtitles", ignoreCase = true) }
             .filter { forceRefresh || (failureCooldown[it.id] ?: 0L) <= now }
-            .take(4)
+            .take(8)
 
-        val gate = Semaphore(10)
+        val gate = Semaphore(20)
         val responding = AtomicInteger(0)
         val blockedTorrents = AtomicInteger(0)
         val collected = Collections.synchronizedList(mutableListOf<AddonStream>())
@@ -414,7 +414,7 @@ class AddonLaneEngine(
             forceRefresh = forceRefresh,
             onPartial = onPartial
         )
-        if (!discoverIfSparse || ctx == null || first.respondingAddons >= 3) {
+        if (!discoverIfSparse || ctx == null || first.respondingAddons >= 6) {
             return first
         }
         val now = System.currentTimeMillis()
@@ -423,7 +423,7 @@ class AddonLaneEngine(
         }
         lastAutoDiscoverMs = now
         val beforeIds = store.activeStreamAddons().map { it.id }.toSet()
-        runSeedlessDiscovery(budgetMs = 20_000L)
+        runSeedlessDiscovery(budgetMs = 30_000L)
         val hasNew = store.activeStreamAddons().any { it.id !in beforeIds }
         if (!hasNew) return first
         return resolveStreams(
@@ -444,7 +444,7 @@ class AddonLaneEngine(
     suspend fun runSeedlessDiscovery(budgetMs: Long = 60_000L): AddonFinder.RunReport? {
         val ctx = appContext ?: return null
         return withContext(Dispatchers.IO) {
-            val report = runCatching { AddonFinder(ctx).run(budgetMs = budgetMs, workers = 6) }.getOrNull()
+            val report = runCatching { AddonFinder(ctx).run(budgetMs = budgetMs, workers = 10) }.getOrNull()
             runCatching { store.syncFromFinderPool(ctx) }
             report
         }
@@ -493,7 +493,7 @@ class AddonLaneEngine(
         private const val FAILURE_COOLDOWN_MS = 3 * 60_000L
         private const val AUTO_DISCOVER_COOLDOWN_MS = 5 * 60_000L
         @Volatile private var lastAutoDiscoverMs = 0L
-        private const val MAX_CACHE_ENTRIES = 64
+        private const val MAX_CACHE_ENTRIES = 160
         private const val MAX_BODY_BYTES = 2 * 1024 * 1024
 
         /** URL-encodes Stremio `videoId` while preserving `:` separators for `tt123:1:1` / `kitsu:123:1`. */

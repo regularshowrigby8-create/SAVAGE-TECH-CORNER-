@@ -1,0 +1,27 @@
+name: Refresh Mega Server Pool
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 0'
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild-pool:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rebuild nova_mega_servers.json from repo registries
+        run: python3 scripts/build_mega_servers.py
+      - name: Show summary
+        run: |
+          python3 -c "
+          import json
+          d = json.load(open('nova-tv/android/app/src/main/assets/nova_mega_servers.json'))
+          print('count:', d['count'], 'families:', len(set(s['family'] for s in d['servers'])))
+          "

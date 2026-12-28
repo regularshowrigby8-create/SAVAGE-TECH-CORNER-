@@ -422,10 +422,10 @@ class SourceEngine(
                 val watch = runCatching { WebsiteRules.parseWatch(html, url) }.getOrNull()
                 DiagTrace.log("PASTE", "parseWatch embeds=" + (watch?.embeds?.size ?: -1) + " direct=" + (watch?.direct?.size ?: -1))
                 if (watch != null) {
-                    for (embed in watch.embeds.take(6)) {
+                    for (embed in watch.embeds.take(12)) {
                         out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
                     }
-                    for (direct in watch.direct.take(3)) {
+                    for (direct in watch.direct.take(6)) {
                         out += NativeHit(
                             url = direct,
                             referer = url,
@@ -444,7 +444,7 @@ class SourceEngine(
                         val pageSubs = hydrated.subtitles.map { sub ->
                             dev.nova.tv.data.model.SubtitleRef(id = sub.label.ifBlank { sub.lang }, url = sub.url, lang = sub.lang, label = sub.label)
                         }
-                        for (embed in hydrated.embeds.take(6)) {
+                        for (embed in hydrated.embeds.take(12)) {
                             out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList()).map { hit ->
                                 hit.copy(
                                     subtitles = (hit.subtitles + pageSubs).distinctBy { it.url },
@@ -452,7 +452,7 @@ class SourceEngine(
                                 )
                             }
                         }
-                        for (m in hydrated.media.take(3)) {
+                        for (m in hydrated.media.take(6)) {
                             val ref = m.referer.ifBlank { url }
                             val mergedSubs = (m.subtitles.map { sub ->
                                 dev.nova.tv.data.model.SubtitleRef(id = sub.label.ifBlank { sub.lang }, url = sub.url, lang = sub.lang, label = sub.label)
@@ -477,7 +477,7 @@ class SourceEngine(
                     val pageSubs = hydrated.subtitles.map { sub ->
                         dev.nova.tv.data.model.SubtitleRef(id = sub.label.ifBlank { sub.lang }, url = sub.url, lang = sub.lang, label = sub.label)
                     }
-                    for (embed in hydrated.embeds.take(6)) {
+                    for (embed in hydrated.embeds.take(12)) {
                         out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList()).map { hit ->
                             hit.copy(
                                 subtitles = (hit.subtitles + pageSubs).distinctBy { it.url },
@@ -485,7 +485,7 @@ class SourceEngine(
                             )
                         }
                     }
-                    for (m in hydrated.media.take(3)) {
+                    for (m in hydrated.media.take(6)) {
                         val ref = m.referer.ifBlank { url }
                         val mergedSubs = (m.subtitles.map { sub ->
                             dev.nova.tv.data.model.SubtitleRef(id = sub.label.ifBlank { sub.lang }, url = sub.url, lang = sub.lang, label = sub.label)
@@ -1642,24 +1642,24 @@ class SourceEngine(
         private const val NATIVE_PROVIDER_TIMEOUT_MS = 15_000L
         /** Linked directs older than this are re-verified on sweep. */
         private const val NATIVE_AUTO_IMPORT_BUDGET_MS = 45_000L
-        private const val WEBSITE_SEARCH_CAP = 12
+        private const val WEBSITE_SEARCH_CAP = 24
         private const val WEBSITE_SEARCH_BUDGET_MS = 12_000L
         private const val SITE_CONCURRENCY = 24
         /** FAST depth searches at most this many saved sites (DEEP walks all). */
-        private const val SITE_FAST_CAP = 48
+        private const val SITE_FAST_CAP = 96
         /** Hard cap on the whole websites leg: late sites are dropped, partial results stay. */
         private const val WEBSITE_LEG_BUDGET_MS = 75_000L // §51: wave budget; site budget 35s, site plugin timeout 40s
         /** Web-search discovery allowance inside the leg budget. */
         private const val WEB_DISCOVERY_TIMEOUT_MS = 4_000L
         private const val NATIVE_EXTRACT_TIMEOUT_MS = 20_000L
         const val SCRAMBLE_LABEL = "New servers"
-        private const val MAX_VERIFY = 120
+        private const val MAX_VERIFY = 180
         private const val RANKED_IMPORT_LIMIT = 10
         /** The source sheet lists at most this many entries (servers first). */
-        private const val MAX_SHOWN = 144
+        private const val MAX_SHOWN = 250
         private const val MAX_PROBE_ROUNDS = 10
         /** Secondaries kept reachable behind a full server tier; see shownStreams. */
-        private const val MAX_FALLBACK_TAIL = 2
+        private const val MAX_FALLBACK_TAIL = 12
         private const val MAX_AUTO_INSTALL = 3
         private const val DISCOVERY_TTL_MS = 30 * 60_000L
         private const val DISCOVERY_BUDGET_MS = 30_000L
