@@ -5,6 +5,7 @@ import dev.nova.tv.data.repo.DiagTrace
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -259,10 +260,10 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
                                     val uri = java.net.URI(url)
                                     if (uri.scheme != null && uri.host != null) "${uri.scheme}://${uri.host}" else "https://vidsrc.ru"
                                 }.getOrDefault("https://vidsrc.ru")
-                                val headers = buildMap {
+                                val headers = buildMap<String, String> {
                                     put("Referer", url)
                                     put("Origin", origin)
-                                    if (realWebViewUa.isNotBlank()) put("User-Agent", realWebViewUa)
+                                    realWebViewUa?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }
                                     if (cookie.isNotBlank()) put("Cookie", cookie)
                                 }
                                 handler.removeCallbacks(timeout)

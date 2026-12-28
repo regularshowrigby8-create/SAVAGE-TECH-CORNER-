@@ -4,6 +4,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
@@ -155,9 +157,9 @@ class ParallelRaceEngine(
                 if (graceMs > 0L) {
                     // movynuvio collectResults() parity: stop stalling on dead
                     // upstreams once graceMs has elapsed after the newest winner.
-                    val watcher = kotlinx.coroutines.launch {
+                    val watcher = launch {
                         while (true) {
-                            kotlinx.coroutines.delay(150L)
+                            delay(150L)
                             val last = lastWinnerNs.get()
                             if (last > 0L && (System.nanoTime() - last) >= graceMs * 1_000_000L) {
                                 jobs.forEach { it.cancel() }
