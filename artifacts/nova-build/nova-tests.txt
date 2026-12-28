@@ -32,7 +32,10 @@ Daemon will be stopped at the end of the build
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
 > Task :app:processTvDebugResources
+
 > Task :app:compileTvDebugKotlin
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:127:29 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidaraExtractor.kt:41:22 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'org.json.JSONArray?'.
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidaraExtractor.kt:42:27 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'org.json.JSONArray?'.
@@ -42,33 +45,13 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:98:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:bundleTvDebugClassesToCompileJar
+> Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:processTvDebugJavaRes
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
-
 > Task :app:testTvDebugUnitTest
 
-DynamicAndProbingEnginesTest > realDeviceFixes_dynamicFmhyHosts_noBrokenAutoPromote_validatorTimeout FAILED
-    java.lang.AssertionError: chq proved playable on both GoT and AoT in real-device trace
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at dev.nova.tv.finder.engines.DynamicAndProbingEnginesTest.realDeviceFixes_dynamicFmhyHosts_noBrokenAutoPromote_validatorTimeout(DynamicAndProbingEnginesTest.kt:234)
-
-312 tests completed, 1 failed
-
-> Task :app:testTvDebugUnitTest FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:testTvDebugUnitTest'.
-> There were failing tests. See the report at: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build/reports/tests/testTvDebugUnitTest/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 1m 19s
+BUILD SUCCESSFUL in 2m 10s
 26 actionable tasks: 25 executed, 1 from cache
