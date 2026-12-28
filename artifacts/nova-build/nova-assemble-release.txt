@@ -3,17 +3,17 @@ Daemon will be stopped at the end of the build
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preTvReleaseBuild UP-TO-DATE
 > Task :app:mergeTvReleaseJniLibFolders
-> Task :app:buildKotlinToolingMetadata
 > Task :app:mergeTvReleaseNativeLibs
+> Task :app:buildKotlinToolingMetadata
 
 > Task :app:stripTvReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libconscrypt_jni.so. Run with --info option to learn more.
 
-> Task :app:checkTvReleaseDuplicateClasses
-> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:generateTvReleaseBuildConfig
 > Task :app:extractTvReleaseNativeSymbolTables
 > Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkTvReleaseDuplicateClasses
+> Task :app:generateTvReleaseBuildConfig
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
 > Task :app:compileTvReleaseNavigationResources FROM-CACHE
@@ -121,13 +121,13 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compressMobileReleaseAssets FROM-CACHE
 > Task :app:extractMobileReleaseVersionControlInfo
 > Task :app:generateMobileReleaseLintVitalReportModel
+> Task :app:lintVitalAnalyzeMobileRelease
 > Task :app:compileTvReleaseArtProfile
 > Task :app:convertShrunkResourcesToBinaryTvRelease
 > Task :app:optimizeTvReleaseResources
 > Task :app:packageTvRelease
 > Task :app:createTvReleaseApkListingFileRedirect
 > Task :app:assembleTvRelease
-> Task :app:lintVitalAnalyzeMobileRelease
 > Task :app:lintVitalReportMobileRelease
 > Task :app:lintVitalMobileRelease
 > Task :app:collectMobileReleaseDependencies
@@ -143,5 +143,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 4m 14s
+BUILD SUCCESSFUL in 6m 50s
 101 actionable tasks: 85 executed, 16 from cache
