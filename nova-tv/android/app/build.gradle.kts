@@ -22,8 +22,8 @@ android {
         applicationId = "dev.nova.tv"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 494
-        versionName = "3.21.0-stremio-dir-addon-quality"
+        versionCode = 495
+        versionName = "3.22.0-old-addon-harvester"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -105,6 +105,103 @@ class AddonManagerStore(
         return Result.success(clean)
     }
 
+    fun installBatch(addons: List<BundledAddon>): Int {
+        if (addons.isEmpty()) return 0
+        val current = _customAddons.value
+        val knownKeys = (bundled + current).map { canonicalUrlKey(it.manifestUrl) }.toMutableSet()
+        val additions = mutableListOf<BundledAddon>()
+        for (a in addons) {
+            val url = a.manifestUrl.trim()
+            if (!AddonTorrentGuard.isSafeManifestUrl(url)) continue
+            if (!AddonTorrentGuard.isNonTorrentMetadata(a.name, a.description, url)) continue
+            val key = canonicalUrlKey(url)
+            if (key in knownKeys) continue
+            knownKeys += key
+            additions += a.copy(
+                manifestUrl = url,
+                base = url.substringBefore('?').removeSuffix("/manifest.json"),
+                isCustom = true,
+                torrentFree = true,
+                removable = true
+            )
+        }
+        if (additions.isNotEmpty()) {
+            val next = additions + current
+            _customAddons.value = next
+            prefs.edit().putString(KEY_CUSTOM, json.encodeToString(next)).apply()
+        }
+        return additions.size
+    }
+
+    /**
+     * Imports live, verified stream addons discovered by the old purple-app
+     * `dev.nova.finder.addon.AddonFinder` from `filesDir/finder-addon/addon-pool.json`.
+     * Without this bridge, harvested pool entries were never queried on titles.
+     */
+    fun syncFromFinderPool(context: Context): Int = runCatching {
+        val poolFile = java.io.File(context.filesDir, "finder-addon/addon-pool.json")
+        if (!poolFile.exists()) return@runCatching 0
+        val root = org.json.JSONObject(poolFile.readText())
+        val arr = root.optJSONArray("entries") ?: return@runCatching 0
+        val candidates = mutableListOf<BundledAddon>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val base = o.optString("base").trim().trimEnd('/')
+            if (!base.startsWith("https://")) continue
+            val resArr = o.optJSONArray("resources")
+            val resources = if (resArr != null) {
+                (0 until resArr.length()).map { resArr.optString(it) }
+            } else emptyList()
+            val typesArr = o.optJSONArray("types")
+            val types = if (typesArr != null) {
+                (0 until typesArr.length()).map { typesArr.optString(it) }
+            } else emptyList()
+            if (!AddonTorrentGuard.isWatchableStreamAddon(resources, types)) continue
+            val torrents = o.optInt("torrents", 0)
+            val liveStreams = o.optInt("streams", 0)
+            if (torrents > 0 && liveStreams == 0) continue
+            val manifestUrl = "$base/manifest.json"
+            val name = o.optString("name").ifBlank { base.removePrefix("https://").substringBefore('/') }
+            val rawId = o.optString("id").ifBlank { manifestUrl.lowercase().hashCode().toUInt().toString(16) }
+            val score = o.optInt("score", 70).coerceIn(1, 100)
+            candidates += BundledAddon(
+                id = "pool-" + rawId.lowercase().replace(Regex("[^a-z0-9._-]"), "-").take(48) +
+                    "-" + manifestUrl.lowercase().hashCode().toUInt().toString(16).take(4),
+                name = name.take(60),
+                category = if (types.any { it.equals("anime", true) }) "anime" else "http_streams",
+                manifestUrl = manifestUrl,
+                base = base,
+                description = if (liveStreams > 0) "Verified by AddonFinder ($liveStreams live streams)" else "Discovered by AddonFinder",
+                providesStreams = true,
+                source = "addon-pool",
+                score = if (liveStreams > 0) maxOf(score, 90) else score,
+                torrentFree = true,
+                removable = true,
+                isCustom = true
+            )
+        }
+        installBatch(candidates)
+    }.getOrDefault(0)
+
+    fun removeAll(ids: Set<String>) {
+        if (ids.isEmpty()) return
+        val nextCustom = _customAddons.value.filterNot { it.id in ids }
+        if (nextCustom.size != _customAddons.value.size) {
+            _customAddons.value = nextCustom
+            prefs.edit().putString(KEY_CUSTOM, json.encodeToString(nextCustom)).apply()
+        }
+        val bundledIds = bundled.map { it.id }.toSet()
+        val toMarkRemoved = ids.intersect(bundledIds)
+        if (toMarkRemoved.isNotEmpty()) {
+            val nextRemoved = _removedIds.value + toMarkRemoved
+            _removedIds.value = nextRemoved
+            prefs.edit().putStringSet(KEY_REMOVED, nextRemoved).apply()
+        }
+    }
+
+    private fun canonicalUrlKey(url: String): String =
+        url.trim().substringBefore('?').lowercase().trimEnd('/')
+
     fun isInstalled(manifestUrl: String): Boolean {
         val target = manifestUrl.trim().substringBefore('?').lowercase().trimEnd('/')
         val removed = _removedIds.value
@@ -167,7 +264,9 @@ class AddonManagerStore(
             val seedJson = runCatching {
                 context.assets.open("nova/seed-addons.json").bufferedReader().use { it.readText() }
             }.getOrDefault("""{"schema":3,"torrentFree":true,"count":0,"entries":[]}""")
-            return AddonManagerStore(prefs, seedJson)
+            return AddonManagerStore(prefs, seedJson).apply {
+                syncFromFinderPool(context)
+            }
         }
     }
 }

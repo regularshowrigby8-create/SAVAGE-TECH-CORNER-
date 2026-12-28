@@ -12,7 +12,7 @@ class AddonTorrentGuardAndSeedTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
-    fun torrentAndDebridUrls_areBlocked() {
+    fun torrentAndDebridUrls_areBlocked_andProseDoesNotFalsePositive() {
         assertFalse(AddonTorrentGuard.isPlayableNonTorrentUrl("https://cdn.example/video", infoHash = "abcdef123456"))
         assertFalse(AddonTorrentGuard.isPlayableNonTorrentUrl("magnet:?xt=urn:btih:1234"))
         assertFalse(AddonTorrentGuard.isPlayableNonTorrentUrl("https://torrentio.strem.fun/stream/movie/tt0137523.json"))
@@ -21,6 +21,21 @@ class AddonTorrentGuardAndSeedTest {
         assertFalse(AddonTorrentGuard.isSafeManifestUrl("https://real-debrid.example/manifest.json"))
         assertTrue(AddonTorrentGuard.isPlayableNonTorrentUrl("https://cdn.example/master.m3u8"))
         assertTrue(AddonTorrentGuard.isSafeManifestUrl("https://v3-cinemeta.strem.io/manifest.json"))
+        // Description prose mentioning "no torrents" / "torrent-free" must NOT drop a clean addon
+        assertTrue(
+            AddonTorrentGuard.isNonTorrentMetadata(
+                name = "DirectFlix",
+                description = "Fast HTTPS streams, completely torrent-free with no torrents!",
+                url = "https://directflix.example.com/manifest.json"
+            )
+        )
+        assertFalse(
+            AddonTorrentGuard.isNonTorrentMetadata(
+                name = "Torrentio",
+                description = "Movies",
+                url = "https://example.com/manifest.json"
+            )
+        )
     }
 
     @Test
@@ -50,48 +65,78 @@ class AddonTorrentGuardAndSeedTest {
     }
 
     @Test
-    fun stremioDirectoryParser_acceptsHttpsNonTorrentAndBlocksTorrents() {
+    fun stremioDirectoryParser_keepsOnlyWatchableStreamAddonsAndExpandsInstances() {
         val sample = """
-            [
-              {
-                "transportUrl": "https://good-streams.example.com/manifest.json",
-                "manifest": {
-                  "id": "org.example.good",
-                  "name": "Good HTTP Streams",
-                  "description": "Direct HTTPS movie streams",
-                  "resources": ["stream"],
-                  "types": ["movie", "series"]
+            {
+              "addons": [
+                {
+                  "transportUrl": "https://good-streams.example.com/manifest.json",
+                  "manifest": {
+                    "id": "org.example.good",
+                    "name": "Good HTTP Streams",
+                    "description": "Direct HTTPS movie streams (no torrents)",
+                    "resources": ["stream"],
+                    "types": ["movie", "series"]
+                  },
+                  "instances": [
+                    { "manifestUrl": "https://mirror1.example.com/manifest.json" }
+                  ]
+                },
+                {
+                  "transportUrl": "https://torrentio.strem.fun/manifest.json",
+                  "manifest": {
+                    "id": "com.stremio.torrentio",
+                    "name": "Torrentio",
+                    "description": "Torrent streams",
+                    "resources": ["stream"],
+                    "types": ["movie"]
+                  }
+                },
+                {
+                  "transportUrl": "https://catalog-only.example.com/manifest.json",
+                  "manifest": {
+                    "id": "org.example.catalog",
+                    "name": "IMDb Ratings Catalog",
+                    "description": "Ratings and metadata only",
+                    "resources": ["catalog", "meta"],
+                    "types": ["movie"]
+                  }
+                },
+                {
+                  "transportUrl": "stremio://subs.example.com/manifest.json",
+                  "manifest": {
+                    "id": "org.example.subs",
+                    "name": "Example Subs",
+                    "description": "Multilingual captions",
+                    "resources": ["subtitles"],
+                    "types": ["movie", "series"]
+                  }
                 }
-              },
-              {
-                "transportUrl": "https://torrentio.strem.fun/manifest.json",
-                "manifest": {
-                  "id": "com.stremio.torrentio",
-                  "name": "Torrentio",
-                  "description": "Provides torrent streams",
-                  "resources": ["stream"],
-                  "types": ["movie"]
-                }
-              },
-              {
-                "transportUrl": "stremio://subs.example.com/manifest.json",
-                "manifest": {
-                  "id": "org.example.subs",
-                  "name": "Example Subs",
-                  "description": "Multilingual captions",
-                  "resources": ["subtitles"],
-                  "types": ["movie", "series"]
-                }
-              }
-            ]
+              ]
+            }
         """.trimIndent()
         val (parsed, blocked) = StremioAddonDirectory.parseDirectoryJsonWithStats(sample, "test")
-        assertEquals(2, parsed.size)
-        assertEquals(1, blocked)
-        assertEquals("http_streams", parsed[0].category)
-        assertTrue(parsed[0].providesStreams)
-        assertEquals("subtitles", parsed[1].category)
-        assertFalse(parsed[1].providesStreams)
-        assertTrue(parsed[1].manifestUrl.startsWith("https://"))
+        assertEquals(2, parsed.size) // primary + hosted mirror1 instance
+        assertEquals(3, blocked)     // torrentio + catalog-only + subs-only
+        assertTrue(parsed.all { it.providesStreams })
+        assertTrue(parsed.any { it.manifestUrl == "https://good-streams.example.com/manifest.json" })
+        assertTrue(parsed.any { it.manifestUrl == "https://mirror1.example.com/manifest.json" })
+    }
+
+    @Test
+    fun extractManifestUrls_readsHttpsAndStremioLinksFromGithubReadme() {
+        val readme = """
+            Install directly: [Click here](stremio://my-addon.example.org/manifest.json)
+            Or copy: https://backup-addon.example.org/manifest.json.
+            Skip local: http://127.0.0.1:7000/manifest.json
+        """.trimIndent()
+        val found = StremioAddonDirectory.extractManifestUrls(readme)
+        assertEquals(
+            listOf(
+                "https://my-addon.example.org/manifest.json",
+                "https://backup-addon.example.org/manifest.json"
+            ),
+            found
+        )
     }
 }

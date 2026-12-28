@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,9 +60,12 @@ import kotlinx.coroutines.launch
 
 /**
  * Standalone Addons Manager UI for the isolated non-torrent Addon Lane.
- * - Installed tab: lean, de-bloated active addons + removed defaults
- * - Browse Stremio tab: live directory fetched from official Stremio API + mirror
- * - Add URL tab: paste any HTTPS non-torrent `/manifest.json` URL
+ * - Installed tab: active watchable stream addons (synced with `finder-addon/addon-pool.json`),
+ *   with `Check Live` and `Prune Dead`.
+ * - Discover tab: old purple-app harvester (`stremio-addons.net/api/v0` + `instances[]`
+ *   + Stremio `addon_catalog` BFS graph + GitHub READMEs), filtered strictly to
+ *   **watchable non-torrent stream addons**.
+ * - Add URL tab: paste any HTTPS non-torrent `/manifest.json` URL.
  *
  * ZERO imports from `dev.nova.tv.*`.
  */
@@ -115,6 +119,7 @@ private val CardBg = Color(0xFF171127)
 private val SurfaceSoft = Color(0xFF231938)
 private val Purple = Color(0xFF9B5CFF)
 private val Red = Color(0xFFE63946)
+private val LiveGreen = Color(0xFF2ECC71)
 private val TextMain = Color(0xFFF5F7FA)
 private val TextMuted = Color(0xFFB8ACD0)
 
@@ -130,7 +135,7 @@ private fun AddonManagerScreen(
     val removedIds by store.removedIds.collectAsState()
     val customAddons by store.customAddons.collectAsState()
 
-    // 0 = Installed, 1 = Browse Stremio, 2 = Add URL
+    // 0 = Installed, 1 = Discover (Stremio + GitHub), 2 = Add URL
     var tab by remember { mutableIntStateOf(0) }
     var selectedCat by remember { mutableStateOf("all") }
     var search by remember { mutableStateOf("") }
@@ -139,11 +144,19 @@ private fun AddonManagerScreen(
     var statusMsg by remember { mutableStateOf<String?>(null) }
     var discovering by remember { mutableStateOf(false) }
 
-    // Live Stremio directory state
+    // Live health check state for Installed tab
+    var checkingInstalled by remember { mutableStateOf(false) }
+    var installedHealthChecked by remember { mutableStateOf(false) }
+    var liveInstalledUrls by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    // Discover directory state (stremio-addons.net v0 + Stremio Graph + GitHub)
     var dirLoading by remember { mutableStateOf(false) }
     var dirLoaded by remember { mutableStateOf(false) }
-    var dirLabel by remember { mutableStateOf("Tap Refresh to load the Stremio community directory") }
+    var dirChecking by remember { mutableStateOf(false) }
+    var dirLabel by remember { mutableStateOf("Tap Refresh to scan stremio-addons.net, Stremio Graph & GitHub") }
     var dirAddons by remember { mutableStateOf<List<BundledAddon>>(emptyList()) }
+    var dirLiveUrls by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var dirHealthChecked by remember { mutableStateOf(false) }
     var dirBlocked by remember { mutableIntStateOf(0) }
     var dirSearch by remember { mutableStateOf("") }
     var dirCat by remember { mutableStateOf("all") }
@@ -151,8 +164,10 @@ private fun AddonManagerScreen(
     fun loadDirectory() {
         if (dirLoading) return
         dirLoading = true
+        dirHealthChecked = false
+        dirLiveUrls = emptySet()
         scope.launch {
-            val res = directory.fetchCatalog()
+            val res = directory.fetchCatalog(includeGithub = true)
             dirAddons = res.addons
             dirLabel = res.sourceLabel
             dirBlocked = res.blockedCount
@@ -166,11 +181,16 @@ private fun AddonManagerScreen(
     }
 
     val allInstalled = remember(customAddons) { store.allBundledAndCustom() }
-    val activeCount = allInstalled.count { it.id !in removedIds }
+    val activeInstalled = remember(allInstalled, removedIds) { allInstalled.filter { it.id !in removedIds } }
+    val deadInstalledIds = remember(activeInstalled, installedHealthChecked, liveInstalledUrls) {
+        if (!installedHealthChecked) emptySet()
+        else activeInstalled.filter { it.providesStreams && it.manifestUrl !in liveInstalledUrls }.map { it.id }.toSet()
+    }
 
     val installedCats = listOf(
-        "all" to "All ($activeCount)",
-        "http_streams" to "Streams",
+        "all" to "All (${activeInstalled.size})",
+        "http_streams" to "Movies & TV",
+        "anime" to "Anime",
         "live_tv" to "Live TV",
         "subtitles" to "Subtitles",
         "removed" to "Removed (${removedIds.size})"
@@ -192,23 +212,27 @@ private fun AddonManagerScreen(
         }
     }
 
+    // Strict watchable-only categories in Discover
     val dirCats = listOf(
-        "all" to "All",
-        "http_streams" to "Streams",
-        "subtitles" to "Subtitles",
+        "all" to "All Streams",
+        "http_streams" to "Movies & TV",
         "anime" to "Anime",
         "live_tv" to "Live TV",
-        "metadata" to "Catalogs"
+        "live_only" to if (dirHealthChecked) "Verified Live (${dirLiveUrls.size})" else "Verified Live"
     )
 
-    val filteredDir = remember(dirAddons, dirCat, dirSearch) {
+    val filteredDir = remember(dirAddons, dirCat, dirSearch, dirLiveUrls, dirHealthChecked) {
         dirAddons.filter { a ->
-            val inCat = dirCat == "all" || a.category.equals(dirCat, ignoreCase = true)
+            val inCat = when (dirCat) {
+                "all" -> true
+                "live_only" -> dirHealthChecked && a.manifestUrl in dirLiveUrls
+                else -> a.category.equals(dirCat, ignoreCase = true)
+            }
             val q = dirSearch.trim().lowercase()
             val matchQ = q.isEmpty() ||
                 a.name.lowercase().contains(q) ||
                 a.description.lowercase().contains(q) ||
-                a.category.lowercase().contains(q)
+                a.source.lowercase().contains(q)
             inCat && matchQ
         }
     }
@@ -221,7 +245,7 @@ private fun AddonManagerScreen(
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        // Row 1: Responsive title row (never squeezes title text vertically)
+        // Row 1: Responsive header (never wraps title vertically)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -236,7 +260,7 @@ private fun AddonManagerScreen(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "Addons",
+                    "Watch Addons",
                     color = TextMain,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
@@ -244,7 +268,7 @@ private fun AddonManagerScreen(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    "$activeCount active · Non-torrent only",
+                    "${activeInstalled.count { it.providesStreams }} stream sources active · Non-torrent only",
                     color = TextMuted,
                     fontSize = 12.sp,
                     maxLines = 1,
@@ -264,14 +288,14 @@ private fun AddonManagerScreen(
                 onClick = {
                     if (!discovering) {
                         discovering = true
-                        statusMsg = "Scanning for non-torrent addons…"
+                        statusMsg = "Running full AddonFinder (stremio-addons.net v0, Stremio Graph, GitHub, CT logs)…"
                         scope.launch {
-                            val report = lane.runSeedlessDiscovery(budgetMs = 30_000L)
+                            val report = lane.runSeedlessDiscovery(budgetMs = 45_000L)
                             discovering = false
                             statusMsg = if (report != null) {
-                                "Found ${report.addons} addon(s), ${report.streamUrls} stream(s)."
+                                "AddonFinder synced ${report.addons} addon(s), ${report.streamUrls} live stream(s)."
                             } else {
-                                "Scan finished. Try Browse Stremio to install community addons."
+                                "Scan finished. Open Discover to browse & install live stream addons."
                             }
                         }
                     }
@@ -280,25 +304,67 @@ private fun AddonManagerScreen(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
             ) {
                 Text(
-                    if (discovering) "Scanning…" else "Auto-Scan",
+                    if (discovering) "Scanning…" else "Auto-Scan Pool",
                     color = Color.White,
                     fontSize = 12.sp,
                     maxLines = 1,
                     softWrap = false
                 )
             }
-            if (removedIds.isNotEmpty()) {
+            OutlinedButton(
+                onClick = {
+                    if (!checkingInstalled) {
+                        checkingInstalled = true
+                        statusMsg = "Checking which installed stream addons respond live…"
+                        scope.launch {
+                            val targets = activeInstalled.filter { it.providesStreams }
+                            val live = directory.checkLiveBatch(targets, maxCheck = 60)
+                            liveInstalledUrls = live
+                            installedHealthChecked = true
+                            checkingInstalled = false
+                            statusMsg = "${live.size} / ${targets.size} stream addons are live right now."
+                        }
+                    }
+                },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    if (checkingInstalled) "Checking…" else "Check Live",
+                    color = TextMain,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            if (deadInstalledIds.isNotEmpty()) {
                 Button(
+                    onClick = {
+                        store.removeAll(deadInstalledIds)
+                        statusMsg = "Removed ${deadInstalledIds.size} dead addon(s)."
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Red),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        "Prune Dead (${deadInstalledIds.size})",
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+            if (removedIds.isNotEmpty()) {
+                OutlinedButton(
                     onClick = {
                         store.restoreAll()
                         statusMsg = "Restored ${store.bundledCount()} default addons."
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Red),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                 ) {
                     Text(
                         "Restore (${removedIds.size})",
-                        color = Color.White,
+                        color = TextMuted,
                         fontSize = 12.sp,
                         maxLines = 1,
                         softWrap = false
@@ -325,14 +391,14 @@ private fun AddonManagerScreen(
 
         Spacer(Modifier.height(12.dp))
 
-        // Top 3 tabs: Installed | Browse Stremio | Add URL
+        // Top 3 tabs: Installed | Discover | Add URL
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf(
                 0 to "Installed",
-                1 to "Stremio",
+                1 to "Discover",
                 2 to "Add URL"
             ).forEach { (idx, label) ->
                 val active = tab == idx
@@ -350,7 +416,7 @@ private fun AddonManagerScreen(
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 10.dp)
@@ -403,7 +469,7 @@ private fun AddonManagerScreen(
                     if (filteredInstalled.isEmpty()) {
                         item {
                             Text(
-                                "No addons here. Open the Stremio tab to browse & install community addons.",
+                                "No addons here. Tap Auto-Scan Pool or open Discover to pull live stream addons from stremio-addons.net & GitHub.",
                                 color = TextMuted,
                                 fontSize = 13.sp,
                                 modifier = Modifier.padding(vertical = 16.dp)
@@ -411,8 +477,14 @@ private fun AddonManagerScreen(
                         }
                     }
                     items(filteredInstalled, key = { it.id }) { addon ->
+                        val health = when {
+                            !installedHealthChecked || !addon.providesStreams -> null
+                            addon.manifestUrl in liveInstalledUrls -> true
+                            else -> false
+                        }
                         AddonRowCard(
                             addon = addon,
+                            isLive = health,
                             actionLabel = if (addon.id in removedIds) "Restore" else "Remove",
                             isPrimaryAction = addon.id in removedIds,
                             onAction = {
@@ -425,39 +497,70 @@ private fun AddonManagerScreen(
             }
 
             1 -> {
-                // Live Stremio Community Addon Directory
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        if (dirLoading) "Fetching Stremio addons…" else dirLabel,
-                        color = TextMuted,
-                        fontSize = 12.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedButton(
-                        onClick = { loadDirectory() },
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        Text("Refresh", color = TextMain, fontSize = 12.sp, maxLines = 1, softWrap = false)
-                    }
-                }
+                // Full old-architecture directory: stremio-addons.net v0 + Stremio Graph + GitHub READMEs
+                Text(
+                    if (dirLoading) "Scanning stremio-addons.net v0, Stremio Graph & GitHub…" else dirLabel,
+                    color = TextMuted,
+                    fontSize = 12.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
                 if (dirBlocked > 0) {
                     Text(
-                        "$dirBlocked torrent/debrid addons automatically hidden.",
+                        "Filtered out $dirBlocked torrent/debrid or non-watchable Stremio entries.",
                         color = Color(0xFF9E8FBF),
                         fontSize = 11.sp
                     )
                 }
                 Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { loadDirectory() },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(if (dirLoading) "Scanning…" else "Refresh", color = TextMain, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            if (!dirChecking && dirAddons.isNotEmpty()) {
+                                dirChecking = true
+                                statusMsg = "Probing top ${minOf(dirAddons.size, 60)} discovered stream addons…"
+                                scope.launch {
+                                    val live = directory.checkLiveBatch(dirAddons, maxCheck = 60)
+                                    dirLiveUrls = live
+                                    dirHealthChecked = true
+                                    dirChecking = false
+                                    if (live.isNotEmpty()) dirCat = "live_only"
+                                    statusMsg = "Found ${live.size} live watchable stream addon(s)."
+                                }
+                            }
+                        },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(if (dirChecking) "Checking…" else "Check Live", color = TextMain, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                    }
+                    if (dirHealthChecked && dirLiveUrls.isNotEmpty()) {
+                        Button(
+                            onClick = {
+                                val toAdd = dirAddons.filter { it.manifestUrl in dirLiveUrls }
+                                val added = store.installBatch(toAdd)
+                                statusMsg = "Installed $added live stream addon(s) into your Sources."
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Purple),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text("Install Live (${dirLiveUrls.size})", color = Color.White, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = dirSearch,
                     onValueChange = { dirSearch = it },
-                    placeholder = { Text("Search Stremio community addons…", color = TextMuted, fontSize = 13.sp) },
+                    placeholder = { Text("Search stream addons (stremio-addons.net + GitHub)…", color = TextMuted, fontSize = 13.sp) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -494,7 +597,7 @@ private fun AddonManagerScreen(
                     if (dirLoading && filteredDir.isEmpty()) {
                         item {
                             Text(
-                                "Loading addons from api.strem.io…",
+                                "Harvesting watchable stream addons from stremio-addons.net/api/v0, api.strem.io, Cinemeta graph & GitHub…",
                                 color = TextMuted,
                                 fontSize = 13.sp,
                                 modifier = Modifier.padding(vertical = 16.dp)
@@ -503,8 +606,10 @@ private fun AddonManagerScreen(
                     }
                     items(filteredDir, key = { it.manifestUrl }) { addon ->
                         val installed = store.isInstalled(addon.manifestUrl)
+                        val health = if (!dirHealthChecked) null else (addon.manifestUrl in dirLiveUrls)
                         AddonRowCard(
                             addon = addon,
+                            isLive = health,
                             actionLabel = if (installed) "Added" else "Install",
                             isPrimaryAction = !installed,
                             enabled = !installed,
@@ -519,13 +624,12 @@ private fun AddonManagerScreen(
             }
 
             2 -> {
-                // Clean vertical Add by URL form (never overlaps on phone screens)
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        "Add any HTTPS Stremio addon manifest URL (torrent & debrid addons are blocked automatically).",
+                        "Add any HTTPS Stremio stream addon manifest URL (torrent & debrid addons are blocked automatically).",
                         color = TextMuted,
                         fontSize = 12.sp
                     )
@@ -568,6 +672,7 @@ private fun AddonManagerScreen(
 @Composable
 private fun AddonRowCard(
     addon: BundledAddon,
+    isLive: Boolean? = null,
     actionLabel: String,
     isPrimaryAction: Boolean,
     enabled: Boolean = true,
@@ -596,6 +701,22 @@ private fun AddonRowCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
+                    if (isLive != null) {
+                        Surface(
+                            color = if (isLive) Color(0xFF153624) else Color(0xFF3E1820),
+                            shape = RoundedCornerShape(4.dp)
+                        ) {
+                            Text(
+                                if (isLive) "LIVE" else "DEAD",
+                                color = if (isLive) LiveGreen else Color(0xFFFF8F98),
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                     Surface(
                         color = if (addon.providesStreams) Color(0xFF3E1C36) else Color(0xFF281A45),
                         shape = RoundedCornerShape(4.dp)
@@ -623,7 +744,7 @@ private fun AddonRowCard(
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    addon.manifestUrl.removePrefix("https://"),
+                    "${addon.source} · ${addon.manifestUrl.removePrefix("https://")}",
                     color = Color(0xFF81749A),
                     fontSize = 10.sp,
                     maxLines = 1,

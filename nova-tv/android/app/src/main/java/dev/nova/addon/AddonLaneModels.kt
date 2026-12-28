@@ -83,7 +83,25 @@ object AddonTorrentGuard {
     }
 
     fun isNonTorrentMetadata(name: String, description: String, url: String): Boolean {
-        val low = "$name $description $url".lowercase()
-        return BAD_URL_TOKENS.none { it in low }
+        // Match against addon name and host/URL only — never description prose,
+        // so legitimate addons saying "no torrents" or "torrent-free" are not dropped
+        // (mirrors FinderRules.isRedundantSource).
+        val low = "$name $url".lowercase()
+        if (BAD_URL_TOKENS.any { it in low }) return false
+        val extraBlocked = listOf(
+            "torrent", "thepiratebay", "pirate bay", "1337x", "rarbg",
+            "yts", "nyaa", "eztv", "kickass", "limetorrents", "magnetdl",
+            "bitsearch", "debrid", "seedr", "offcloud"
+        )
+        return extraBlocked.none { it in low }
+    }
+
+    val WATCHABLE_VIDEO_TYPES: Set<String> = setOf("movie", "series", "tv", "anime")
+
+    /** True only when an addon actually declares the `stream` resource for watchable video types. */
+    fun isWatchableStreamAddon(resources: Collection<String>, types: Collection<String>): Boolean {
+        val hasStream = resources.any { it.equals("stream", ignoreCase = true) }
+        if (!hasStream) return false
+        return types.isEmpty() || types.any { it.lowercase() in WATCHABLE_VIDEO_TYPES }
     }
 }

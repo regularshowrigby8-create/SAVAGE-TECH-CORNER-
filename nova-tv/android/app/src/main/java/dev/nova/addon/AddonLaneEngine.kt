@@ -77,7 +77,7 @@ class AddonLaneEngine(
         isSeries: Boolean,
         season: Int = 1,
         episode: Int = 1,
-        maxAddons: Int = 24,
+        maxAddons: Int = 40,
         forceRefresh: Boolean = false,
         onPartial: ((AddonResolveResult) -> Unit)? = null
     ): AddonResolveResult = withContext(Dispatchers.IO) {
@@ -380,11 +380,17 @@ class AddonLaneEngine(
         return merged.values.sortedByDescending { streamRankScore(it) }
     }
 
-    /** Runs the restored purple-version seedless AddonFinder discovery lane on demand. */
+    /**
+     * Runs the restored purple-version seedless AddonFinder discovery lane on demand,
+     * then syncs every accepted stream addon from `finder-addon/addon-pool.json` directly
+     * into [store] so it is immediately usable as a watchable source.
+     */
     suspend fun runSeedlessDiscovery(budgetMs: Long = 60_000L): AddonFinder.RunReport? {
         val ctx = appContext ?: return null
         return withContext(Dispatchers.IO) {
-            runCatching { AddonFinder(ctx).run(budgetMs = budgetMs, workers = 4) }.getOrNull()
+            val report = runCatching { AddonFinder(ctx).run(budgetMs = budgetMs, workers = 6) }.getOrNull()
+            runCatching { store.syncFromFinderPool(ctx) }
+            report
         }
     }
 
