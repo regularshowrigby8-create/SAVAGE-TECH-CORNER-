@@ -32,27 +32,23 @@ Daemon will be stopped at the end of the build
 > Task :app:preTvDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileTvDebugUnitTest FROM-CACHE
 > Task :app:processTvDebugResources
+> Task :app:compileTvDebugKotlin
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/AADecoder.kt:127:29 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidaraExtractor.kt:41:22 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'org.json.JSONArray?'.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/VidaraExtractor.kt:42:27 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'org.json.JSONArray?'.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/embed/EmbedFallbackActivity.kt:241:15 'fun onBackPressed(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/NovaRenderersFactory.kt:80:14 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/player/engine/exoplayer/SurroundAudioRecovery.kt:59:24 'static fun isDirectPlaybackSupported(p0: AudioFormat, p1: AudioAttributes): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:98:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
-> Task :app:compileTvDebugKotlin FAILED
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/engines/ParallelRaceEngine.kt:158:54 Unresolved reference 'launch'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/engines/ParallelRaceEngine.kt:160:48 Suspension functions can only be called within coroutine body.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/EmbedWebProtocols.kt:257:46 The type of a receiver hasn't been inferred yet. Please specify type argument for generic parameter 'R' of 'runCatching' explicitly
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/EmbedWebProtocols.kt:257:60 Unresolved reference 'CookieManager'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/EmbedWebProtocols.kt:265:54 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/finder/website/EmbedWebProtocols.kt:269:100 Argument type mismatch: actual type is 'kotlin.collections.Map<kotlin.String, kotlin.String?>', but 'kotlin.collections.Map<kotlin.String, kotlin.String>' was expected.
+> Task :app:compileTvDebugJavaWithJavac
+> Task :app:bundleTvDebugClassesToRuntimeJar
+> Task :app:bundleTvDebugClassesToCompileJar
+> Task :app:processTvDebugJavaRes
+> Task :app:compileTvDebugUnitTestKotlin
+> Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processTvDebugUnitTestJavaRes
+> Task :app:testTvDebugUnitTest
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileTvDebugKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 50s
-19 actionable tasks: 18 executed, 1 from cache
+BUILD SUCCESSFUL in 1m 27s
+26 actionable tasks: 25 executed, 1 from cache
