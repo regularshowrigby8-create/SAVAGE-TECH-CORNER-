@@ -813,8 +813,26 @@ class NovaPlayer(
             DiagTrace.log("PLAY", "inline HLS did not start with #EXTM3U (len=${bytes.size})")
             return@runCatching null
         }
-        val out = java.io.File(appContext.cacheDir, "nova_inline_playlist.m3u8")
-        out.writeBytes(bytes)
+        // Content-addressed filename so distinct titles/episodes never collide
+        // on disk or in any URI-keyed player cache.
+        val hash = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(bytes)
+            .take(8)
+            .joinToString("") { "%02x".format(it) }
+        val dir = java.io.File(appContext.cacheDir, "nova_inline_playlists").apply { mkdirs() }
+        // Remove legacy fixed-name playlist if present so it can never be reused.
+        java.io.File(appContext.cacheDir, "nova_inline_playlist.m3u8").takeIf { it.exists() }?.delete()
+        val out = java.io.File(dir, "inline_$hash.m3u8")
+        if (!out.exists() || out.length() != bytes.size.toLong()) {
+            out.writeBytes(bytes)
+        } else {
+            out.setLastModified(System.currentTimeMillis())
+        }
+        // Keep the cache folder bounded to the 8 most recently played playlists.
+        dir.listFiles()
+            ?.sortedByDescending { it.lastModified() }
+            ?.drop(8)
+            ?.forEach { stale -> runCatching { stale.delete() } }
         Uri.fromFile(out)
     }.onFailure {
         DiagTrace.log("PLAY", "inline HLS decode failed: ${it.message}")

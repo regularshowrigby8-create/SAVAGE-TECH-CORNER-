@@ -102,13 +102,15 @@ object NovaExoPlayerFactory {
             .callTimeout(0, TimeUnit.SECONDS)
             .build()
         val http = OkHttpDataSource.Factory(playbackClient).setUserAgent(userAgent)
-        val direct = DefaultDataSource.Factory(context, http)
-        // Reads come from disk when the preloader got there first; a cache
-        // error never fails playback, it falls through to the network.
-        val dataSourceFactory = if (cache == null) direct else CacheDataSource.Factory()
+        // Only cache remote http(s) reads. Wrapping DefaultDataSource directly
+        // caused SimpleCache to cache local file:// URIs (such as materialized
+        // inline HLS playlists from VixSrc) by path alone, replaying an earlier
+        // title's playlist under a later title's name.
+        val cachedHttp: androidx.media3.datasource.DataSource.Factory = if (cache == null) http else CacheDataSource.Factory()
             .setCache(cache)
-            .setUpstreamDataSourceFactory(direct)
+            .setUpstreamDataSourceFactory(http)
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        val dataSourceFactory = DefaultDataSource.Factory(context, cachedHttp)
         val mediaSourceFactory = DefaultMediaSourceFactory(context)
             .setDataSourceFactory(dataSourceFactory)
         val hlsSourceFactory = androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSourceFactory)
