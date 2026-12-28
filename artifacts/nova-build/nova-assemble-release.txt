@@ -11,8 +11,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 
 > Task :app:checkTvReleaseDuplicateClasses
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:extractTvReleaseNativeSymbolTables
 > Task :app:generateTvReleaseBuildConfig
+> Task :app:extractTvReleaseNativeSymbolTables
 > Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
@@ -143,5 +143,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 4m 50s
+BUILD SUCCESSFUL in 4m 44s
 101 actionable tasks: 85 executed, 16 from cache
