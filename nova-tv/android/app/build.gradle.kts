@@ -22,8 +22,8 @@ android {
         applicationId = "dev.nova.tv"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 500
-        versionName = "3.27.0-swiss-army-knife-and-catalogs"
+        versionCode = 501
+        versionName = "3.28.0-aspect-ratio-addonfinder-and-sources"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

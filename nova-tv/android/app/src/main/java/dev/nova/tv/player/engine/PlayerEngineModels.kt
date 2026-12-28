@@ -8,9 +8,11 @@ import androidx.compose.runtime.Immutable
 
 enum class ResizeMode(val label: String) {
     AUTO("Auto"),
-    FIT("Fit to Screen"),
+    FIT("Fit"),
+    CROP("Crop"),
     STRETCH("Stretch"),
-    CROP("Crop");
+    FIT_16_9("16:9"),
+    FIT_4_3("4:3");
 
     companion object {
         fun fromString(str: String?): ResizeMode {
@@ -20,6 +22,8 @@ enum class ResizeMode(val label: String) {
                 "fit", "fit to screen" -> FIT
                 "fill", "stretch" -> STRETCH
                 "zoom", "crop" -> CROP
+                "16:9", "fit_16_9" -> FIT_16_9
+                "4:3", "fit_4_3" -> FIT_4_3
                 else -> entries.firstOrNull { it.name.equals(str, ignoreCase = true) || it.label.equals(str, ignoreCase = true) } ?: AUTO
             }
         }
@@ -127,6 +131,10 @@ data class PlayerEngineState(
     val currentVideoHeight: Int = 0,
     /** Currently active rendition bitrate in bps (0 if unknown). */
     val currentVideoBitrate: Int = 0,
+    /** Reported decoded video dimensions and pixel aspect ratio (from ExoPlayer onVideoSizeChanged). */
+    val videoWidth: Int = 0,
+    val videoHeight: Int = 0,
+    val pixelWidthHeightRatio: Float = 1.0f,
     val volume: Float = 1.0f,
     val isMuted: Boolean = false,
     val audioDelayMs: Long = 0L,

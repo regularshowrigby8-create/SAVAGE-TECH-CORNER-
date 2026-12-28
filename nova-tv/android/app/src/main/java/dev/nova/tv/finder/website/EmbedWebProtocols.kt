@@ -44,8 +44,8 @@ interface EmbedWebExtractor {
 class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
 
     private val appContext: Context = context.applicationContext
-    /** Caps concurrent WebViews so 12+ embeds never starve Chromium's renderer to 18s timeouts. */
-    private val sniffGate = Semaphore(3)
+    /** Caps concurrent WebViews so embeds never starve Chromium's renderer to 30s timeouts. */
+    private val sniffGate = Semaphore(4)
 
     // §57: injected at page START as well as finish (WebEmbedSniffer's
     // pattern): vidlink's player fetches /api/b/ during initial load,
@@ -145,7 +145,7 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
 
     private suspend fun vidlink(url: String): List<ResolvedMedia> = sniffGate.withPermit {
         withContext(Dispatchers.Main) {
-            withTimeoutOrNull(30_000L) {
+            withTimeoutOrNull(14_000L) {
                 suspendCancellableCoroutine { cont ->
                     val view = WebView(appContext)
                     hardenWebView(view)
@@ -257,7 +257,7 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
 
     private suspend fun vidsrcRu(url: String): List<ResolvedMedia> = sniffGate.withPermit {
         withContext(Dispatchers.Main) {
-            withTimeoutOrNull(30_000L) {
+            withTimeoutOrNull(14_000L) {
                 suspendCancellableCoroutine { cont ->
                     val view = WebView(appContext)
                     hardenWebView(view)
@@ -661,7 +661,7 @@ class EmbedWebProtocols(context: Context) : EmbedWebExtractor {
             val sidecarCollector = LinkedHashSet<String>()
             SniffMediaFilter.extractSubtitleSidecarUrls(url).forEach { sidecarCollector.add(it) }
             val mainResults = withContext(Dispatchers.Main) {
-                withTimeoutOrNull(18_000L) {
+                withTimeoutOrNull(12_000L) {
                     suspendCancellableCoroutine { cont ->
                         val view = WebView(appContext)
                         hardenWebView(view)

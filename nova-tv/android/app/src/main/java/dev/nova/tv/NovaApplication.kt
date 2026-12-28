@@ -227,6 +227,27 @@ class NovaApplication : Application(), ImageLoaderFactory {
         }
         instance = this
         NovaDns.provider = settings.settings.value.dns
+        // Immediately sync any previously discovered addons from the purple-version pool,
+        // then automatically run AddonFinder in the background on startup to fill up to
+        // the 3,000-addon pool without blocking the UI or playback.
+        appScope.launch(Dispatchers.IO) {
+            runCatching {
+                val synced = addonManagerStore.syncFromFinderPool(this@NovaApplication)
+                DiagTrace.log("ADDON_FINDER", "boot synced existing pool addons=$synced")
+            }
+            kotlinx.coroutines.delay(2_000L)
+            runCatching {
+                dev.nova.finder.addon.AddonFinder(
+                    ctx = this@NovaApplication,
+                    logger = { msg -> DiagTrace.log("ADDON_FINDER", msg) },
+                    onFlush = { runCatching { addonManagerStore.syncFromFinderPool(this@NovaApplication) } }
+                ).run(
+                    budgetMs = 240_000L,
+                    workers = 10,
+                    targetPool = dev.nova.finder.addon.AddonFinder.TARGET_POOL_SIZE
+                )
+            }
+        }
         // Every few days, probe the hardcoded native servers and auto-remove
         // the ones that stay dead (see NativeServerHealth).
         appScope.launch { runCatching { NativeServerHealth.sweepIfDue(http, library, this@NovaApplication) } }

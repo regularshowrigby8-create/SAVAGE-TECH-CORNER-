@@ -29,9 +29,11 @@ interface PlayerEngine {
     fun cycleResizeMode() {
         val next = when (state.value.resizeMode) {
             ResizeMode.AUTO -> ResizeMode.FIT
-            ResizeMode.FIT -> ResizeMode.STRETCH
-            ResizeMode.STRETCH -> ResizeMode.CROP
-            ResizeMode.CROP -> ResizeMode.AUTO
+            ResizeMode.FIT -> ResizeMode.CROP
+            ResizeMode.CROP -> ResizeMode.STRETCH
+            ResizeMode.STRETCH -> ResizeMode.FIT_16_9
+            ResizeMode.FIT_16_9 -> ResizeMode.FIT_4_3
+            ResizeMode.FIT_4_3 -> ResizeMode.AUTO
         }
         setResizeMode(next)
     }

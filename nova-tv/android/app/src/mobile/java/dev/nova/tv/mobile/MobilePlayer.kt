@@ -99,6 +99,7 @@ import dev.nova.tv.player.SkipSeconds
 import dev.nova.tv.player.formatPlaybackRate
 import dev.nova.tv.player.nextPlaybackRate
 import dev.nova.tv.player.SubtitleStyle
+import dev.nova.tv.player.applyResizeMode
 import dev.nova.tv.player.applySubtitleStyle
 import dev.nova.tv.player.preload.PreloadMode
 import dev.nova.tv.ui.player.BufferingOverlay
@@ -161,7 +162,7 @@ fun MobilePlayerSurface(player: NovaPlayer, title: String, viewModel: NovaViewMo
     var seekFlash by remember { mutableStateOf<SeekFlash?>(null) }
     var level by remember { mutableStateOf<Level?>(null) }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         val exo = player.player
         var playerView by remember { mutableStateOf<PlayerView?>(null) }
         AndroidView(
@@ -170,11 +171,14 @@ fun MobilePlayerSurface(player: NovaPlayer, title: String, viewModel: NovaViewMo
                     useController = false
                     keepScreenOn = true
                     setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
+                    setShutterBackgroundColor(android.graphics.Color.BLACK)
                     this.player = exo
+                    applyResizeMode(engine.resizeMode, engine.videoWidth, engine.videoHeight, engine.pixelWidthHeightRatio)
                 }.also { playerView = it }
             },
             update = { view ->
                 if (view.player !== exo) view.player = exo
+                view.applyResizeMode(engine.resizeMode, engine.videoWidth, engine.videoHeight, engine.pixelWidthHeightRatio)
             },
             onRelease = { view ->
                 view.player = null
@@ -184,6 +188,15 @@ fun MobilePlayerSurface(player: NovaPlayer, title: String, viewModel: NovaViewMo
         )
         LaunchedEffect(playerView, ui.subtitleStyle) {
             playerView?.applySubtitleStyle(ui.subtitleStyle)
+        }
+        LaunchedEffect(playerView, engine.resizeMode, engine.videoWidth, engine.videoHeight, engine.pixelWidthHeightRatio) {
+            playerView?.applyResizeMode(engine.resizeMode, engine.videoWidth, engine.videoHeight, engine.pixelWidthHeightRatio)
+        }
+        val mobileActivity = LocalContext.current as? MobileActivity
+        LaunchedEffect(engine.videoWidth, engine.videoHeight, engine.pixelWidthHeightRatio) {
+            if (engine.videoWidth > 0 && engine.videoHeight > 0) {
+                mobileActivity?.updatePipAspectRatio(engine.videoWidth, engine.videoHeight, engine.pixelWidthHeightRatio)
+            }
         }
 
         if (!pip.active) {
@@ -502,6 +515,13 @@ private fun Controls(player: NovaPlayer, title: String, viewModel: NovaViewModel
                 }
                 TextButtonPill(if (session.sources.size > 1) "Sources  ${session.sources.size}" else "Sources") {
                     viewModel.openPlayerPanel(PlayerPanel.SOURCES)
+                }
+                TextButtonPill(
+                    "Aspect: ${engine.resizeMode.label}",
+                    active = engine.resizeMode != dev.nova.tv.player.engine.ResizeMode.AUTO
+                ) {
+                    player.cycleResizeMode()
+                    viewModel.chrome.onUserActive()
                 }
                 TextButtonPill("Quality") { viewModel.openPlayerPanel(PlayerPanel.QUALITY) }
                 TextButtonPill("Audio") { viewModel.openPlayerPanel(PlayerPanel.AUDIO) }

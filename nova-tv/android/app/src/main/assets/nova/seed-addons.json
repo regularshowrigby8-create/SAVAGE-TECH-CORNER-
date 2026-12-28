@@ -1,7 +1,7 @@
 {
   "schema": 5,
   "torrentFree": true,
-  "count": 13,
+  "count": 18,
   "entries": [
     {
       "id": "hdhub-http",
@@ -169,6 +169,71 @@
       "providesStreams": false,
       "source": "curated",
       "score": 92,
+      "torrentFree": true,
+      "removable": true
+    },
+    {
+      "id": "webstreamr-hayd",
+      "name": "WebStreamr",
+      "category": "http_streams",
+      "manifestUrl": "https://webstreamr.hayd.uk/manifest.json",
+      "base": "https://webstreamr.hayd.uk",
+      "description": "Public HTTPS movie & series streams from web hosts",
+      "providesStreams": true,
+      "source": "curated",
+      "score": 93,
+      "torrentFree": true,
+      "removable": true
+    },
+    {
+      "id": "stremify-hayd",
+      "name": "Stremify (Hayd)",
+      "category": "http_streams",
+      "manifestUrl": "https://stremify.hayd.uk/manifest.json",
+      "base": "https://stremify.hayd.uk",
+      "description": "Direct HTTP stream mirror for movies and series",
+      "providesStreams": true,
+      "source": "curated",
+      "score": 91,
+      "torrentFree": true,
+      "removable": true
+    },
+    {
+      "id": "trailers-to",
+      "name": "Trailers.to",
+      "category": "http_streams",
+      "manifestUrl": "https://trailers.to/manifest.json",
+      "base": "https://trailers.to",
+      "description": "Public trailers & direct movie/TV streams",
+      "providesStreams": true,
+      "source": "curated",
+      "score": 85,
+      "torrentFree": true,
+      "removable": true
+    },
+    {
+      "id": "kisskh-drama",
+      "name": "KissKH",
+      "category": "http_streams",
+      "manifestUrl": "https://2ecbbd610840-kisskh.baby-beamup.club/manifest.json",
+      "base": "https://2ecbbd610840-kisskh.baby-beamup.club",
+      "description": "Direct Asian drama, K-drama and anime streams",
+      "providesStreams": true,
+      "source": "curated",
+      "score": 86,
+      "torrentFree": true,
+      "removable": true
+    },
+    {
+      "id": "addic7ed-subs",
+      "name": "Addic7ed Subtitles",
+      "category": "subtitles",
+      "manifestUrl": "https://2ecbbd610840-addic7ed.baby-beamup.club/manifest.json",
+      "base": "https://2ecbbd610840-addic7ed.baby-beamup.club",
+      "description": "TV series subtitles from Addic7ed",
+      "providesStreams": false,
+      "source": "curated",
+      "score": 89,
       "torrentFree": true,
       "removable": true
     }

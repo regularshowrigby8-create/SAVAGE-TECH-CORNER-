@@ -14,6 +14,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
@@ -48,20 +50,24 @@ class CatalogRepository(
     private val _lastErrors = MutableStateFlow<List<String>>(emptyList())
     val lastErrors: StateFlow<List<String>> = _lastErrors.asStateFlow()
 
-    suspend fun installDefaults() = coroutineScope {
-        if (_addons.value.isNotEmpty()) return@coroutineScope
-        val builtIns = FinderRules.DEFAULT_SOURCES
-        val saved = store?.savedAddonUrls().orEmpty()
-        val loaded = (builtIns.map { it to true } + saved.map { it to false }).map { (url, builtIn) ->
-            async {
-                // One saved server that no longer answers must not hold the
-                // shelf hostage: each manifest gets its own deadline.
-                withTimeoutOrNull(INSTALL_TIMEOUT_MS) {
-                    runCatching { client.loadAddon(url).copy(isBuiltIn = builtIn) }.getOrNull()
+    private val installMutex = Mutex()
+
+    suspend fun installDefaults() = installMutex.withLock {
+        if (_addons.value.isNotEmpty()) return@withLock
+        coroutineScope {
+            val builtIns = FinderRules.DEFAULT_SOURCES
+            val saved = store?.savedAddonUrls().orEmpty()
+            val loaded = (builtIns.map { it to true } + saved.map { it to false }).map { (url, builtIn) ->
+                async {
+                    // One saved server that no longer answers must not hold the
+                    // shelf hostage: each manifest gets its own deadline.
+                    withTimeoutOrNull(INSTALL_TIMEOUT_MS) {
+                        runCatching { client.loadAddon(url).copy(isBuiltIn = builtIn) }.getOrNull()
+                    }
                 }
-            }
-        }.awaitAll().filterNotNull()
-        _addons.value = loaded.distinctBy { it.baseUrl.lowercase() }
+            }.awaitAll().filterNotNull()
+            _addons.value = loaded.distinctBy { it.baseUrl.lowercase() }
+        }
     }
 
     suspend fun add(baseUrl: String): Result<NovaAddon> = runCatching {

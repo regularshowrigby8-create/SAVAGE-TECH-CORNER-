@@ -63,7 +63,11 @@ object FinderRules {
         // Music Concerts catalog (official community baby-beamup host).
         "https://7a82163c306e-stremio-concerts.baby-beamup.club",
         // Official Stremio YouTube channels catalog.
-        "https://v3-channels.strem.io"
+        "https://v3-channels.strem.io",
+        // RPDB Catalogs: new, popular & top-rated movie/series discovery lists.
+        "https://1fe84bc728af-rpdb.baby-beamup.club",
+        // Addic7ed Subtitles: additional TV series subtitle catalog.
+        "https://2ecbbd610840-addic7ed.baby-beamup.club"
     )
 
     val DEFAULT_SOURCES = DEFAULT_CATALOG_ADDONS

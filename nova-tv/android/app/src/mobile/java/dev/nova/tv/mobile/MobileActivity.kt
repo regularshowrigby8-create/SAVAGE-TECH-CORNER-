@@ -57,11 +57,20 @@ class MobileActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    private var pipRatio: Rational = Rational(16, 9)
+
     private fun pipParams(autoEnter: Boolean): PictureInPictureParams =
-        PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).apply {
+        PictureInPictureParams.Builder().setAspectRatio(pipRatio).apply {
             // Never auto-hijack app exit into background playback; only enter PiP on explicit user action.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setAutoEnterEnabled(false).setSeamlessResizeEnabled(true)
         }.build()
+
+    fun updatePipAspectRatio(width: Int, height: Int, pixelWidthHeightRatio: Float = 1f) {
+        val next = dev.nova.tv.player.AspectRatioRules.safePipRational(width, height, pixelWidthHeightRatio)
+        if (next == pipRatio) return
+        pipRatio = next
+        runCatching { setPictureInPictureParams(pipParams(false)) }
+    }
 
     private fun onPlaybackChanged(active: Boolean) {
         runCatching { setPictureInPictureParams(pipParams(false)) }

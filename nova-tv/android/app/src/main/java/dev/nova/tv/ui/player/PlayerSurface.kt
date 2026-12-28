@@ -65,6 +65,7 @@ import dev.nova.tv.player.SkipSeconds
 import dev.nova.tv.player.SubtitleStyle
 import dev.nova.tv.player.formatPlaybackRate
 import dev.nova.tv.player.nextPlaybackRate
+import dev.nova.tv.player.applyResizeMode
 import dev.nova.tv.player.applySubtitleStyle
 import dev.nova.tv.ui.components.FocusableRow
 import dev.nova.tv.ui.components.PrimaryButton
@@ -191,11 +192,14 @@ fun PlayerSurface(
                     keepScreenOn = true
                     // The percentage ring below replaces PlayerView's spinner.
                     setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
+                    setShutterBackgroundColor(android.graphics.Color.BLACK)
                     this.player = exo
+                    applyResizeMode(engine.resizeMode, engine.videoWidth, engine.videoHeight, engine.pixelWidthHeightRatio)
                 }.also { playerView = it }
             },
             update = { view ->
                 if (view.player !== exo) view.player = exo
+                view.applyResizeMode(engine.resizeMode, engine.videoWidth, engine.videoHeight, engine.pixelWidthHeightRatio)
             },
             onRelease = { view ->
                 view.player = null
@@ -205,6 +209,9 @@ fun PlayerSurface(
         )
         LaunchedEffect(playerView, ui.subtitleStyle) {
             playerView?.applySubtitleStyle(ui.subtitleStyle)
+        }
+        LaunchedEffect(playerView, engine.resizeMode, engine.videoWidth, engine.videoHeight, engine.pixelWidthHeightRatio) {
+            playerView?.applyResizeMode(engine.resizeMode, engine.videoWidth, engine.videoHeight, engine.pixelWidthHeightRatio)
         }
 
         // Counted, not just spinning: the ring shows how far the buffer is.
@@ -406,6 +413,14 @@ private fun Controls(
                 val next = nextPlaybackRate(rate)
                 player.setRate(next)
                 viewModel.setPlaybackRate(next)
+            }
+            val engineState by player.engineState.collectAsStateWithLifecycle()
+            SecondaryButton(
+                label = "Aspect: ${engineState.resizeMode.label}",
+                active = engineState.resizeMode != dev.nova.tv.player.engine.ResizeMode.AUTO
+            ) {
+                player.cycleResizeMode()
+                viewModel.chrome.onUserActive()
             }
             if (sourceCount > 1) SecondaryButton("Sources") { viewModel.openPlayerPanel(PlayerPanel.SOURCES) }
             SecondaryButton("Quality") { viewModel.openPlayerPanel(PlayerPanel.QUALITY) }

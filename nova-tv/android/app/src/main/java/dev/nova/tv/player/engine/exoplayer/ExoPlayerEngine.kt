@@ -10,6 +10,7 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
+import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import dev.nova.tv.player.engine.AudioTrackItem
@@ -120,7 +121,22 @@ class ExoPlayerEngine(
     }
 
     override fun setResizeMode(mode: ResizeMode) {
+        exoPlayer.videoScalingMode = if (mode == ResizeMode.CROP) {
+            C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING
+        } else {
+            C.VIDEO_SCALING_MODE_SCALE_TO_FIT
+        }
         _state.update { it.copy(resizeMode = mode) }
+    }
+
+    override fun onVideoSizeChanged(videoSize: VideoSize) {
+        _state.update {
+            it.copy(
+                videoWidth = videoSize.width.coerceAtLeast(0),
+                videoHeight = videoSize.height.coerceAtLeast(0),
+                pixelWidthHeightRatio = if (videoSize.pixelWidthHeightRatio > 0f) videoSize.pixelWidthHeightRatio else 1.0f
+            )
+        }
     }
 
     private var manualVideoOverride = false

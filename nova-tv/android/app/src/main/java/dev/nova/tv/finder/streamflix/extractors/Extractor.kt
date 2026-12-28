@@ -188,7 +188,9 @@ class ExtractorRegistry(
                         ext.javaClass.isAssignableFrom(prior.javaClass) ||
                         (prior.javaClass.enclosingClass != null &&
                             prior.javaClass.enclosingClass == ext.javaClass.enclosingClass)
-                    if (!sameFamily) {
+                    val isFallbackOverlap = prior.name.equals("FMHY Embed", ignoreCase = true) ||
+                        ext.name.equals("FMHY Embed", ignoreCase = true)
+                    if (!sameFamily && !isFallbackOverlap) {
                         DiagTrace.log("REG", "duplicate host mapping '$h$p' (${prior.name} vs ${ext.name})")
                     }
                 }

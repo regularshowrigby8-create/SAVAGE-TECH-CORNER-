@@ -1214,6 +1214,15 @@ class NovaPlayer(
         engine.setPlaybackSpeed(currentRate)
     }
 
+    fun setResizeMode(mode: dev.nova.tv.player.engine.ResizeMode) {
+        engine.setResizeMode(mode)
+    }
+
+    fun cycleResizeMode(): dev.nova.tv.player.engine.ResizeMode {
+        engine.cycleResizeMode()
+        return engine.state.value.resizeMode
+    }
+
     /**
      * Global playback ceiling: auto allows 4K only when the measured
      * connection can sustain it; 1080p / 4k cap the rendition size.

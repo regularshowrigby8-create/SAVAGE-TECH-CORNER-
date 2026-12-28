@@ -6,7 +6,11 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
-class AddonFinder(private val ctx: Context) {
+class AddonFinder(
+    private val ctx: Context,
+    private val logger: (String) -> Unit = {},
+    private val onFlush: (() -> Unit)? = null
+) {
 
     private val funnel = Funnel("add-" + System.currentTimeMillis())
     private val pool = AddonPool(ctx)
@@ -18,23 +22,38 @@ class AddonFinder(private val ctx: Context) {
     private val frames_ = FrameProbe(ctx)
     private val blocked = CountryGate()
 
-    data class RunReport(val addons: Int, val streamUrls: Int, val entered: Int, val auditOk: Boolean)
+    data class RunReport(val addons: Int, val streamUrls: Int, val entered: Int, val auditOk: Boolean, val poolSize: Int = 0)
 
-    fun run(budgetMs: Long = 180_000, workers: Int = 6): RunReport {
+    fun run(
+        budgetMs: Long = 240_000,
+        workers: Int = 10,
+        targetPool: Int = TARGET_POOL_SIZE
+    ): RunReport {
+        val goal = targetPool.coerceAtLeast(1)
+        if (pool.capacity < goal) pool.capacity = goal
+        val existing = pool.size()
+        if (existing >= goal) {
+            logger("pool already full size=$existing target=$goal")
+            onFlush?.invoke()
+            return RunReport(0, 0, 0, true, existing)
+        }
+        logger("start existing=$existing target=$goal budgetMs=$budgetMs workers=$workers")
         val deadline = System.currentTimeMillis() + budgetMs
         ColdSpare.install(ctx, pool)
 
-        val bases = harvest.collect(deadline)
-        val work = bases.take(pool.capacity - pool.size()).toMutableList()
+        val bases = harvest.collect(deadline, maxCandidates = (goal - pool.size()).coerceAtLeast(500))
+        val work = bases.take((goal - pool.size()).coerceAtLeast(0)).toMutableList()
+        logger("harvested=${bases.size} queued=${work.size} poolAfterColdSpare=${pool.size()}")
         work.forEach { funnel.admit() }
 
         val accepted = AtomicInteger(0)
         val streams = AtomicInteger(0)
-        val exec = Executors.newFixedThreadPool(workers)
+        val exec = Executors.newFixedThreadPool(workers.coerceIn(1, 16))
+        val flushLock = Any()
 
         work.forEach { base ->
             exec.execute {
-                if (System.currentTimeMillis() > deadline) {
+                if (System.currentTimeMillis() > deadline || pool.size() >= goal) {
                     funnel.record("budget", "budget.exhausted"); return@execute
                 }
                 val y = funnel
@@ -49,7 +68,7 @@ class AddonFinder(private val ctx: Context) {
                 y.record("probe", "manifest.ok")
 
                 val score = Manifest.score(m, configured = m !== stub)
-                if (score < 20) { y.record("probe", "manifest.bad"); return@execute }
+                if (score < 15) { y.record("probe", "manifest.bad"); return@execute }
 
                 // catalogue first when the addon has one, known id otherwise
                 val items = m.catalogs.firstOrNull()?.let { c ->
@@ -59,7 +78,26 @@ class AddonFinder(private val ctx: Context) {
                 } ?: 0
 
                 val (probeType, probeMeta) = client.sampleId(m)
-                    ?: run { y.record("probe", "manifest.bad"); return@execute }
+                    ?: run {
+                        // Still admit catalog/metadata addons to the pool if they pass validation.
+                        val addedMeta = pool.add(
+                            AddonPool.Entry(
+                                base, m.id.orEmpty(), m.name.orEmpty(), m.resourceNames, m.types,
+                                m.catalogs.size, items, 0, score, 0,
+                                needsConfig = stub.configurable == true,
+                            )
+                        )
+                        if (addedMeta) {
+                            val total = accepted.incrementAndGet()
+                            funnel.record("pool", "pool.add")
+                            if (total % FLUSH_EVERY == 0) {
+                                synchronized(flushLock) { pool.flush() }
+                                onFlush?.invoke()
+                                logger("progress accepted=$total pool=${pool.size()}/$goal streams=${streams.get()}")
+                            }
+                        }
+                        return@execute
+                    }
                 val probeId = client.videoId(base, probeType, probeMeta)
                 val live = client.streams(base, probeType, probeId) ?: emptyList()
 
@@ -100,24 +138,39 @@ class AddonFinder(private val ctx: Context) {
                         needsConfig = stub.configurable == true,
                     )
                 )
-                if (added) { accepted.incrementAndGet(); funnel.record("pool", "pool.add") }
-                else funnel.record("pool", "pool.dup")
+                if (added) {
+                    val total = accepted.incrementAndGet()
+                    funnel.record("pool", "pool.add")
+                    if (total % FLUSH_EVERY == 0) {
+                        synchronized(flushLock) { pool.flush() }
+                        onFlush?.invoke()
+                        logger("progress accepted=$total pool=${pool.size()}/$goal streams=${streams.get()}")
+                    }
+                } else funnel.record("pool", "pool.dup")
             }
         }
 
         exec.shutdown()
         runCatching { exec.awaitTermination((deadline - System.currentTimeMillis()).coerceAtLeast(5_000), TimeUnit.MILLISECONDS) }
 
-        pool.flush()
+        synchronized(flushLock) { pool.flush() }
         handoff()
+        onFlush?.invoke()
         val audit = funnel.estimateFunnel()
-        return RunReport(accepted.get(), streams.get(), audit.entered, audit.ok)
+        logger("done accepted=${accepted.get()} streams=${streams.get()} pool=${pool.size()}/$goal entered=${audit.entered} ok=${audit.ok}")
+        return RunReport(accepted.get(), streams.get(), audit.entered, audit.ok, pool.size())
     }
 
     private fun handoff() {
         runCatching {
             val dir = File(ctx.filesDir, "handoff").apply { mkdirs() }
-            File(dir, "hosts.txt").writeText(pool.top(300).joinToString("\n") { it.base })
+            File(dir, "hosts.txt").writeText(pool.top(500).joinToString("\n") { it.base })
         }
+    }
+
+    companion object {
+        /** Restored purple-version startup target: fill up to a 3,000-addon pool automatically. */
+        const val TARGET_POOL_SIZE = 3_000
+        private const val FLUSH_EVERY = 25
     }
 }
