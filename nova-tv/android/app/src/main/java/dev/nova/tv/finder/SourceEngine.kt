@@ -441,8 +441,9 @@ class SourceEngine(
                     }
                 }
                 // Backup method (3.26.0): escalate deferred/lazy AJAX shells to generic WebView hydration.
-                if ((out.isEmpty() || WebsiteRules.isLazyAjaxShell(html)) && pageHydrator != null) {
-                    val hydrated = runCatching { pageHydrator.invoke(url) }.getOrNull()
+                val hydrator = pageHydrator
+                if ((out.isEmpty() || WebsiteRules.isLazyAjaxShell(html)) && hydrator != null) {
+                    val hydrated = runCatching { hydrator.invoke(url) }.getOrNull()
                     if (hydrated != null) {
                         for (embed in hydrated.embeds.take(6)) {
                             out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
@@ -452,8 +453,9 @@ class SourceEngine(
                         }
                     }
                 }
-            } else if (html.isNullOrBlank() && pageHydrator != null) {
-                val hydrated = runCatching { pageHydrator.invoke(url) }.getOrNull()
+            } else if (html.isNullOrBlank()) {
+                val hydrator = pageHydrator
+                val hydrated = if (hydrator != null) runCatching { hydrator.invoke(url) }.getOrNull() else null
                 if (hydrated != null) {
                     for (embed in hydrated.embeds.take(6)) {
                         out += runCatching { extractNativeUrl(embed) }.getOrDefault(emptyList())
@@ -573,8 +575,9 @@ class SourceEngine(
         // to the generic WebView page-hydrator and fan ALL discovered server tabs out
         // through Nova's 97 HTTP extractors + sniffer.
         val needsHydrate = out.isEmpty() || WebsiteRules.isLazyAjaxShell(html)
-        if (needsHydrate && pageHydrator != null) {
-            val hydrated = runCatching { pageHydrator.invoke(pageUrl) }.getOrNull()
+        val hydrator = pageHydrator
+        if (needsHydrate && hydrator != null) {
+            val hydrated = runCatching { hydrator.invoke(pageUrl) }.getOrNull()
             if (hydrated != null) {
                 DiagTrace.log("HYDRATE", "page embeds=${hydrated.embeds.size} media=${hydrated.media.size} subs=${hydrated.subtitles.size}")
                 for (embed in hydrated.embeds.take(6)) {
