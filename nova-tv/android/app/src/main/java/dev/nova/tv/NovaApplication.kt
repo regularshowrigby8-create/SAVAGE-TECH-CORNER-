@@ -227,6 +227,20 @@ class NovaApplication : Application(), ImageLoaderFactory {
         }
         instance = this
         NovaDns.provider = settings.settings.value.dns
+        // System B (nova-source-plane.md): zero-network-bytes cold boot mmap of
+        // `assets/nova_plane.pack` (1,100+ compiled template slots). Runs alongside
+        // System A (`sourceOrchestrator` / `SourceEngine`) as a competing fast lane.
+        runCatching {
+            val isTv = packageManager.hasSystemFeature("android.software.leanback")
+            val plane = app.nova.plane.PlaneBoot.start(this, http.okHttp, isTv = isTv)
+            DiagTrace.log(
+                "PLANE",
+                "boot readyMs=${app.nova.plane.api.BootTrace.planeReadyMs} rows=${app.nova.plane.api.BootTrace.packRowCount} families=${app.nova.plane.api.BootTrace.packFamilyCount} degraded=${app.nova.plane.api.BootTrace.degradedReason ?: "none"}"
+            )
+            if (plane.activeHosts().isEmpty()) {
+                DiagTrace.log("PLANE", "empty pack — System A handles all traffic")
+            }
+        }
         // Immediately sync any previously discovered addons from the purple-version pool,
         // then automatically run AddonFinder in the background on startup to fill up to
         // the 3,000-addon pool without blocking the UI or playback.

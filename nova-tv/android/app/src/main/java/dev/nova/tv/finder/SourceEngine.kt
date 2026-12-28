@@ -1112,6 +1112,63 @@ class SourceEngine(
                 }
             }
 
+            // System B (competing zero-probe SourcePlane): races head-to-head against
+            // System A above — whichever emits a playable target first wins playback,
+            // while the other keeps filling unique backups.
+            val planeB = app.nova.plane.PlaneBoot.plane
+            if (planeB != null && tmdbForRace != null && tmdbForRace > 0) {
+                launch(io) {
+                    val bStartedMs = System.currentTimeMillis()
+                    var bFirstLogged = false
+                    var bCount = 0
+                    try {
+                        val bag = app.nova.plane.api.IdBag(
+                            tmdbId = tmdbForRace,
+                            type = if (request.meta.isSeries) app.nova.plane.api.MediaType.TV else app.nova.plane.api.MediaType.MOVIE,
+                            imdb = identity.imdbId?.takeIf { it.startsWith("tt") },
+                            title = request.meta.name,
+                            year = identity.year.toIntOrNull()
+                        )
+                        val req = app.nova.plane.api.PlayRequest(
+                            bag = bag,
+                            season = if (request.meta.isSeries) request.season else null,
+                            episode = if (request.meta.isSeries) request.episode else null,
+                            maxCandidates = 180
+                        )
+                        planeB.resolve(req).collect { target ->
+                            val directUrl = target.mediaUrl
+                            if (target.delivery == app.nova.plane.api.Delivery.Direct && !directUrl.isNullOrBlank()) {
+                                val stream = Stream(
+                                    url = directUrl,
+                                    name = target.label,
+                                    title = "${target.label} · Fast",
+                                    sourceName = target.label,
+                                    sourceBase = target.pageUrl.orEmpty(),
+                                    behaviorHints = StreamHints(
+                                        proxyHeaders = if (target.headers.isNotEmpty()) ProxyHeaders(request = target.headers) else null,
+                                        bingeGroup = "website:plane:${target.family.v}"
+                                    )
+                                )
+                                bCount++
+                                if (!bFirstLogged) {
+                                    bFirstLogged = true
+                                    DiagTrace.log("PLANE_B", "first direct winner in ${System.currentTimeMillis() - bStartedMs}ms src=${target.source.v} fam=${target.family.v}")
+                                }
+                                state.add(listOf(stream))
+                                send(state.snapshot(done = false))
+                            }
+                        }
+                        if (bCount > 0) {
+                            DiagTrace.log("PLANE_B", "done direct=$bCount elapsedMs=${System.currentTimeMillis() - bStartedMs}")
+                        }
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        // System B is purely additive; System A continues unimpeded.
+                    }
+                }
+            }
+
             // 0. Already-linked servers: directs persisted for exactly
             // this title/episode (catalogue TMDB id -> servers) publish
             // INSTANTLY, before any network producer answers. This is

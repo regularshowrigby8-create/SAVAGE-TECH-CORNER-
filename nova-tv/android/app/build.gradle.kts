@@ -22,9 +22,14 @@ android {
         applicationId = "dev.nova.tv"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 503
-        versionName = "3.30.0-instant-dual-lane"
+        versionCode = 504
+        versionName = "3.31.0-dual-competing-source-plane"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Store NVPK binary source packs uncompressed so AssetFileDescriptor + mmap works with zero heap copy.
+    androidResources {
+        noCompress += "pack"
     }
 
     /**
