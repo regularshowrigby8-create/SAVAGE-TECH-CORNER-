@@ -100,20 +100,13 @@ class AddonContinuousHarvester(
 
     fun start() {
         if (job?.isActive == true) return
-        startedAtMs.set(System.currentTimeMillis())
-        foundRaw.set(0)
-        admitted.set(0)
-        skippedDupes.set(0)
-        blockedTorrent.set(0)
-        requestsSent.set(0)
-        lastAddedName = ""
+        // Preserve cumulative progress across stop/start & navigation so nothing resets!
+        if (startedAtMs.get() == 0L) startedAtMs.set(System.currentTimeMillis())
         lastError = ""
-        seenUrls.clear()
-        seenBodyHashes.clear()
-        // Pre-seed known URLs so we only count & admit genuinely new addons.
+        // Merge any newly known URLs without clearing previously seen items.
         store.allBundledAndCustom().forEach { seenUrls.add(canonicalKey(it.manifestUrl)) }
 
-        _state.value = HarvesterState(running = true, activeFeed = "Starting mirror fan-out…")
+        _state.value = _state.value.copy(running = true, activeFeed = "Starting mirror fan-out…")
 
         job = scope.launch {
             val sem = Semaphore(concurrency)

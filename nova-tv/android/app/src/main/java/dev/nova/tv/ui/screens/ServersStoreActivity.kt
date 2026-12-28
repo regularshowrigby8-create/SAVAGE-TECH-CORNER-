@@ -348,10 +348,17 @@ private fun ServersStoreScreen(
                     )
                 }
                 Spacer(Modifier.width(8.dp))
+                val srvHarvScale by animateFloatAsState(
+                    targetValue = if (harvState.running) 1.05f else 1f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                    label = "srvHarvBtnScale"
+                )
                 Button(
                     onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         if (harvState.running) harvester.stop() else harvester.start()
                     },
+                    modifier = Modifier.graphicsLayer { scaleX = srvHarvScale; scaleY = srvHarvScale },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (harvState.running) SrvRed else SrvPurple
                     ),

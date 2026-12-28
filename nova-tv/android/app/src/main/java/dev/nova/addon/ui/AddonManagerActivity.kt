@@ -157,6 +157,7 @@ private fun SimpleAddonStoreScreen(
     harvester: dev.nova.addon.AddonContinuousHarvester,
     onBack: () -> Unit
 ) {
+    val haptics = LocalHapticFeedback.current
     val harvState by harvester.state.collectAsState()
     val scope = rememberCoroutineScope()
     val removedIds by store.removedIds.collectAsState()
@@ -334,10 +335,17 @@ private fun SimpleAddonStoreScreen(
                     )
                 }
                 Spacer(Modifier.width(8.dp))
+                val harvScale by animateFloatAsState(
+                    targetValue = if (harvState.running) 1.05f else 1f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                    label = "harvBtnScale"
+                )
                 Button(
                     onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         if (harvState.running) harvester.stop() else harvester.start()
                     },
+                    modifier = Modifier.graphicsLayer { scaleX = harvScale; scaleY = harvScale },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (harvState.running) Red else Purple
                     ),

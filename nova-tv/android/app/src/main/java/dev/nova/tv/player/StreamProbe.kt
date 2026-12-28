@@ -357,6 +357,26 @@ class StreamProbe(baseClient: OkHttpClient) {
         return result.variants
     }
 
+    private fun parseDashVariants(mpdXml: String, finalUrl: String): List<HlsVariant> {
+        val repRe = Regex("""<Representation\b[^>]*>""", RegexOption.IGNORE_CASE)
+        val wRe = Regex("""width\s*=\s*"(\d+)"""", RegexOption.IGNORE_CASE)
+        val hRe = Regex("""height\s*=\s*"(\d+)"""", RegexOption.IGNORE_CASE)
+        val bwRe = Regex("""bandwidth\s*=\s*"(\d+)"""", RegexOption.IGNORE_CASE)
+        val out = LinkedHashMap<Int, HlsVariant>()
+        for (m in repRe.findAll(mpdXml)) {
+            val tag = m.value
+            val h = hRe.find(tag)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: continue
+            if (h < 144) continue
+            val w = wRe.find(tag)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: (h * 16 / 9)
+            val bw = bwRe.find(tag)?.groupValues?.getOrNull(1)?.toLongOrNull() ?: 0L
+            val prev = out[h]
+            if (prev == null || bw > prev.bandwidth) {
+                out[h] = HlsVariant(url = finalUrl, width = w, height = h, bandwidth = bw)
+            }
+        }
+        return out.values.sortedByDescending { it.height }
+    }
+
     private suspend fun read(stream: Stream, url: String): ProbeResult = withContext(Dispatchers.IO) {
         val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
         val adaptive = kind == FinderRules.StreamKind.HLS || kind == FinderRules.StreamKind.DASH
@@ -393,14 +413,15 @@ class StreamProbe(baseClient: OkHttpClient) {
                         return@use ProbeResult(ok = false, status = status, ttfbMs = ttfb)
                     }
                     val finalUrl = response.request.url.toString()
-                    val variants = if (kind == FinderRules.StreamKind.HLS) {
-                        HlsManifestParser.parseVariants(sample, finalUrl)
-                    } else {
-                        emptyList()
+                    val variants = when (kind) {
+                        FinderRules.StreamKind.HLS -> HlsManifestParser.parseVariants(sample, finalUrl)
+                        FinderRules.StreamKind.DASH -> parseDashVariants(sample, finalUrl)
+                        else -> emptyList()
                     }
-                    val isMaster = kind == FinderRules.StreamKind.HLS && HlsManifestParser.isMasterPlaylist(sample)
+                    val isMaster = (kind == FinderRules.StreamKind.HLS && HlsManifestParser.isMasterPlaylist(sample)) ||
+                        (kind == FinderRules.StreamKind.DASH && variants.size > 1)
                     if (variants.isNotEmpty()) {
-                        DiagTrace.log("PROBE", "HLS master variants=${variants.size} [${variants.joinToString { it.resolutionLabel().ifEmpty { "${it.effectiveBitrate / 1000}k" } }}]")
+                        DiagTrace.log("PROBE", "$kind master variants=${variants.size} [${variants.joinToString { it.resolutionLabel().ifEmpty { "${it.effectiveBitrate / 1000}k" } }}]")
                     }
                     return@use ProbeResult(
                         ok = true,

@@ -326,19 +326,25 @@ class SourceEngineOrchestrator(
         val plugins = jsPluginEntries(isSeries = isSeries, titleKey = titleKey, excludeIds = excludeIds)
         if (plugins.isEmpty()) return emptyList()
         val seenCanon = ConcurrentHashMap<String, Boolean>()
-        val winners = coroutineScope {
-            plugins.map { entry ->
-                async {
-                    val startNs = System.nanoTime()
-                    var failureMsg: String? = null
-                    val emitted = try {
-                        rt.runProvider(entry, tmdbId, isSeries, season, episode)
-                    } catch (ce: kotlinx.coroutines.CancellationException) {
-                        throw ce
-                    } catch (e: Exception) {
-                        failureMsg = e.message?.take(80) ?: e.javaClass.simpleName
-                        emptyList()
-                    }
+        val winners = kotlinx.coroutines.withTimeoutOrNull(12_000L) {
+            coroutineScope {
+                plugins.map { entry ->
+                    async {
+                        val startNs = System.nanoTime()
+                        var failureMsg: String? = null
+                        val emitted = try {
+                            kotlinx.coroutines.withTimeoutOrNull(4_500L) {
+                                rt.runProvider(entry, tmdbId, isSeries, season, episode)
+                            } ?: run {
+                                failureMsg = "timeout 4.5s"
+                                emptyList()
+                            }
+                        } catch (ce: kotlinx.coroutines.CancellationException) {
+                            throw ce
+                        } catch (e: Exception) {
+                            failureMsg = e.message?.take(80) ?: e.javaClass.simpleName
+                            emptyList()
+                        }
                     val elapsedMs = ((System.nanoTime() - startNs) / 1_000_000L).coerceAtLeast(1L)
                     if (emitted.isEmpty()) {
                         DiagTrace.log("JSPLUGIN", "${entry.id} empty=${failureMsg ?: "0 streams"} ${elapsedMs}ms")
@@ -390,7 +396,8 @@ class SourceEngineOrchestrator(
                     validOut
                 }
             }.awaitAll().flatten()
-        }
+            }
+        }.orEmpty()
         if (titleKey.isNotBlank() && winners.isNotEmpty()) {
             titleCache.putStreams(titleKey, winners)
         }

@@ -97,23 +97,15 @@ class ServerContinuousHarvester(
 
     fun start() {
         if (job?.isActive == true) return
-        startedAtMs.set(System.currentTimeMillis())
-        foundRaw.set(0)
-        admitted.set(0)
-        skippedDupes.set(0)
-        blockedUnsafe.set(0)
-        requestsSent.set(0)
-        obstacleTagged.set(0)
-        lastAddedName = ""
+        // Preserve cumulative progress across stop/start & navigation so nothing resets!
+        if (startedAtMs.get() == 0L) startedAtMs.set(System.currentTimeMillis())
         lastError = ""
-        seenHosts.clear()
-        seenBodyHashes.clear()
-        // Pre-seed known hosts from DynamicServerPoolEngine so we only admit net-new servers.
+        // Merge any newly known hosts without clearing previously seen items.
         pool.allRecords().forEach { rec ->
             extractHost(rec.homeUrl)?.let { seenHosts.add(it) }
         }
 
-        _state.value = HarvesterState(running = true, activeFeed = "Starting mirror fan-out…")
+        _state.value = _state.value.copy(running = true, activeFeed = "Starting mirror fan-out…")
 
         job = scope.launch {
             val sem = Semaphore(concurrency)

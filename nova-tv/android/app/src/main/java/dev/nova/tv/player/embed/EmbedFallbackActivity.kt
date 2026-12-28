@@ -206,7 +206,27 @@ class EmbedFallbackActivity : Activity() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     runCatching { CookieManager.getInstance().flush() }
-                    if (!failed.get()) {
+                    if (failed.get()) return
+                    // Detect splash/landing pages like Vidzee root ("Use the embed routes to load content.")
+                    // instead of falsely displaying "Ready".
+                    val path = runCatching { android.net.Uri.parse(url.orEmpty()).path.orEmpty() }.getOrDefault("")
+                    if (path.isBlank() || path == "/") {
+                        view?.evaluateJavascript(
+                            "(function(){var t=(document.body&&document.body.innerText||'').toLowerCase();" +
+                                "var hasMedia=document.querySelectorAll('video,iframe').length>0;" +
+                                "if(!hasMedia&&(t.indexOf('use the embed routes')>=0||t.indexOf('embed-ready movie and tv player')>=0))return 'SPLASH';" +
+                                "return hasMedia?'MEDIA':'PAGE';})()"
+                        ) { res ->
+                            runOnUiThread {
+                                if (res != null && res.contains("SPLASH")) {
+                                    failed.set(true)
+                                    statusView?.text = "Splash page (no video route) — tap Back and try another server"
+                                } else {
+                                    statusView?.text = "$title · Ready (use player controls for quality & subtitles)"
+                                }
+                            }
+                        }
+                    } else {
                         statusView?.text = "$title · Ready (use player controls for quality & subtitles)"
                     }
                 }

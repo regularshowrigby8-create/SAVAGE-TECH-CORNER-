@@ -34,6 +34,7 @@ class MobileActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         MobilePlayback.listener = pipListener
+        requestStorageAndNotificationPermissions()
         setContent {
             CompositionLocalProvider(LocalPip provides PipState(inPip, ::enterPip)) {
                 MobileApp()
@@ -55,6 +56,25 @@ class MobileActivity : ComponentActivity() {
         dev.nova.tv.data.repo.DiagTrace.log("LIFECYCLE", "MobileActivity onDestroy")
         if (MobilePlayback.listener === pipListener) MobilePlayback.listener = null
         super.onDestroy()
+    }
+
+    private fun requestStorageAndNotificationPermissions() {
+        val perms = buildList {
+            if (Build.VERSION.SDK_INT >= 33) {
+                add(android.Manifest.permission.READ_MEDIA_VIDEO)
+                add(android.Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                add(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+                if (Build.VERSION.SDK_INT <= 28) {
+                    add(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                }
+            }
+        }.filter {
+            checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        }
+        if (perms.isNotEmpty()) {
+            runCatching { requestPermissions(perms.toTypedArray(), 9021) }
+        }
     }
 
     private var pipRatio: Rational = Rational(16, 9)

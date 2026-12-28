@@ -26,7 +26,7 @@ class AddonFinder(
 
     fun run(
         budgetMs: Long = 240_000,
-        workers: Int = 10,
+        workers: Int = 28,
         targetPool: Int = TARGET_POOL_SIZE
     ): RunReport {
         val goal = targetPool.coerceAtLeast(1)
@@ -48,7 +48,7 @@ class AddonFinder(
 
         val accepted = AtomicInteger(0)
         val streams = AtomicInteger(0)
-        val exec = Executors.newFixedThreadPool(workers.coerceIn(1, 16))
+        val exec = Executors.newFixedThreadPool(workers.coerceIn(1, 32))
         val flushLock = Any()
 
         work.forEach { base ->

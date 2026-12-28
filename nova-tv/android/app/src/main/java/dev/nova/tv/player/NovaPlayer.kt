@@ -843,10 +843,11 @@ class NovaPlayer(
             variantProbeJob?.cancel()
             _probedVariants.value = emptyList()
             lastMasterStreamKey = null
-            if (kind == FinderRules.StreamKind.HLS || isInlineHls) {
+            if (kind == FinderRules.StreamKind.HLS || kind == FinderRules.StreamKind.DASH || isInlineHls) {
                 lastMasterStreamKey = rawUrl
                 variantProbeJob = scope.launch {
                     val variants = runCatching { probe.probeVariants(stream) }.getOrDefault(emptyList())
+                    DiagTrace.log("QUALITY_PROBE", "kind=$kind variants=${variants.size} url=${rawUrl.take(80)}")
                     if (_session.value.current?.url == rawUrl && variants.isNotEmpty()) {
                         _probedVariants.value = variants
                     }

@@ -60,6 +60,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -72,6 +73,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -512,6 +514,55 @@ private fun SourcesSheet(
             }
         }
         // Side-by-side lane selector: Servers (NovaPlayer) | Addons (AddonPlayerActivity).
+        val detailCtx = LocalContext.current
+        val novaApp = remember(detailCtx) { detailCtx.applicationContext as dev.nova.tv.NovaApplication }
+        val addonHarv = remember(novaApp) { dev.nova.addon.AddonContinuousHarvester.shared(novaApp.addonManagerStore) }
+        val srvHarv = novaApp.serverHarvester
+        val addonH by addonHarv.state.collectAsState()
+        val srvH by srvHarv.state.collectAsState()
+        val bothRunning = addonH.running || srvH.running
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FilledTonalButton(
+                onClick = { dev.nova.tv.ui.screens.ServersStoreActivity.launch(detailCtx) },
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+            ) {
+                Text("Servers Shop", style = MType.label, maxLines = 1, softWrap = false)
+            }
+            FilledTonalButton(
+                onClick = { dev.nova.addon.ui.AddonManagerActivity.launch(detailCtx) },
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+            ) {
+                Text("Addons Shop", style = MType.label, maxLines = 1, softWrap = false)
+            }
+            Button(
+                onClick = {
+                    if (bothRunning) {
+                        addonHarv.stop()
+                        srvHarv.stop()
+                    } else {
+                        addonHarv.start()
+                        srvHarv.start()
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (bothRunning) NovaPalette.accentSecondary else NovaPalette.accent
+                ),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Text(
+                    if (bothRunning) "Stop (+${srvH.admitted}S/+${addonH.admitted}A)" else "Scrape All",
+                    style = MType.label.copy(color = Color.White),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
         Row(
             Modifier
                 .fillMaxWidth()

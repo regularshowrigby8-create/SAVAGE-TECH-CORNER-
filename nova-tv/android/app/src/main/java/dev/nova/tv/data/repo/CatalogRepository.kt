@@ -51,6 +51,7 @@ class CatalogRepository(
     val lastErrors: StateFlow<List<String>> = _lastErrors.asStateFlow()
 
     private val installMutex = Mutex()
+    private val manifestCache = java.util.concurrent.ConcurrentHashMap<String, NovaAddon>()
 
     suspend fun installDefaults() = installMutex.withLock {
         if (_addons.value.isNotEmpty()) return@withLock
@@ -59,10 +60,14 @@ class CatalogRepository(
             val saved = store?.savedAddonUrls().orEmpty()
             val loaded = (builtIns.map { it to true } + saved.map { it to false }).map { (url, builtIn) ->
                 async {
+                    val cacheKey = url.trim().lowercase()
+                    manifestCache[cacheKey]?.let { return@async it.copy(isBuiltIn = builtIn) }
                     // One saved server that no longer answers must not hold the
-                    // shelf hostage: each manifest gets its own deadline.
+                    // shelf hostage: each manifest gets its own fast deadline.
                     withTimeoutOrNull(INSTALL_TIMEOUT_MS) {
-                        runCatching { client.loadAddon(url).copy(isBuiltIn = builtIn) }.getOrNull()
+                        runCatching {
+                            client.loadAddon(url).also { manifestCache[cacheKey] = it }.copy(isBuiltIn = builtIn)
+                        }.getOrNull()
                     }
                 }
             }.awaitAll().filterNotNull()
