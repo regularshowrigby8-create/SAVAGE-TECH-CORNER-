@@ -121,13 +121,14 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compressMobileReleaseAssets FROM-CACHE
 > Task :app:extractMobileReleaseVersionControlInfo
 > Task :app:generateMobileReleaseLintVitalReportModel
-> Task :app:lintVitalAnalyzeMobileRelease
 > Task :app:compileTvReleaseArtProfile
 > Task :app:convertShrunkResourcesToBinaryTvRelease
 > Task :app:optimizeTvReleaseResources
 > Task :app:packageTvRelease
 > Task :app:createTvReleaseApkListingFileRedirect
 > Task :app:assembleTvRelease
+> Task :app:lintVitalAnalyzeMobileRelease
+> Task :app:minifyMobileReleaseWithR8
 > Task :app:lintVitalReportMobileRelease
 > Task :app:lintVitalMobileRelease
 > Task :app:collectMobileReleaseDependencies
@@ -135,13 +136,12 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:validateSigningMobileRelease
 > Task :app:writeMobileReleaseAppMetadata
 > Task :app:writeMobileReleaseSigningConfigVersions
-> Task :app:minifyMobileReleaseWithR8
 > Task :app:convertShrunkResourcesToBinaryMobileRelease
-> Task :app:compileMobileReleaseArtProfile
 > Task :app:optimizeMobileReleaseResources
+> Task :app:compileMobileReleaseArtProfile
 > Task :app:packageMobileRelease
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 7m 5s
+BUILD SUCCESSFUL in 5m 33s
 101 actionable tasks: 85 executed, 16 from cache
