@@ -3,17 +3,17 @@ Daemon will be stopped at the end of the build
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preTvReleaseBuild UP-TO-DATE
 > Task :app:mergeTvReleaseJniLibFolders
-> Task :app:mergeTvReleaseNativeLibs
 > Task :app:buildKotlinToolingMetadata
+> Task :app:mergeTvReleaseNativeLibs
+> Task :app:checkTvReleaseDuplicateClasses
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 
 > Task :app:stripTvReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libconscrypt_jni.so. Run with --info option to learn more.
 
+> Task :app:generateTvReleaseBuildConfig
 > Task :app:extractTvReleaseNativeSymbolTables
 > Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:checkTvReleaseDuplicateClasses
-> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:generateTvReleaseBuildConfig
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
 > Task :app:compileTvReleaseNavigationResources FROM-CACHE
@@ -25,10 +25,10 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:createTvReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksTvRelease FROM-CACHE
 > Task :app:processTvReleaseMainManifest
-> Task :app:mergeTvReleaseResources
 > Task :app:processTvReleaseManifest
-> Task :app:javaPreCompileTvRelease FROM-CACHE
+> Task :app:mergeTvReleaseResources
 > Task :app:processTvReleaseManifestForPackage
+> Task :app:javaPreCompileTvRelease FROM-CACHE
 > Task :app:mergeTvReleaseArtProfile
 > Task :app:extractProguardFiles
 > Task :app:mergeTvReleaseStartupProfile
@@ -99,8 +99,8 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compileTvReleaseJavaWithJavac
 > Task :app:mergeTvReleaseGeneratedProguardFiles
 > Task :app:processTvReleaseJavaRes
-> Task :app:mergeTvReleaseJavaResource
 > Task :app:expandTvReleaseArtProfileWildcards
+> Task :app:mergeTvReleaseJavaResource
 > Task :app:generateTvReleaseLintVitalReportModel
 > Task :app:minifyTvReleaseWithR8
 > Task :app:lintVitalAnalyzeTvRelease
@@ -128,7 +128,6 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:packageTvRelease
 > Task :app:createTvReleaseApkListingFileRedirect
 > Task :app:assembleTvRelease
-> Task :app:minifyMobileReleaseWithR8
 > Task :app:lintVitalReportMobileRelease
 > Task :app:lintVitalMobileRelease
 > Task :app:collectMobileReleaseDependencies
@@ -136,6 +135,7 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:validateSigningMobileRelease
 > Task :app:writeMobileReleaseAppMetadata
 > Task :app:writeMobileReleaseSigningConfigVersions
+> Task :app:minifyMobileReleaseWithR8
 > Task :app:convertShrunkResourcesToBinaryMobileRelease
 > Task :app:compileMobileReleaseArtProfile
 > Task :app:optimizeMobileReleaseResources
@@ -143,5 +143,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 7m 6s
+BUILD SUCCESSFUL in 5m 24s
 101 actionable tasks: 85 executed, 16 from cache
