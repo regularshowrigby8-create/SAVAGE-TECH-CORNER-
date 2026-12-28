@@ -123,18 +123,26 @@ class ExoPlayerEngine(
         _state.update { it.copy(resizeMode = mode) }
     }
 
+    private var manualVideoOverride = false
+
     override fun selectVideoTrack(index: Int) {
         val tracks = exoPlayer.currentTracks
         if (index < 0) {
-            // Auto: every rendition of the first video group stays eligible
-            // and the adaptive selector chooses.
-            val group = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_VIDEO } ?: return
+            // Auto: clear every manual video override and lift size/bitrate caps
+            // so ABR sees every rendition across all video groups (e.g. H.264 + HEVC).
+            manualVideoOverride = false
             exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters.buildUpon()
-                .setOverrideForType(
-                    TrackSelectionOverride(group.mediaTrackGroup, (0 until group.length).toList())
-                )
+                .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                .setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE)
+                .setMaxVideoBitrate(Int.MAX_VALUE)
                 .build()
-            _state.update { it.copy(selectedVideoIndex = -1) }
+            _state.update {
+                it.copy(
+                    selectedVideoIndex = -1,
+                    isAutoQuality = true,
+                    maxVideoHeight = Int.MAX_VALUE
+                )
+            }
             return
         }
         var flatVideo = 0
@@ -142,17 +150,43 @@ class ExoPlayerEngine(
             if (group.type == C.TRACK_TYPE_VIDEO) {
                 for (trackIdx in 0 until group.length) {
                     if (flatVideo == index) {
+                        manualVideoOverride = true
                         exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters.buildUpon()
+                            .setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE)
+                            .setMaxVideoBitrate(Int.MAX_VALUE)
                             .setOverrideForType(
                                 TrackSelectionOverride(group.mediaTrackGroup, trackIdx)
                             )
                             .build()
-                        _state.update { it.copy(selectedVideoIndex = index) }
+                        _state.update {
+                            it.copy(
+                                selectedVideoIndex = index,
+                                isAutoQuality = false,
+                                maxVideoHeight = Int.MAX_VALUE
+                            )
+                        }
                         return
                     }
                     flatVideo++
                 }
             }
+        }
+    }
+
+    override fun setQualityCap(maxHeight: Int) {
+        manualVideoOverride = false
+        val maxW = if (maxHeight == Int.MAX_VALUE) Int.MAX_VALUE else Int.MAX_VALUE
+        exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+            .setMaxVideoSize(maxW, maxHeight)
+            .setMaxVideoBitrate(Int.MAX_VALUE)
+            .build()
+        _state.update {
+            it.copy(
+                selectedVideoIndex = -1,
+                isAutoQuality = true,
+                maxVideoHeight = maxHeight
+            )
         }
     }
 
@@ -260,10 +294,12 @@ class ExoPlayerEngine(
                             VideoTrackItem(
                                 id = format.id ?: videoIndex.toString(),
                                 index = videoIndex,
-                                width = format.width,
-                                height = format.height,
-                                bitrate = format.bitrate,
-                                frameRate = format.frameRate
+                                width = format.width.coerceAtLeast(0),
+                                height = format.height.coerceAtLeast(0),
+                                bitrate = format.bitrate.coerceAtLeast(0),
+                                frameRate = format.frameRate.coerceAtLeast(0f),
+                                codecs = format.codecs,
+                                isSupported = group.isTrackSupported(i)
                             )
                         )
                         videoIndex++
@@ -313,10 +349,17 @@ class ExoPlayerEngine(
         var flatAudio = 0
         var flatText = 0
         var flatVideo = 0
+        var activeVideoHeight = 0
+        var activeVideoBitrate = 0
         for (group in tracks.groups) {
             for (i in 0 until group.length) {
                 if (group.type == C.TRACK_TYPE_VIDEO) {
-                    if (group.isTrackSelected(i)) selectedVideo = flatVideo
+                    if (group.isTrackSelected(i)) {
+                        selectedVideo = flatVideo
+                        val fmt = group.getTrackFormat(i)
+                        activeVideoHeight = fmt.height.coerceAtLeast(0)
+                        activeVideoBitrate = fmt.bitrate.coerceAtLeast(0)
+                    }
                     flatVideo++
                 } else if (group.type == C.TRACK_TYPE_AUDIO) {
                     if (group.isTrackSelected(i)) selectedAudio = flatAudio
@@ -327,14 +370,30 @@ class ExoPlayerEngine(
                 }
             }
         }
+        val sortedVideoList = videoList
+            .sortedWith(
+                compareByDescending<VideoTrackItem> { it.isSupported }
+                    .thenByDescending { it.height }
+                    .thenByDescending { it.width }
+                    .thenByDescending { it.bitrate }
+            )
+        // Reset manualVideoOverride flag if ExoPlayer has no video track overrides left.
+        val hasVideoOverride = exoPlayer.trackSelectionParameters.overrides.values
+            .any { it.type == C.TRACK_TYPE_VIDEO }
+        if (!hasVideoOverride) manualVideoOverride = false
+        val maxH = exoPlayer.trackSelectionParameters.maxVideoHeight
         _state.update {
             it.copy(
                 audioTracks = audioList,
                 subtitleTracks = subList,
                 selectedAudioIndex = selectedAudio,
                 selectedSubtitleTrack = selectedText,
-                videoTracks = videoList,
-                selectedVideoIndex = selectedVideo
+                videoTracks = sortedVideoList,
+                selectedVideoIndex = if (manualVideoOverride) selectedVideo else -1,
+                isAutoQuality = !manualVideoOverride,
+                maxVideoHeight = if (maxH <= 0) Int.MAX_VALUE else maxH,
+                currentVideoHeight = activeVideoHeight,
+                currentVideoBitrate = activeVideoBitrate
             )
         }
     }

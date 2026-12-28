@@ -365,7 +365,9 @@ private fun Overview(detail: DetailState) {
 
 @Composable
 private fun Seasons(detail: DetailState, viewModel: NovaViewModel) {
-    val seasons = detail.title.seasons.filter { it > 0 }.ifEmpty { detail.title.seasons }
+    val regular = detail.title.seasons.filter { it > 0 }.sorted()
+    val specials = detail.title.seasons.filter { it == 0 }
+    val seasons = (regular + specials).ifEmpty { detail.title.seasons }
     if (seasons.size <= 1) {
         Text("Episodes", style = MType.section, modifier = Modifier.padding(start = ScreenPadding, top = 14.dp, bottom = 6.dp))
         return
@@ -379,7 +381,7 @@ private fun Seasons(detail: DetailState, viewModel: NovaViewModel) {
             FilterChip(
                 selected = s == detail.season,
                 onClick = { viewModel.selectSeason(s) },
-                label = { Text(if (s == 0) "Specials" else "Season $s", style = MType.label) },
+                label = { Text(if (s == 0) "Specials" else "Season $s", style = MType.label.copy(color = Color.Unspecified)) },
                 shape = RoundedCornerShape(50),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = NovaPalette.textPrimary,

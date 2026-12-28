@@ -58,18 +58,33 @@ data class VideoTrackItem(
     val width: Int = 0,
     val height: Int = 0,
     val bitrate: Int = 0,
-    val frameRate: Float = 0f
+    val frameRate: Float = 0f,
+    val codecs: String? = null,
+    val isSupported: Boolean = true
 ) {
     /** "1080p · 8.0 Mbps" — the label the quality menu shows. */
     fun displayLabel(): String {
         val res = when {
-            height >= 2000 -> "4K"
+            height >= 2000 || width >= 3800 -> "4K"
+            height >= 1400 || width >= 2500 -> "1440p"
+            height >= 1000 || width >= 1900 -> "1080p"
+            height >= 700 || width >= 1200 -> "720p"
             height > 0 -> "${height}p"
             width > 0 -> "${width}w"
-            else -> "Video"
+            else -> ""
         }
-        val br = if (bitrate > 0) " · ${bitrate / 1_000_000}.${(bitrate % 1_000_000) / 100_000} Mbps" else ""
-        return res + br
+        val fps = if (frameRate >= 48f) " ${frameRate.toInt()}fps" else ""
+        val br = when {
+            bitrate >= 1_000_000 -> "${bitrate / 1_000_000}.${(bitrate % 1_000_000) / 100_000} Mbps"
+            bitrate >= 1_000 -> "${bitrate / 1_000} kbps"
+            else -> ""
+        }
+        return when {
+            res.isNotEmpty() && br.isNotEmpty() -> "$res$fps · $br"
+            res.isNotEmpty() -> "$res$fps"
+            br.isNotEmpty() -> "Video · $br"
+            else -> "Video ${index + 1}"
+        }
     }
 }
 
@@ -104,6 +119,14 @@ data class PlayerEngineState(
     val videoTracks: List<VideoTrackItem> = emptyList(),
     /** -1 = auto (engine chooses). */
     val selectedVideoIndex: Int = -1,
+    /** True when ABR is choosing automatically (no manual track override). */
+    val isAutoQuality: Boolean = true,
+    /** Active adaptive video height ceiling (`Int.MAX_VALUE` = uncapped). */
+    val maxVideoHeight: Int = Int.MAX_VALUE,
+    /** Currently active rendition height in pixels (0 if unknown). */
+    val currentVideoHeight: Int = 0,
+    /** Currently active rendition bitrate in bps (0 if unknown). */
+    val currentVideoBitrate: Int = 0,
     val volume: Float = 1.0f,
     val isMuted: Boolean = false,
     val audioDelayMs: Long = 0L,

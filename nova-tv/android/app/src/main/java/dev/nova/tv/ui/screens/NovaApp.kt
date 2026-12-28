@@ -295,9 +295,9 @@ private fun SideRail(current: Route, onSelect: (Route) -> Unit, modifier: Modifi
             }
             // Compose's own focus history: re-entering lands on the last item.
             .arvioDpadFocusGroup()
-            .padding(vertical = NovaSpace.safeVertical, horizontal = 16.dp),
-        // 8 destinations × 48 dp + gaps fit under the NOVA mark on a 540 dp-high TV screen.
-        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
+            .padding(top = 64.dp, bottom = 16.dp, start = 16.dp, end = 16.dp),
+        // 9 destinations × 44 dp + 8 × 4 dp gaps = 428 dp + 80 dp padding = 508 dp (fits 540 dp TV height).
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
     ) {
         Route.entries.forEach { entry ->
             RailItem(
@@ -330,7 +330,7 @@ private fun RailItem(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(44.dp)
             .focusRequester(requester),
         shape = androidx.tv.material3.ClickableSurfaceDefaults.shape(RoundedCornerShape(percent = NovaShape.pillPercent)),
         colors = androidx.tv.material3.ClickableSurfaceDefaults.colors(

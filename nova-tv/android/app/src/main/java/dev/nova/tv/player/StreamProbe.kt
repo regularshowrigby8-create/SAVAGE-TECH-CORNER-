@@ -20,6 +20,162 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /**
+ * One quality rendition declared inside an HLS master playlist
+ * (`#EXT-X-STREAM-INF`).
+ */
+data class HlsVariant(
+    val url: String,
+    val width: Int = 0,
+    val height: Int = 0,
+    val bandwidth: Long = 0L,
+    val averageBandwidth: Long = 0L,
+    val frameRate: Float = 0f,
+    val codecs: String? = null
+) {
+    /** Effective bitrate in bits per second (prefers AVERAGE-BANDWIDTH when present). */
+    val effectiveBitrate: Long get() = if (averageBandwidth > 0L) averageBandwidth else bandwidth
+
+    fun resolutionLabel(): String = when {
+        height >= 2000 || width >= 3800 -> "4K"
+        height >= 1400 || width >= 2500 -> "1440p"
+        height >= 1000 || width >= 1900 -> "1080p"
+        height >= 700 || width >= 1200 -> "720p"
+        height >= 520 -> "540p"
+        height >= 450 || width >= 800 -> "480p"
+        height >= 340 -> "360p"
+        height > 0 -> "${height}p"
+        width > 0 -> "${width}w"
+        else -> ""
+    }
+
+    fun displayLabel(): String {
+        val res = resolutionLabel()
+        val fps = if (frameRate >= 48f) " ${frameRate.toInt()}fps" else ""
+        val br = when {
+            effectiveBitrate >= 1_000_000L -> "${effectiveBitrate / 1_000_000L}.${(effectiveBitrate % 1_000_000L) / 100_000L} Mbps"
+            effectiveBitrate >= 1_000L -> "${effectiveBitrate / 1_000L} kbps"
+            else -> ""
+        }
+        return when {
+            res.isNotEmpty() && br.isNotEmpty() -> "$res$fps · $br"
+            res.isNotEmpty() -> "$res$fps"
+            br.isNotEmpty() -> "Stream · $br"
+            else -> "Variant"
+        }
+    }
+}
+
+/**
+ * Pure JVM HLS master-playlist parser.
+ *
+ * Extracts `#EXT-X-STREAM-INF` renditions with resolved absolute URLs,
+ * resolution, bandwidth, frame rate and codecs, sorted highest-to-lowest.
+ */
+object HlsManifestParser {
+    private val ATTR_REGEX = Regex("""([A-Z0-9-]+)=("[^"]*"|[^,]*)""")
+
+    /** Decode a `data:application/vnd.apple.mpegurl` inline playlist into UTF-8 text. */
+    fun decodeInlineHlsText(dataUri: String): String? = runCatching {
+        val comma = dataUri.indexOf(',')
+        if (comma < 0) return@runCatching null
+        val meta = dataUri.substring(0, comma)
+        val payload = dataUri.substring(comma + 1)
+        val bytes = if (meta.contains(";base64", ignoreCase = true)) {
+            java.util.Base64.getMimeDecoder().decode(payload.trim())
+        } else {
+            java.net.URLDecoder.decode(payload, "UTF-8").toByteArray(Charsets.UTF_8)
+        }
+        val text = bytes.toString(Charsets.UTF_8).trimStart('\uFEFF')
+        text.takeIf { it.trimStart().startsWith("#EXTM3U") }
+    }.getOrNull()
+
+    fun isMasterPlaylist(manifest: String): Boolean {
+        val trimmed = manifest.trimStart('\uFEFF', '\n', '\r', ' ', '\t')
+        return trimmed.startsWith("#EXTM3U") &&
+            trimmed.contains("#EXT-X-STREAM-INF:", ignoreCase = true)
+    }
+
+    fun parseVariants(manifest: String, baseUrl: String): List<HlsVariant> {
+        val trimmed = manifest.trimStart('\uFEFF', '\n', '\r', ' ', '\t')
+        if (!trimmed.startsWith("#EXTM3U")) return emptyList()
+        if (!trimmed.contains("#EXT-X-STREAM-INF:", ignoreCase = true)) return emptyList()
+
+        val lines = trimmed.lineSequence().map { it.trim() }.toList()
+        val parsed = ArrayList<HlsVariant>()
+        var i = 0
+        while (i < lines.size) {
+            val line = lines[i]
+            if (line.startsWith("#EXT-X-STREAM-INF:", ignoreCase = true)) {
+                val attrText = line.substringAfter(':')
+                val attrs = HashMap<String, String>()
+                ATTR_REGEX.findAll(attrText).forEach { m ->
+                    val k = m.groupValues[1].uppercase()
+                    val v = m.groupValues[2].trim().trim('"')
+                    attrs[k] = v
+                }
+                val resolution = attrs["RESOLUTION"].orEmpty()
+                val width = resolution.substringBefore('x', "").substringBefore('X', "").toIntOrNull() ?: 0
+                val height = if ('x' in resolution || 'X' in resolution) {
+                    resolution.substringAfter('x', resolution.substringAfter('X', "")).toIntOrNull() ?: 0
+                } else 0
+                val bandwidth = attrs["BANDWIDTH"]?.toLongOrNull() ?: 0L
+                val avgBandwidth = attrs["AVERAGE-BANDWIDTH"]?.toLongOrNull() ?: 0L
+                val frameRate = attrs["FRAME-RATE"]?.toFloatOrNull() ?: 0f
+                val codecs = attrs["CODECS"]?.takeIf { it.isNotBlank() }
+
+                // Next non-empty, non-comment line is the variant URI.
+                var j = i + 1
+                while (j < lines.size && (lines[j].isEmpty() || lines[j].startsWith("#"))) {
+                    j++
+                }
+                if (j < lines.size) {
+                    val rawUri = lines[j]
+                    val resolved = resolveUrl(baseUrl, rawUri)
+                    if (resolved.isNotBlank()) {
+                        parsed.add(
+                            HlsVariant(
+                                url = resolved,
+                                width = width,
+                                height = height,
+                                bandwidth = bandwidth,
+                                averageBandwidth = avgBandwidth,
+                                frameRate = frameRate,
+                                codecs = codecs
+                            )
+                        )
+                    }
+                    i = j
+                }
+            }
+            i++
+        }
+
+        return parsed
+            .distinctBy { "${it.width}x${it.height}|${it.effectiveBitrate}|${it.codecs.orEmpty()}" }
+            .sortedWith(
+                compareByDescending<HlsVariant> { it.height }
+                    .thenByDescending { it.width }
+                    .thenByDescending { it.effectiveBitrate }
+            )
+    }
+
+    internal fun resolveUrl(baseUrl: String, ref: String): String {
+        val clean = ref.trim()
+        if (clean.isEmpty()) return ""
+        if (clean.startsWith("http://", ignoreCase = true) || clean.startsWith("https://", ignoreCase = true)) {
+            return clean
+        }
+        if (baseUrl.isBlank() || baseUrl.startsWith("data:", ignoreCase = true)) {
+            return clean
+        }
+        return runCatching {
+            val base = java.net.URI(baseUrl)
+            if (clean.startsWith("//")) "${base.scheme}:$clean" else base.resolve(clean).toString()
+        }.getOrDefault(clean)
+    }
+}
+
+/**
  * What one short read of a stream told us.
  *
  * [bytesPerSecond] is measured over the first [StreamProbe.SAMPLE_BYTES] after
@@ -38,7 +194,11 @@ data class ProbeResult(
      * A 200 means Range was ignored — such hosts restart on seek, and
      * the player's skip ladder must know before the viewer suffers it.
      */
-    val rangeHonoured: Boolean = true
+    val rangeHonoured: Boolean = true,
+    /** True when the probed manifest declared `#EXT-X-STREAM-INF` quality variants. */
+    val isMasterPlaylist: Boolean = false,
+    /** Sorted highest-to-lowest HLS renditions parsed during manifest probing. */
+    val variants: List<HlsVariant> = emptyList()
 )
 
 /**
@@ -180,6 +340,23 @@ class StreamProbe(baseClient: OkHttpClient) {
         }
     }
 
+    /**
+     * Probe and parse quality renditions (`#EXT-X-STREAM-INF`) from an HLS
+     * master playlist (including inline `data:application/vnd.apple.mpegurl`
+     * playlists). Uses the same cache as [probe] so manifests aren't fetched twice.
+     */
+    suspend fun probeVariants(stream: Stream): List<HlsVariant> {
+        val url = stream.url ?: return emptyList()
+        if (isPatchedPlaylist(url)) {
+            val text = HlsManifestParser.decodeInlineHlsText(url) ?: return emptyList()
+            val variants = HlsManifestParser.parseVariants(text, url)
+            DiagTrace.log("PROBE", "probeVariants inline -> ${variants.size} variants")
+            return variants
+        }
+        val result = probe(stream)
+        return result.variants
+    }
+
     private suspend fun read(stream: Stream, url: String): ProbeResult = withContext(Dispatchers.IO) {
         val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
         val adaptive = kind == FinderRules.StreamKind.HLS || kind == FinderRules.StreamKind.DASH
@@ -202,18 +379,36 @@ class StreamProbe(baseClient: OkHttpClient) {
                     if (contentType.startsWith("text/html")) {
                         return@use ProbeResult(ok = false, status = status, ttfbMs = ttfb)
                     }
-                    source.request(4096)
-                    val head = source.buffer.clone().readUtf8(minOf(source.buffer.size, 4096L))
+                    // Read up to 64 kB so multi-quality HLS master playlists with
+                    // many #EXT-X-STREAM-INF / #EXT-X-MEDIA entries aren't truncated.
+                    source.request(MANIFEST_PROBE_BYTES)
+                    val sample = source.buffer.clone().readUtf8(minOf(source.buffer.size, MANIFEST_PROBE_BYTES))
                         .trimStart('\uFEFF', '\n', '\r', ' ', '\t')
                     val looksLikeManifest = when (kind) {
-                        FinderRules.StreamKind.HLS -> head.startsWith("#EXTM3U")
-                        FinderRules.StreamKind.DASH -> head.startsWith("<?xml") || head.startsWith("<MPD")
-                        else -> !head.startsWith("<")
+                        FinderRules.StreamKind.HLS -> sample.startsWith("#EXTM3U")
+                        FinderRules.StreamKind.DASH -> sample.startsWith("<?xml") || sample.startsWith("<MPD")
+                        else -> !sample.startsWith("<")
                     }
                     if (!looksLikeManifest) {
                         return@use ProbeResult(ok = false, status = status, ttfbMs = ttfb)
                     }
-                    return@use ProbeResult(ok = true, status = status, ttfbMs = ttfb)
+                    val finalUrl = response.request.url.toString()
+                    val variants = if (kind == FinderRules.StreamKind.HLS) {
+                        HlsManifestParser.parseVariants(sample, finalUrl)
+                    } else {
+                        emptyList()
+                    }
+                    val isMaster = kind == FinderRules.StreamKind.HLS && HlsManifestParser.isMasterPlaylist(sample)
+                    if (variants.isNotEmpty()) {
+                        DiagTrace.log("PROBE", "HLS master variants=${variants.size} [${variants.joinToString { it.resolutionLabel().ifEmpty { "${it.effectiveBitrate / 1000}k" } }}]")
+                    }
+                    return@use ProbeResult(
+                        ok = true,
+                        status = status,
+                        ttfbMs = ttfb,
+                        isMasterPlaylist = isMaster,
+                        variants = variants
+                    )
                 }
                 val contentType = response.header("Content-Type").orEmpty().lowercase()
                 if (contentType.startsWith("text/html")) return@use ProbeResult(ok = false, status = status, ttfbMs = ttfb)
@@ -249,6 +444,7 @@ class StreamProbe(baseClient: OkHttpClient) {
     companion object {
         const val SAMPLE_BYTES = 256 * 1024
         private const val MIN_SAMPLE_BYTES = 32 * 1024L
+        private const val MANIFEST_PROBE_BYTES = 64 * 1024L
         const val PROBE_TIMEOUT_MS = 4_000L
         /** Light-check bounds: one short ranged read, never a sample. */
         private const val LIGHT_TIMEOUT_MS = 2_500L

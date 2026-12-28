@@ -60,6 +60,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.tv.material3.Text
 import dev.nova.tv.player.NovaPlayer
+import dev.nova.tv.player.buildQualityPanelItems
 import dev.nova.tv.player.SkipSeconds
 import dev.nova.tv.player.SubtitleStyle
 import dev.nova.tv.player.formatPlaybackRate
@@ -192,6 +193,13 @@ fun PlayerSurface(
                     setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
                     this.player = exo
                 }.also { playerView = it }
+            },
+            update = { view ->
+                if (view.player !== exo) view.player = exo
+            },
+            onRelease = { view ->
+                view.player = null
+                if (playerView === view) playerView = null
             },
             modifier = Modifier.fillMaxSize()
         )
@@ -447,6 +455,7 @@ private fun Panel(
 ) {
     val engine by player.engineState.collectAsStateWithLifecycle()
     val session by player.session.collectAsStateWithLifecycle()
+    val probedVariants by player.probedVariants.collectAsStateWithLifecycle()
 
 
     val options: List<PanelOption> = when (panel) {
@@ -471,17 +480,9 @@ private fun Panel(
                 viewModel.closePlayerPanel()
             }
         }
-        PlayerPanel.QUALITY -> listOf(
-            PanelOption("Auto", null, engine.selectedVideoIndex < 0) {
-                player.engine.selectVideoTrack(-1)
-                viewModel.closePlayerPanel()
-            }
-        ) + engine.videoTracks.map { track ->
-            PanelOption(track.displayLabel(), null, track.index == engine.selectedVideoIndex) {
-                player.engine.selectVideoTrack(track.index)
-                viewModel.closePlayerPanel()
-            }
-        }
+        PlayerPanel.QUALITY -> buildQualityPanelItems(player, engine, session, probedVariants) {
+            viewModel.closePlayerPanel()
+        }.map { item -> PanelOption(item.label, item.detail, item.selected, item.onClick) }
         PlayerPanel.AUDIO -> engine.audioTracks.map { track ->
             val detail = listOfNotNull(
                 track.language?.uppercase(),

@@ -125,7 +125,12 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
             item { SectionLabel("Paste a link") }
             item {
                 Column {
-                    PrimaryButton("Paste link\u2026", icon = Icons.Filled.Add, onClick = viewModel::startPaste)
+                    PrimaryButton(
+                        "Paste link\u2026",
+                        modifier = Modifier.focusRequester(firstRow),
+                        icon = Icons.Filled.Add,
+                        onClick = viewModel::startPaste
+                    )
                     Spacer(Modifier.height(6.dp))
                     Text(
                         "Paste a watch or embed link and Nova extracts its servers.",

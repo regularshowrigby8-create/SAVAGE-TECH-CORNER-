@@ -92,6 +92,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
 import dev.nova.tv.player.NovaPlayer
+import dev.nova.tv.player.buildQualityPanelItems
 import dev.nova.tv.player.SkipSeconds
 import dev.nova.tv.player.formatPlaybackRate
 import dev.nova.tv.player.nextPlaybackRate
@@ -169,6 +170,13 @@ fun MobilePlayerSurface(player: NovaPlayer, title: String, viewModel: NovaViewMo
                     setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
                     this.player = exo
                 }.also { playerView = it }
+            },
+            update = { view ->
+                if (view.player !== exo) view.player = exo
+            },
+            onRelease = { view ->
+                view.player = null
+                if (playerView === view) playerView = null
             },
             modifier = Modifier.fillMaxSize()
         )
@@ -621,6 +629,7 @@ private fun Panel(
 ) {
     val engine by player.engineState.collectAsStateWithLifecycle()
     val session by player.session.collectAsStateWithLifecycle()
+    val probedVariants by player.probedVariants.collectAsStateWithLifecycle()
     // Sources panel category: Servers or Addons (default follows the
     // playing source). Options keep their global index for selectSource.
     // Keyed by this playback's queue head: a pick never latches onto
@@ -658,17 +667,9 @@ private fun Panel(
                 viewModel.closePlayerPanel()
             }
         }
-        PlayerPanel.QUALITY -> listOf(
-            PanelOption("Auto", null, engine.selectedVideoIndex < 0) {
-                player.engine.selectVideoTrack(-1)
-                viewModel.closePlayerPanel()
-            }
-        ) + engine.videoTracks.map { track ->
-            PanelOption(track.displayLabel(), null, track.index == engine.selectedVideoIndex) {
-                player.engine.selectVideoTrack(track.index)
-                viewModel.closePlayerPanel()
-            }
-        }
+        PlayerPanel.QUALITY -> buildQualityPanelItems(player, engine, session, probedVariants) {
+            viewModel.closePlayerPanel()
+        }.map { item -> PanelOption(item.label, item.detail, item.selected, item.onClick) }
         PlayerPanel.AUDIO -> engine.audioTracks.map { track ->
             val detail = listOfNotNull(
                 track.language?.uppercase(),

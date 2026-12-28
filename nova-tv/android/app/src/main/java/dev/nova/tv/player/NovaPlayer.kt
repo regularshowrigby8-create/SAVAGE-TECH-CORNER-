@@ -123,6 +123,16 @@ class NovaPlayer(
     val buffering: StateFlow<BufferingStatus?> = _buffering.asStateFlow()
     private var bufferJob: Job? = null
 
+    /**
+     * Probed `#EXT-X-STREAM-INF` quality renditions for the active stream.
+     * Populated asynchronously whenever an HLS master playlist prepares so the
+     * Quality panel offers real choices even when ExoPlayer surfaces < 2 tracks.
+     */
+    private val _probedVariants = MutableStateFlow<List<HlsVariant>>(emptyList())
+    val probedVariants: StateFlow<List<HlsVariant>> = _probedVariants.asStateFlow()
+    private var variantProbeJob: Job? = null
+    private var lastMasterStreamKey: String? = null
+
     /** The source queue and what happened to it. */
     data class Session(
         val sources: List<Stream> = emptyList(),
@@ -737,7 +747,54 @@ class NovaPlayer(
         endBuffering()
         beginBuffering()
         if (restartPreload && !isInlineHls) restartPreload(startPositionMs)
+        // Probe HLS master playlist variants in the background so multi-quality
+        // options populate even before ExoPlayer emits all video track groups.
+        val isVariantOfCurrentMaster = lastMasterStreamKey != null &&
+            _probedVariants.value.any { it.url == rawUrl }
+        if (!isVariantOfCurrentMaster) {
+            variantProbeJob?.cancel()
+            _probedVariants.value = emptyList()
+            lastMasterStreamKey = null
+            if (kind == FinderRules.StreamKind.HLS || isInlineHls) {
+                lastMasterStreamKey = rawUrl
+                variantProbeJob = scope.launch {
+                    val variants = runCatching { probe.probeVariants(stream) }.getOrDefault(emptyList())
+                    if (_session.value.current?.url == rawUrl && variants.isNotEmpty()) {
+                        _probedVariants.value = variants
+                    }
+                }
+            }
+        }
         armStartupTimeout()
+    }
+
+    /**
+     * Switch playback directly to a specific probed HLS rendition at the
+     * current playback timestamp, preserving headers and subtitles.
+     */
+    fun selectProbedVariant(variant: HlsVariant) {
+        val current = _session.value
+        val curStream = current.current ?: return
+        val resumeAt = exo.currentPosition.coerceAtLeast(0L)
+        val variantStream = curStream.copy(
+            url = variant.url,
+            name = listOfNotNull(curStream.name, variant.resolutionLabel().ifEmpty { null }).joinToString(" · ")
+        )
+        val updated = current.sources.toMutableList()
+        if (current.index in updated.indices) {
+            updated[current.index] = variantStream
+        }
+        _session.update {
+            it.copy(
+                sources = updated,
+                failure = null,
+                stallPrompt = false,
+                notice = "Switching to ${variant.displayLabel()}"
+            )
+        }
+        showNoticeBriefly()
+        engine.selectVideoTrack(-1)
+        prepareCurrent(resumeAt, keepPlaying = exo.playWhenReady, restartPreload = false)
     }
 
     /** Decode a base64/plain data:application/vnd.apple.mpegurl playlist to a local .m3u8 file. */
@@ -1060,12 +1117,12 @@ class NovaPlayer(
     fun setQualityCeiling(ceiling: String) {
         val (maxW, maxH) = when (ceiling) {
             "1080p" -> 1920 to 1080
+            "720p" -> 1280 to 720
+            "480p" -> 854 to 480
             "4k" -> 3840 to 2160
-            else -> {
-                val estimate = bundle.bandwidthMeter.bitrateEstimate
-                if (estimate > 0 && estimate < AUTO_4K_MIN_BPS) 1920 to 1080
-                else Int.MAX_VALUE to Int.MAX_VALUE
-            }
+            // Never silently cap "auto" to 1080p on fresh sessions before ABR
+            // throughput ramps up — that hid 1440p/4K options completely.
+            else -> Int.MAX_VALUE to Int.MAX_VALUE
         }
         runCatching {
             exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
@@ -1081,6 +1138,7 @@ class NovaPlayer(
         released = true
         DiagTrace.log("PLAY", "release() stop+clear+release url=${DiagTrace.urlPreview(_session.value.current?.url)}")
         preloadTicker?.cancel()
+        variantProbeJob?.cancel()
         preloader.release()
         startupJob?.cancel()
         stallJob?.cancel()
@@ -1176,3 +1234,157 @@ data class PlaybackFailure(
     val message: String,
     val retryable: Boolean
 )
+
+/**
+ * Shared quality-panel option built from ExoPlayer live tracks, probed HLS
+ * master variants (`#EXT-X-STREAM-INF`), adaptive height caps, and alternate
+ * quality sources for the same title.
+ */
+data class QualityPanelItem(
+    val label: String,
+    val detail: String?,
+    val selected: Boolean,
+    val onClick: () -> Unit
+)
+
+/**
+ * Assemble quality options for both TV and Mobile player panels so viewers
+ * never hit an almost-empty Quality menu when a stream or title has multiple
+ * renditions or sources available.
+ */
+fun buildQualityPanelItems(
+    player: NovaPlayer,
+    engine: PlayerEngineState,
+    session: NovaPlayer.Session,
+    probedVariants: List<HlsVariant>,
+    onDone: () -> Unit
+): List<QualityPanelItem> {
+    val items = ArrayList<QualityPanelItem>()
+    val activeRes = when {
+        engine.currentVideoHeight >= 2000 -> "4K"
+        engine.currentVideoHeight >= 1400 -> "1440p"
+        engine.currentVideoHeight > 0 -> "${engine.currentVideoHeight}p"
+        else -> null
+    }
+    val autoSelected = engine.isAutoQuality && engine.maxVideoHeight == Int.MAX_VALUE
+    items.add(
+        QualityPanelItem(
+            label = "Auto",
+            detail = if (autoSelected && activeRes != null) "Now $activeRes · Adaptive" else "Adaptive",
+            selected = autoSelected,
+            onClick = {
+                player.engine.selectVideoTrack(-1)
+                onDone()
+            }
+        )
+    )
+
+    // 1. Live ExoPlayer ABR video tracks (sorted highest-to-lowest by ExoPlayerEngine).
+    val liveTracks = engine.videoTracks
+    if (liveTracks.size >= 2) {
+        liveTracks.forEach { track ->
+            val unsupportedNote = if (!track.isSupported) " · Unsupported" else ""
+            items.add(
+                QualityPanelItem(
+                    label = track.displayLabel(),
+                    detail = if (track.index == engine.selectedVideoIndex && !engine.isAutoQuality) {
+                        "Locked$unsupportedNote"
+                    } else if (!track.isSupported) {
+                        "Device may not decode"
+                    } else {
+                        "In-stream rendition"
+                    },
+                    selected = !engine.isAutoQuality && track.index == engine.selectedVideoIndex,
+                    onClick = {
+                        player.engine.selectVideoTrack(track.index)
+                        onDone()
+                    }
+                )
+            )
+        }
+    } else if (probedVariants.size >= 2) {
+        // 2. Fallback: ExoPlayer exposed < 2 video tracks, but StreamProbe parsed
+        // real #EXT-X-STREAM-INF renditions directly from the HLS master playlist.
+        val currentUrl = session.current?.url
+        probedVariants.forEach { variant ->
+            val isCurrent = currentUrl == variant.url
+            items.add(
+                QualityPanelItem(
+                    label = variant.displayLabel(),
+                    detail = if (isCurrent) "Playing · HLS variant" else "HLS master variant",
+                    selected = isCurrent,
+                    onClick = {
+                        player.selectProbedVariant(variant)
+                        onDone()
+                    }
+                )
+            )
+        }
+    } else if (liveTracks.size == 1) {
+        val only = liveTracks.first()
+        items.add(
+            QualityPanelItem(
+                label = only.displayLabel(),
+                detail = "Only rendition in this source",
+                selected = !engine.isAutoQuality && only.index == engine.selectedVideoIndex,
+                onClick = {
+                    player.engine.selectVideoTrack(only.index)
+                    onDone()
+                }
+            )
+        )
+    }
+
+    // 3. Adaptive resolution ceiling caps whenever the source supports adaptation.
+    val canCap = liveTracks.size >= 2 || probedVariants.size >= 2
+    if (canCap) {
+        val caps = listOf(2160 to "Cap at 4K", 1080 to "Cap at 1080p", 720 to "Cap at 720p", 480 to "Cap at 480p")
+        caps.forEach { (maxH, label) ->
+            val selected = engine.isAutoQuality && engine.maxVideoHeight == maxH
+            items.add(
+                QualityPanelItem(
+                    label = label,
+                    detail = "Data saver / stability cap",
+                    selected = selected,
+                    onClick = {
+                        player.engine.setQualityCap(maxH)
+                        onDone()
+                    }
+                )
+            )
+        }
+    }
+
+    // 4. Other quality sources for this exact title (especially useful for MP4
+    // or single-variant HLS where only 1 rendition exists inside the stream).
+    val currentIdx = session.index
+    val altSources = session.sources.withIndex()
+        .filter { (i, s) -> i != currentIdx && s.isPlayable && i !in session.tried }
+        .sortedByDescending { (_, s) ->
+            val q = s.quality.lowercase()
+            when {
+                "4k" in q || "2160" in q -> 2160
+                "1440" in q -> 1440
+                "1080" in q -> 1080
+                "720" in q -> 720
+                "480" in q -> 480
+                else -> 0
+            }
+        }
+        .take(6)
+    altSources.forEach { (i, s) ->
+        val qLabel = s.quality.takeIf { it.isNotBlank() }?.let { "$it · " }.orEmpty()
+        items.add(
+            QualityPanelItem(
+                label = "${qLabel}${s.label}".take(46),
+                detail = "Switch source at current time",
+                selected = false,
+                onClick = {
+                    player.selectSource(i)
+                    onDone()
+                }
+            )
+        )
+    }
+    return items
+}

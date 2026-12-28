@@ -37,6 +37,8 @@ interface PlayerEngine {
     }
     /** -1 = auto. Default no-op so alternate engines stay compatible. */
     fun selectVideoTrack(index: Int) {}
+    /** Cap adaptive video height (`Int.MAX_VALUE` = uncapped). */
+    fun setQualityCap(maxHeight: Int) {}
     fun selectAudioTrack(index: Int)
     fun selectSubtitleTrack(track: SubtitleTrackItem?)
     fun setAudioDelayMs(delayMs: Long)

@@ -493,17 +493,19 @@ fun SecondaryButton(
     }
 }
 
+@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun ButtonContent(label: String, icon: ImageVector?, style: androidx.compose.ui.text.TextStyle, tint: Color) {
     Row(
         Modifier.padding(start = if (icon != null) 24.dp else 32.dp, end = 32.dp, top = 16.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        val contentColor = androidx.tv.material3.LocalContentColor.current
         if (icon != null) {
-            androidx.tv.material3.Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = tint)
+            androidx.tv.material3.Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = contentColor)
             Spacer(Modifier.width(10.dp))
         }
-        Text(text = label, style = style, maxLines = 1)
+        Text(text = label, style = style.copy(color = Color.Unspecified), color = contentColor, maxLines = 1)
     }
 }
 
@@ -531,7 +533,7 @@ fun FilterChip(
     ) {
         Text(
             text = label,
-            style = NovaType.meta,
+            style = NovaType.meta.copy(color = Color.Unspecified),
             modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp)
         )
     }

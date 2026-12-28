@@ -82,7 +82,7 @@ private fun GenreChip(label: String, selected: Boolean, onClick: () -> Unit) {
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(label, style = MType.label) },
+        label = { Text(label, style = MType.label.copy(color = Color.Unspecified)) },
         shape = RoundedCornerShape(50),
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = NovaPalette.textPrimary,

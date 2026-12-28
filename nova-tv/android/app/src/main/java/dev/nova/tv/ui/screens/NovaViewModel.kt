@@ -658,9 +658,13 @@ class NovaViewModel : ViewModel() {
     fun loadBrowse(route: Route, reset: Boolean = false) {
         val type = if (route == Route.SERIES) "series" else "movie"
         val current = _state.value.browse[route] ?: BrowseState()
-        if (current.loading || (current.exhausted && !reset)) return
+        if (!reset && (current.loading || current.exhausted)) return
         val key = "browse:$route"
-        if (shelfJobs.containsKey(key)) return
+        if (reset) {
+            shelfJobs.remove(key)?.cancel()
+        } else if (shelfJobs.containsKey(key)) {
+            return
+        }
         val skip = if (reset) 0 else current.items.size
         _state.update { it.copy(browse = it.browse + (route to current.copy(loading = true, items = if (reset) emptyList() else current.items))) }
         shelfJobs[key] = viewModelScope.launch {
@@ -2000,7 +2004,9 @@ class NovaViewModel : ViewModel() {
                         description = "Server match"
                     )
                 }
-                _state.update { it.copy(results = (found + rows).distinctBy { row -> row.id }) }
+                if (_state.value.query == query) {
+                    _state.update { it.copy(results = (found + rows).distinctBy { row -> row.id }) }
+                }
             }
         }
     }

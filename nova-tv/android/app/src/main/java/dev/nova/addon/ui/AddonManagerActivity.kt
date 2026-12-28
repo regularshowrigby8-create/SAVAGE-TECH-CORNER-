@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -62,7 +63,22 @@ class AddonManagerActivity : ComponentActivity() {
         val lane = AddonLaneEngine(store, applicationContext)
 
         setContent {
-            MaterialTheme {
+            // Standalone dark red & purple scheme (zero imports from dev.nova.tv.*).
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = Color(0xFF9B5CFF),
+                    onPrimary = Color.White,
+                    secondary = Color(0xFFE63946),
+                    onSecondary = Color.White,
+                    background = Color(0xFF0D0A14),
+                    onBackground = Color(0xFFF5F7FA),
+                    surface = Color(0xFF161024),
+                    onSurface = Color(0xFFF5F7FA),
+                    surfaceVariant = Color(0xFF211735),
+                    onSurfaceVariant = Color(0xFFB8ACD0),
+                    error = Color(0xFFFF4D5A)
+                )
+            ) {
                 AddonManagerScreen(
                     store = store,
                     lane = lane,
