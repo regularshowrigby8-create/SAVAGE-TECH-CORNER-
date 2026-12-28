@@ -27,12 +27,12 @@ class SourceEngineOrchestrator(
     val health: ProviderHealthEngine = ProviderHealthEngine(),
     val validator: StreamValidatorEngine? = null,
     val racer: ParallelRaceEngine = ParallelRaceEngine(
-        tier1Concurrency = 60,
-        tier2Concurrency = 40,
-        tier1ItemTimeoutMs = 20_000L,
-        tier2ItemTimeoutMs = 35_000L,
-        waveHardCapMs = 35_000L,
-        wave2HardCapMs = 70_000L,
+        tier1Concurrency = 80,
+        tier2Concurrency = 60,
+        tier1ItemTimeoutMs = 6_000L,
+        tier2ItemTimeoutMs = 12_000L,
+        waveHardCapMs = 15_000L,
+        wave2HardCapMs = 22_000L,
         globalConcurrency = ParallelRaceEngine.DEFAULT_GLOBAL_CONCURRENCY,
         perHostConcurrency = ParallelRaceEngine.DEFAULT_PER_HOST_CONCURRENCY,
         parallelAll = true
@@ -80,7 +80,13 @@ class SourceEngineOrchestrator(
             val tierBonus = if (p.id in tier1DirectIds) 20 else 0
             val deliveryBonus = if (p.delivery != dev.nova.tv.finder.website.SourceDelivery.EMBED_ONLY) 10 else 0
             val relBonus = (health.reliability(p.id) * 15.0).toInt()
-            h + tierBonus + deliveryBonus + relBonus
+            val ewma = health.ewmaLatencyMs(p.id)
+            val speedBonus = when {
+                ewma > 0.0 && ewma < 1_200.0 -> 15
+                ewma > 0.0 && ewma < 2_500.0 -> 8
+                else -> 0
+            }
+            h + tierBonus + deliveryBonus + relBonus + speedBonus
         }
         return interleaveByFamily(scored, familyCap = DEFAULT_FAMILY_CAP)
     }
@@ -488,7 +494,7 @@ class SourceEngineOrchestrator(
             jsRuntime: NuvioJsPluginRuntime? = null
         ): SourceEngineOrchestrator {
             val health = ProviderHealthEngine(store = healthStore)
-            val validator = StreamValidatorEngine(http)
+            val validator = StreamValidatorEngine(http, timeoutMs = StreamValidatorEngine.FAST_TIMEOUT_MS)
             val recipes = RecipePackEngine(http)
             val titleCache = TitleStreamCacheEngine(store = cacheStore)
             val pool = ServerPoolEngine(store = poolStore)
@@ -499,12 +505,12 @@ class SourceEngineOrchestrator(
                 health = health,
                 validator = validator,
                 racer = ParallelRaceEngine(
-                    tier1Concurrency = 60,
-                    tier2Concurrency = 40,
-                    tier1ItemTimeoutMs = 20_000L,
-                    tier2ItemTimeoutMs = 35_000L,
-                    waveHardCapMs = 35_000L,
-                    wave2HardCapMs = 70_000L,
+                    tier1Concurrency = 80,
+                    tier2Concurrency = 60,
+                    tier1ItemTimeoutMs = 6_000L,
+                    tier2ItemTimeoutMs = 12_000L,
+                    waveHardCapMs = 15_000L,
+                    wave2HardCapMs = 22_000L,
                     globalConcurrency = ParallelRaceEngine.DEFAULT_GLOBAL_CONCURRENCY,
                     perHostConcurrency = ParallelRaceEngine.DEFAULT_PER_HOST_CONCURRENCY,
                     parallelAll = true

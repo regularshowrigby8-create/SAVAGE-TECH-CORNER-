@@ -3,10 +3,13 @@ package dev.nova.addon
 import android.content.Context
 import dev.nova.finder.addon.AddonFinder
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -63,12 +66,55 @@ class AddonLaneEngine(
     private val streamCache = ConcurrentHashMap<String, CacheEntry<AddonResolveResult>>()
     private val failureCooldown = ConcurrentHashMap<String, Long>()
     private val subtitleCache = ConcurrentHashMap<String, CacheEntry<List<AddonSubtitle>>>()
+    private val addonLatencyMs = ConcurrentHashMap<String, Long>()
+    private val bgScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** Clears both positive stream/subtitle caches and dead-addon cooldowns. */
     fun clearCaches() {
         streamCache.clear()
         subtitleCache.clear()
         failureCooldown.clear()
+    }
+
+    /**
+     * Lightweight boot/idle warm-up: opens keep-alive DNS+TLS sockets to the top
+     * active stream addons so the user's very first title tap answers instantly.
+     */
+    fun prewarm(limit: Int = 16) {
+        val targets = store.activeStreamAddons()
+            .sortedByDescending { it.score }
+            .take(limit)
+        if (targets.isEmpty()) return
+        val gate = Semaphore(8)
+        bgScope.launch {
+            supervisorScope {
+                targets.map { addon ->
+                    async {
+                        gate.withPermit {
+                            val startedNs = System.nanoTime()
+                            runCatching {
+                                withTimeoutOrNull(2_500L) {
+                                    val req = Request.Builder().url(addon.manifestUrl).get().build()
+                                    client.newCall(req).execute().use { resp ->
+                                        if (resp.isSuccessful) {
+                                            val ms = (System.nanoTime() - startedNs) / 1_000_000L
+                                            recordAddonLatency(addon.id, ms)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }.awaitAll()
+            }
+        }
+    }
+
+    private fun recordAddonLatency(addonId: String, latencyMs: Long) {
+        val clamped = latencyMs.coerceIn(1L, 30_000L)
+        addonLatencyMs.compute(addonId) { _, prev ->
+            if (prev == null) clamped else ((prev * 0.6) + (clamped * 0.4)).toLong()
+        }
     }
 
     /** Resolves direct HTTP/HTTPS/HLS/MP4 streams across enabled non-torrent addons. */
@@ -101,7 +147,11 @@ class AddonLaneEngine(
         val allActive = store.activeStreamAddons()
         val eligible = allActive
             .filter { forceRefresh || (failureCooldown[it.id] ?: 0L) <= now }
-            .sortedByDescending { it.score }
+            // Known-fast addons launch first so streams appear in ~200–600ms.
+            .sortedWith(
+                compareBy<BundledAddon> { addonLatencyMs[it.id] ?: 1_500L }
+                    .thenByDescending { it.score }
+            )
             .take(maxAddons)
         if (eligible.isEmpty()) return@withContext AddonResolveResult()
 
@@ -111,8 +161,10 @@ class AddonLaneEngine(
             .filter { forceRefresh || (failureCooldown[it.id] ?: 0L) <= now }
             .take(8)
 
-        val gate = Semaphore(20)
+        val gate = Semaphore(28)
         val responding = AtomicInteger(0)
+        val emittedHits = AtomicInteger(0)
+        val lastEmitMs = java.util.concurrent.atomic.AtomicLong(0L)
         val blockedTorrents = AtomicInteger(0)
         val collected = Collections.synchronizedList(mutableListOf<AddonStream>())
 
@@ -124,6 +176,7 @@ class AddonLaneEngine(
             eligible.map { addon ->
                 async {
                     gate.withPermit {
+                        val startedNs = System.nanoTime()
                         val parsed = try {
                             withTimeoutOrNull(PER_ADDON_TIMEOUT_MS) {
                                 fetchAddonStreams(addon, mediaType, encodedVideoId, responding, blockedTorrents)
@@ -137,18 +190,27 @@ class AddonLaneEngine(
                             markFailureCooldown(addon.id)
                             emptyList()
                         } else {
+                            recordAddonLatency(addon.id, (System.nanoTime() - startedNs) / 1_000_000L)
                             if (parsed.isNotEmpty()) {
                                 collected.addAll(parsed)
                                 if (onPartial != null) {
-                                    val snap = synchronized(collected) { dedupeMergeAndRank(collected.toList()) }
-                                    onPartial(
-                                        AddonResolveResult(
-                                            streams = snap,
-                                            queriedAddons = eligible.size,
-                                            respondingAddons = responding.get(),
-                                            blockedTorrentCount = blockedTorrents.get()
+                                    // Emit immediately for the first 3 hits, then coalesce every 200ms
+                                    // so 120 responding addons never re-sort the list 120 times.
+                                    val hitNum = emittedHits.incrementAndGet()
+                                    val ts = System.currentTimeMillis()
+                                    val prevTs = lastEmitMs.get()
+                                    if (hitNum <= 3 || ts - prevTs >= PARTIAL_EMIT_INTERVAL_MS) {
+                                        lastEmitMs.set(ts)
+                                        val snap = synchronized(collected) { dedupeMergeAndRank(collected.toList()) }
+                                        onPartial(
+                                            AddonResolveResult(
+                                                streams = snap,
+                                                queriedAddons = eligible.size,
+                                                respondingAddons = responding.get(),
+                                                blockedTorrentCount = blockedTorrents.get()
+                                            )
                                         )
-                                    )
+                                    }
                                 }
                             }
                             parsed
@@ -158,7 +220,10 @@ class AddonLaneEngine(
             }.awaitAll()
         }
 
-        val externalSubs = runCatching { externalSubsDeferred.await() }.getOrDefault(emptyList())
+        // Never stall playable streams waiting for slow subtitle addons.
+        val externalSubs = runCatching {
+            withTimeoutOrNull(SUBTITLE_WAIT_CAP_MS) { externalSubsDeferred.await() }
+        }.getOrNull().orEmpty()
         val baseRanked = synchronized(collected) { dedupeMergeAndRank(collected.toList()) }
         val enriched = if (externalSubs.isEmpty()) {
             baseRanked
@@ -418,22 +483,15 @@ class AddonLaneEngine(
             return first
         }
         val now = System.currentTimeMillis()
-        if (!forceRefresh && now - lastAutoDiscoverMs < AUTO_DISCOVER_COOLDOWN_MS) {
-            return first
+        if (forceRefresh || now - lastAutoDiscoverMs >= AUTO_DISCOVER_COOLDOWN_MS) {
+            lastAutoDiscoverMs = now
+            // Never freeze the user's title tap for 30s running AddonFinder inline —
+            // return instant streams now and top up the 3,000-addon pool in the background.
+            bgScope.launch {
+                runCatching { runSeedlessDiscovery(budgetMs = 30_000L) }
+            }
         }
-        lastAutoDiscoverMs = now
-        val beforeIds = store.activeStreamAddons().map { it.id }.toSet()
-        runSeedlessDiscovery(budgetMs = 30_000L)
-        val hasNew = store.activeStreamAddons().any { it.id !in beforeIds }
-        if (!hasNew) return first
-        return resolveStreams(
-            imdbId = imdbId,
-            isSeries = isSeries,
-            season = season,
-            episode = episode,
-            forceRefresh = true,
-            onPartial = onPartial
-        )
+        return first
     }
 
     /**
@@ -486,8 +544,10 @@ class AddonLaneEngine(
     }
 
     companion object {
-        private const val PER_ADDON_TIMEOUT_MS = 8_000L
-        private const val SUBTITLE_TIMEOUT_MS = 6_000L
+        const val PER_ADDON_TIMEOUT_MS = 3_500L
+        private const val SUBTITLE_TIMEOUT_MS = 2_500L
+        private const val SUBTITLE_WAIT_CAP_MS = 800L
+        private const val PARTIAL_EMIT_INTERVAL_MS = 200L
         private const val STREAM_CACHE_TTL_MS = 5 * 60_000L
         private const val SUBTITLE_CACHE_TTL_MS = 10 * 60_000L
         private const val FAILURE_COOLDOWN_MS = 3 * 60_000L
@@ -507,10 +567,10 @@ class AddonLaneEngine(
 
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
             .socketFactory(AddonNoDelaySocketFactory)
-            .connectionPool(ConnectionPool(24, 2, TimeUnit.MINUTES))
-            .connectTimeout(6, TimeUnit.SECONDS)
-            .readTimeout(8, TimeUnit.SECONDS)
-            .callTimeout(10, TimeUnit.SECONDS)
+            .connectionPool(ConnectionPool(48, 3, TimeUnit.MINUTES))
+            .connectTimeout(3, TimeUnit.SECONDS)
+            .readTimeout(3500, TimeUnit.MILLISECONDS)
+            .callTimeout(4500, TimeUnit.MILLISECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)

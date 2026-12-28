@@ -1075,7 +1075,7 @@ class SourceEngine(
                                 minWorking = if (request.refreshNative) 14 else dev.nova.tv.finder.engines.SourceEngineOrchestrator.TARGET_MIN_WORKING,
                                 continuousMode = true,
                                 onProgress = { checked, total, found ->
-                                    if (checked == total || checked % 3 == 0) {
+                                    if (found <= 10 || checked == total || checked % 5 == 0) {
                                         val shown = cachedNow.size + found
                                         val poolNote = if (poolTotal > 0) " (pool $poolTotal)" else ""
                                         narrate("Verified $shown server(s) · scanning $checked/$total$poolNote…")

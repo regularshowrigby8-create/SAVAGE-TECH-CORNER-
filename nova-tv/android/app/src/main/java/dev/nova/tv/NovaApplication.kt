@@ -234,6 +234,7 @@ class NovaApplication : Application(), ImageLoaderFactory {
             runCatching {
                 val synced = addonManagerStore.syncFromFinderPool(this@NovaApplication)
                 DiagTrace.log("ADDON_FINDER", "boot synced existing pool addons=$synced")
+                addonLaneEngine.prewarm(limit = 16)
             }
             kotlinx.coroutines.delay(2_000L)
             runCatching {

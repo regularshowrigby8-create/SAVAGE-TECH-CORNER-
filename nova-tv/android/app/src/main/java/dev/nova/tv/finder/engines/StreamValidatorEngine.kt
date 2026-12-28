@@ -407,6 +407,9 @@ class StreamValidatorEngine(
     }
 
     companion object {
+        /** Deep background sweep timeout (kept at 14s for sweep callers/tests). */
         const val DEFAULT_TIMEOUT_MS = 14_000L
+        /** Fast interactive click-to-play timeout: healthy CDNs respond in <600ms. */
+        const val FAST_TIMEOUT_MS = 3_800L
     }
 }

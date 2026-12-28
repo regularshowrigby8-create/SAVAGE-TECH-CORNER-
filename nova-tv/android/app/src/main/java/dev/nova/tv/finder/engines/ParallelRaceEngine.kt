@@ -241,7 +241,7 @@ class ParallelRaceEngine(
     }
 
     companion object {
-        const val DEFAULT_GLOBAL_CONCURRENCY = 100
-        const val DEFAULT_PER_HOST_CONCURRENCY = 4
+        const val DEFAULT_GLOBAL_CONCURRENCY = 140
+        const val DEFAULT_PER_HOST_CONCURRENCY = 6
     }
 }
