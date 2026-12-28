@@ -140,12 +140,48 @@ def inspect_shell(browser, name: str, home_url: str, server_names: list[str]) ->
         info["search_forms"] = dom.get("forms", [])
         info["sample_links"] = dom.get("links", [])
 
-        # Prefer a TV series link if available so we also see season/episode wiring
+        # Test search endpoint for "The Sopranos" to uncover search URL & card link format
+        origin = f"{urllib.parse.urlparse(pg.url).scheme}://{urllib.parse.urlparse(pg.url).netloc}"
+        search_candidates = []
+        for f in info["search_forms"]:
+            act = (f.get("action") or "").strip()
+            inps = f.get("inputs") or []
+            qname = inps[0].get("name") if inps and inps[0].get("name") else "q"
+            if act:
+                full = urllib.parse.urljoin(origin, act)
+                search_candidates.append(f"{full}?{qname}=the+sopranos")
+        search_candidates += [
+            f"{origin}/search/the-sopranos",
+            f"{origin}/search?keyword=the+sopranos",
+            f"{origin}/browser?keyword=the+sopranos",
+        ]
+        for su in search_candidates[:3]:
+            try:
+                sr = pg.goto(su, wait_until="domcontentloaded", timeout=12000)
+                if sr and sr.status == 200:
+                    pg.wait_for_timeout(1500)
+                    slinks = pg.evaluate("""() => Array.from(document.querySelectorAll('a[href]'))
+                        .map(a => ({href: a.getAttribute('href') || '', text: (a.innerText || a.getAttribute('title') || '').trim().slice(0, 60)}))
+                        .filter(l => /sopranos/i.test(l.text + ' ' + l.href))
+                        .slice(0, 10)""")
+                    if slinks:
+                        info["search_url"] = su
+                        info["search_links"] = slinks
+                        break
+            except Exception:
+                pass
+
+        # Prefer a TV series link (Sopranos if found!) so we see season/episode/server wiring
         pick = None
-        for lk in info["sample_links"]:
-            if re.search(r"/(tv|series|watch-tv)/", lk["href"], re.I):
+        for lk in info["search_links"]:
+            if re.search(r"/(tv|series|watch-tv|watch)/", lk["href"], re.I):
                 pick = lk["href"]
                 break
+        if not pick:
+            for lk in info["sample_links"]:
+                if re.search(r"/(tv|series|watch-tv)/", lk["href"], re.I):
+                    pick = lk["href"]
+                    break
         if not pick and info["sample_links"]:
             pick = info["sample_links"][0]["href"]
 
@@ -195,13 +231,39 @@ def inspect_shell(browser, name: str, home_url: str, server_names: list[str]) ->
                     dataSrc: f.getAttribute('data-src') || '',
                     id: f.id || ''
                 }));
-                return {scripts, inlineHits, serverBtns, seasons, iframes};
+                const domEl = document.querySelector('#servers-content, .server-list, .list-server, .watching_player, .watch-player, #list-sv, .detail_page-watch, [class*="server"], [id*="server"]')
+                    || document.querySelector('[data-linkid], [data-id]')?.closest('div,section,ul');
+                const playerDomHtml = domEl ? domEl.outerHTML.replace(/\\s+/g, ' ').slice(0, 2200) : '';
+                return {scripts, inlineHits, serverBtns, seasons, iframes, playerDomHtml};
             }""")
             info["scripts"] = details.get("scripts", [])
             info["inline_js_hits"] = details.get("inlineHits", [])
             info["server_buttons"] = details.get("serverBtns", [])
             info["season_elements"] = details.get("seasons", [])
             info["iframes"] = details.get("iframes", [])
+            info["player_dom_html"] = details.get("playerDomHtml", "")
+
+            # Pull key same-origin JS bundles to extract exact ajax/server/episode endpoint templates
+            for sc in info["scripts"][:10]:
+                full_sc = urllib.parse.urljoin(pg.url, sc)
+                if urllib.parse.urlparse(full_sc).netloc == urllib.parse.urlparse(pg.url).netloc or re.search(r"(app|main|watch|player|bundle|movie|series|script)", sc, re.I):
+                    try:
+                        jr = ctx.request.get(full_sc, timeout=8000)
+                        if jr.ok:
+                            jt = jr.text()
+                            hits = []
+                            for m in re.finditer(r"(/ajax/[A-Za-z0-9_/\-?=&{}]+|data-linkid|data-id|get_link|episode/servers|episode/sources|season/list|season/episodes|links/list|links/view|enc-dec|megacloud|rabbitstream|upcloud|vidmoly|vidcore|vidfast)", jt, re.I):
+                                st = max(0, m.start() - 60)
+                                en = min(len(jt), m.end() + 100)
+                                snip = re.sub(r"\s+", " ", jt[st:en]).strip()
+                                if snip not in hits:
+                                    hits.append(snip)
+                                if len(hits) >= 12:
+                                    break
+                            if hits:
+                                info["external_js_hits"].append({"script": full_sc[:180], "hits": hits})
+                    except Exception:
+                        pass
 
             # Inspect each named server button click to see the exact XHR/iframe switch
             for sname in server_names:
@@ -319,7 +381,14 @@ def main():
         lines.append(f"## Shell: `{s['name']}` ({s['home_url']})\n")
         lines.append(f"- Home HTTP: `{s['home_status']}` → `{s['home_final_url']}` (CF wall: `{s['cf_wall']}`, title: `{s['home_title']}`)")
         lines.append(f"- Watch URL: `{s['watch_url']}` (HTTP `{s['watch_status']}`, title: `{s['watch_title']}`)")
+        lines.append(f"- Search URL: `{s['search_url']}` → links: `{json.dumps(s['search_links'][:5])}`")
         lines.append(f"- Search forms: `{json.dumps(s['search_forms'])[:500]}`")
+        if s["player_dom_html"]:
+            lines.append(f"- Player/server DOM HTML (sample): `{s['player_dom_html'][:800]}`")
+        if s["external_js_hits"]:
+            lines.append(f"- External JS hits ({len(s['external_js_hits'])}):")
+            for j in s["external_js_hits"][:6]:
+                lines.append(f"  - `{j['script']}`: " + " | ".join(f"`{h[:140]}`" for h in j["hits"][:6]))
         lines.append(f"- Sample links ({len(s['sample_links'])}): " + ", ".join(f"`{l['href']}`" for l in s["sample_links"][:6]))
         lines.append(f"- Iframes: `{json.dumps(s['iframes'])[:600]}`")
         lines.append(f"- Server buttons ({len(s['server_buttons'])}):")
