@@ -1,0 +1,22 @@
+/home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/scripts/inspect_flixhq_shells.py:137: SyntaxWarning: invalid escape sequence '\/'
+  })).filter(l => /\/(movie|tv|series|watch)/i.test(l.href) && !/\/(movies|tv-shows)\/?$/i.test(l.href)).slice(0, 20);
+=== Inspecting shell: 1movies (https://1movies.stream/home) ===
+  home=200 cf=False watch=https://1movies.stream/genre/tv-movie btns=0 xhrs=30 media=0
+=== Inspecting shell: 123serieshd (https://123serieshd.org/home) ===
+  home=200 cf=False watch= btns=0 xhrs=7 media=0
+vidcore-net      | HTTP_200 | http=200 media=0 xhrs=10 iframes=0
+vidcore-org      | IFRAMES  | http=200 media=0 xhrs=15 iframes=2
+vidfast-vc       | HTTP_403 | http=403 media=0 xhrs=1 iframes=0
+vidsrcme-ru      | HTTP_200 | http=200 media=0 xhrs=1 iframes=0
+vidsrc-in        | ERROR    | http=0 media=0 xhrs=0 iframes=0
+vidsrc-to        | IFRAMES  | http=200 media=0 xhrs=20 iframes=8
+1movies-tmdb     | HTTP_404 | http=404 media=0 xhrs=2 iframes=0
+123series-tmdb   | HTTP_200 | http=200 media=0 xhrs=6 iframes=0
+Traceback (most recent call last):
+  File "/home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/scripts/inspect_flixhq_shells.py", line 421, in <module>
+    main()
+  File "/home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/scripts/inspect_flixhq_shells.py", line 388, in main
+    if s["external_js_hits"]:
+       ~^^^^^^^^^^^^^^^^^^^^
+KeyError: 'external_js_hits'
+INSPECTOR_EXIT=1
