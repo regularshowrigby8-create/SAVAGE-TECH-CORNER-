@@ -449,17 +449,18 @@ class StremioAddonDirectory(
 
         private fun JsonElement.str(): String? = runCatching { jsonPrimitive.contentOrNull }.getOrNull()
 
-        /** Lean watchable-only fallback if offline. */
+        /** Lean watchable-only fallback synced with curated 2026 live non-torrent seeds. */
         val CURATED_FALLBACK: List<BundledAddon> = listOf(
-            BundledAddon("nuvio-streams", "Nuvio Streams", "http_streams", "https://nuviostreams.hayd.uk/manifest.json", description = "Direct HTTP/HLS movie & TV streams", providesStreams = true, score = 100),
-            BundledAddon("webstreamr", "WebStreamr", "http_streams", "https://webstreamr.hayd.uk/manifest.json", description = "Direct HTTPS/HLS streams from web hosts", providesStreams = true, score = 98),
-            BundledAddon("ggplay-http", "GGPlay HTTP", "http_streams", "https://ggplay-gf.vercel.app/manifest.json", description = "Direct HTTP/HLS 4K & 1080p movie/series streams", providesStreams = true, score = 95),
-            BundledAddon("flix-streams", "Flix-Streams", "http_streams", "https://flixnest.app/flix-streams/manifest.json", description = "Direct HTTP movie and series streams", providesStreams = true, score = 93),
-            BundledAddon("stremify-http", "Stremify HTTP", "http_streams", "https://stremify.elfhosted.com/manifest.json", description = "Multi-provider direct HTTP streams", providesStreams = true, score = 92),
-            BundledAddon("penguplay-http", "PenguPlay HTTP", "http_streams", "https://pengu.uk/manifest.json", description = "Direct HTTPS movie & series streams", providesStreams = true, score = 90),
-            BundledAddon("sootio-http", "Sootio HTTP", "http_streams", "https://sootiofortheweebs.midnightignite.me/manifest.json", description = "Direct HTTP streams (movies, series, anime)", providesStreams = true, score = 88),
-            BundledAddon("vidsrc-strem", "VidSrc Strem", "http_streams", "https://vidsrc-api-stremio.vercel.app/manifest.json", description = "Direct HTTPS stream resolver addon", providesStreams = true, score = 85),
-            BundledAddon("usa-tv", "USA TV", "live_tv", "https://848b3516657c-usatv.baby-beamup.club/manifest.json", description = "Live US television channels (HLS)", providesStreams = true, score = 84)
+            BundledAddon("hdhub-http", "HDHub", "http_streams", "https://hdhub.thevolecitor.qzz.io/eyJ0b3Jib3giOiJ1bnNldCIsInF1YWxpdGllcyI6IjIxNjBwLDEwODBwLDcyMHAsNDgwcCIsInNvcnQiOiJhc2MiLCJtcSI6MSwibXAiOjEwLCJjYXRhbG9ncyI6IiJ9/manifest.json", description = "4K, 1080p & 720p direct movie and series streams", providesStreams = true, score = 100),
+            BundledAddon("flix-streams", "Flix-Streams", "http_streams", "https://flixnest.app/flix-streams/manifest.json", description = "HD movies, series, anime and K-drama streams", providesStreams = true, score = 98),
+            BundledAddon("sootio-http", "Sootio", "http_streams", "https://sootiofortheweebs.midnightignite.me/manifest.json", description = "Multi-provider HD streams for movies, series & anime", providesStreams = true, score = 96),
+            BundledAddon("animestream-http", "AnimeStream", "anime", "https://animestream-addon.keypop3750.workers.dev/manifest.json", description = "7,000+ HD anime series and movies", providesStreams = true, score = 95),
+            BundledAddon("aniliststream", "AnilistStream", "anime", "https://aniliststream.edmit.in/manifest.json", description = "Direct HD anime streams (sub & dub)", providesStreams = true, score = 94),
+            BundledAddon("ggplay-http", "GGPlay", "http_streams", "https://ggplay-gf.vercel.app/manifest.json", description = "4K & 1080p direct movie and series streams", providesStreams = true, score = 92),
+            BundledAddon("stremify-http", "Stremify", "http_streams", "https://stremify.elfhosted.com/manifest.json", description = "Multi-host direct movie and TV streams", providesStreams = true, score = 90),
+            BundledAddon("vidsrc-strem", "VidSrc Strem", "http_streams", "https://vidsrc-api-stremio.vercel.app/manifest.json", description = "Fast HTTPS movie and series streams", providesStreams = true, score = 88),
+            BundledAddon("cncverse-http", "CNCVerse", "http_streams", "https://cncverse.dpdns.org/u/p_aqtldsy1hn6o/manifest.json", description = "Direct streams for movies, series & anime", providesStreams = true, score = 86),
+            BundledAddon("pluto-tv-live", "Pluto TV", "live_tv", "https://dev.nebulawp.org/stremio/pluto-tv-addon/manifest.json", description = "Free live TV channels", providesStreams = true, score = 84)
         )
 
         private fun defaultClient(): OkHttpClient = OkHttpClient.Builder()

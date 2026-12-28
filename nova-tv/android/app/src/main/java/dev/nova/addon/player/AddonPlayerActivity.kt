@@ -7,31 +7,54 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,13 +62,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -60,33 +92,74 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import dev.nova.addon.AddonStream
 import dev.nova.addon.AddonTorrentGuard
+import dev.nova.addon.groupByAddonSource
 import kotlinx.coroutines.delay
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
+// Local palette matching Nova's cinema theme (0 imports from `dev.nova.tv.*`).
+private val PlayerBg = Color(0xFF000000)
+private val PlayerSurface = Color(0xFF141020)
+private val PlayerAccent = Color(0xFF9B5CFF)
+private val PlayerText = Color(0xFFF5F7FA)
+private val PlayerMuted = Color(0xFFB8ACD0)
+
+private enum class AddonPanel(val label: String) {
+    SOURCES("Sources"),
+    QUALITY("Quality"),
+    AUDIO("Audio"),
+    SUBTITLES("Subtitles")
+}
+
+private data class VideoTrackOption(
+    val label: String,
+    val detail: String?,
+    val group: TrackGroup?,
+    val trackIndex: Int,
+    val height: Int,
+    val bitrate: Int
+)
+
+private data class SimpleTrackOption(
+    val label: String,
+    val detail: String?,
+    val group: TrackGroup?,
+    val trackIndex: Int,
+    val selected: Boolean
+)
+
 /**
- * Completely standalone player Activity for the non-torrent Addon Lane.
+ * Unified, Stremio/Arvio/WuPlay-clean player for the isolated Addon Lane.
  *
- * ZERO shared wiring or player components with `dev.nova.tv.player.NovaPlayer`,
- * `ServerPlaybackEngine`, `ExoPlayerEngine`, or `DynamicServerPoolEngine`.
+ * Visually IDENTICAL to the main Server Player (`MobilePlayer.kt`):
+ * - Immersive edge-to-edge fullscreen (bars hidden)
+ * - Auto-hiding controls (3.5s while playing; tap video to toggle)
+ * - Right-side translucent drawer for **Sources (`Servers | Addons`)**,
+ *   **Quality** (current addon's mirror/quality variants + HLS adaptive tracks),
+ *   **Audio**, and **Subtitles**
+ * - ZERO permanent badges, ZERO `ADDON PLAYER` pill, ZERO `Non-Torrent` label,
+ *   ZERO bottom stream-number strip.
  */
 class AddonPlayerActivity : ComponentActivity() {
 
     private var player: ExoPlayer? = null
     private var streams: List<AddonStream> = emptyList()
-    private var mediaTitle: String = "Addon Stream"
+    private var mediaTitle: String = ""
+    private var pendingStartPosMs: Long = 0L
 
     private val currentIndexState = mutableIntStateOf(0)
     private val isPlayingState = mutableStateOf(false)
     private val isBufferingState = mutableStateOf(true)
     private val errorState = mutableStateOf<String?>(null)
-    private val positionMsState = mutableLongStateOf(0L)
-    private val durationMsState = mutableLongStateOf(0L)
+    private val speedState = mutableFloatStateOf(1f)
     private val autoFailovers = mutableIntStateOf(0)
-    private val qualityOptionsState = mutableStateOf<List<AddonQualityOption>>(emptyList())
-    private val selectedQualityLabelState = mutableStateOf("Auto")
+    private val videoTracksState = mutableStateOf<List<VideoTrackOption>>(emptyList())
+    private val selectedVideoKeyState = mutableStateOf("auto")
+    private val audioTracksState = mutableStateOf<List<SimpleTrackOption>>(emptyList())
+    private val subtitleTracksState = mutableStateOf<List<SimpleTrackOption>>(emptyList())
 
     private val addonHttp: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -102,7 +175,8 @@ class AddonPlayerActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        mediaTitle = intent.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "Addon Stream" }
+        mediaTitle = intent.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "Now Playing" }
+        pendingStartPosMs = intent.getLongExtra(EXTRA_START_POSITION_MS, 0L).coerceAtLeast(0L)
         val rawStreams = intent.getStringExtra(EXTRA_STREAMS_JSON).orEmpty()
         streams = runCatching {
             json.decodeFromString<List<AddonStream>>(rawStreams)
@@ -115,37 +189,69 @@ class AddonPlayerActivity : ComponentActivity() {
         if (streams.isNotEmpty()) {
             initPlayer(startIndex)
         } else {
-            errorState.value = "No playable non-torrent addon streams."
+            errorState.value = "No playable sources found."
             isBufferingState.value = false
         }
 
         setContent {
-            MaterialTheme {
-                AddonPlayerScreen(
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = PlayerAccent,
+                    onPrimary = Color.White,
+                    background = PlayerBg,
+                    surface = PlayerSurface,
+                    onSurface = PlayerText
+                )
+            ) {
+                AddonCinemaPlayerScreen(
                     title = mediaTitle,
                     streams = streams,
                     currentIndex = currentIndexState.intValue,
                     isPlaying = isPlayingState.value,
                     isBuffering = isBufferingState.value,
                     error = errorState.value,
-                    positionMs = positionMsState.longValue,
-                    durationMs = durationMsState.longValue,
-                    qualityOptions = qualityOptionsState.value,
-                    selectedQualityLabel = selectedQualityLabelState.value,
+                    playbackSpeed = speedState.floatValue,
+                    videoTracks = videoTracksState.value,
+                    selectedVideoKey = selectedVideoKeyState.value,
+                    audioTracks = audioTracksState.value,
+                    subtitleTracks = subtitleTracksState.value,
                     playerProvider = { player },
-                    onSelectQuality = { option -> selectQuality(option) },
-                    onSelectStream = { idx ->
+                    onSelectStream = { idx, keepPosition ->
                         autoFailovers.intValue = 0
+                        pendingStartPosMs = if (keepPosition) player?.currentPosition?.coerceAtLeast(0L) ?: 0L else 0L
                         playAt(idx)
                     },
+                    onSelectServer = { serverIndex ->
+                        val pos = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
+                        player?.pause()
+                        AddonServerBridge.onSwitchToServer?.invoke(serverIndex, pos)
+                        finish()
+                    },
+                    onSelectVideoTrack = { opt -> selectVideoTrack(opt) },
+                    onSelectAudioTrack = { opt -> selectTrack(C.TRACK_TYPE_AUDIO, opt) },
+                    onSelectSubtitleTrack = { opt -> selectSubtitleTrack(opt) },
                     onTogglePlay = {
-                        val p = player ?: return@AddonPlayerScreen
+                        val p = player ?: return@AddonCinemaPlayerScreen
                         if (p.isPlaying) p.pause() else p.play()
                     },
                     onSeekBy = { deltaMs ->
-                        val p = player ?: return@AddonPlayerScreen
+                        val p = player ?: return@AddonCinemaPlayerScreen
                         val target = (p.currentPosition + deltaMs).coerceIn(0L, p.duration.coerceAtLeast(0L))
                         p.seekTo(target)
+                    },
+                    onSeekTo = { targetMs ->
+                        player?.seekTo(targetMs.coerceAtLeast(0L))
+                    },
+                    onCycleSpeed = {
+                        val next = when (speedState.floatValue) {
+                            1f -> 1.25f
+                            1.25f -> 1.5f
+                            1.5f -> 2f
+                            2f -> 0.75f
+                            else -> 1f
+                        }
+                        speedState.floatValue = next
+                        player?.setPlaybackSpeed(next)
                     },
                     onBack = { finish() }
                 )
@@ -165,24 +271,23 @@ class AddonPlayerActivity : ComponentActivity() {
                 isBufferingState.value = (state == Player.STATE_BUFFERING)
                 if (state == Player.STATE_READY) {
                     errorState.value = null
-                    durationMsState.longValue = p.duration.coerceAtLeast(0L)
-                    refreshQualityOptions(p.currentTracks)
+                    refreshTracks(p.currentTracks)
                 }
             }
 
             override fun onTracksChanged(tracks: Tracks) {
-                refreshQualityOptions(tracks)
+                refreshTracks(tracks)
             }
 
             override fun onPlayerError(error: PlaybackException) {
                 val next = currentIndexState.intValue + 1
                 if (autoFailovers.intValue < MAX_AUTO_FAILOVERS && next < streams.size) {
                     autoFailovers.intValue += 1
-                    errorState.value = "Stream failed (${error.errorCodeName}) — switching to backup addon…"
+                    errorState.value = null
                     playAt(next)
                 } else {
                     isBufferingState.value = false
-                    errorState.value = "Playback failed: ${error.message ?: error.errorCodeName}"
+                    errorState.value = "Unable to play this source. Try another in Sources."
                 }
             }
         })
@@ -196,9 +301,10 @@ class AddonPlayerActivity : ComponentActivity() {
         currentIndexState.intValue = index
         errorState.value = null
         isBufferingState.value = true
-        selectedQualityLabelState.value = "Auto"
-        qualityOptionsState.value = emptyList()
-        // Clear any previous manual quality override when changing streams.
+        selectedVideoKeyState.value = "auto"
+        videoTracksState.value = emptyList()
+        audioTracksState.value = emptyList()
+        subtitleTracksState.value = emptyList()
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
             .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
             .build()
@@ -216,7 +322,6 @@ class AddonPlayerActivity : ComponentActivity() {
                 .setMimeType(addonSubtitleMimeFor(sub.url))
                 .setLanguage(sub.lang)
                 .setLabel(sub.label.ifBlank { sub.lang.uppercase() })
-                .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
                 .build()
         }
         val itemBuilder = MediaItem.Builder()
@@ -228,55 +333,103 @@ class AddonPlayerActivity : ComponentActivity() {
         } else if (pathLow.endsWith(".mpd")) {
             itemBuilder.setMimeType(MimeTypes.APPLICATION_MPD)
         }
-        val item = itemBuilder.build()
 
-        p.setMediaSource(mediaSourceFactory.createMediaSource(item))
+        p.setMediaSource(mediaSourceFactory.createMediaSource(itemBuilder.build()))
         p.prepare()
+        if (pendingStartPosMs > 0L) {
+            p.seekTo(pendingStartPosMs)
+            pendingStartPosMs = 0L
+        }
+        p.setPlaybackSpeed(speedState.floatValue)
         p.playWhenReady = true
     }
 
-    private fun refreshQualityOptions(tracks: Tracks) {
-        val out = mutableListOf<AddonQualityOption>()
-        out += AddonQualityOption(label = "Auto (Adaptive)", group = null, trackIndex = -1, height = Int.MAX_VALUE, bitrate = 0)
-        val seen = HashSet<String>()
+    private fun refreshTracks(tracks: Tracks) {
+        val vOut = mutableListOf(
+            VideoTrackOption("Auto", "Adaptive", null, -1, Int.MAX_VALUE, 0)
+        )
+        val seenVideo = HashSet<String>()
+        val aOut = mutableListOf<SimpleTrackOption>()
+        val sOut = mutableListOf<SimpleTrackOption>()
+
         for (group in tracks.groups) {
-            if (group.type != C.TRACK_TYPE_VIDEO) continue
-            val mediaGroup = group.mediaTrackGroup
-            for (i in 0 until mediaGroup.length) {
-                if (!group.isTrackSupported(i)) continue
-                val fmt = mediaGroup.getFormat(i)
-                val h = fmt.height.takeIf { it > 0 } ?: continue
-                val kbps = (fmt.bitrate.takeIf { it > 0 } ?: 0) / 1000
-                val dedupeKey = "${h}p_${kbps / 250}"
-                if (!seen.add(dedupeKey)) continue
-                val mbpsLabel = if (kbps >= 1000) " · %.1f Mbps".format(kbps / 1000.0) else if (kbps > 0) " · ${kbps} kbps" else ""
-                out += AddonQualityOption(
-                    label = "${h}p$mbpsLabel",
-                    group = mediaGroup,
-                    trackIndex = i,
-                    height = h,
-                    bitrate = fmt.bitrate.coerceAtLeast(0)
-                )
+            val mg = group.mediaTrackGroup
+            when (group.type) {
+                C.TRACK_TYPE_VIDEO -> {
+                    for (i in 0 until mg.length) {
+                        if (!group.isTrackSupported(i)) continue
+                        val fmt = mg.getFormat(i)
+                        val h = fmt.height.takeIf { it > 0 } ?: continue
+                        val kbps = (fmt.bitrate.takeIf { it > 0 } ?: 0) / 1000
+                        val key = "${h}p_${kbps / 250}"
+                        if (!seenVideo.add(key)) continue
+                        val detail = if (kbps >= 1000) String.format(Locale.US, "%.1f Mbps", kbps / 1000.0)
+                        else if (kbps > 0) "$kbps kbps" else null
+                        vOut += VideoTrackOption("${h}p", detail, mg, i, h, fmt.bitrate.coerceAtLeast(0))
+                    }
+                }
+                C.TRACK_TYPE_AUDIO -> {
+                    for (i in 0 until mg.length) {
+                        if (!group.isTrackSupported(i)) continue
+                        val fmt = mg.getFormat(i)
+                        val lang = fmt.language?.uppercase(Locale.US)
+                        val ch = fmt.channelCount.takeIf { it > 0 }?.let { "${it}ch" }
+                        val label = fmt.label?.takeIf { it.isNotBlank() } ?: lang ?: "Track ${aOut.size + 1}"
+                        val detail = listOfNotNull(lang, ch).joinToString(" · ").ifBlank { null }
+                        aOut += SimpleTrackOption(label, detail, mg, i, group.isTrackSelected(i))
+                    }
+                }
+                C.TRACK_TYPE_TEXT -> {
+                    for (i in 0 until mg.length) {
+                        if (!group.isTrackSupported(i)) continue
+                        val fmt = mg.getFormat(i)
+                        val lang = fmt.language?.uppercase(Locale.US)
+                        val label = fmt.label?.takeIf { it.isNotBlank() } ?: lang ?: "Subtitle ${sOut.size + 1}"
+                        sOut += SimpleTrackOption(label, lang, mg, i, group.isTrackSelected(i))
+                    }
+                }
             }
         }
-        qualityOptionsState.value = out.sortedWith(
-            compareByDescending<AddonQualityOption> { it.group == null }
+        videoTracksState.value = vOut.sortedWith(
+            compareByDescending<VideoTrackOption> { it.group == null }
                 .thenByDescending { it.height }
                 .thenByDescending { it.bitrate }
         )
+        audioTracksState.value = aOut
+        subtitleTracksState.value = sOut
     }
 
-    private fun selectQuality(option: AddonQualityOption) {
+    private fun selectVideoTrack(opt: VideoTrackOption) {
         val p = player ?: return
-        val builder = p.trackSelectionParameters.buildUpon()
-            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-        if (option.group != null && option.trackIndex >= 0) {
-            builder.addOverride(TrackSelectionOverride(option.group, listOf(option.trackIndex)))
-            selectedQualityLabelState.value = option.label.substringBefore(" ·")
+        val b = p.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+        if (opt.group != null && opt.trackIndex >= 0) {
+            b.addOverride(TrackSelectionOverride(opt.group, listOf(opt.trackIndex)))
+            selectedVideoKeyState.value = "${opt.height}p_${opt.bitrate}"
         } else {
-            selectedQualityLabelState.value = "Auto"
+            selectedVideoKeyState.value = "auto"
         }
-        p.trackSelectionParameters = builder.build()
+        p.trackSelectionParameters = b.build()
+    }
+
+    private fun selectTrack(type: Int, opt: SimpleTrackOption) {
+        val p = player ?: return
+        val g = opt.group ?: return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(type)
+            .addOverride(TrackSelectionOverride(g, listOf(opt.trackIndex)))
+            .build()
+    }
+
+    private fun selectSubtitleTrack(opt: SimpleTrackOption?) {
+        val p = player ?: return
+        val b = p.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_TEXT)
+        if (opt?.group != null && opt.trackIndex >= 0) {
+            b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+            b.addOverride(TrackSelectionOverride(opt.group, listOf(opt.trackIndex)))
+        } else {
+            b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+        }
+        p.trackSelectionParameters = b.build()
     }
 
     private fun releasePlayer() {
@@ -300,9 +453,9 @@ class AddonPlayerActivity : ComponentActivity() {
         private const val EXTRA_TITLE = "addon_title"
         private const val EXTRA_STREAMS_JSON = "addon_streams_json"
         private const val EXTRA_START_INDEX = "addon_start_index"
+        private const val EXTRA_START_POSITION_MS = "addon_start_position_ms"
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-        /** Extension-first MIME type for addon subtitles (keeps `dev.nova.addon` fully isolated). */
         internal fun addonSubtitleMimeFor(url: String): String {
             val path = url.substringBefore('?').substringBefore('#').lowercase()
             return when {
@@ -314,13 +467,20 @@ class AddonPlayerActivity : ComponentActivity() {
             }
         }
 
-        fun launch(context: Context, title: String, streams: List<AddonStream>, startIndex: Int = 0) {
+        fun launch(
+            context: Context,
+            title: String,
+            streams: List<AddonStream>,
+            startIndex: Int = 0,
+            startPositionMs: Long = 0L
+        ) {
             val safe = streams.filter { AddonTorrentGuard.isPlayableNonTorrentUrl(it.url) }
             if (safe.isEmpty()) return
             val intent = Intent(context, AddonPlayerActivity::class.java).apply {
                 putExtra(EXTRA_TITLE, title)
                 putExtra(EXTRA_STREAMS_JSON, json.encodeToString(safe))
                 putExtra(EXTRA_START_INDEX, startIndex.coerceIn(0, safe.lastIndex))
+                putExtra(EXTRA_START_POSITION_MS, startPositionMs.coerceAtLeast(0L))
                 if (context !is ComponentActivity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
@@ -328,54 +488,83 @@ class AddonPlayerActivity : ComponentActivity() {
     }
 }
 
-private data class AddonQualityOption(
-    val label: String,
-    val group: TrackGroup?,
-    val trackIndex: Int,
-    val height: Int,
-    val bitrate: Int
-)
-
 @Composable
-private fun AddonPlayerScreen(
+private fun AddonCinemaPlayerScreen(
     title: String,
     streams: List<AddonStream>,
     currentIndex: Int,
     isPlaying: Boolean,
     isBuffering: Boolean,
     error: String?,
-    positionMs: Long,
-    durationMs: Long,
-    qualityOptions: List<AddonQualityOption>,
-    selectedQualityLabel: String,
+    playbackSpeed: Float,
+    videoTracks: List<VideoTrackOption>,
+    selectedVideoKey: String,
+    audioTracks: List<SimpleTrackOption>,
+    subtitleTracks: List<SimpleTrackOption>,
     playerProvider: () -> ExoPlayer?,
-    onSelectQuality: (AddonQualityOption) -> Unit,
-    onSelectStream: (Int) -> Unit,
+    onSelectStream: (Int, Boolean) -> Unit,
+    onSelectServer: (Int) -> Unit,
+    onSelectVideoTrack: (VideoTrackOption) -> Unit,
+    onSelectAudioTrack: (SimpleTrackOption) -> Unit,
+    onSelectSubtitleTrack: (SimpleTrackOption?) -> Unit,
     onTogglePlay: () -> Unit,
     onSeekBy: (Long) -> Unit,
+    onSeekTo: (Long) -> Unit,
+    onCycleSpeed: () -> Unit,
     onBack: () -> Unit
 ) {
+    // Full immersive bars-hidden mode matching MobilePlayer.kt
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val window = (view.context as? ComponentActivity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller?.hide(WindowInsetsCompat.Type.systemBars())
+        onDispose {
+            controller?.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    var chromeVisible by remember { mutableStateOf(true) }
+    var interactionTick by remember { mutableIntStateOf(0) }
+    var openPanel by remember { mutableStateOf<AddonPanel?>(null) }
+    var posMs by remember { mutableLongStateOf(0L) }
+    var durMs by remember { mutableLongStateOf(0L) }
+    var scrubbing by remember { mutableStateOf(false) }
+    var scrubFrac by remember { mutableFloatStateOf(0f) }
+
     val activeStream = streams.getOrNull(currentIndex)
-    var localPos by remember { mutableLongStateOf(positionMs) }
-    var localDur by remember { mutableLongStateOf(durationMs) }
-    var showQualityMenu by remember { mutableStateOf(false) }
+    val groups = remember(streams) { streams.groupByAddonSource() }
+
+    // Auto-hide controls after 3.5s while playing (exact Stremio / Arvio / WuPlay feel)
+    LaunchedEffect(chromeVisible, isPlaying, openPanel, error, interactionTick) {
+        if (chromeVisible && isPlaying && openPanel == null && error == null) {
+            delay(3_500L)
+            chromeVisible = false
+        }
+    }
+
     LaunchedEffect(Unit) {
         while (true) {
             val p = playerProvider()
-            if (p != null) {
-                localPos = p.currentPosition.coerceAtLeast(0L)
-                localDur = p.duration.coerceAtLeast(0L)
+            if (p != null && !scrubbing) {
+                posMs = p.currentPosition.coerceAtLeast(0L)
+                durMs = p.duration.coerceAtLeast(0L)
             }
             delay(500L)
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF0A0710))) {
+    val showChrome = chromeVisible && openPanel == null && error == null
+
+    Box(modifier = Modifier.fillMaxSize().background(PlayerBg)) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
                 PlayerView(ctx).apply {
                     useController = false
+                    keepScreenOn = true
+                    setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
                     player = playerProvider()
                 }
             },
@@ -385,217 +574,395 @@ private fun AddonPlayerScreen(
             }
         )
 
-        // Top bar — distinct red/purple Addon Player identity badge
-        Row(
+        // Tap anywhere to toggle controls
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(listOf(Color(0xCC0D0A14), Color.Transparent))
-                )
-                .statusBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Button(
-                onClick = onBack,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF231833))
+                .fillMaxSize()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) {
+                    if (openPanel != null) {
+                        openPanel = null
+                    } else {
+                        chromeVisible = !chromeVisible
+                        interactionTick++
+                    }
+                }
+        )
+
+        // Clean center spinner when buffering with controls hidden
+        if (isBuffering && !showChrome && error == null && openPanel == null) {
+            CircularProgressIndicator(
+                color = PlayerAccent,
+                strokeWidth = 3.dp,
+                modifier = Modifier.size(44.dp).align(Alignment.Center)
+            )
+        }
+
+        // Clean error card with instant Sources button
+        if (error != null) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .background(PlayerSurface.copy(alpha = 0.94f), RoundedCornerShape(14.dp))
+                    .padding(horizontal = 24.dp, vertical = 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Back", color = Color(0xFFF5F7FA))
-            }
-            Spacer(Modifier.width(12.dp))
-            Surface(
-                color = Color(0xFFE63946),
-                shape = RoundedCornerShape(6.dp)
-            ) {
-                Text(
-                    "ADDON PLAYER",
-                    color = Color.White,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                )
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    title,
-                    color = Color(0xFFF5F7FA),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                activeStream?.let {
-                    Text(
-                        "${it.addonName}${if (it.qualityHint.isNotBlank()) " · ${it.qualityHint}" else ""} · Non-Torrent",
-                        color = Color(0xFFC4A1FF),
-                        fontSize = 12.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                Text(error, color = PlayerText, fontSize = 14.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = { openPanel = AddonPanel.SOURCES },
+                        colors = ButtonDefaults.buttonColors(containerColor = PlayerAccent)
+                    ) { Text("Sources", color = Color.White) }
+                    FilledTonalButton(onClick = onBack) { Text("Close") }
                 }
             }
         }
 
-        if (isBuffering && error == null) {
-            Text(
-                "Buffering addon stream…",
-                color = Color(0xFFF5F7FA),
-                fontSize = 15.sp,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .background(Color(0xAA170F26), RoundedCornerShape(10.dp))
-                    .padding(horizontal = 18.dp, vertical = 10.dp)
-            )
-        }
-
-        if (error != null) {
-            Text(
-                error,
-                color = Color(0xFFFFB4B8),
-                fontSize = 14.sp,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .background(Color(0xDD2B0F1A), RoundedCornerShape(10.dp))
-                    .padding(horizontal = 18.dp, vertical = 10.dp)
-            )
-        }
-
-        // Bottom controls & stream switcher
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .background(
-                    Brush.verticalGradient(listOf(Color.Transparent, Color(0xE60D0A14)))
-                )
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp)
-        ) {
-            if (showQualityMenu && qualityOptions.isNotEmpty()) {
-                Surface(
-                    color = Color(0xEE181129),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .padding(bottom = 10.dp)
+        // Auto-hiding cinema controls — IDENTICAL layout to MobilePlayer.kt
+        AnimatedVisibility(visible = showChrome, enter = fadeIn(), exit = fadeOut()) {
+            Box(Modifier.fillMaxSize()) {
+                Box(
+                    Modifier
                         .fillMaxWidth()
+                        .height(120.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.72f), Color.Transparent)))
+                )
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(160.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.82f))))
+                )
+
+                // Top bar: Back + Title + clean source subtitle (ZERO badges/tags)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .safeDrawingPadding()
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                "Video quality",
-                                color = Color(0xFFF5F7FA),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                "Close",
-                                color = Color(0xFFC4A1FF),
-                                fontSize = 12.sp,
-                                modifier = Modifier.clickable { showQualityMenu = false }
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            qualityOptions.forEach { opt ->
-                                val isAuto = opt.group == null
-                                val active = if (isAuto) {
-                                    selectedQualityLabel == "Auto"
-                                } else {
-                                    opt.label.startsWith(selectedQualityLabel)
-                                }
-                                Surface(
-                                    color = if (active) Color(0xFF9B5CFF) else Color(0xFF281C40),
-                                    shape = RoundedCornerShape(8.dp),
-                                    modifier = Modifier.clickable {
-                                        onSelectQuality(opt)
-                                        showQualityMenu = false
-                                    }
-                                ) {
-                                    Text(
-                                        opt.label,
-                                        color = Color.White,
-                                        fontSize = 12.sp,
-                                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-                                    )
-                                }
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            title,
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        activeStream?.let {
+                            val sub = listOfNotNull(
+                                it.addonName.takeIf { n -> n.isNotBlank() },
+                                it.qualityHint.takeIf { q -> q.isNotBlank() }
+                            ).joinToString(" · ")
+                            if (sub.isNotBlank()) {
+                                Text(sub, color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp, maxLines = 1)
                             }
                         }
                     }
                 }
-            }
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Button(
-                    onClick = { onSeekBy(-10_000L) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF231833))
-                ) { Text("-10s", color = Color.White, maxLines = 1, softWrap = false) }
-                Button(
-                    onClick = onTogglePlay,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9B5CFF))
-                ) { Text(if (isPlaying) "Pause" else "Play", color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) }
-                Button(
-                    onClick = { onSeekBy(10_000L) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF231833))
-                ) { Text("+10s", color = Color.White, maxLines = 1, softWrap = false) }
-                Button(
-                    onClick = { showQualityMenu = !showQualityMenu },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (showQualityMenu || selectedQualityLabel != "Auto") Color(0xFFE63946) else Color(0xFF231833)
-                    )
-                ) {
-                    Text(
-                        if (selectedQualityLabel == "Auto") "Quality" else "Quality · $selectedQualityLabel",
-                        color = Color.White,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    "${fmtTime(localPos)} / ${fmtTime(localDur)}",
-                    color = Color(0xFFCBBFE0),
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-            if (streams.size > 1) {
-                Spacer(Modifier.height(10.dp))
+
+                // Center playback controls: -10s | Play/Pause | +10s
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    Modifier.align(Alignment.Center),
+                    horizontalArrangement = Arrangement.spacedBy(44.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    streams.forEachIndexed { idx, s ->
-                        val active = idx == currentIndex
-                        Surface(
-                            color = if (active) Color(0xFFE63946) else Color(0xFF231833),
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.clickable { onSelectStream(idx) }
-                        ) {
-                            Text(
-                                "${idx + 1}. ${s.addonName}${if (s.qualityHint.isNotBlank()) " ${s.qualityHint}" else ""}",
-                                color = Color.White,
-                                fontSize = 12.sp,
-                                maxLines = 1,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
+                    CinemaSkipButton(back = true) { onSeekBy(-10_000L); interactionTick++ }
+                    Box(
+                        Modifier
+                            .size(68.dp)
+                            .clip(CircleShape)
+                            .background(Color.Black.copy(alpha = 0.35f))
+                            .clickable { onTogglePlay(); interactionTick++ },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        when {
+                            isBuffering -> CircularProgressIndicator(color = Color.White, strokeWidth = 2.5.dp, modifier = Modifier.size(32.dp))
+                            isPlaying -> Icon(CinemaPauseIcon, contentDescription = "Pause", tint = Color.White, modifier = Modifier.size(40.dp))
+                            else -> Icon(Icons.Filled.PlayArrow, contentDescription = "Play", tint = Color.White, modifier = Modifier.size(44.dp))
                         }
+                    }
+                    CinemaSkipButton(back = false) { onSeekBy(10_000L); interactionTick++ }
+                }
+
+                // Bottom bar: sleek seek slider + timestamps + matching pill buttons
+                Column(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .safeDrawingPadding()
+                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                ) {
+                    val fraction = if (scrubbing) scrubFrac else if (durMs > 0L) (posMs.toFloat() / durMs.toFloat()).coerceIn(0f, 1f) else 0f
+                    Slider(
+                        value = fraction,
+                        onValueChange = {
+                            scrubbing = true
+                            scrubFrac = it
+                            interactionTick++
+                        },
+                        onValueChangeFinished = {
+                            scrubbing = false
+                            if (durMs > 0L) onSeekTo((scrubFrac * durMs).toLong())
+                            interactionTick++
+                        },
+                        colors = SliderDefaults.colors(
+                            thumbColor = PlayerAccent,
+                            activeTrackColor = PlayerAccent,
+                            inactiveTrackColor = Color.White.copy(alpha = 0.25f)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "${formatClock(posMs)} / ${if (durMs > 0L) formatClock(durMs) else "--:--"}",
+                            color = Color.White,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(end = 8.dp)
+                        )
+                        CinemaPill("Sources") { openPanel = AddonPanel.SOURCES }
+                        CinemaPill("Quality") { openPanel = AddonPanel.QUALITY }
+                        CinemaPill("Audio") { openPanel = AddonPanel.AUDIO }
+                        CinemaPill("Subtitles") { openPanel = AddonPanel.SUBTITLES }
+                        CinemaPill(
+                            label = if (playbackSpeed == 1f) "Speed" else "${trimRate(playbackSpeed)}x",
+                            active = playbackSpeed != 1f
+                        ) { onCycleSpeed(); interactionTick++ }
+                    }
+                }
+            }
+        }
+
+        // Scrim behind right-side drawer
+        AnimatedVisibility(
+            visible = openPanel != null,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.45f))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { openPanel = null }
+            )
+        }
+
+        // Right-side drawer — IDENTICAL 340.dp drawer to MobilePlayer.kt (Screenshot 2)
+        AnimatedVisibility(
+            visible = openPanel != null,
+            enter = slideInHorizontally { it } + fadeIn(),
+            exit = slideOutHorizontally { it } + fadeOut(),
+            modifier = Modifier.align(Alignment.CenterEnd)
+        ) {
+            val panel = openPanel ?: AddonPanel.SOURCES
+            AddonSideDrawer(
+                panel = panel,
+                streams = streams,
+                groups = groups.map { it },
+                currentIndex = currentIndex,
+                videoTracks = videoTracks,
+                selectedVideoKey = selectedVideoKey,
+                audioTracks = audioTracks,
+                subtitleTracks = subtitleTracks,
+                onPickAddon = { idx -> onSelectStream(idx, true); openPanel = null },
+                onPickQualityStream = { idx -> onSelectStream(idx, true); openPanel = null },
+                onPickServer = { idx -> onSelectServer(idx); openPanel = null },
+                onPickVideoTrack = { opt -> onSelectVideoTrack(opt); openPanel = null },
+                onPickAudioTrack = { opt -> onSelectAudioTrack(opt); openPanel = null },
+                onPickSubtitle = { opt -> onSelectSubtitleTrack(opt); openPanel = null }
+            )
+        }
+    }
+}
+
+@Composable
+private fun AddonSideDrawer(
+    panel: AddonPanel,
+    streams: List<AddonStream>,
+    groups: List<dev.nova.addon.AddonSourceGroup>,
+    currentIndex: Int,
+    videoTracks: List<VideoTrackOption>,
+    selectedVideoKey: String,
+    audioTracks: List<SimpleTrackOption>,
+    subtitleTracks: List<SimpleTrackOption>,
+    onPickAddon: (Int) -> Unit,
+    onPickQualityStream: (Int) -> Unit,
+    onPickServer: (Int) -> Unit,
+    onPickVideoTrack: (VideoTrackOption) -> Unit,
+    onPickAudioTrack: (SimpleTrackOption) -> Unit,
+    onPickSubtitle: (SimpleTrackOption?) -> Unit
+) {
+    val activeStream = streams.getOrNull(currentIndex)
+    val serverOptions = AddonServerBridge.serverOptions
+    val canSwitchToServer = serverOptions.isNotEmpty() && AddonServerBridge.onSwitchToServer != null
+    var sourceTab by remember(panel) { mutableStateOf("addons") }
+
+    // Same-addon quality/mirror options (so users pick 1080p/720p/mirrors HERE, not in Sources!)
+    val sameAddonStreams = remember(streams, currentIndex) {
+        val activeId = activeStream?.addonId
+        if (activeId.isNullOrBlank()) emptyList()
+        else streams.withIndex().filter { it.value.addonId == activeId }
+    }
+
+    Column(
+        Modifier
+            .width(340.dp)
+            .fillMaxHeight()
+            .background(PlayerSurface.copy(alpha = 0.98f))
+            .safeDrawingPadding()
+            .padding(vertical = 12.dp)
+    ) {
+        Text(
+            panel.label,
+            color = PlayerText,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+        )
+
+        if (panel == AddonPanel.SOURCES) {
+            // ALWAYS show BOTH tabs: Servers | Addons
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val serversSelected = sourceTab == "servers"
+                val addonsSelected = sourceTab == "addons"
+                if (serversSelected) {
+                    Button(
+                        onClick = { sourceTab = "servers" },
+                        colors = ButtonDefaults.buttonColors(containerColor = PlayerAccent)
+                    ) { Text(if (serverOptions.isNotEmpty()) "Servers · ${serverOptions.size}" else "Servers", fontSize = 12.sp) }
+                } else {
+                    FilledTonalButton(onClick = { sourceTab = "servers" }) {
+                        Text(if (serverOptions.isNotEmpty()) "Servers · ${serverOptions.size}" else "Servers", fontSize = 12.sp)
+                    }
+                }
+                if (addonsSelected) {
+                    Button(
+                        onClick = { sourceTab = "addons" },
+                        colors = ButtonDefaults.buttonColors(containerColor = PlayerAccent)
+                    ) { Text("Addons · ${groups.size}", fontSize = 12.sp) }
+                } else {
+                    FilledTonalButton(onClick = { sourceTab = "addons" }) {
+                        Text("Addons · ${groups.size}", fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+
+        LazyColumn(contentPadding = PaddingValues(bottom = 12.dp)) {
+            when (panel) {
+                AddonPanel.SOURCES -> {
+                    if (sourceTab == "servers") {
+                        if (!canSwitchToServer) {
+                            item {
+                                Text(
+                                    "Open this title from the main page to switch directly to servers.",
+                                    color = PlayerMuted,
+                                    fontSize = 13.sp,
+                                    modifier = Modifier.padding(20.dp)
+                                )
+                            }
+                        } else {
+                            itemsIndexed(serverOptions) { _, srv ->
+                                DrawerRow(
+                                    label = srv.label,
+                                    detail = srv.detail,
+                                    selected = false
+                                ) { onPickServer(srv.index) }
+                            }
+                        }
+                    } else {
+                        itemsIndexed(groups) { _, grp ->
+                            val isPlaying = activeStream?.addonId == grp.addonId
+                            DrawerRow(
+                                label = grp.addonName,
+                                detail = if (isPlaying) "Playing" else grp.bestQuality.ifBlank { null },
+                                selected = isPlaying
+                            ) { onPickAddon(grp.bestStreamIndex) }
+                        }
+                    }
+                }
+
+                AddonPanel.QUALITY -> {
+                    // 1. Adaptive / HLS resolution tracks inside current stream
+                    if (videoTracks.size > 1) {
+                        itemsIndexed(videoTracks) { _, opt ->
+                            val key = if (opt.group == null) "auto" else "${opt.height}p_${opt.bitrate}"
+                            DrawerRow(
+                                label = opt.label,
+                                detail = opt.detail,
+                                selected = selectedVideoKey == key
+                            ) { onPickVideoTrack(opt) }
+                        }
+                    }
+                    // 2. All quality/mirror options offered by the CURRENT addon source
+                    if (sameAddonStreams.size > 1) {
+                        itemsIndexed(sameAddonStreams) { pos, indexed ->
+                            val s = indexed.value
+                            val label = s.qualityHint.ifBlank { "Option ${pos + 1}" }
+                            val cleanDetail = s.title
+                                .replace(s.addonName, "", ignoreCase = true)
+                                .trim(' ', '·', '-', ':')
+                                .take(36)
+                                .ifBlank { "Mirror ${pos + 1}" }
+                            DrawerRow(
+                                label = label,
+                                detail = if (indexed.index == currentIndex) "Playing" else cleanDetail,
+                                selected = indexed.index == currentIndex
+                            ) { onPickQualityStream(indexed.index) }
+                        }
+                    }
+                    if (videoTracks.size <= 1 && sameAddonStreams.size <= 1) {
+                        item {
+                            DrawerRow(
+                                label = activeStream?.qualityHint?.ifBlank { "Auto" } ?: "Auto",
+                                detail = "Playing",
+                                selected = true
+                            ) {}
+                        }
+                    }
+                }
+
+                AddonPanel.AUDIO -> {
+                    if (audioTracks.isEmpty()) {
+                        item {
+                            Text("One audio track", color = PlayerMuted, fontSize = 13.sp, modifier = Modifier.padding(20.dp))
+                        }
+                    } else {
+                        itemsIndexed(audioTracks) { _, tr ->
+                            DrawerRow(tr.label, tr.detail, tr.selected) { onPickAudioTrack(tr) }
+                        }
+                    }
+                }
+
+                AddonPanel.SUBTITLES -> {
+                    item {
+                        DrawerRow("Off", null, subtitleTracks.none { it.selected }) { onPickSubtitle(null) }
+                    }
+                    itemsIndexed(subtitleTracks) { _, tr ->
+                        DrawerRow(tr.label, tr.detail, tr.selected) { onPickSubtitle(tr) }
                     }
                 }
             }
@@ -603,10 +970,84 @@ private fun AddonPlayerScreen(
     }
 }
 
-private fun fmtTime(ms: Long): String {
+@Composable
+private fun DrawerRow(label: String, detail: String?, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            label,
+            color = if (selected) PlayerAccent else PlayerText,
+            fontSize = 15.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        if (!detail.isNullOrBlank()) {
+            Text(detail, color = PlayerMuted, fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp))
+        }
+        if (selected) {
+            Icon(
+                Icons.Filled.Check,
+                contentDescription = null,
+                tint = PlayerAccent,
+                modifier = Modifier.padding(start = 8.dp).size(18.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun CinemaPill(label: String, active: Boolean = false, onClick: () -> Unit) {
+    Text(
+        label,
+        color = if (active) Color.White else PlayerText,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Medium,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (active) PlayerAccent else Color.White.copy(alpha = 0.14f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 9.dp)
+    )
+}
+
+@Composable
+private fun CinemaSkipButton(back: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(52.dp).clip(CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            Icons.Filled.Refresh,
+            contentDescription = if (back) "Back 10 seconds" else "Forward 10 seconds",
+            tint = Color.White,
+            modifier = Modifier.size(40.dp).graphicsLayer { if (back) scaleX = -1f }
+        )
+        Text("10", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+private val CinemaPauseIcon: ImageVector by lazy {
+    ImageVector.Builder("CinemaPause", 24.dp, 24.dp, 24f, 24f)
+        .addPath(addPathNodes("M6,19h4V5H6v14zM14,5v14h4V5h-4z"), fill = SolidColor(Color.White))
+        .build()
+}
+
+private fun formatClock(ms: Long): String {
     val totalSec = (ms / 1000L).coerceAtLeast(0L)
     val h = totalSec / 3600L
     val m = (totalSec % 3600L) / 60L
     val s = totalSec % 60L
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
+    return if (h > 0L) String.format(Locale.US, "%d:%02d:%02d", h, m, s)
+    else String.format(Locale.US, "%02d:%02d", m, s)
 }
+
+private fun trimRate(r: Float): String =
+    if (r == r.toInt().toFloat()) r.toInt().toString() else String.format(Locale.US, "%.2f", r).trimEnd('0')

@@ -91,6 +91,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
+import dev.nova.addon.groupByAddonSource
 import dev.nova.tv.player.NovaPlayer
 import dev.nova.tv.player.buildQualityPanelItems
 import dev.nova.tv.player.SkipSeconds
@@ -498,7 +499,9 @@ private fun Controls(player: NovaPlayer, title: String, viewModel: NovaViewModel
                     viewModel.setPreload(next)
                     viewModel.chrome.onUserActive()
                 }
-                if (session.sources.size > 1) TextButtonPill("Sources  ${session.sources.size}") { viewModel.openPlayerPanel(PlayerPanel.SOURCES) }
+                TextButtonPill(if (session.sources.size > 1) "Sources  ${session.sources.size}" else "Sources") {
+                    viewModel.openPlayerPanel(PlayerPanel.SOURCES)
+                }
                 TextButtonPill("Quality") { viewModel.openPlayerPanel(PlayerPanel.QUALITY) }
                 TextButtonPill("Audio") { viewModel.openPlayerPanel(PlayerPanel.AUDIO) }
                 TextButtonPill("Subtitles") { viewModel.openPlayerPanel(PlayerPanel.SUBTITLES) }
@@ -627,44 +630,110 @@ private fun Panel(
     viewModel: NovaViewModel,
     subtitleStyle: SubtitleStyle
 ) {
+    val context = LocalContext.current
     val engine by player.engineState.collectAsStateWithLifecycle()
     val session by player.session.collectAsStateWithLifecycle()
     val probedVariants by player.probedVariants.collectAsStateWithLifecycle()
-    // Sources panel category: Servers or Addons (default follows the
-    // playing source). Options keep their global index for selectSource.
-    // Keyed by this playback's queue head: a pick never latches onto
-        // the next title; every playback opens on Servers when present.
-    var pickedCategory by rememberSaveable(session.sources.firstOrNull()?.url) { mutableStateOf<String?>(null) }
+    val ui by viewModel.state.collectAsStateWithLifecycle()
+    val playbackReq = ui.playback
+    val imdbId = ui.detail?.streamId?.ifBlank { playbackReq?.meta?.id.orEmpty() }
+        ?: playbackReq?.meta?.id.orEmpty()
+    val isSeries = playbackReq?.meta?.type?.equals("series", ignoreCase = true) == true
+    val season = playbackReq?.season ?: 1
+    val episode = playbackReq?.episode ?: 1
+
+    // Lazily load grouped non-torrent Addon sources inside the Server Player so
+    // BOTH tabs (`Servers | Addons`) are ALWAYS available in-player!
+    val addonStore = remember(context) { dev.nova.addon.AddonManagerStore.create(context.applicationContext) }
+    val addonEngine = remember(context, addonStore) { dev.nova.addon.AddonLaneEngine(addonStore, context.applicationContext) }
+    var addonStreams by remember(imdbId, season, episode) { mutableStateOf<List<dev.nova.addon.AddonStream>>(emptyList()) }
+    var addonLoading by remember(imdbId, season, episode) { mutableStateOf(false) }
+    var addonLoadedOnce by remember(imdbId, season, episode) { mutableStateOf(false) }
+    val addonGroups = remember(addonStreams) { addonStreams.groupByAddonSource() }
+
+    var pickedCategory by rememberSaveable(session.sources.firstOrNull()?.url) { mutableStateOf("servers") }
     val serverCount = session.sources.count { it.isWebsiteServer }
-    val addonCount = session.sources.size - serverCount
-    val wantedServers = when (pickedCategory) {
-        "servers" -> true
-        "addons" -> false
-        else -> serverCount > 0
+    val serverIndices = remember(session.sources) {
+        session.sources.withIndex().filter { it.value.isWebsiteServer }
     }
-    val showServers = if (wantedServers) serverCount > 0 else addonCount == 0
+    val showServers = pickedCategory != "addons"
+
+    LaunchedEffect(panel, pickedCategory, imdbId, season, episode) {
+        if (panel == PlayerPanel.SOURCES && !showServers && !addonLoadedOnce && !addonLoading && imdbId.startsWith("tt")) {
+            addonLoading = true
+            addonLoadedOnce = true
+            val res = addonEngine.resolveStreamsWithAutoDiscovery(
+                imdbId = imdbId,
+                isSeries = isSeries,
+                season = season,
+                episode = episode,
+                discoverIfSparse = true
+            )
+            addonStreams = res.streams
+            addonLoading = false
+        }
+    }
+
+    // Keep AddonServerBridge synced so switching Addon Player -> Server Player works immediately.
+    val launchAddonAt: (Int) -> Unit = { startIdx ->
+        val resumePos = engine.currentPositionMs.coerceAtLeast(0L)
+        dev.nova.addon.player.AddonServerBridge.registerServers(
+            titleKey = "$imdbId:$season:$episode",
+            servers = serverIndices.map { (i, s) ->
+                dev.nova.addon.player.AddonServerBridge.ServerOption(
+                    index = i,
+                    label = s.label,
+                    detail = if (i == session.index) "Server" else "Server"
+                )
+            },
+            switchAction = { targetIdx, posMs ->
+                player.selectSource(targetIdx)
+                if (posMs > 0L) player.engine.seekTo(posMs)
+                player.play()
+            }
+        )
+        player.pause()
+        viewModel.closePlayerPanel()
+        dev.nova.addon.player.AddonPlayerActivity.launch(
+            context = context,
+            title = playbackReq?.title ?: ui.detail?.meta?.name.orEmpty(),
+            streams = addonStreams,
+            startIndex = startIdx,
+            startPositionMs = resumePos
+        )
+    }
 
     val options: List<PanelOption> = when (panel) {
-        PlayerPanel.SOURCES -> session.sources.withIndex()
-            .filter { it.value.isWebsiteServer == showServers }
-            .map { (i, stream) ->
-            val tried = i in session.tried && i != session.index
-            val failReason = session.triedReasons[i]
-            PanelOption(
-                stream.label,
-                listOfNotNull(
-                    when {
-                        i == session.index -> "Playing"
-                        tried && !failReason.isNullOrBlank() -> "Failed ($failReason)"
-                        tried -> "Failed"
-                        else -> null
-                    },
-                    "Server".takeIf { stream.isWebsiteServer }
-                ).joinToString(" · ").ifBlank { null },
-                i == session.index
-            ) {
-                player.selectSource(i)
-                viewModel.closePlayerPanel()
+        PlayerPanel.SOURCES -> if (showServers) {
+            serverIndices.map { (i, stream) ->
+                val tried = i in session.tried && i != session.index
+                val failReason = session.triedReasons[i]
+                PanelOption(
+                    stream.label,
+                    listOfNotNull(
+                        when {
+                            i == session.index -> "Playing"
+                            tried && !failReason.isNullOrBlank() -> "Failed ($failReason)"
+                            tried -> "Failed"
+                            else -> null
+                        },
+                        "Server"
+                    ).joinToString(" · ").ifBlank { null },
+                    i == session.index
+                ) {
+                    player.selectSource(i)
+                    viewModel.closePlayerPanel()
+                }
+            }
+        } else {
+            addonGroups.map { grp ->
+                PanelOption(
+                    grp.addonName,
+                    grp.bestQuality.ifBlank { grp.qualitySummary },
+                    false
+                ) {
+                    launchAddonAt(grp.bestStreamIndex)
+                }
             }
         }
         PlayerPanel.QUALITY -> buildQualityPanelItems(player, engine, session, probedVariants) {
@@ -721,19 +790,31 @@ private fun Panel(
             .padding(vertical = 12.dp)
     ) {
         Text(panel.label, style = MType.title, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-        if (panel == PlayerPanel.SOURCES && serverCount > 0 && addonCount > 0) {
+        if (panel == PlayerPanel.SOURCES) {
+            // ALWAYS show both Servers & Addons tabs so users can switch lanes directly inside the player.
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (showServers) Button(onClick = { pickedCategory = "servers" }) { Text("Servers \u00b7 $serverCount", style = MType.label) }
                 else FilledTonalButton(onClick = { pickedCategory = "servers" }) { Text("Servers \u00b7 $serverCount", style = MType.label) }
-                if (!showServers) Button(onClick = { pickedCategory = "addons" }) { Text("Addons \u00b7 $addonCount", style = MType.label) }
-                else FilledTonalButton(onClick = { pickedCategory = "addons" }) { Text("Addons \u00b7 $addonCount", style = MType.label) }
+                val addonsLabel = if (addonGroups.isNotEmpty()) "Addons \u00b7 ${addonGroups.size}" else "Addons"
+                if (!showServers) Button(onClick = { pickedCategory = "addons" }) { Text(addonsLabel, style = MType.label) }
+                else FilledTonalButton(onClick = { pickedCategory = "addons" }) { Text(addonsLabel, style = MType.label) }
             }
         }
-        if (options.isEmpty()) {
-            Text(if (panel == PlayerPanel.AUDIO) "One audio track" else "None available", style = MType.meta, modifier = Modifier.padding(20.dp))
+        if (panel == PlayerPanel.SOURCES && !showServers && addonLoading) {
+            Text("Finding addon sources…", style = MType.meta, modifier = Modifier.padding(20.dp))
+        } else if (options.isEmpty()) {
+            Text(
+                when {
+                    panel == PlayerPanel.SOURCES && !showServers -> "No addon sources found for this title."
+                    panel == PlayerPanel.AUDIO -> "One audio track"
+                    else -> "None available"
+                },
+                style = MType.meta,
+                modifier = Modifier.padding(20.dp)
+            )
         } else {
             LazyColumn(contentPadding = PaddingValues(bottom = 12.dp)) {
                 itemsIndexed(options) { _, option ->

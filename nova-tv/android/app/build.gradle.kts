@@ -22,8 +22,8 @@ android {
         applicationId = "dev.nova.tv"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 495
-        versionName = "3.22.0-old-addon-harvester"
+        versionCode = 496
+        versionName = "3.23.0-unified-player-and-clean-addons"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

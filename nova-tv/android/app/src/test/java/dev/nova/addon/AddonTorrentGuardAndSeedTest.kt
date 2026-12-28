@@ -139,4 +139,30 @@ class AddonTorrentGuardAndSeedTest {
             found
         )
     }
+
+    @Test
+    fun groupByAddonSource_collapsesDuplicateQualityRowsIntoOneCard() {
+        val streams = listOf(
+            AddonStream("latam", "Addon Latam", "Opción 1", "https://a.example/1.m3u8", qualityHint = "1080P"),
+            AddonStream("abyssus", "Abyssus", "Hindi, EN", "https://b.example/1.m3u8", qualityHint = "1080P"),
+            AddonStream("latam", "Addon Latam", "Opción 2", "https://a.example/2.m3u8", qualityHint = "720P"),
+            AddonStream("latam", "Addon Latam", "Opción 3", "https://a.example/3.m3u8", qualityHint = "480P")
+        )
+        val groups = streams.groupByAddonSource()
+        assertEquals(2, groups.size)
+        val latam = groups.first { it.addonId == "latam" }
+        assertEquals("1080P", latam.bestQuality)
+        assertEquals(3, latam.streams.size)
+        assertEquals(0, latam.bestStreamIndex)
+        assertTrue(latam.qualitySummary.contains("3 options"))
+        assertTrue(latam.qualitySummary.contains("1080P"))
+    }
+
+    @Test
+    fun fakeNoticeStreams_areBlocked() {
+        assertTrue(AddonTorrentGuard.isFakeNoticeStream("PenguPlay", "You must sign in"))
+        assertTrue(AddonTorrentGuard.isFakeNoticeStream("Foo", "Login required to stream"))
+        assertTrue(AddonTorrentGuard.isFakeNoticeStream("Bar", "API key required"))
+        assertFalse(AddonTorrentGuard.isFakeNoticeStream("HDHub", "1080p Direct HLS"))
+    }
 }

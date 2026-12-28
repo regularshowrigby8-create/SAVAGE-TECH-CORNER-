@@ -557,6 +557,21 @@ private fun SourcesSheet(
         }
 
         if (selectedLane == "addons") {
+            LaunchedEffect(streamId, season, episode, streams) {
+                dev.nova.addon.player.AddonServerBridge.registerServers(
+                    titleKey = "$streamId:$season:$episode",
+                    servers = streams.mapIndexed { idx, s ->
+                        dev.nova.addon.player.AddonServerBridge.ServerOption(
+                            index = idx,
+                            label = s.label,
+                            detail = "Server"
+                        )
+                    },
+                    switchAction = { targetIdx, _ ->
+                        viewModel.play(targetIdx)
+                    }
+                )
+            }
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)

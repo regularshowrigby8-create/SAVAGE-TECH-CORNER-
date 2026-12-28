@@ -55,6 +55,64 @@ data class AddonResolveResult(
     val blockedTorrentCount: Int = 0
 )
 
+/**
+ * One deduplicated source row representing an addon (e.g. `Addon Latam`),
+ * aggregating all of its quality/mirror variants so the Sources list stays
+ * clean and qualities live inside the Player's `Quality` panel.
+ */
+data class AddonSourceGroup(
+    val addonId: String,
+    val addonName: String,
+    val bestQuality: String,
+    val qualitySummary: String,
+    val bestStreamIndex: Int,
+    val streams: List<AddonStream>
+)
+
+fun List<AddonStream>.groupByAddonSource(): List<AddonSourceGroup> {
+    if (isEmpty()) return emptyList()
+    val grouped = LinkedHashMap<String, MutableList<Pair<Int, AddonStream>>>()
+    forEachIndexed { idx, s ->
+        val key = s.addonId.ifBlank { s.addonName.lowercase() }
+        grouped.getOrPut(key) { mutableListOf() }.add(idx to s)
+    }
+    return grouped.map { (_, pairs) ->
+        val bestPair = pairs.maxByOrNull { qualityRank(it.second.qualityHint, it.second.title) } ?: pairs.first()
+        val qualities = pairs.mapNotNull { (_, s) ->
+            s.qualityHint.trim().uppercase().takeIf { it.isNotBlank() }
+        }.distinctBy { it }
+            .sortedByDescending { qualityRank(it, "") }
+        val summary = when {
+            pairs.size == 1 -> bestPair.second.qualityHint.takeIf { it.isNotBlank() } ?: "Ready"
+            qualities.isNotEmpty() -> "${pairs.size} options · ${qualities.take(3).joinToString(", ")}"
+            else -> "${pairs.size} options"
+        }
+        AddonSourceGroup(
+            addonId = bestPair.second.addonId,
+            addonName = bestPair.second.addonName.ifBlank { "Addon" },
+            bestQuality = bestPair.second.qualityHint.uppercase(),
+            qualitySummary = summary,
+            bestStreamIndex = bestPair.first,
+            streams = pairs.map { it.second }
+        )
+    }.sortedWith(
+        compareByDescending<AddonSourceGroup> { qualityRank(it.bestQuality, "") }
+            .thenByDescending { it.streams.size }
+    )
+}
+
+private fun qualityRank(qualityHint: String, title: String): Int {
+    val blob = "$qualityHint $title".uppercase()
+    return when {
+        "2160P" in blob || "4K" in blob -> 400
+        "1080P" in blob -> 300
+        "720P" in blob -> 200
+        "480P" in blob -> 100
+        "360P" in blob -> 60
+        else -> 50
+    }
+}
+
 /** Hard non-torrent gate shared across the entire isolated Addon Lane. */
 object AddonTorrentGuard {
     private val BAD_URL_TOKENS = listOf(
@@ -62,6 +120,35 @@ object AddonTorrentGuard {
         "torrentio", "torrentsdb", "realdebrid", "real-debrid",
         "alldebrid", "torbox", "premiumize"
     )
+
+    private val FAKE_NOTICE_TOKENS = listOf(
+        "you must sign in",
+        "sign in to",
+        "please sign in",
+        "login required",
+        "please log in",
+        "must log in",
+        "account required",
+        "api key required",
+        "configure this addon",
+        "supporter only",
+        "subscribe to",
+        "upgrade to",
+        "debrid required",
+        "trial ended",
+        "trial expired",
+        "token expired",
+        "unauthorized",
+        "rate limit",
+        "no streams found",
+        "no results found"
+    )
+
+    /** Filters out placeholder "You must sign in" / paywall / error cards disguised as streams. */
+    fun isFakeNoticeStream(name: String, title: String): Boolean {
+        val low = "$name $title".lowercase()
+        return FAKE_NOTICE_TOKENS.any { it in low }
+    }
 
     fun isSafeManifestUrl(raw: String): Boolean {
         val u = raw.trim()

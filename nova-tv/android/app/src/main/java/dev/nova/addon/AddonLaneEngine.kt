@@ -309,6 +309,12 @@ class AddonLaneEngine(
                 ?: fileHint.ifBlank { null }
                 ?: name.ifBlank { addon.name }).replace('\n', ' ').trim()
 
+            // Drop fake "You must sign in" / paywall / error placeholder cards (e.g. PenguPlay)
+            if (AddonTorrentGuard.isFakeNoticeStream(name, title)) {
+                onTorrentBlocked()
+                continue
+            }
+
             val headers = LinkedHashMap<String, String>()
             // 1. Standard Stremio v3 shape: behaviorHints.proxyHeaders.request
             val proxyHeaders = hints?.get("proxyHeaders") as? JsonObject
@@ -381,6 +387,56 @@ class AddonLaneEngine(
     }
 
     /**
+     * Title-aware resolution that mirrors the old purple-app AddonFinder loop:
+     * resolves across installed addons first, and if too few respond (or
+     * [discoverIfSparse] is true on a manual Scan), silently discovers fresh
+     * addons via [AddonFinder], syncs `finder-addon/addon-pool.json` into
+     * [store], and re-checks the newly discovered addons for THIS title.
+     */
+    suspend fun resolveStreamsWithAutoDiscovery(
+        imdbId: String,
+        isSeries: Boolean,
+        season: Int = 1,
+        episode: Int = 1,
+        forceRefresh: Boolean = false,
+        discoverIfSparse: Boolean = true,
+        onPartial: ((AddonResolveResult) -> Unit)? = null
+    ): AddonResolveResult {
+        val ctx = appContext
+        if (ctx != null) {
+            runCatching { store.syncFromFinderPool(ctx) }
+        }
+        val first = resolveStreams(
+            imdbId = imdbId,
+            isSeries = isSeries,
+            season = season,
+            episode = episode,
+            forceRefresh = forceRefresh,
+            onPartial = onPartial
+        )
+        if (!discoverIfSparse || ctx == null || first.respondingAddons >= 3) {
+            return first
+        }
+        val now = System.currentTimeMillis()
+        if (!forceRefresh && now - lastAutoDiscoverMs < AUTO_DISCOVER_COOLDOWN_MS) {
+            return first
+        }
+        lastAutoDiscoverMs = now
+        val beforeIds = store.activeStreamAddons().map { it.id }.toSet()
+        runSeedlessDiscovery(budgetMs = 20_000L)
+        val hasNew = store.activeStreamAddons().any { it.id !in beforeIds }
+        if (!hasNew) return first
+        return resolveStreams(
+            imdbId = imdbId,
+            isSeries = isSeries,
+            season = season,
+            episode = episode,
+            forceRefresh = true,
+            onPartial = onPartial
+        )
+    }
+
+    /**
      * Runs the restored purple-version seedless AddonFinder discovery lane on demand,
      * then syncs every accepted stream addon from `finder-addon/addon-pool.json` directly
      * into [store] so it is immediately usable as a watchable source.
@@ -435,6 +491,8 @@ class AddonLaneEngine(
         private const val STREAM_CACHE_TTL_MS = 5 * 60_000L
         private const val SUBTITLE_CACHE_TTL_MS = 10 * 60_000L
         private const val FAILURE_COOLDOWN_MS = 3 * 60_000L
+        private const val AUTO_DISCOVER_COOLDOWN_MS = 5 * 60_000L
+        @Volatile private var lastAutoDiscoverMs = 0L
         private const val MAX_CACHE_ENTRIES = 64
         private const val MAX_BODY_BYTES = 2 * 1024 * 1024
 

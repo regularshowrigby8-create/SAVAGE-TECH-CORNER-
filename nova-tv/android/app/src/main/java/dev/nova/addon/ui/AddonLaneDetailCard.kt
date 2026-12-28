@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import dev.nova.addon.AddonLaneEngine
 import dev.nova.addon.AddonManagerStore
 import dev.nova.addon.AddonStream
+import dev.nova.addon.groupByAddonSource
 import dev.nova.addon.player.AddonPlayerActivity
 import kotlinx.coroutines.launch
 
@@ -57,12 +57,13 @@ private val AddonText = Color(0xFFF5F7FA)
 private val AddonMuted = Color(0xFFB8ACD0)
 
 /**
- * Clean, isolated Addons source list for the **Addons** tab inside both TV and
- * Mobile source selectors.
+ * Clean, deduplicated Addons source list for the **Addons** tab inside both TV
+ * and Mobile source selectors.
  *
- * Resolves streams across enabled HTTP addons using the standalone
- * [AddonLaneEngine] and launches the standalone [AddonPlayerActivity] so the
- * addon player stays completely separate from the server player.
+ * - Shows **ONE clean row per addon source** (qualities live inside the player's
+ *   `Quality` panel instead of flooding the list with 6 duplicate rows).
+ * - Uses [AddonLaneEngine.resolveStreamsWithAutoDiscovery] so the old purple-app
+ *   `AddonFinder` continuously discovers playable addons for the current title.
  */
 @Composable
 fun AddonLaneSourcesPanel(
@@ -84,36 +85,42 @@ fun AddonLaneSourcesPanel(
     var streams by remember(imdbId, season, episode) { mutableStateOf<List<AddonStream>>(emptyList()) }
     var status by remember(imdbId, season, episode) { mutableStateOf("") }
 
-    fun scan() {
+    val groups = remember(streams) { streams.groupByAddonSource() }
+
+    fun scan(forceRefresh: Boolean = false) {
         if (loading) return
         loading = true
         scannedOnce = true
-        status = "Checking addons…"
+        status = if (forceRefresh) "Finding sources…" else "Checking addons…"
         scope.launch {
-            val res = engine.resolveStreams(
+            val res = engine.resolveStreamsWithAutoDiscovery(
                 imdbId = imdbId,
                 isSeries = isSeries,
                 season = season,
                 episode = episode,
+                forceRefresh = forceRefresh,
+                discoverIfSparse = true,
                 onPartial = { partial ->
                     if (partial.streams.isNotEmpty()) {
                         streams = partial.streams
-                        status = "${partial.streams.size} found so far…"
+                        val n = partial.streams.groupByAddonSource().size
+                        status = "$n source${if (n == 1) "" else "s"} ready…"
                     }
                 }
             )
             loading = false
             streams = res.streams
+            val count = res.streams.groupByAddonSource().size
             status = when {
-                res.streams.isNotEmpty() -> "${res.streams.size} ready from ${res.respondingAddons} addon${if (res.respondingAddons == 1) "" else "s"}"
-                else -> "No streams found for this title"
+                count > 0 -> "$count source${if (count == 1) "" else "s"} ready"
+                else -> "No addon sources for this title"
             }
         }
     }
 
     LaunchedEffect(imdbId, season, episode, autoScan) {
         if (autoScan && !scannedOnce && !loading && imdbId.isNotBlank()) {
-            scan()
+            scan(forceRefresh = false)
         }
     }
 
@@ -128,19 +135,18 @@ fun AddonLaneSourcesPanel(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = when {
-                        loading && streams.isEmpty() -> "Finding streams…"
-                        status.isNotBlank() -> status
-                        else -> "${store.activeStreamAddons().size} addons enabled"
-                    },
-                    color = if (loading) AddonPurple else AddonMuted,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            Text(
+                text = when {
+                    loading && groups.isEmpty() -> "Finding sources…"
+                    status.isNotBlank() -> status
+                    else -> "${store.activeStreamAddons().size} addons active"
+                },
+                color = if (loading) AddonPurple else AddonMuted,
+                fontSize = 13.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
             if (loading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(16.dp),
@@ -149,7 +155,7 @@ fun AddonLaneSourcesPanel(
                 )
             } else {
                 OutlinedButton(
-                    onClick = { scan() },
+                    onClick = { scan(forceRefresh = true) },
                     shape = RoundedCornerShape(50)
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(15.dp), tint = AddonText)
@@ -163,11 +169,11 @@ fun AddonLaneSourcesPanel(
             ) {
                 Icon(Icons.Filled.Settings, contentDescription = null, modifier = Modifier.size(15.dp), tint = AddonMuted)
                 Spacer(Modifier.width(4.dp))
-                Text("Manage", color = AddonText, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                Text("Addons", color = AddonText, fontSize = 12.sp, maxLines = 1, softWrap = false)
             }
         }
 
-        if (streams.isEmpty() && !loading) {
+        if (groups.isEmpty() && !loading) {
             Surface(
                 color = AddonSurfaceHigh,
                 shape = RoundedCornerShape(12.dp),
@@ -178,46 +184,48 @@ fun AddonLaneSourcesPanel(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        if (scannedOnce) "No addon streams available yet" else "Tap Scan to search your addons",
+                        if (scannedOnce) "No addon sources found yet" else "Tap Scan to find addon sources",
                         color = AddonText,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        "You can also enable or add more addons under Manage.",
+                        "Nova can search for new addons automatically or you can browse Addons.",
                         color = AddonMuted,
                         fontSize = 12.sp
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
-                            onClick = { scan() },
+                            onClick = { scan(forceRefresh = true) },
                             colors = ButtonDefaults.buttonColors(containerColor = AddonPurple),
                             shape = RoundedCornerShape(50)
                         ) {
-                            Text("Scan addons", color = Color.White, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                            Text("Find sources", color = Color.White, fontSize = 12.sp, maxLines = 1, softWrap = false)
                         }
                         OutlinedButton(
                             onClick = { AddonManagerActivity.launch(context) },
                             shape = RoundedCornerShape(50)
                         ) {
-                            Text("Manage addons", color = AddonText, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                            Text("Browse addons", color = AddonText, fontSize = 12.sp, maxLines = 1, softWrap = false)
                         }
                     }
                 }
             }
         } else {
             Column(modifier = Modifier.fillMaxWidth()) {
-                streams.forEachIndexed { idx, s ->
-                    val primaryTitle = s.addonName.ifBlank { "Addon stream ${idx + 1}" }
-                    val subtitle = s.title
-                        .replace('\n', ' ')
-                        .trim()
-                        .takeIf { it.isNotBlank() && !it.equals(primaryTitle, ignoreCase = true) }
+                groups.forEachIndexed { idx, group ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable { AddonPlayerActivity.launch(context, title, streams, idx) }
+                            .clickable {
+                                AddonPlayerActivity.launch(
+                                    context = context,
+                                    title = title,
+                                    streams = streams,
+                                    startIndex = group.bestStreamIndex
+                                )
+                            }
                             .padding(horizontal = 8.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -237,31 +245,29 @@ fun AddonLaneSourcesPanel(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                primaryTitle,
+                                group.addonName,
                                 color = AddonText,
-                                fontSize = 14.sp,
+                                fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            if (subtitle != null) {
-                                Text(
-                                    subtitle,
-                                    color = AddonMuted,
-                                    fontSize = 12.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
+                            Text(
+                                group.qualitySummary,
+                                color = AddonMuted,
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
-                        if (s.qualityHint.isNotBlank()) {
+                        if (group.bestQuality.isNotBlank()) {
                             Box(
                                 modifier = Modifier
                                     .background(AddonRed.copy(alpha = 0.22f), RoundedCornerShape(6.dp))
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
                                 Text(
-                                    s.qualityHint,
+                                    group.bestQuality,
                                     color = Color(0xFFFFB3BA),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -270,7 +276,7 @@ fun AddonLaneSourcesPanel(
                             }
                         }
                     }
-                    if (idx < streams.lastIndex) {
+                    if (idx < groups.lastIndex) {
                         HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
                     }
                 }
