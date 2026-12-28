@@ -608,17 +608,106 @@ class LibraryStore(private val prefs: SharedPreferences) {
 
     // -- native servers (hardcoded providers) -----------------------------
 
-    /** Providers currently offered: not user-removed, not auto-dead. */
+    /** User-added custom template servers (persisted in SharedPreferences). */
+    @kotlinx.serialization.Serializable
+    data class CustomNativeRecord(
+        val id: String,
+        val name: String,
+        val homeUrl: String,
+        val movieTemplate: String,
+        val tvTemplate: String,
+        val family: String = "custom",
+        val tier: String = "A",
+        val subServers: List<String> = emptyList()
+    ) {
+        fun toNativeProvider(): NativeProvider = NativeProvider(
+            id = id,
+            name = name,
+            homeUrl = homeUrl,
+            movieUrl = { tmdb -> movieTemplate.replace("{tmdb}", tmdb.toString()) },
+            tvUrl = { tmdb, s, e ->
+                tvTemplate
+                    .replace("{tmdb}", tmdb.toString())
+                    .replace("{s}", s.coerceAtLeast(1).toString())
+                    .replace("{e}", e.coerceAtLeast(1).toString())
+            },
+            delivery = dev.nova.tv.finder.website.SourceDelivery.EMBED_ONLY,
+            tier = runCatching { dev.nova.tv.finder.website.SourceTier.valueOf(tier) }
+                .getOrDefault(dev.nova.tv.finder.website.SourceTier.A),
+            family = family,
+            subServers = subServers
+        )
+    }
+
+    private val _customNative = MutableStateFlow(
+        read(KEY_CUSTOM_NATIVE, CustomNativeRecord.serializer())
+    )
+
+    fun customNativeRecords(): List<CustomNativeRecord> = _customNative.value
+
+    fun removedNativeIds(): Set<String> = _removedNative.value
+
+    private fun allNativeCandidates(): List<NativeProvider> {
+        val seen = HashSet<String>()
+        val out = ArrayList<NativeProvider>()
+        for (p in NativeServers.ALL) {
+            if (seen.add(p.id)) out += p
+        }
+        for (c in _customNative.value) {
+            if (seen.add(c.id)) out += c.toNativeProvider()
+        }
+        return out
+    }
+
+    /** Providers currently offered: built-in + custom, not user-removed, not auto-dead. */
     fun effectiveNativeProviders(): List<NativeProvider> =
-        NativeServers.ALL.filter { it.id !in _removedNative.value && it.id !in _deadNative.value }
+        allNativeCandidates().filter { it.id !in _removedNative.value && it.id !in _deadNative.value }
 
     /** Providers the health sweep should probe (all but user-removed). */
     fun nativeSweepTargets(): List<NativeProvider> =
-        NativeServers.ALL.filter { it.id !in _removedNative.value }
+        allNativeCandidates().filter { it.id !in _removedNative.value }
 
     fun removeNativeProvider(id: String) {
         _removedNative.value = _removedNative.value + id
         persistNativeState()
+    }
+
+    /** Re-enables a single removed or dead native/custom server without resetting the whole list. */
+    fun enableNativeProvider(id: String) {
+        _removedNative.value = _removedNative.value - id
+        _deadNative.value = _deadNative.value - id
+        nativeHealth[id]?.let { nativeHealth[id] = it.copy(strikes = 0) }
+        persistNativeState()
+    }
+
+    fun addCustomNativeProvider(record: CustomNativeRecord) {
+        val next = listOf(record) + _customNative.value.filterNot { it.id == record.id }
+        _customNative.value = next
+        _removedNative.value = _removedNative.value - record.id
+        _deadNative.value = _deadNative.value - record.id
+        write(KEY_CUSTOM_NATIVE, CustomNativeRecord.serializer(), next)
+        persistNativeState()
+    }
+
+    fun removeCustomNativeProvider(id: String) {
+        val next = _customNative.value.filterNot { it.id == id }
+        if (next.size != _customNative.value.size) {
+            _customNative.value = next
+            write(KEY_CUSTOM_NATIVE, CustomNativeRecord.serializer(), next)
+        }
+        _removedNative.value = _removedNative.value - id
+        persistNativeState()
+    }
+
+    fun restoreAllRemovedNative(): Int {
+        val count = _removedNative.value.size + _deadNative.value.size
+        _removedNative.value = emptySet()
+        _deadNative.value = emptySet()
+        nativeHealth.keys.toList().forEach { id ->
+            nativeHealth[id]?.let { nativeHealth[id] = it.copy(strikes = 0) }
+        }
+        persistNativeState()
+        return count
     }
 
     fun lastNativeSweepMs(): Long = prefs.getLong(KEY_NATIVE_SWEEP, 0L)
@@ -809,6 +898,7 @@ class LibraryStore(private val prefs: SharedPreferences) {
         private const val KEY_NATIVE_DEAD = "library_native_dead"
         private const val KEY_NATIVE_HEALTH = "library_native_health"
         private const val KEY_NATIVE_SWEEP = "library_native_sweep"
+        private const val KEY_CUSTOM_NATIVE = "library_custom_native_servers"
         private const val KEY_SERVER_REMOVED = "library_server_removed"
         private const val KEY_SERVER_DEAD = "library_server_dead"
         private const val KEY_SERVER_HEALTH = "library_server_health"

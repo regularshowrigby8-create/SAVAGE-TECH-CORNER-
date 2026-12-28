@@ -312,8 +312,13 @@ fun SourcesScreen(state: NovaState, viewModel: NovaViewModel) {
             item { SectionHeader("Added by you", state.websites.size + state.directSources.size, addedOpen) { addedOpen = !addedOpen } }
             item {
                 val addonCtx = androidx.compose.ui.platform.LocalContext.current
-                PrimaryButton("Manage Addons", icon = Icons.Filled.Add) {
-                    dev.nova.addon.ui.AddonManagerActivity.launch(addonCtx)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PrimaryButton("Manage Addons", icon = Icons.Filled.Add) {
+                        dev.nova.addon.ui.AddonManagerActivity.launch(addonCtx)
+                    }
+                    SecondaryButton("Manage Servers") {
+                        dev.nova.tv.ui.screens.ServersStoreActivity.launch(addonCtx)
+                    }
                 }
             }
             if (addedOpen) {

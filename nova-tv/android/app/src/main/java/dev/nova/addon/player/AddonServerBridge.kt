@@ -1,12 +1,13 @@
 package dev.nova.addon.player
 
+import dev.nova.addon.AddonStream
+
 /**
- * Lightweight, zero-coupling bridge allowing the standalone [AddonPlayerActivity]
- * and the main Server player to show BOTH `Servers` and `Addons` tabs inside
- * their player Sources drawer and switch seamlessly at the current position.
+ * Lightweight, zero-coupling bridge between the isolated `dev.nova.addon` lane
+ * and the main app's Arvio-based `NovaPlayer` (with `FragmentPreloader`,
+ * `BufferingOverlay`, `StreamProbe`, gestures, PiP, Speed, and SubtitleStyle).
  *
- * ZERO imports from `dev.nova.tv.*` — the main app registers the active server
- * list and switch lambda right before opening addons or the addon player.
+ * ZERO imports from `dev.nova.tv.*`.
  */
 object AddonServerBridge {
     data class ServerOption(
@@ -24,6 +25,21 @@ object AddonServerBridge {
 
     @Volatile
     var onSwitchToServer: ((serverIndex: Int, positionMs: Long) -> Unit)? = null
+
+    /**
+     * Registered by the main TV / Mobile shell so tapping any addon source
+     * plays directly inside the real Arvio-based `NovaPlayer` (with preload,
+     * buffering ring, gestures, PiP, quality/audio/subtitle panels, and
+     * seamless in-player `Servers | Addons` switching) — returning `true`
+     * when handled so no separate Activity is launched.
+     */
+    @Volatile
+    var onPlayAddonStreams: ((
+        title: String,
+        streams: List<AddonStream>,
+        startIndex: Int,
+        startPositionMs: Long
+    ) -> Boolean)? = null
 
     fun registerServers(
         titleKey: String,

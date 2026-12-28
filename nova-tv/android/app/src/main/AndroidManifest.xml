@@ -31,6 +31,11 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:exported="false"
             android:theme="@style/Theme.Nova" />
+        <activity
+            android:name="dev.nova.tv.ui.screens.ServersStoreActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.Nova" />
 
         <!-- Hardened HTTPS-only WebView embed fallback (separate from Addon Lane) -->
         <activity

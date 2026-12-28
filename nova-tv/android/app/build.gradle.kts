@@ -22,8 +22,8 @@ android {
         applicationId = "dev.nova.tv"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 496
-        versionName = "3.23.0-unified-player-and-clean-addons"
+        versionCode = 497
+        versionName = "3.24.0-arvio-preload-player-and-server-store"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

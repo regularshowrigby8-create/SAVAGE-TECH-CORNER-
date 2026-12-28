@@ -120,6 +120,11 @@ fun MobileApp(viewModel: NovaViewModel = viewModel()) {
             }
         }
 
+        LaunchedEffect(viewModel) {
+            dev.nova.addon.player.AddonServerBridge.onPlayAddonStreams = { title, streams, startIndex, startPos ->
+                viewModel.playAddonStreams(title, streams, startIndex, startPos)
+            }
+        }
         Box(Modifier.fillMaxSize().background(NovaPalette.background)) {
             Scaffold(
                 containerColor = NovaPalette.background,

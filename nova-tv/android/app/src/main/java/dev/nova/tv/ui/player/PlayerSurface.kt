@@ -456,28 +456,47 @@ private fun Panel(
     val engine by player.engineState.collectAsStateWithLifecycle()
     val session by player.session.collectAsStateWithLifecycle()
     val probedVariants by player.probedVariants.collectAsStateWithLifecycle()
-
+    var pickedLane by remember(session.sources.firstOrNull()?.url) {
+        androidx.compose.runtime.mutableStateOf(
+            if (session.current?.isWebsiteServer == false) "addons" else "servers"
+        )
+    }
+    val serverPairs = remember(session.sources) { session.sources.withIndex().filter { it.value.isWebsiteServer } }
+    val addonGroups = remember(session) { dev.nova.tv.player.groupedAddonOptions(session) }
+    val showServers = pickedLane != "addons"
 
     val options: List<PanelOption> = when (panel) {
-        PlayerPanel.SOURCES -> session.sources.withIndex()
-            .map { (i, stream) ->
-            val tried = i in session.tried && i != session.index
-            val failReason = session.triedReasons[i]
-            PanelOption(
-                label = stream.label,
-                detail = listOfNotNull(
-                    when {
-                        i == session.index -> "Playing"
-                        tried && !failReason.isNullOrBlank() -> "Failed ($failReason)"
-                        tried -> "Failed"
-                        else -> null
-                    },
-                    "Server".takeIf { stream.isWebsiteServer }
-                ).joinToString(" · ").ifBlank { null },
-                selected = i == session.index
-            ) {
-                if (!viewModel.openWebPlayerIfWeb(stream)) player.selectSource(i)
-                viewModel.closePlayerPanel()
+        PlayerPanel.SOURCES -> if (showServers) {
+            serverPairs.map { (i, stream) ->
+                val tried = i in session.tried && i != session.index
+                val failReason = session.triedReasons[i]
+                PanelOption(
+                    label = stream.label,
+                    detail = listOfNotNull(
+                        when {
+                            i == session.index -> "Playing"
+                            tried && !failReason.isNullOrBlank() -> "Failed ($failReason)"
+                            tried -> "Failed"
+                            else -> null
+                        },
+                        "Server"
+                    ).joinToString(" · ").ifBlank { null },
+                    selected = i == session.index
+                ) {
+                    if (!viewModel.openWebPlayerIfWeb(stream)) player.selectSource(i)
+                    viewModel.closePlayerPanel()
+                }
+            }
+        } else {
+            addonGroups.map { grp ->
+                PanelOption(
+                    label = grp.label,
+                    detail = grp.detail,
+                    selected = grp.selected
+                ) {
+                    player.selectSource(grp.index)
+                    viewModel.closePlayerPanel()
+                }
             }
         }
         PlayerPanel.QUALITY -> buildQualityPanelItems(player, engine, session, probedVariants) {
@@ -548,6 +567,15 @@ private fun Panel(
             .focusProperties { onExit = { cancelFocusChange() } }
     ) {
         Text(panel.label, style = NovaType.sectionTitle)
+        if (panel == PlayerPanel.SOURCES && (serverPairs.isNotEmpty() || addonGroups.isNotEmpty())) {
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (showServers) PrimaryButton("Servers (${serverPairs.size})") { pickedLane = "servers" }
+                else SecondaryButton("Servers (${serverPairs.size})") { pickedLane = "servers" }
+                if (!showServers) PrimaryButton("Addons (${addonGroups.size})") { pickedLane = "addons" }
+                else SecondaryButton("Addons (${addonGroups.size})") { pickedLane = "addons" }
+            }
+        }
         Spacer(Modifier.height(16.dp))
         if (options.isEmpty()) {
             Text(

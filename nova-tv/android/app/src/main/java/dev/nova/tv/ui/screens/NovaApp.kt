@@ -115,6 +115,11 @@ fun NovaApp(viewModel: NovaViewModel = viewModel()) {
         val restoreId = if (state.detail == null && state.playback == null) state.restoreFocusId else null
         val bannerFocus = remember { FocusRequester() }
         val contentEntry = remember { ContentEntry() }
+        LaunchedEffect(viewModel) {
+            dev.nova.addon.player.AddonServerBridge.onPlayAddonStreams = { title, streams, startIndex, startPos ->
+                viewModel.playAddonStreams(title, streams, startIndex, startPos)
+            }
+        }
         CompositionLocalProvider(
             LocalFocusRestore provides FocusRestore(restoreId, viewModel::consumeFocusRestore),
             LocalContentEntry provides contentEntry

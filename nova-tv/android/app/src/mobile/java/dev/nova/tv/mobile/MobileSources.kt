@@ -142,6 +142,17 @@ fun MobileSources(state: NovaState, viewModel: NovaViewModel, onBack: () -> Unit
                         Spacer(Modifier.width(6.dp))
                         Text("Manage Addons", style = MType.label, maxLines = 1, softWrap = false)
                     }
+                    Button(
+                        onClick = { dev.nova.tv.ui.screens.ServersStoreActivity.launch(addonCtx) },
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = NovaPalette.accent,
+                            contentColor = androidx.compose.ui.graphics.Color.White
+                        )
+                    ) {
+                        Icon(Icons.Filled.Language, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Manage Servers", style = MType.label, maxLines = 1, softWrap = false)
+                    }
                     Button(onClick = viewModel::startPaste) {
                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))

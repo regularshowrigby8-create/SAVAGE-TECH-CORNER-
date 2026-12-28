@@ -94,6 +94,7 @@ import coil.compose.AsyncImage
 import dev.nova.addon.groupByAddonSource
 import dev.nova.tv.player.NovaPlayer
 import dev.nova.tv.player.buildQualityPanelItems
+import dev.nova.tv.player.groupedAddonOptions
 import dev.nova.tv.player.SkipSeconds
 import dev.nova.tv.player.formatPlaybackRate
 import dev.nova.tv.player.nextPlaybackRate
@@ -656,10 +657,11 @@ private fun Panel(
     val serverIndices = remember(session.sources) {
         session.sources.withIndex().filter { it.value.isWebsiteServer }
     }
+    val sessionAddons = remember(session) { groupedAddonOptions(session) }
     val showServers = pickedCategory != "addons"
 
     LaunchedEffect(panel, pickedCategory, imdbId, season, episode) {
-        if (panel == PlayerPanel.SOURCES && !showServers && !addonLoadedOnce && !addonLoading && imdbId.startsWith("tt")) {
+        if (panel == PlayerPanel.SOURCES && !showServers && sessionAddons.isEmpty() && !addonLoadedOnce && !addonLoading && imdbId.startsWith("tt")) {
             addonLoading = true
             addonLoadedOnce = true
             val res = addonEngine.resolveStreamsWithAutoDiscovery(
@@ -674,30 +676,15 @@ private fun Panel(
         }
     }
 
-    // Keep AddonServerBridge synced so switching Addon Player -> Server Player works immediately.
+    // Switch into resolved addon streams right inside THIS SAME NovaPlayer (keeps Preload,
+    // BufferingOverlay, gestures, PiP, and timestamp intact!).
     val launchAddonAt: (Int) -> Unit = { startIdx ->
         val resumePos = engine.currentPositionMs.coerceAtLeast(0L)
-        dev.nova.addon.player.AddonServerBridge.registerServers(
-            titleKey = "$imdbId:$season:$episode",
-            servers = serverIndices.map { (i, s) ->
-                dev.nova.addon.player.AddonServerBridge.ServerOption(
-                    index = i,
-                    label = s.label,
-                    detail = if (i == session.index) "Server" else "Server"
-                )
-            },
-            switchAction = { targetIdx, posMs ->
-                player.selectSource(targetIdx)
-                if (posMs > 0L) player.engine.seekTo(posMs)
-                player.play()
-            }
-        )
-        player.pause()
+        val titleText = playbackReq?.title ?: ui.detail?.meta?.name.orEmpty()
         viewModel.closePlayerPanel()
-        dev.nova.addon.player.AddonPlayerActivity.launch(
-            context = context,
-            title = playbackReq?.title ?: ui.detail?.meta?.name.orEmpty(),
-            streams = addonStreams,
+        viewModel.playAddonStreams(
+            titleLabel = titleText,
+            addonStreams = addonStreams,
             startIndex = startIdx,
             startPositionMs = resumePos
         )
@@ -722,6 +709,13 @@ private fun Panel(
                     i == session.index
                 ) {
                     player.selectSource(i)
+                    viewModel.closePlayerPanel()
+                }
+            }
+        } else if (sessionAddons.isNotEmpty()) {
+            sessionAddons.map { grp ->
+                PanelOption(grp.label, grp.detail, grp.selected) {
+                    player.selectSource(grp.index)
                     viewModel.closePlayerPanel()
                 }
             }
@@ -798,7 +792,8 @@ private fun Panel(
             ) {
                 if (showServers) Button(onClick = { pickedCategory = "servers" }) { Text("Servers \u00b7 $serverCount", style = MType.label) }
                 else FilledTonalButton(onClick = { pickedCategory = "servers" }) { Text("Servers \u00b7 $serverCount", style = MType.label) }
-                val addonsLabel = if (addonGroups.isNotEmpty()) "Addons \u00b7 ${addonGroups.size}" else "Addons"
+                val addonsCount = if (sessionAddons.isNotEmpty()) sessionAddons.size else addonGroups.size
+                val addonsLabel = if (addonsCount > 0) "Addons \u00b7 $addonsCount" else "Addons"
                 if (!showServers) Button(onClick = { pickedCategory = "addons" }) { Text(addonsLabel, style = MType.label) }
                 else FilledTonalButton(onClick = { pickedCategory = "addons" }) { Text(addonsLabel, style = MType.label) }
             }

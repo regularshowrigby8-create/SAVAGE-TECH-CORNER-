@@ -1832,6 +1832,104 @@ class NovaViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Routes isolated `dev.nova.addon` stream selections directly into the real
+     * Arvio-based [NovaPlayer] (with [FragmentPreloader], [BufferingOverlay],
+     * [StreamProbe], gestures, PiP, Speed, SubtitleStyle, and in-player
+     * `Servers | Addons` switching).
+     */
+    fun playAddonStreams(
+        titleLabel: String,
+        addonStreams: List<dev.nova.addon.AddonStream>,
+        startIndex: Int = 0,
+        startPositionMs: Long = 0L
+    ): Boolean {
+        if (addonStreams.isEmpty()) return false
+        val s = _state.value
+        val d = s.detail
+        val convertedAddons = addonStreams.map { a ->
+            Stream(
+                name = listOfNotNull(a.addonName.ifBlank { null }, a.qualityHint.ifBlank { null })
+                    .joinToString(" ").ifBlank { a.addonName },
+                title = a.title,
+                url = a.url,
+                behaviorHints = dev.nova.tv.data.model.StreamHints(
+                    proxyHeaders = if (a.headers.isNotEmpty()) {
+                        dev.nova.tv.data.model.ProxyHeaders(request = a.headers)
+                    } else null,
+                    bingeGroup = "addon:${a.addonId.ifBlank { a.addonName.lowercase() }}"
+                ),
+                sourceName = a.addonName.ifBlank { "Addon" },
+                sourceBase = a.addonId,
+                videoSubtitles = a.subtitles.mapIndexed { idx, sub ->
+                    SubtitleRef(
+                        id = "addon:${a.addonId}:$idx",
+                        url = sub.url,
+                        lang = sub.lang,
+                        label = sub.label
+                    )
+                }
+            )
+        }
+        // Keep current server streams inside the SAME queue so switching
+        // Servers <-> Addons inside NovaPlayer is instant with zero reload!
+        val serverStreams = d?.sources?.streams?.filter { it.isWebsiteServer }.orEmpty()
+        val combined = serverStreams + convertedAddons
+        val targetIndex = (serverStreams.size + startIndex.coerceIn(0, convertedAddons.lastIndex))
+            .coerceIn(0, combined.lastIndex)
+        val meta = d?.title ?: MetaPreview(id = s.playback?.meta?.id.orEmpty(), name = titleLabel)
+        val season = d?.season ?: s.playback?.season ?: 1
+        val episode = d?.episode ?: s.playback?.episode ?: 1
+        val label = titleLabel.ifBlank {
+            if (d?.isSeries == true) "${meta.name}  ·  S$season E$episode" else meta.name
+        }
+        val resumeAt = when {
+            startPositionMs > 0L -> startPositionMs
+            else -> d?.resume?.positionMs ?: 0L
+        }
+        val pickedSubs = convertedAddons.getOrNull(startIndex.coerceIn(0, convertedAddons.lastIndex))
+            ?.videoSubtitles.orEmpty()
+        val existingSubs = s.playback?.subtitles.orEmpty()
+        val mergedSubs = dev.nova.tv.finder.rankSubtitles(existingSubs + pickedSubs)
+        _state.update {
+            it.copy(
+                playback = PlaybackRequest(
+                    title = label,
+                    meta = meta,
+                    season = season,
+                    episode = episode,
+                    streams = combined,
+                    startIndex = targetIndex,
+                    startPositionMs = resumeAt,
+                    bandwidthEstimate = d?.sources?.bandwidthEstimate ?: 0L,
+                    subtitles = mergedSubs
+                ),
+                playerPanel = null,
+                upNext = null,
+                detail = d?.copy(showSources = false)
+            )
+        }
+        chrome.clear()
+        chrome.onUserActive()
+        // Fetch external addon subtitles asynchronously without delaying playback.
+        val streamId = d?.streamId.orEmpty()
+        if (streamId.isNotBlank()) {
+            val type = if (d?.isSeries == true) "series" else "movie"
+            viewModelScope.launch {
+                val addonSubs = if (preloadedSubtitleId == streamId && preloadedSubtitles.isNotEmpty()) {
+                    preloadedSubtitles
+                } else {
+                    runCatching { repository.loadSubtitles(type, streamId) }.getOrDefault(emptyList())
+                }
+                val allSubs = dev.nova.tv.finder.rankSubtitles(addonSubs + pickedSubs)
+                if (allSubs.isNotEmpty()) {
+                    _state.update { st -> st.playback?.let { pb -> st.copy(playback = pb.copy(subtitles = allSubs)) } ?: st }
+                }
+            }
+        }
+        return true
+    }
+
     /** The player reports where it is; saved for Continue Watching and resume. */
     fun saveProgress(pb: PlaybackRequest, positionMs: Long, durationMs: Long, stream: Stream?) {
         if (durationMs <= 0) return

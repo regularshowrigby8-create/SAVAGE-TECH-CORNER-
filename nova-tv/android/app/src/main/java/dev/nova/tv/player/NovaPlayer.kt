@@ -109,6 +109,7 @@ class NovaPlayer(
     private var preloadTicker: Job? = null
 
     private val probe = StreamProbe(http.playbackHttp)
+    private val httpPlaybackClient = http.playbackHttp
     private val exo: ExoPlayer = bundle.player
     @Volatile private var released: Boolean = false
 
@@ -447,8 +448,66 @@ class NovaPlayer(
         when {
             preloadMode == PreloadMode.OFF -> { preloadRunning = false; preloader.waiting(PreloadMode.OFF); return }
             // HLS / DASH fetch their own segments ahead, and the cache data
-            // source still serves them; byte-range preloading is for files.
-            kind != FinderRules.StreamKind.DIRECT -> { preloadRunning = false; preloader.unavailable(preloadMode); return }
+            // source still serves them; pre-warm the playlist + first chunk so
+            // addon & server HLS streams start faster when Preload is enabled.
+            kind != FinderRules.StreamKind.DIRECT -> {
+                preloadRunning = false
+                preloader.unavailable(preloadMode)
+                if (kind == FinderRules.StreamKind.HLS) {
+                    val reqHeaders = stream.requestHeaders.safePlaybackHeaders()
+                    preloadTicker = scope.launch(Dispatchers.IO) {
+                        runCatching {
+                            val req = okhttp3.Request.Builder().url(url).apply {
+                                header("User-Agent", playbackUserAgent)
+                                reqHeaders.forEach { (k, v) -> header(k, v) }
+                            }.build()
+                            val body = httpPlaybackClient.newCall(req).execute().use { r ->
+                                if (r.isSuccessful) {
+                                    r.body?.byteStream()?.bufferedReader()?.use { br ->
+                                        val sb = StringBuilder()
+                                        val buf = CharArray(4096)
+                                        while (sb.length < 32 * 1024) {
+                                            val n = br.read(buf)
+                                            if (n <= 0) break
+                                            sb.append(buf, 0, n)
+                                        }
+                                        sb.toString()
+                                    }
+                                } else null
+                            }
+                            if (!body.isNullOrBlank()) {
+                                val firstSeg = body.lineSequence()
+                                    .map { it.trim() }
+                                    .firstOrNull { it.isNotEmpty() && !it.startsWith("#") }
+                                if (!firstSeg.isNullOrBlank()) {
+                                    val resolved = runCatching { java.net.URI(url).resolve(firstSeg).toString() }.getOrNull()
+                                    if (!resolved.isNullOrBlank() && resolved.startsWith("http")) {
+                                        val segReq = okhttp3.Request.Builder().url(resolved).apply {
+                                            header("User-Agent", playbackUserAgent)
+                                            header("Range", "bytes=0-524287")
+                                            reqHeaders.forEach { (k, v) -> header(k, v) }
+                                        }.build()
+                                        httpPlaybackClient.newCall(segReq).execute().use { segRes ->
+                                            // Drain up to 512 KiB max so HTTP keep-alive & TLS stay hot without OOM on 200 responses.
+                                            val streamIn = segRes.body?.byteStream()
+                                            if (streamIn != null) {
+                                                val buf = ByteArray(16 * 1024)
+                                                var total = 0
+                                                while (total < 512 * 1024) {
+                                                    val n = streamIn.read(buf)
+                                                    if (n <= 0) break
+                                                    total += n
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                return
+            }
         }
         preloader.start(preloadMode, url, stream.requestHeaders.safePlaybackHeaders(), 0)
         preloadRunning = true
@@ -1373,22 +1432,59 @@ fun buildQualityPanelItems(
         }
     }
 
-    // 4. Other quality sources for this exact title (especially useful for MP4
-    // or single-variant HLS where only 1 rendition exists inside the stream).
+    // 4. Same-addon quality / mirror options FIRST (so users switch 1080p/720p/mirrors
+    // inside Quality at the current timestamp instead of flooding the Sources list).
     val currentIdx = session.index
+    val currentGroup = session.current?.behaviorHints?.bingeGroup
+    val isAddonGroup = currentGroup?.startsWith("addon:") == true
+    val rankOf: (Stream) -> Int = { s ->
+        val q = s.quality.lowercase()
+        when {
+            "4k" in q || "2160" in q -> 2160
+            "1440" in q -> 1440
+            "1080" in q -> 1080
+            "720" in q -> 720
+            "480" in q -> 480
+            "360" in q -> 360
+            else -> 0
+        }
+    }
+    if (isAddonGroup) {
+        val siblings = session.sources.withIndex()
+            .filter { (_, s) -> s.behaviorHints?.bingeGroup == currentGroup }
+            .sortedByDescending { (_, s) -> rankOf(s) }
+        if (siblings.size > 1) {
+            siblings.forEachIndexed { pos, (i, s) ->
+                val isPlaying = i == currentIdx
+                val qLabel = s.quality.takeIf { it.isNotBlank() } ?: "Option ${pos + 1}"
+                val mirrorDetail = s.title
+                    ?.replace(s.sourceName, "", ignoreCase = true)
+                    ?.replace('\n', ' ')
+                    ?.trim(' ', '·', '-', ':')
+                    ?.take(34)
+                    ?.ifBlank { "Mirror ${pos + 1}" }
+                    ?: "Mirror ${pos + 1}"
+                items.add(
+                    QualityPanelItem(
+                        label = qLabel,
+                        detail = if (isPlaying) "Playing" else mirrorDetail,
+                        selected = isPlaying,
+                        onClick = {
+                            if (!isPlaying) player.selectSource(i)
+                            onDone()
+                        }
+                    )
+                )
+            }
+            return items
+        }
+    }
+
+    // 5. Other quality sources for this exact title (especially useful for MP4
+    // or single-variant HLS where only 1 rendition exists inside the stream).
     val altSources = session.sources.withIndex()
         .filter { (i, s) -> i != currentIdx && s.isPlayable && i !in session.tried }
-        .sortedByDescending { (_, s) ->
-            val q = s.quality.lowercase()
-            when {
-                "4k" in q || "2160" in q -> 2160
-                "1440" in q -> 1440
-                "1080" in q -> 1080
-                "720" in q -> 720
-                "480" in q -> 480
-                else -> 0
-            }
-        }
+        .sortedByDescending { (_, s) -> rankOf(s) }
         .take(6)
     altSources.forEach { (i, s) ->
         val qLabel = s.quality.takeIf { it.isNotBlank() }?.let { "$it · " }.orEmpty()
@@ -1405,4 +1501,62 @@ fun buildQualityPanelItems(
         )
     }
     return items
+}
+
+/** One deduplicated addon row inside NovaPlayer's `Sources -> Addons` tab. */
+data class GroupedAddonOption(
+    val index: Int,
+    val label: String,
+    val detail: String,
+    val selected: Boolean
+)
+
+/**
+ * Collapses multiple mirror/quality entries from the same addon (`bingeGroup = "addon:<id>"`)
+ * into a single clean source row (e.g. `Addon Latam` · `1080P` · `3 options`).
+ * All mirror/quality variants remain accessible inside `Quality`.
+ */
+fun groupedAddonOptions(session: NovaPlayer.Session): List<GroupedAddonOption> {
+    val rankOf: (Stream) -> Int = { s ->
+        val q = s.quality.lowercase()
+        when {
+            "4k" in q || "2160" in q -> 2160
+            "1440" in q -> 1440
+            "1080" in q -> 1080
+            "720" in q -> 720
+            "480" in q -> 480
+            else -> 0
+        }
+    }
+    return session.sources.withIndex()
+        .filter { !it.value.isWebsiteServer }
+        .groupBy { (_, s) ->
+            s.behaviorHints?.bingeGroup?.takeIf { it.isNotBlank() }
+                ?: "addon:${s.sourceName.ifBlank { s.label }.lowercase()}"
+        }
+        .mapNotNull { (_, pairs) ->
+            val active = pairs.firstOrNull { it.index == session.index }
+            val best = active ?: pairs.maxByOrNull { (_, s) -> rankOf(s) } ?: return@mapNotNull null
+            val isSelected = active != null
+            val tried = best.index in session.tried && !isSelected
+            val failReason = session.triedReasons[best.index]
+            val name = best.value.sourceName.ifBlank {
+                best.value.name?.substringBefore("·")?.trim().orEmpty()
+            }.ifBlank { best.value.label }
+            val detail = when {
+                isSelected -> "Playing"
+                tried && !failReason.isNullOrBlank() -> "Failed ($failReason)"
+                tried -> "Failed"
+                best.value.quality.isNotBlank() && pairs.size > 1 -> "${best.value.quality} · ${pairs.size} options"
+                best.value.quality.isNotBlank() -> best.value.quality
+                pairs.size > 1 -> "${pairs.size} options"
+                else -> "Addon"
+            }
+            GroupedAddonOption(
+                index = best.index,
+                label = name,
+                detail = detail,
+                selected = isSelected
+            )
+        }
 }

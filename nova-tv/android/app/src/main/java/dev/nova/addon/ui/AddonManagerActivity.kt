@@ -5,6 +5,17 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -30,7 +41,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import kotlinx.coroutines.delay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -526,10 +542,48 @@ private fun SimpleAddonRow(
     enabled: Boolean = true,
     onAction: () -> Unit
 ) {
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    val isAddedState = actionLabel == "Added"
+    var pop by remember { mutableStateOf(false) }
+
+    val scale by animateFloatAsState(
+        targetValue = if (pop) 1.15f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "addonPop"
+    )
+    val rowGlow by animateColorAsState(
+        targetValue = if (pop) Color(0xFF22C55E).copy(alpha = 0.14f) else Color.Transparent,
+        animationSpec = tween(280),
+        label = "addonRowGlow"
+    )
+    val pillBg by animateColorAsState(
+        targetValue = when {
+            isAddedState -> Color(0xFF22C55E).copy(alpha = 0.22f)
+            primary -> Purple
+            else -> Color.Transparent
+        },
+        animationSpec = tween(260),
+        label = "addonPillBg"
+    )
+    val pillFg by animateColorAsState(
+        targetValue = when {
+            isAddedState -> Color(0xFF22C55E)
+            primary -> Color.White
+            else -> TextMuted
+        },
+        animationSpec = tween(260),
+        label = "addonPillFg"
+    )
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 12.dp),
+            .background(rowGlow, RoundedCornerShape(10.dp))
+            .padding(horizontal = 6.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -573,30 +627,54 @@ private fun SimpleAddonRow(
             }
         }
         Spacer(Modifier.width(12.dp))
-        if (primary) {
-            Button(
-                onClick = onAction,
-                enabled = enabled,
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(containerColor = Purple),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
-            ) {
-                Text(actionLabel, color = Color.White, fontSize = 12.sp, maxLines = 1, softWrap = false)
-            }
-        } else {
-            OutlinedButton(
-                onClick = onAction,
-                enabled = enabled,
-                shape = RoundedCornerShape(50),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    actionLabel,
-                    color = if (enabled) TextMuted else TextMuted.copy(alpha = 0.6f),
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
+        Box(
+            modifier = Modifier
+                .graphicsLayer { scaleX = scale; scaleY = scale }
+                .clip(RoundedCornerShape(50))
+                .background(pillBg)
+                .clickable(enabled = enabled) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    pop = true
+                    onAction()
+                    scope.launch {
+                        delay(260L)
+                        pop = false
+                    }
+                }
+                .padding(horizontal = if (primary || isAddedState) 15.dp else 12.dp, vertical = 7.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            AnimatedContent(
+                targetState = actionLabel,
+                transitionSpec = {
+                    (fadeIn(tween(180)) + scaleIn(
+                        spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                        initialScale = 0.72f
+                    )) togetherWith (fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.8f))
+                },
+                label = "addonBtnLabel"
+            ) { label ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    if (label == "Added") {
+                        Icon(
+                            Icons.Filled.Check,
+                            contentDescription = null,
+                            tint = pillFg,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                    Text(
+                        label,
+                        color = pillFg,
+                        fontSize = 12.sp,
+                        fontWeight = if (primary || label == "Added") FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
         }
     }
