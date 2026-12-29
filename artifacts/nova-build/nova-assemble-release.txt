@@ -3,13 +3,13 @@ Daemon will be stopped at the end of the build
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preTvReleaseBuild UP-TO-DATE
 > Task :app:mergeTvReleaseJniLibFolders
-> Task :app:mergeTvReleaseNativeLibs
 > Task :app:buildKotlinToolingMetadata
+> Task :app:mergeTvReleaseNativeLibs
+> Task :app:checkTvReleaseDuplicateClasses
 
 > Task :app:stripTvReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libconscrypt_jni.so. Run with --info option to learn more.
 
-> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:extractTvReleaseNativeSymbolTables
 > Task :app:generateTvReleaseBuildConfig
@@ -128,7 +128,6 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createTvReleaseApkListingFileRedirect
 > Task :app:assembleTvRelease
 > Task :app:lintVitalAnalyzeMobileRelease
-> Task :app:minifyMobileReleaseWithR8
 > Task :app:lintVitalReportMobileRelease
 > Task :app:lintVitalMobileRelease
 > Task :app:collectMobileReleaseDependencies
@@ -136,6 +135,7 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:validateSigningMobileRelease
 > Task :app:writeMobileReleaseAppMetadata
 > Task :app:writeMobileReleaseSigningConfigVersions
+> Task :app:minifyMobileReleaseWithR8
 > Task :app:convertShrunkResourcesToBinaryMobileRelease
 > Task :app:compileMobileReleaseArtProfile
 > Task :app:optimizeMobileReleaseResources
@@ -143,5 +143,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 6m 36s
+BUILD SUCCESSFUL in 4m 20s
 101 actionable tasks: 85 executed, 16 from cache
