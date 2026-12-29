@@ -17,7 +17,7 @@ class AddonProbe {
         if (response.code !in 200..299) return Verdict.Dead
         val body = response.body
         if (body.isBlank()) return Verdict.Dead
-        val t = body.trimStart('\uFEFF', ' ', '\t', '\n', '\r')
+        val t = body.trimStart('\uFEFF', ' ', '\t', '\n', '\r').toString()
         val contentType = contentType(response).lowercase()
         return when {
             t.startsWith("#EXTM3U") ->
@@ -38,7 +38,7 @@ class AddonProbe {
     /** Verify at most one nested variant and one media segment. */
     private fun verifyHls(response: Http.Res, replay: Map<String, String>, depth: Int = 0): Boolean {
         if (response.code !in 200..299 || response.body.isBlank()) return false
-        val text = response.body.trimStart('\uFEFF', ' ', '\t', '\n', '\r')
+        val text = response.body.trimStart('\uFEFF', ' ', '\t', '\n', '\r').toString()
         if (!text.startsWith("#EXTM3U") || text.startsWith("<")) return false
         val variants = variantUrls(text, response.finalUrl)
         if (variants.isNotEmpty()) {
@@ -56,7 +56,7 @@ class AddonProbe {
     private fun verifySegment(response: Http.Res): Boolean {
         if (response.code !in 200..299 || response.body.isBlank()) return false
         val type = contentType(response).lowercase()
-        val text = response.body.trimStart('\uFEFF', ' ', '\t', '\n', '\r')
+        val text = response.body.trimStart('\uFEFF', ' ', '\t', '\n', '\r').toString()
         if (type.contains("text/html") || text.startsWith("<") ||
             text.startsWith("#EXTM3U") || text.contains("<MPD", ignoreCase = true) ||
             (text.startsWith("{") && text.contains("\"error\"", ignoreCase = true))
@@ -84,7 +84,9 @@ class AddonProbe {
             if (!lines[i].startsWith("#EXT-X-STREAM-INF:", ignoreCase = true)) continue
             var j = i + 1
             while (j < lines.size && (lines[j].isEmpty() || lines[j].startsWith("#"))) j++
-            if (j < lines.size) resolve(baseUrl, lines[j])?.let(out::add)
+            if (j < lines.size) {
+                resolve(baseUrl, lines[j])?.let { out += it }
+            }
         }
         return out.toList()
     }
