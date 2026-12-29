@@ -136,6 +136,14 @@ class FinderRulesTest {
     }
 
     @Test
+    fun `qualityFromUrl ignores rotating CDN tokens`() {
+        assertEquals("720p", FinderRules.qualityFromUrl("https://img.test/hls/245089905/720/index.m3u8"))
+        assertEquals("1080p", FinderRules.qualityFromUrl("https://cdn.test/hls/1080p/master.m3u8?token=123456"))
+        assertEquals("2160p", FinderRules.qualityFromUrl("https://cdn.test/hls/4k/master.m3u8"))
+        assertEquals("", FinderRules.qualityFromUrl("https://cdn.test/tv/HiDbRgU-voBAYo7U_0tn/bigtits.m3u8"))
+    }
+
+    @Test
     fun `unchecked native server entry is playable and in the server tier`() {
         // §50: embed-page URL, but the website:native: tag makes it a
         // check-on-click server entry — playable (through the resolver)

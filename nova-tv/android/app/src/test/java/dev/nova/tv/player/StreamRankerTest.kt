@@ -77,6 +77,20 @@ class StreamRankerTest {
     }
 
     @Test
+    fun `best available can select 4K while legacy default stays 720p`() {
+        val standard = s("https://a.example/720.mp4", "720p")
+        val hd = s("https://b.example/1080.mp4", "1080p")
+        val ultra = s("https://c.example/2160.mp4", "2160p")
+        val best = StreamRanker.rank(
+            listOf(standard, hd, ultra),
+            StreamRanker.Context(preferredQuality = "auto")
+        )
+        assertEquals(ultra.url, best.first().url)
+        val legacy = StreamRanker.rank(listOf(hd, standard), StreamRanker.Context())
+        assertEquals(standard.url, legacy.first().url)
+    }
+
+    @Test
     fun `content range gives the full size`() {
         assertEquals(123_456_789L, StreamProbe.totalFrom("bytes 0-262143/123456789", 262_144))
         assertEquals(500L, StreamProbe.totalFrom(null, 500))

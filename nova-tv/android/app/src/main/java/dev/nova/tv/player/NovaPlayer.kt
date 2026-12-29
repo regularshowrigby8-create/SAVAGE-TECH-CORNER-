@@ -864,6 +864,15 @@ class NovaPlayer(
     fun selectProbedVariant(variant: HlsVariant) {
         val current = _session.value
         val curStream = current.current ?: return
+        // DASH representations can share one MPD URL. In that case there is
+        // no new media source to prepare; apply the selected rendition cap to
+        // the existing adaptive track set instead of reloading the same URL.
+        if (variant.url == curStream.url && variant.height > 0) {
+            engine.setQualityCap(variant.height)
+            _session.update { it.copy(notice = "Quality cap: ${variant.displayLabel()}") }
+            showNoticeBriefly()
+            return
+        }
         val resumeAt = exo.currentPosition.coerceAtLeast(0L)
         val variantStream = curStream.copy(
             url = variant.url,

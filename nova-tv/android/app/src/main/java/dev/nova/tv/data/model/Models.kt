@@ -180,7 +180,9 @@ data class Stream(
 
     /** "1080p", "2160p", or "" when the addon did not say. */
     val quality: String
-        get() = FinderRules.guessQuality(listOfNotNull(name, title, description).joinToString(" "))
+        get() = FinderRules.guessQuality(behaviorHints?.qualityHint)
+            .ifBlank { FinderRules.guessQuality(listOfNotNull(name, title, description).joinToString(" ")) }
+            .ifBlank { FinderRules.qualityFromUrl(url) }
 
     /**
      * File size in bytes, or 0 when unknown: the addon's `videoSize`, else the
@@ -212,7 +214,9 @@ data class StreamHints(
     val videoSize: Long? = null,
     val filename: String? = null,
     /** Same group = same source family; autoplay-next prefers it (WuPlay / ARVIO). */
-    val bingeGroup: String? = null
+    val bingeGroup: String? = null,
+    /** Resolution learned from a validated HLS/DASH manifest, when available. */
+    val qualityHint: String = ""
 )
 
 @Serializable

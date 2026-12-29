@@ -149,6 +149,29 @@ class SourceEnginesTest {
     }
 
     @Test
+    fun `display dedupe collapses Vidzee mirrors but keeps distinct resolutions`() {
+        fun server(name: String, url: String, quality: String = "") = Stream(
+            url = url,
+            name = name,
+            sourceName = name,
+            behaviorHints = StreamHints(
+                bingeGroup = "website:direct:hls",
+                qualityHint = quality
+            )
+        )
+        val rows = listOf(
+            server("Vidzee DCloud", "https://cdn2.ngcloud.app/tv/HiDbRgU-voBAYo7U_0tn_fpLKuNMDmc6mgvsxVdYCq8.k-Sdrknb/bigtits.m3u8"),
+            server("Vidzee Tik", "https://cdn.ngcloud.app/tv/HiDbRgU-voBAYo7U_0tn_R-z2hoVTsU91anNjE8VBdA.yoYZxki5/bigtits.m3u8"),
+            server("Vidzee V6 EN", "https://img1.hscow.com/hls/245089905/720/index_287.m3u8", "720p"),
+            server("Vidzee V6 Mirror", "https://img.hscow.com/hls/245089905/720/index.m3u8", "720p"),
+            server("Vidzee HD", "https://img.hscow.com/hls/245089905/1080/index.m3u8", "1080p")
+        )
+        val deduped = StreamDedupeRankEngine.dedupeForDisplay(rows)
+        assertEquals(2, deduped.size)
+        assertEquals(setOf("720p", "1080p"), deduped.map { it.quality }.toSet())
+    }
+
+    @Test
     fun `parallel race engine skips tier2 wave when tier1 hits minWorking`() = runBlocking {
         val tier2Ran = AtomicInteger(0)
         val racer = ParallelRaceEngine(

@@ -176,6 +176,39 @@ object HlsManifestParser {
 }
 
 /**
+ * Same-origin master-playlist candidates for an HLS media playlist. This is
+ * deliberately conservative: same scheme/authority, standard master names,
+ * and at most the current directory plus its parent. The caller still has to
+ * fetch and parse a candidate before it can become a quality option.
+ */
+internal fun hlsMasterCandidates(url: String): List<String> {
+    val uri = runCatching { java.net.URI(url) }.getOrNull() ?: return emptyList()
+    if (!uri.scheme.equals("https", ignoreCase = true) &&
+        !uri.scheme.equals("http", ignoreCase = true)
+    ) return emptyList()
+    val authority = uri.rawAuthority ?: return emptyList()
+    val path = uri.rawPath.orEmpty()
+    if (!path.endsWith(".m3u8", ignoreCase = true)) return emptyList()
+    val directory = path.substringBeforeLast('/', "")
+    val parent = directory.substringBeforeLast('/', "")
+    val directories = linkedSetOf<String>()
+    if (parent != directory) directories += parent
+    directories += directory
+    val query = uri.rawQuery?.let { "?$it" }.orEmpty()
+    val origin = "${uri.scheme}://$authority"
+    return listOf("master.m3u8", "index.m3u8", "playlist.m3u8").flatMap { name ->
+        directories.map { dir ->
+            val cleanDir = when {
+                dir.isEmpty() -> ""
+                dir.startsWith("/") -> dir
+                else -> "/$dir"
+            }
+            "$origin$cleanDir/$name$query"
+        }
+    }.filter { it != url }.distinct().take(6)
+}
+
+/**
  * What one short read of a stream told us.
  *
  * [bytesPerSecond] is measured over the first [StreamProbe.SAMPLE_BYTES] after
@@ -354,27 +387,78 @@ class StreamProbe(baseClient: OkHttpClient) {
             return variants
         }
         val result = probe(stream)
+        if (result.variants.isNotEmpty()) return result.variants
+        val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
+        if (kind != FinderRules.StreamKind.HLS) return result.variants
+
+        // Many extractors hand us an already-selected /720/index.m3u8 media
+        // playlist rather than its master. A media playlist cannot declare
+        // other renditions, so look for the master beside/above it. Candidates
+        // are bounded and only real #EXT-X-STREAM-INF results are returned.
+        for (candidate in hlsMasterCandidates(url).take(4)) {
+            val discovered = probe(stream.copy(url = candidate))
+            if (discovered.variants.isNotEmpty()) {
+                DiagTrace.log("PROBE", "probeVariants master=$candidate variants=${discovered.variants.size}")
+                return discovered.variants
+            }
+        }
         return result.variants
     }
 
-    private fun parseDashVariants(mpdXml: String, finalUrl: String): List<HlsVariant> {
-        val repRe = Regex("""<Representation\b[^>]*>""", RegexOption.IGNORE_CASE)
-        val wRe = Regex("""width\s*=\s*"(\d+)"""", RegexOption.IGNORE_CASE)
-        val hRe = Regex("""height\s*=\s*"(\d+)"""", RegexOption.IGNORE_CASE)
-        val bwRe = Regex("""bandwidth\s*=\s*"(\d+)"""", RegexOption.IGNORE_CASE)
-        val out = LinkedHashMap<Int, HlsVariant>()
-        for (m in repRe.findAll(mpdXml)) {
-            val tag = m.value
-            val h = hRe.find(tag)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: continue
-            if (h < 144) continue
-            val w = wRe.find(tag)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: (h * 16 / 9)
-            val bw = bwRe.find(tag)?.groupValues?.getOrNull(1)?.toLongOrNull() ?: 0L
-            val prev = out[h]
-            if (prev == null || bw > prev.bandwidth) {
-                out[h] = HlsVariant(url = finalUrl, width = w, height = h, bandwidth = bw)
+    internal fun parseDashVariants(mpdXml: String, finalUrl: String): List<HlsVariant> {
+        val attrRe = Regex("""([A-Za-z0-9_:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+        fun attribute(tag: String, name: String): String? {
+            for (match in attrRe.findAll(tag)) {
+                if (match.groupValues[1].equals(name, ignoreCase = true)) {
+                    return match.groupValues[2].ifBlank { match.groupValues[3] }
+                }
             }
+            return null
         }
-        return out.values.sortedByDescending { it.height }
+        val tagRe = Regex(
+            """<(?:[A-Za-z0-9_]+:)?(AdaptationSet|Representation)\b[^>]*>""",
+            RegexOption.IGNORE_CASE
+        )
+        val closeRe = Regex("""</(?:[A-Za-z0-9_]+:)?Representation\s*>""", RegexOption.IGNORE_CASE)
+        val baseUrlRe = Regex(
+            """<(?:[A-Za-z0-9_]+:)?BaseURL\b[^>]*>(.*?)</(?:[A-Za-z0-9_]+:)?BaseURL\s*>""",
+            setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
+        )
+        var adaptationWidth = 0
+        var adaptationHeight = 0
+        val out = LinkedHashMap<String, HlsVariant>()
+        for (match in tagRe.findAll(mpdXml)) {
+            val tag = match.value
+            if (match.groupValues[1].equals("AdaptationSet", ignoreCase = true)) {
+                adaptationWidth = attribute(tag, "width")?.toIntOrNull() ?: 0
+                adaptationHeight = attribute(tag, "height")?.toIntOrNull() ?: 0
+                continue
+            }
+            if (attribute(tag, "mimeType")?.startsWith("audio", ignoreCase = true) == true) continue
+            val height = attribute(tag, "height")?.toIntOrNull() ?: adaptationHeight
+            if (height in 1..143) continue
+            val width = attribute(tag, "width")?.toIntOrNull()
+                ?: adaptationWidth.takeIf { it > 0 }
+                ?: if (height > 0) height * 16 / 9 else 0
+            val bandwidth = attribute(tag, "bandwidth")?.toLongOrNull() ?: 0L
+            val blockStart = match.range.last + 1
+            val close = if (tag.endsWith("/>")) null else closeRe.find(mpdXml, blockStart)
+            val block = close?.let { mpdXml.substring(blockStart, it.range.first) }.orEmpty()
+            val baseUrl = baseUrlRe.find(block)?.groupValues?.getOrNull(1)?.trim()
+            val variantUrl = baseUrl?.takeIf { it.isNotBlank() }
+                ?.let { HlsManifestParser.resolveUrl(finalUrl, it) } ?: finalUrl
+            val variant = HlsVariant(
+                url = variantUrl,
+                width = width,
+                height = height,
+                bandwidth = bandwidth
+            )
+            out["${variant.height}x${variant.width}|${variant.bandwidth}"] = variant
+        }
+        return out.values.sortedWith(
+            compareByDescending<HlsVariant> { it.height }
+                .thenByDescending { it.effectiveBitrate }
+        )
     }
 
     private suspend fun read(stream: Stream, url: String): ProbeResult = withContext(Dispatchers.IO) {
@@ -399,7 +483,7 @@ class StreamProbe(baseClient: OkHttpClient) {
                     if (contentType.startsWith("text/html")) {
                         return@use ProbeResult(ok = false, status = status, ttfbMs = ttfb)
                     }
-                    // Read up to 64 kB so multi-quality HLS master playlists with
+                    // Read up to 256 kB so multi-quality HLS master playlists with
                     // many #EXT-X-STREAM-INF / #EXT-X-MEDIA entries aren't truncated.
                     source.request(MANIFEST_PROBE_BYTES)
                     val sample = source.buffer.clone().readUtf8(minOf(source.buffer.size, MANIFEST_PROBE_BYTES))
@@ -465,7 +549,9 @@ class StreamProbe(baseClient: OkHttpClient) {
     companion object {
         const val SAMPLE_BYTES = 256 * 1024
         private const val MIN_SAMPLE_BYTES = 32 * 1024L
-        private const val MANIFEST_PROBE_BYTES = 64 * 1024L
+        // Some CDNs put a large audio/subtitle section before the video
+        // renditions. Do not truncate the master before those declarations.
+        private const val MANIFEST_PROBE_BYTES = 256 * 1024L
         const val PROBE_TIMEOUT_MS = 4_000L
         /** Light-check bounds: one short ranged read, never a sample. */
         private const val LIGHT_TIMEOUT_MS = 2_500L

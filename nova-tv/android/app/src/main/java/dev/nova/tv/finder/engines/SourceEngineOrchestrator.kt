@@ -179,15 +179,20 @@ class SourceEngineOrchestrator(
                             pool.recordOutcome(pid, hit = true)
                             // Tag confirmed HLS streams (including extensionless CDN URLs)
                             // so ExoPlayer always selects APPLICATION_M3U8.
-                            val taggedStream = if (check.kind == FinderRules.StreamKind.HLS &&
-                                winningStream.behaviorHints?.bingeGroup != "website:direct:hls" &&
+                            val baseHints = winningStream.behaviorHints ?: StreamHints()
+                            val needsHlsTag = check.kind == FinderRules.StreamKind.HLS &&
+                                baseHints.bingeGroup != "website:direct:hls" &&
                                 winningStream.url?.substringBefore('?')?.endsWith(".m3u8", ignoreCase = true) != true &&
                                 winningStream.url?.startsWith("data:", ignoreCase = true) != true
-                            ) {
-                                winningStream.copy(
-                                    behaviorHints = (winningStream.behaviorHints ?: StreamHints())
-                                        .copy(bingeGroup = "website:direct:hls")
-                                )
+                            val learnedQuality = check.resolutionHint
+                                .takeIf { it >= 360 }
+                                ?.let { "${it}p" }
+                            val nextHints = baseHints.copy(
+                                bingeGroup = if (needsHlsTag) "website:direct:hls" else baseHints.bingeGroup,
+                                qualityHint = learnedQuality ?: baseHints.qualityHint
+                            )
+                            val taggedStream = if (nextHints != baseHints) {
+                                winningStream.copy(behaviorHints = nextHints)
                             } else winningStream
                             val cand = StreamDedupeRankEngine.Candidate(
                                 providerId = pid,

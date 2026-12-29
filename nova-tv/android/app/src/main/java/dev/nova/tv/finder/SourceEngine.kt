@@ -70,8 +70,8 @@ data class TitleRequest(
     val episode: Int = 0,
     val finders: Set<FinderKind> = FinderKind.entries.toSet(),
     val preferDualAudio: Boolean = false,
-    /** Standard play target, from Settings; 720p by default. */
-    val preferredQuality: String = StreamRanker.DEFAULT_QUALITY,
+    /** Standard play target, from Settings; best available by default. */
+    val preferredQuality: String = "auto",
     /**
      * Catalogue titles auto-import the native TMDB-id servers during
      * resolve, so server sources exist without a manual Title-finder run.
@@ -1559,9 +1559,13 @@ class SourceEngine(
         fun snapshot(done: Boolean): SourceSnapshot = synchronized(lock) {
             val p = probes.toMap()
             val ranked = StreamRanker.rank(streams.values.toList(), ctx.copy(probes = p))
+            // The race engine dedupes its own winners, but cached/Plane-B and
+            // later arrivals can still repeat a signed CDN URL. Apply the same
+            // canonical/family view at the final state boundary as well.
+            val deduped = dev.nova.tv.finder.engines.StreamDedupeRankEngine.dedupeForDisplay(ranked)
             // PRIMARY tier first: the user's website servers outrank every
             // addon/finder stream, whatever the ranker alone would say.
-            val tiered = serverFirstTier(ranked)
+            val tiered = serverFirstTier(deduped)
             // §50: an unchecked server entry steps aside once a resolved
             // direct for the same server exists (extraction landed, or a
             // persisted link) - one row per server, never both.

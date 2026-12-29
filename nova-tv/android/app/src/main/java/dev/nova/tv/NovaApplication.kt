@@ -265,7 +265,7 @@ class NovaApplication : Application(), ImageLoaderFactory {
                     onFlush = { runCatching { addonManagerStore.syncFromFinderPool(this@NovaApplication) } }
                 ).run(
                     budgetMs = 240_000L,
-                    workers = 10,
+                    workers = dev.nova.finder.addon.AddonFinder.DEFAULT_WORKERS,
                     targetPool = dev.nova.finder.addon.AddonFinder.TARGET_POOL_SIZE
                 )
             }

@@ -502,7 +502,9 @@ class AddonLaneEngine(
     suspend fun runSeedlessDiscovery(budgetMs: Long = 60_000L): AddonFinder.RunReport? {
         val ctx = appContext ?: return null
         return withContext(Dispatchers.IO) {
-            val report = runCatching { AddonFinder(ctx).run(budgetMs = budgetMs, workers = 10) }.getOrNull()
+            val report = runCatching {
+                AddonFinder(ctx).run(budgetMs = budgetMs, workers = AddonFinder.DEFAULT_WORKERS)
+            }.getOrNull()
             runCatching { store.syncFromFinderPool(ctx) }
             report
         }

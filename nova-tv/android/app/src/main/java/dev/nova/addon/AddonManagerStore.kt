@@ -202,12 +202,19 @@ class AddonManagerStore(
     private fun canonicalUrlKey(url: String): String =
         url.trim().substringBefore('?').lowercase().trimEnd('/')
 
-    fun isInstalled(manifestUrl: String): Boolean {
-        val target = manifestUrl.trim().substringBefore('?').lowercase().trimEnd('/')
-        val removed = _removedIds.value
-        return allBundledAndCustom().any {
-            it.id !in removed &&
-                it.manifestUrl.trim().substringBefore('?').lowercase().trimEnd('/') == target
+    /**
+     * Installation state for a directory row. The optional snapshots are important:
+     * Compose must read the collected StateFlow values as inputs, rather than
+     * reading StateFlow.value inside a lazy item and missing the recomposition.
+     */
+    fun isInstalled(
+        manifestUrl: String,
+        custom: List<BundledAddon> = _customAddons.value,
+        removed: Set<String> = _removedIds.value
+    ): Boolean {
+        val target = canonicalUrlKey(manifestUrl)
+        return (bundled + custom).any {
+            it.id !in removed && canonicalUrlKey(it.manifestUrl) == target
         }
     }
 

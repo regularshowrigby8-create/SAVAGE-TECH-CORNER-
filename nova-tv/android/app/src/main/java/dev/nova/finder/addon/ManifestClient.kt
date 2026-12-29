@@ -18,7 +18,8 @@ class ManifestClient {
         val countries: List<String> = emptyList(),
     )
 
-    private val known = listOf("tt1254207", "tt0115341:1:1", "tt0944947:1:1")
+    private val knownMovie = "tt1254207"
+    private val knownSeries = listOf("tt0115341", "tt0944947")
 
     fun manifest(base: String): Manifest? =
         Http.get("$base/manifest.json", emptyMap(), 1_500_000).body
@@ -34,15 +35,43 @@ class ManifestClient {
         return if (real.resourceNames.isEmpty()) null else real
     }
 
-    /** A sample id that the addon actually claims, in the form its own type needs. */
-    fun sampleId(m: Manifest): Pair<String, String>? {
+    /**
+     * Sample ids in the form each declared stream type needs. A series-only
+     * addon must not be probed with a movie id (and vice versa); addons that
+     * declare both get a fallback so one empty sample does not hide the other.
+     */
+    fun sampleIds(m: Manifest): List<Pair<String, String>> {
         val withPrefix = m.resources.flatMap { it.idPrefixes } + m.idPrefixes
-        return when {
-            withPrefix.any { it.startsWith("kitsu") } -> "series" to "kitsu:1"
-            withPrefix.any { it.startsWith("mal") } -> "series" to "mal:1"
-            else -> "movie" to known[0]
+        val streamTypes = m.resources.filter { it.name.equals("stream", ignoreCase = true) }
+            .flatMap { it.types }.ifEmpty { m.types }
+            .map { if (it.equals("tv", ignoreCase = true)) "series" else it.lowercase() }
+            .distinct()
+        val supportsSeries = streamTypes.any { it == "series" || it == "tv" }
+        val supportsMovie = streamTypes.any { it == "movie" }
+        val out = LinkedHashSet<Pair<String, String>>()
+        when {
+            withPrefix.any { it.startsWith("kitsu", ignoreCase = true) } ->
+                out += "series" to "kitsu:1"
+            withPrefix.any { it.startsWith("mal", ignoreCase = true) } ->
+                out += "series" to "mal:1"
+            supportsSeries && !supportsMovie -> knownSeries.forEach { out += "series" to it }
+            supportsMovie && !supportsSeries -> out += "movie" to knownMovie
+            else -> {
+                out += "movie" to knownMovie
+                knownSeries.forEach { out += "series" to it }
+            }
         }
+        // Some community manifests omit types even though they serve streams.
+        // Keep a safe movie/series fallback rather than returning no probe at all.
+        if (out.isEmpty()) {
+            out += "movie" to knownMovie
+            knownSeries.forEach { out += "series" to it }
+        }
+        return out.toList()
     }
+
+    /** Backwards-compatible single-sample entry point. */
+    fun sampleId(m: Manifest): Pair<String, String>? = sampleIds(m).firstOrNull()
 
     /**
      * Real video id. A series needs `{id}:{season}:{episode}` [41][42] and the season the addon
@@ -50,13 +79,14 @@ class ManifestClient {
      */
     fun videoId(base: String, type: String, metaId: String): String {
         if (type != "series") return metaId
-        val raw = Http.get("$base/meta/series/$metaId.json", mapOf("Accept" to "application/json"),
+        val metaKey = metaId.replace(Regex(""":\d+:\d+$"""), "")
+        val raw = Http.get("$base/meta/series/$metaKey.json", mapOf("Accept" to "application/json"),
             2_000_000).body
         val first = runCatching {
             JSONObject(raw).optJSONObject("meta")?.optJSONArray("videos")
                 ?.optJSONObject(0)?.optString("id")
         }.getOrNull()
-        return first?.takeIf { it.isNotBlank() } ?: "$metaId:1:1"
+        return first?.takeIf { it.isNotBlank() } ?: "$metaKey:1:1"
     }
 
     fun streams(base: String, type: String, id: String): List<Stream>? {
@@ -73,6 +103,15 @@ class ManifestClient {
             if (proxy != null) {
                 for (k in proxy.keys()) {
                     proxy.optString(k).takeIf { it.isNotBlank() }?.let { headers[k] = it }
+                }
+            }
+            // Community addons use both proxyHeaders.request and a plain
+            // behaviorHints.headers object. Preserve either replay contract.
+            val alternateHeaders = hints?.optJSONObject("headers") ?: o.optJSONObject("headers")
+            if (alternateHeaders != null) {
+                for (k in alternateHeaders.keys()) {
+                    alternateHeaders.optString(k).takeIf { it.isNotBlank() }
+                        ?.let { headers.putIfAbsent(k, it) }
                 }
             }
             val countries = hints?.optJSONArray("countryWhitelist")?.let { a ->

@@ -303,6 +303,16 @@ object FinderRules {
         return if (found.endsWith("p")) found else found + "p"
     }
 
+    /** Read a resolution only from a bounded URL path segment, never a token/number in a CDN id. */
+    fun qualityFromUrl(url: String?): String {
+        val path = url.orEmpty().substringBefore('?').substringBefore('#').lowercase()
+        val numbered = Regex("""(?:^|[^a-z0-9])(2160|1080|720|480|360)p?(?:[^a-z0-9]|$)""")
+            .find(path)
+        if (numbered != null) return numbered.groupValues[1] + "p"
+        val fourK = Regex("""(?:^|[^a-z0-9])4k(?:[^a-z0-9]|$)""").containsMatchIn(path)
+        return if (fourK) "2160p" else ""
+    }
+
     /**
      * "2.5 GB", "800 MB", "5,71 GB" -> bytes; 0 when no size is printed.
      * Ported from ARVIO's StreamRepository.parseSizeToBytes (Apache-2.0).

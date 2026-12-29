@@ -33,7 +33,7 @@ object StreamRanker {
         val hostScore: (String?) -> Int = { 0 },
         /** Opened from Dual Audio: English-plus-original releases go first. */
         val preferDualAudio: Boolean = false,
-        /** Standard play target: 720p unless changed in Settings. */
+        /** Pure ranker default retained for callers that want the legacy 720p target. */
         val preferredQuality: String = DEFAULT_QUALITY
     )
 
@@ -56,8 +56,20 @@ object StreamRanker {
     fun score(stream: Stream, ctx: Context): Int {
         val probe = ctx.probes[stream.url]
         var score = qualityScore(stream.quality)
-        if (ctx.preferredQuality.isNotBlank() && !ctx.preferredQuality.equals("auto", ignoreCase = true)) {
-            score += qualityPreference(stream.quality, ctx.preferredQuality)
+        when {
+            ctx.preferredQuality.equals("auto", ignoreCase = true) -> {
+                // Best available is a real quality choice, not a hidden 720p
+                // default. Let high resolutions win when their probe/headroom
+                // is healthy; explicit 720p/1080p preferences keep old behavior.
+                score += when (FinderRules.qualityRank(stream.quality)) {
+                    in 2000..4400 -> 110
+                    in 1080..1999 -> 80
+                    in 700..1079 -> 20
+                    else -> 0
+                }
+            }
+            ctx.preferredQuality.isNotBlank() ->
+                score += qualityPreference(stream.quality, ctx.preferredQuality)
         }
         val kind = (FinderRules.classifyStream(stream) as? FinderRules.Verdict.Playable)?.kind
         if (kind == FinderRules.StreamKind.HLS || kind == FinderRules.StreamKind.DASH) {

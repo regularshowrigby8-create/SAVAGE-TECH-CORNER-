@@ -6,6 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import okhttp3.OkHttpClient
 import java.util.Base64
 
 class HlsVariantProbeTest {
@@ -118,5 +119,35 @@ class HlsVariantProbeTest {
         assertEquals(720, variants[1].height)
 
         assertNull(HlsManifestParser.decodeInlineHlsText("data:text/html,<h1>nope</h1>"))
+    }
+
+    @Test
+    fun mediaPlaylistMasterCandidatesStaySameOrigin() {
+        val original = "https://cdn.test/hls/123/720/index.m3u8?sig=1"
+        val candidates = hlsMasterCandidates(original)
+        assertTrue(candidates.contains("https://cdn.test/hls/123/master.m3u8?sig=1"))
+        assertTrue(candidates.contains("https://cdn.test/hls/123/720/master.m3u8?sig=1"))
+        assertFalse(candidates.contains(original))
+        assertTrue(candidates.all { it.startsWith("https://cdn.test/") })
+
+        val root = hlsMasterCandidates("https://cdn.test/index.m3u8")
+        assertTrue(root.contains("https://cdn.test/master.m3u8"))
+        assertFalse(root.any { it.contains("//master") })
+    }
+
+    @Test
+    fun dashParserReadsQuotedAttributesAndRepresentationUrls() {
+        val mpd = """
+            <MPD><Period><AdaptationSet contentType="video" width='1920' height='1080'>
+              <Representation id='hd' bandwidth='8000000'><BaseURL>hd/index.mpd</BaseURL></Representation>
+              <Representation id='uhd' width="3840" height="2160" bandwidth="20000000"><BaseURL>https://cdn.test/uhd/index.mpd</BaseURL></Representation>
+            </AdaptationSet></Period></MPD>
+        """.trimIndent()
+        val variants = StreamProbe(OkHttpClient()).parseDashVariants(mpd, "https://cdn.test/hls/master.mpd")
+        assertEquals(2, variants.size)
+        assertEquals(2160, variants[0].height)
+        assertEquals("https://cdn.test/uhd/index.mpd", variants[0].url)
+        assertEquals(1080, variants[1].height)
+        assertEquals("https://cdn.test/hls/hd/index.mpd", variants[1].url)
     }
 }

@@ -16,8 +16,8 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
     data class Settings(
         val addonUrls: List<String> = emptyList(),
         val autoplayNext: Boolean = true,
-        /** Standard play starts at 720p: less buffering than 1080p or 4K. */
-        val preferredQuality: String = "720p",
+        /** Best available by default; viewers can explicitly choose 720p/1080p/4K. */
+        val preferredQuality: String = "auto",
         /** Playback ceiling: auto (4K only when the link sustains it), 1080p, or 4k. */
         val qualityCeiling: String = "auto",
         val subtitleSize: Int = 100,
@@ -55,7 +55,7 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
             ?.filter { it.isNotBlank() }
             ?: emptyList(),
         autoplayNext = prefs.getBoolean(KEY_AUTOPLAY, true),
-        preferredQuality = prefs.getString(KEY_QUALITY, "720p") ?: "720p",
+        preferredQuality = prefs.getString(KEY_QUALITY, "auto") ?: "auto",
         qualityCeiling = prefs.getString(KEY_CEILING, "auto") ?: "auto",
         subtitleSize = prefs.getInt(KEY_SUBTITLE, 100),
         subtitleBackground = prefs.getInt(KEY_SUBTITLE_BG, 55),
@@ -88,7 +88,7 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
     }
 
     fun setPreferredQuality(quality: String) {
-        val normalised = quality.ifBlank { "720p" }
+        val normalised = quality.ifBlank { "auto" }
         prefs.edit().putString(KEY_QUALITY, normalised).apply()
         _settings.value = _settings.value.copy(preferredQuality = normalised)
     }

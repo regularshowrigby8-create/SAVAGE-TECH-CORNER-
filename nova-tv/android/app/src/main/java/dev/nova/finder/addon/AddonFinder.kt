@@ -26,7 +26,7 @@ class AddonFinder(
 
     fun run(
         budgetMs: Long = 240_000,
-        workers: Int = 28,
+        workers: Int = DEFAULT_WORKERS,
         targetPool: Int = TARGET_POOL_SIZE
     ): RunReport {
         val goal = targetPool.coerceAtLeast(1)
@@ -77,29 +77,40 @@ class AddonFinder(
                     client.catalog(base, t, cid, 0)
                 } ?: 0
 
-                val (probeType, probeMeta) = client.sampleId(m)
-                    ?: run {
-                        // Still admit catalog/metadata addons to the pool if they pass validation.
-                        val addedMeta = pool.add(
-                            AddonPool.Entry(
-                                base, m.id.orEmpty(), m.name.orEmpty(), m.resourceNames, m.types,
-                                m.catalogs.size, items, 0, score, 0,
-                                needsConfig = stub.configurable == true,
-                            )
+                val samples = client.sampleIds(m)
+                if (samples.isEmpty()) {
+                    // Still admit catalog/metadata addons to the pool if they pass validation.
+                    val addedMeta = pool.add(
+                        AddonPool.Entry(
+                            base, m.id.orEmpty(), m.name.orEmpty(), m.resourceNames, m.types,
+                            m.catalogs.size, items, 0, score, 0,
+                            needsConfig = stub.configurable == true,
                         )
-                        if (addedMeta) {
-                            val total = accepted.incrementAndGet()
-                            funnel.record("pool", "pool.add")
-                            if (total % FLUSH_EVERY == 0) {
-                                synchronized(flushLock) { pool.flush() }
-                                onFlush?.invoke()
-                                logger("progress accepted=$total pool=${pool.size()}/$goal streams=${streams.get()}")
-                            }
+                    )
+                    if (addedMeta) {
+                        val total = accepted.incrementAndGet()
+                        funnel.record("pool", "pool.add")
+                        if (total % FLUSH_EVERY == 0) {
+                            synchronized(flushLock) { pool.flush() }
+                            onFlush?.invoke()
+                            logger("progress accepted=$total pool=${pool.size()}/$goal streams=${streams.get()}")
                         }
-                        return@execute
                     }
-                val probeId = client.videoId(base, probeType, probeMeta)
-                val live = client.streams(base, probeType, probeId) ?: emptyList()
+                    return@execute
+                }
+                // Try every declared sample type, not just the first movie id.
+                // Series-only addons were previously probed with a movie id and
+                // then discarded before their streams could be inspected.
+                var live = emptyList<ManifestClient.Stream>()
+                for ((type, meta) in samples) {
+                    if (System.currentTimeMillis() > deadline) break
+                    val probeId = client.videoId(base, type, meta)
+                    val found = client.streams(base, type, probeId) ?: continue
+                    if (found.isNotEmpty()) {
+                        live = found
+                        break
+                    }
+                }
 
                 var liveUrls = 0
                 var torrents = 0
@@ -171,6 +182,10 @@ class AddonFinder(
     companion object {
         /** Restored purple-version startup target: fill up to a 3,000-addon pool automatically. */
         const val TARGET_POOL_SIZE = 3_000
-        private const val FLUSH_EVERY = 25
+        /** Keep the boot and manual discovery lanes on the same parallel budget. */
+        const val DEFAULT_WORKERS = 28
+        // Low-yield runs must publish their first few add-ons immediately; waiting
+        // for 25 accepted entries made a 21-entry run look like it found nothing.
+        private const val FLUSH_EVERY = 5
     }
 }

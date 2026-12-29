@@ -250,8 +250,8 @@ data class NovaState(
     val preferEnglishAudio: Boolean = true,
     /** Caption size, box and tone; applied live by both player surfaces. */
     val subtitleStyle: SubtitleStyle = SubtitleStyle(),
-    /** Standard play target; 720p unless changed in Settings. */
-    val preferredQuality: String = "720p",
+    /** Standard play target; best available unless the viewer chooses otherwise. */
+    val preferredQuality: String = "auto",
     /** Playback ceiling applied by the player engine: auto, 1080p, or 4k. */
     val qualityCeiling: String = "auto",
     /** Player speed, persisted so the next title starts at the same rate. */
@@ -2396,9 +2396,9 @@ class NovaViewModel : ViewModel() {
 
     fun removeDownload(id: String) = app.downloads.remove(id)
 
-    /** 720p is the standard; this cycles the target for anyone who wants more. */
+    /** Cycle best-available and explicit resolution targets. */
     fun cycleQuality() {
-        val options = listOf("720p", "1080p", "2160p", "auto")
+        val options = listOf("auto", "1080p", "2160p", "720p")
         val next = options[(options.indexOf(_state.value.preferredQuality).coerceAtLeast(0) + 1) % options.size]
         settings.setPreferredQuality(next)
         _state.update { it.copy(preferredQuality = next) }

@@ -519,7 +519,14 @@ private fun SimpleAddonStoreScreen(
                         }
                     }
                     items(filteredBrowse, key = { it.manifestUrl }) { addon ->
-                        val installed = store.isInstalled(addon.manifestUrl)
+                        // Pass the collected snapshots explicitly. Reading only the
+                        // store's StateFlow.value here would not invalidate LazyColumn
+                        // items when an install or removal changes.
+                        val installed = store.isInstalled(
+                            addon.manifestUrl,
+                            custom = customAddons,
+                            removed = removedIds
+                        )
                         SimpleAddonRow(
                             name = addon.name,
                             badge = categoryLabel(addon.category),
