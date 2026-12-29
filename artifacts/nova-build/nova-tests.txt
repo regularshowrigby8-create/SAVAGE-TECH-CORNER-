@@ -42,13 +42,43 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/main/java/dev/nova/tv/ui/screens/NovaSources.kt:100:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
 
 > Task :app:compileTvDebugJavaWithJavac
-> Task :app:bundleTvDebugClassesToCompileJar
 > Task :app:bundleTvDebugClassesToRuntimeJar
+> Task :app:bundleTvDebugClassesToCompileJar
 > Task :app:processTvDebugJavaRes
-> Task :app:compileTvDebugUnitTestKotlin
-> Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
-> Task :app:processTvDebugUnitTestJavaRes
-> Task :app:testTvDebugUnitTest
 
-BUILD SUCCESSFUL in 1m 58s
-26 actionable tasks: 25 executed, 1 from cache
+> Task :app:compileTvDebugUnitTestKotlin FAILED
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:3:12 Unresolved reference 'sun'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:4:12 Unresolved reference 'sun'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:15:34 Unresolved reference 'HttpServer'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:23:18 Unresolved reference 'HttpServer'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:24:16 Unresolved reference 'createContext'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:24:37 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:25:16 Unresolved reference 'start'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:26:43 Unresolved reference 'address'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:31:16 Unresolved reference 'stop'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:36:34 Unresolved reference 'HttpExchange'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:37:29 Unresolved reference 'requestURI'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:67:35 Unresolved reference 'HttpExchange'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:70:35 Unresolved reference 'HttpExchange'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:71:18 Unresolved reference 'responseHeaders'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:72:18 Unresolved reference 'sendResponseHeaders'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:73:18 Unresolved reference 'responseBody'.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:73:31 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:73:35 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/finder/addon/AddonProbeTest.kt:73:40 Unresolved reference 'write'.
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileTvDebugUnitTestKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 47s
+24 actionable tasks: 23 executed, 1 from cache
