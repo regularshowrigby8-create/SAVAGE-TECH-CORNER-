@@ -64,21 +64,26 @@ object StreamDedupeRankEngine {
                 "img1.hscow.com" -> "img.hscow.com"
                 else -> rawHost
             }
-            val path = u.rawPath.orEmpty().lowercase().trimEnd('/')
+            // Preserve path case: it can identify different media on the
+            // same host. Only the authority was normalized above.
+            val path = u.rawPath.orEmpty().trimEnd('/')
             // Collapse rotating per-session token segments (including signed
             // `<token>.<sig>` segments on shared CDNs like ngcloud.app), while
             // preserving actual media filenames (`.m3u8`, `.mpd`, `.mp4`, etc.).
             val normalizedSegments = path.split('/').filter { it.isNotEmpty() }.map { seg ->
-                val isMediaFile = seg.endsWith(".m3u8") || seg.endsWith(".mpd") ||
-                    seg.endsWith(".mp4") || seg.endsWith(".mkv") || seg.endsWith(".webm")
+                val isMediaFile = seg.endsWith(".m3u8", ignoreCase = true) || seg.endsWith(".mpd", ignoreCase = true) ||
+                    seg.endsWith(".mp4", ignoreCase = true) || seg.endsWith(".mkv", ignoreCase = true) ||
+                    seg.endsWith(".webm", ignoreCase = true)
                 val normalized = if (sessionCdn && seg.length >= 24 && !isMediaFile) seg.take(20) else seg
                 // index_287.m3u8 and index.m3u8 are session variants of the
                 // same playlist on the known HLS CDN when the rest of the path
                 // is identical. Do not apply this heuristic to arbitrary hosts.
-                if (sessionCdn && normalized.matches(Regex("index_\\d+\\.m3u8"))) "index.m3u8" else normalized
+                if (sessionCdn && normalized.matches(Regex("index_\\d+\\.m3u8", RegexOption.IGNORE_CASE))) {
+                    "index.m3u8"
+                } else normalized
             }
             "$host/${normalizedSegments.joinToString("/")}"
-        }.getOrElse { trimmed.substringBefore('?').lowercase() }
+        }.getOrElse { trimmed.substringBefore('?') }
     }
 
     /** Quality-aware identity used wherever duplicate rows are suppressed. */

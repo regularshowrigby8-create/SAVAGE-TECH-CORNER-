@@ -149,6 +149,13 @@ class SourceEnginesTest {
     }
 
     @Test
+    fun `canonical key preserves case-sensitive media paths`() {
+        val upper = StreamDedupeRankEngine.canonicalKey("https://cdn.example/A/playlist.m3u8")
+        val lower = StreamDedupeRankEngine.canonicalKey("https://cdn.example/a/playlist.m3u8")
+        assertFalse(upper == lower)
+    }
+
+    @Test
     fun `rank dedupe keeps unknown and distinct known resolutions`() {
         fun candidate(provider: String, resolution: Int) = StreamDedupeRankEngine.Candidate(
             providerId = provider,

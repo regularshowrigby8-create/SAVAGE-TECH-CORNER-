@@ -34,8 +34,14 @@ class BaseHarvester(private val ctx: Context, private val pool: AddonPool) {
                     ?.removeSuffix("/manifest.json")
                     ?.removeSuffix("/")
                     ?.plus("/")
-                if (cleaned != null && cleaned.startsWith("https://") && seen.add(cleaned.lowercase())) {
-                    out += cleaned
+                if (cleaned != null && cleaned.startsWith("https://")) {
+                    // Host names are case-insensitive, but URL paths can be
+                    // case-sensitive deployments. Do not merge those sources.
+                    val schemeEnd = cleaned.indexOf("://")
+                    val pathStart = cleaned.indexOf('/', schemeEnd + 3)
+                    val identity = if (pathStart < 0) cleaned.lowercase() else
+                        cleaned.substring(0, pathStart).lowercase() + cleaned.substring(pathStart)
+                    if (seen.add(identity)) out += cleaned
                 }
             }
         }
