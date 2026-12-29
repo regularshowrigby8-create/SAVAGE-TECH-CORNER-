@@ -8,6 +8,12 @@ name: Nova Android Build (TV + Mobile)
 permissions:
   contents: write
 
+# Serialize publications for a branch so two runs cannot read the same file SHA
+# and race to update it. A newer source push supersedes the older build.
+concurrency:
+  group: nova-build-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
@@ -55,30 +61,6 @@ jobs:
           set -o pipefail
           ./gradlew :app:testTvDebugUnitTest --no-daemon 2>&1 | tee "$GITHUB_WORKSPACE/nova-tests.txt"
 
-      # Temporary diagnostic fallback: the Actions blob log endpoint is not
-      # reachable from the development sandbox. Publish the same existing log
-      # through the Contents API so the exact failure can be inspected.
-      - name: Publish unit test log through Contents API
-        if: always() && github.event_name == 'push'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const branch = context.ref.replace('refs/heads/', '');
-            const path = 'artifacts/nova-build/nova-tests.txt';
-            const log = fs.existsSync('nova-tests.txt') ? fs.readFileSync('nova-tests.txt', 'utf8') : 'nova-tests.txt missing';
-            const base = { owner: context.repo.owner, repo: context.repo.repo, path };
-            const content = Buffer.from(log).toString('base64');
-            let sha;
-            try {
-              const current = await github.rest.repos.getContent({ ...base, ref: branch });
-              sha = current.data.sha;
-            } catch (e) {
-              sha = undefined;
-            }
-            await github.rest.repos.createOrUpdateFileContents({
-              ...base, branch, sha, content, message: `CI diagnostic test log ${context.runId}`
-            });
       - name: Assemble debug APKs (TV + Mobile)
         run: |
           set -o pipefail
@@ -101,30 +83,53 @@ jobs:
             done
           } > artifacts/nova-build/apk-contents.txt 2>&1 || true
 
-      # Sandbox log download is blocked, so the raw Gradle log is committed
-      # back to the branch (same pattern as artifacts/live). Path-filtered
-      # triggers above keep this from re-triggering the workflow.
+      # Publish all existing build outputs through the same API. Each update
+      # reads the latest branch SHA immediately before writing, so concurrent
+      # runs overwrite the log instead of failing with a git rebase/reject.
       - name: Publish build log to branch
         if: always() && github.event_name == 'push'
-        working-directory: ${{ github.workspace }}
-        run: |
-          mkdir -p artifacts/nova-build
-          cp -f nova-tests.txt nova-assemble-debug.txt nova-assemble-release.txt artifacts/nova-build/ 2>/dev/null || true
-          # R8 mappings ride along with the bot logs (committed to the repo) so a
-          # release crash stack can be retraced exactly - artifact downloads are
-          # not reachable from every environment, git history is.
-          cp -f nova-tv/android/app/build/outputs/mapping/tvRelease/mapping.txt artifacts/nova-build/mapping-tv.txt 2>/dev/null || true
-          cp -f nova-tv/android/app/build/outputs/mapping/mobileRelease/mapping.txt artifacts/nova-build/mapping-mobile.txt 2>/dev/null || true
-          if [ -z "$(ls -A artifacts/nova-build 2>/dev/null)" ]; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Another run may have published a log since checkout. Synchronize
-          # before committing so the failure log is not lost in a rebase race.
-          git pull --rebase origin "${{ github.ref_name }}"
-          git add -f artifacts/nova-build
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "CI build log (auto) - nova-build run ${{ github.run_id }}"
-          git push origin "HEAD:${{ github.ref_name }}"
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const branch = context.ref.replace('refs/heads/', '');
+            const directory = 'artifacts/nova-build';
+            const base = { owner: context.repo.owner, repo: context.repo.repo };
+            const sources = [
+              'nova-tests.txt',
+              'nova-assemble-debug.txt',
+              'nova-assemble-release.txt',
+            ];
+            const mappings = {
+              'nova-tv/android/app/build/outputs/mapping/tvRelease/mapping.txt': 'mapping-tv.txt',
+              'nova-tv/android/app/build/outputs/mapping/mobileRelease/mapping.txt': 'mapping-mobile.txt',
+            };
+            const files = new Map();
+            for (const source of sources) {
+              if (fs.existsSync(source)) files.set(`${directory}/${source}`, fs.readFileSync(source));
+            }
+            for (const [source, name] of Object.entries(mappings)) {
+              if (fs.existsSync(source)) files.set(`${directory}/${name}`, fs.readFileSync(source));
+            }
+            if (files.size === 0) {
+              core.info('No Nova build outputs available to publish');
+              return;
+            }
+            for (const [path, body] of files) {
+              const baseFile = { ...base, path };
+              const content = body.toString('base64');
+              let sha;
+              try {
+                const current = await github.rest.repos.getContent({ ...baseFile, ref: branch });
+                sha = current.data.sha;
+              } catch (e) {
+                if (e.status !== 404) throw e;
+              }
+              await github.rest.repos.createOrUpdateFileContents({
+                ...baseFile, branch, sha, content,
+                message: `CI build log (auto) - nova-build run ${context.runId}`
+              });
+            }
 
       - name: Upload TV debug APK
         uses: actions/upload-artifact@v4
