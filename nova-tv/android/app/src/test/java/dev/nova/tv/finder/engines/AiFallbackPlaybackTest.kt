@@ -94,6 +94,35 @@ class AiFallbackPlaybackTest {
     }
 
     @Test
+    fun `bundled dynamic feed supplies sweetfox watch routes`() {
+        val sweetfox = DynamicServerPoolEngine.DynamicServerRecord(
+            id = "sweetfox",
+            name = "SweetFox",
+            homeUrl = "https://sweetfox.st",
+            movieTemplate = "https://sweetfox.st/watch/movie/{tmdb}",
+            tvTemplate = "https://sweetfox.st/watch/tv/{tmdb}/{s}/{e}",
+            family = "sweetfox"
+        ).toNativeProvider()
+        val server = fallback(
+            id = "sweetfox",
+            name = "SweetFox",
+            url = "https://sweetfox.st/",
+            homeUrl = "https://sweetfox.st/"
+        )
+
+        val resolved = AiFallbackPlayback.resolve(
+            server = server,
+            identity = movieIdentity(),
+            extraProviders = listOf(sweetfox)
+        )
+
+        assertNotNull(resolved)
+        assertEquals("https://sweetfox.st/watch/movie/27205", resolved!!.targetUrl)
+        assertTrue(resolved.stream.isNativeServerEntry)
+        assertTrue(resolved.webFallback)
+    }
+
+    @Test
     fun `direct media stays on the native media player`() {
         val server = fallback(
             id = "cdn",

@@ -88,9 +88,8 @@ object AiFallbackPlayback {
             stream = stream,
             targetUrl = target,
             dynamicRecord = if (hasExplicitTemplates) server.toDynamicRecord() else null,
-            webFallback = nativeEntry && (
-                provider?.delivery == SourceDelivery.EMBED_ONLY ||
-                    (provider == null && isWebPage(target))
+            webFallback = nativeEntry && isWebPage(target) && (
+                provider == null || provider.delivery == SourceDelivery.EMBED_ONLY || isEmbedRoute(target)
                 )
         )
     }
@@ -205,6 +204,13 @@ object AiFallbackPlayback {
         val path = runCatching { URI(raw).path.orEmpty().lowercase(Locale.ROOT) }
             .getOrDefault("")
         return !path.contains("/api/") && !path.contains("/streams/") && !path.contains("/search")
+    }
+
+    private fun isEmbedRoute(raw: String): Boolean {
+        val path = runCatching { URI(raw).path.orEmpty().lowercase(Locale.ROOT) }
+            .getOrDefault("")
+        return path.contains("/embed") || path.contains("/watch") ||
+            path.contains("/player") || path.contains("/pl/") || path.contains("/mv/")
     }
 
     private fun isHttpUrl(raw: String): Boolean {
