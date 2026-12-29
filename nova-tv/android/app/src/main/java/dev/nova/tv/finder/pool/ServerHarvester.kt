@@ -134,12 +134,12 @@ class ServerHarvester(private val http: HttpClient) {
     private fun JsonObject.str(key: String): String = (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty()
 
     companion object {
-        const val STREMIO_PAGES = 8
+        const val STREMIO_PAGES = 20
         const val GITHUB_PAGES = 10
         private val GITHUB_QUERIES = listOf("topic:stremio-addon", "stremio addon")
-        private const val CONCURRENCY = 8
+        private const val CONCURRENCY = 32
         private const val MAX_READMES = 60
-        private const val MAX_GITHUB_MANIFESTS = 120
+        private const val MAX_GITHUB_MANIFESTS = 1_000
         private const val BUDGET_MS = 45_000L
         private const val MANIFEST_TIMEOUT_MS = 6_000L
         private val ACCEPT_JSON = mapOf("Accept" to "application/json", "User-Agent" to "NovaTV-Server-Pool/1.0")

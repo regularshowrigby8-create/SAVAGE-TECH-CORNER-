@@ -123,6 +123,7 @@ class ServersStoreActivity : ComponentActivity() {
                 ServersStoreScreen(
                     library = library,
                     directory = directory,
+                    dynamicPool = app.sourceOrchestrator.dynamicPool,
                     harvester = app.serverHarvester,
                     onBack = { finish() }
                 )
@@ -155,6 +156,7 @@ private val SrvTextMuted = Color(0xFFB8ACD0)
 private fun ServersStoreScreen(
     library: LibraryStore,
     directory: ServerDirectory,
+    dynamicPool: dev.nova.tv.finder.engines.DynamicServerPoolEngine,
     harvester: dev.nova.tv.finder.engines.ServerContinuousHarvester,
     onBack: () -> Unit
 ) {
@@ -196,14 +198,24 @@ private fun ServersStoreScreen(
         if (tab == 1 && !browseLoaded) loadCatalog()
     }
 
-    val activeProviders = remember(versionTick) { library.effectiveNativeProviders() }
+    val activeProviders = remember(versionTick, harvState) {
+        val dynamic = dynamicPool.allRecords()
+            .filter { !dynamicPool.isRemoved(it.id) }
+            .filter {
+                it.parsedState() == dev.nova.tv.finder.engines.DynamicServerPoolEngine.State.ACTIVE ||
+                    it.parsedState() == dev.nova.tv.finder.engines.DynamicServerPoolEngine.State.DEGRADED
+            }
+            .map { it.toNativeProvider() }
+        (library.effectiveNativeProviders() + dynamic).distinctBy { it.id }
+    }
     val activeIds = remember(activeProviders) { activeProviders.map { it.id }.toSet() }
     val activeSiteUrls = remember(versionTick) {
         library.userWebsites().map { it.url.lowercase().trimEnd('/') }.toSet()
     }
     val customIds = remember(versionTick) { library.customNativeRecords().map { it.id }.toSet() }
-    val pausedCount = remember(versionTick) {
-        (library.removedNativeIds() + library.deadNativeIds()).size
+    val pausedCount = remember(versionTick, harvState) {
+        (library.removedNativeIds() + library.deadNativeIds()).size +
+            dynamicPool.allRecords().count { dynamicPool.isRemoved(it.id) }
     }
 
     val filteredActive = remember(activeProviders, search) {
@@ -487,10 +499,11 @@ private fun ServersStoreScreen(
                             added = true,
                             actionMode = false,
                             onAction = {
+                                dynamicPool.remove(p.id)
                                 if (isCustom) library.removeCustomNativeProvider(p.id)
                                 else library.removeNativeProvider(p.id)
                                 versionTick++
-                                statusBanner = "Disabled ${p.name}"
+                                statusBanner = "Removed ${p.name}"
                             }
                         )
                         HorizontalDivider(color = Color.White.copy(alpha = 0.05f))
@@ -500,6 +513,7 @@ private fun ServersStoreScreen(
                             TextButton(
                                 onClick = {
                                     val n = library.restoreAllRemovedNative()
+                                    dynamicPool.restoreAll()
                                     versionTick++
                                     statusBanner = "Restored $n server(s)"
                                 },
@@ -550,6 +564,7 @@ private fun ServersStoreScreen(
                                     if (item.isWebsite) {
                                         library.addWebsite(SavedWebsite(url = item.homeUrl, name = item.name))
                                     } else {
+                                        dynamicPool.restore(item.id)
                                         library.addCustomNativeProvider(
                                             LibraryStore.CustomNativeRecord(
                                                 id = item.id,
@@ -630,6 +645,7 @@ private fun ServersStoreScreen(
                         if (mov.isNotBlank() && tv.isNotBlank()) {
                             val id = "custom-" + label.lowercase().replace(Regex("[^a-z0-9]+"), "-").take(32) +
                                 "-" + home.hashCode().toUInt().toString(16).take(4)
+                            dynamicPool.restore(id)
                             library.addCustomNativeProvider(
                                 LibraryStore.CustomNativeRecord(
                                     id = id,

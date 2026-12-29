@@ -51,7 +51,7 @@ class AddonFinder(
 
         val accepted = AtomicInteger(0)
         val streams = AtomicInteger(0)
-        val exec = Executors.newFixedThreadPool(workers.coerceIn(1, 32))
+        val exec = Executors.newFixedThreadPool(workers.coerceIn(1, 64))
         val flushLock = Any()
 
         work.forEach { base ->
@@ -104,7 +104,7 @@ class AddonFinder(
                     if (addedMeta) {
                         val total = accepted.incrementAndGet()
                         funnel.record("pool", "pool.add")
-                        if (total % FLUSH_EVERY == 0) {
+                        if (total == 1 || total % FLUSH_EVERY == 0) {
                             synchronized(flushLock) { pool.flush() }
                             runCatching { onFlush?.invoke() }
                             logger("progress accepted=$total pool=${pool.size()}/$goal streams=${streams.get()}")
@@ -171,7 +171,7 @@ class AddonFinder(
                 if (added) {
                     val total = accepted.incrementAndGet()
                     funnel.record("pool", "pool.add")
-                    if (total % FLUSH_EVERY == 0) {
+                    if (total == 1 || total % FLUSH_EVERY == 0) {
                         synchronized(flushLock) { pool.flush() }
                         runCatching { onFlush?.invoke() }
                         logger("progress accepted=$total pool=${pool.size()}/$goal streams=${streams.get()}")
@@ -203,12 +203,12 @@ class AddonFinder(
     }
 
     companion object {
-        /** Restored purple-version startup target: fill up to a 3,000-addon pool automatically. */
-        const val TARGET_POOL_SIZE = 3_000
-        /** Keep the boot and manual discovery lanes on the same parallel budget. */
-        const val DEFAULT_WORKERS = 28
-        // Low-yield runs must publish their first few add-ons immediately; waiting
-        // for 25 accepted entries made a 21-entry run look like it found nothing.
-        private const val FLUSH_EVERY = 5
+        /** Startup target for the expanded addon pool. */
+        const val TARGET_POOL_SIZE = 10_000
+        /** Keep boot and manual discovery on the same bounded parallel budget. */
+        const val DEFAULT_WORKERS = 64
+        // Publish the first result immediately, then batch persistence for a
+        // 10,000-entry pool instead of rewriting the whole file every five rows.
+        private const val FLUSH_EVERY = 250
     }
 }

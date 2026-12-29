@@ -52,8 +52,9 @@ class AspectRatioAndAddonFinderTest {
     }
 
     @Test
-    fun addonFinder_targetsThreeThousandAddonPool() {
-        assertEquals(3_000, AddonFinder.TARGET_POOL_SIZE)
+    fun addonFinder_targetsTenThousandAddonPool() {
+        assertEquals(10_000, AddonFinder.TARGET_POOL_SIZE)
+        assertEquals(64, AddonFinder.DEFAULT_WORKERS)
     }
 
     @Test

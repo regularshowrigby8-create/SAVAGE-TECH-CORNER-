@@ -31,8 +31,8 @@ class DualLaneMaxSourcesTest {
 
     @Test
     fun sourceEngineOrchestrator_maximizesPoolAndFamilyCaps() {
-        assertEquals(250, SourceEngineOrchestrator.MAX_POOL_BATCH_PER_TITLE)
-        assertEquals(48, SourceEngineOrchestrator.MAX_JS_PLUGINS_PER_TITLE)
+        assertEquals(10_000, SourceEngineOrchestrator.MAX_POOL_BATCH_PER_TITLE)
+        assertEquals(10_000, SourceEngineOrchestrator.MAX_JS_PLUGINS_PER_TITLE)
         assertEquals(10, SourceEngineOrchestrator.DEFAULT_FAMILY_CAP)
         assertEquals(24, SourceEngineOrchestrator.TARGET_MIN_WORKING)
     }

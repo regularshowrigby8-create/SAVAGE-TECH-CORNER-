@@ -33,7 +33,8 @@ class DynamicServerPoolEngine(
     private val hardFailQuarantineThreshold: Int = 3,
     private val dnsCooldownMs: Long = 6L * 60 * 60 * 1000L,
     private val softCooldownMs: Long = 30L * 60 * 1000L,
-    private val clock: () -> Long = { System.currentTimeMillis() }
+    private val clock: () -> Long = { System.currentTimeMillis() },
+    val capacity: Int = DEFAULT_CAPACITY
 ) {
     enum class State { ACTIVE, STANDBY, DEGRADED, QUARANTINED }
 
@@ -79,7 +80,8 @@ class DynamicServerPoolEngine(
     @Serializable
     private data class Snapshot(
         val version: Int = 1,
-        val records: List<DynamicServerRecord> = emptyList()
+        val records: List<DynamicServerRecord> = emptyList(),
+        val removedIds: Set<String> = emptySet()
     )
 
     @Serializable
@@ -137,6 +139,7 @@ class DynamicServerPoolEngine(
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val records = ConcurrentHashMap<String, DynamicServerRecord>()
+    private val removedIds = ConcurrentHashMap.newKeySet<String>()
     @Volatile private var swapCount = 0
 
     init {
@@ -147,12 +150,18 @@ class DynamicServerPoolEngine(
         val raw = store.read() ?: return
         val snap = runCatching { json.decodeFromString<Snapshot>(raw) }.getOrNull() ?: return
         snap.records.forEach { records[it.id] = it }
+        removedIds.addAll(snap.removedIds)
     }
 
     private fun persist() {
-        runCatching {
-            val snap = Snapshot(records = records.values.sortedBy { it.id })
-            store.write(json.encodeToString(snap))
+        synchronized(records) {
+            runCatching {
+                val snap = Snapshot(
+                    records = records.values.sortedBy { it.id },
+                    removedIds = removedIds.toSet()
+                )
+                store.write(json.encodeToString(snap))
+            }
         }
     }
 
@@ -161,7 +170,7 @@ class DynamicServerPoolEngine(
         val now = clock()
         var changed = false
         for (p in activeProviders) {
-            if (!records.containsKey(p.id)) {
+            if (!records.containsKey(p.id) && !removedIds.contains(p.id) && records.size < capacity) {
                 records[p.id] = DynamicServerRecord(
                     id = p.id,
                     name = p.name,
@@ -180,7 +189,7 @@ class DynamicServerPoolEngine(
             }
         }
         for (s in standbyRecords) {
-            if (!records.containsKey(s.id)) {
+            if (!records.containsKey(s.id) && !removedIds.contains(s.id) && records.size < capacity) {
                 records[s.id] = s.copy(state = State.STANDBY.name)
                 changed = true
             }
@@ -196,19 +205,23 @@ class DynamicServerPoolEngine(
         val feed = runCatching { json.decodeFromString<RemoteFeed>(rawJson) }.getOrNull() ?: return 0
         var added = 0
         for (e in feed.servers) {
+            val id = e.id.trim()
             val resolvedHome = e.homeUrl.ifBlank { e.home }.trim()
             val resolvedMovie = e.movieTemplate.ifBlank { e.movie }.trim()
             val resolvedTv = e.tvTemplate.ifBlank { e.tv }.trim()
-            if (e.id.isBlank() || resolvedHome.isBlank() || !resolvedHome.startsWith("https://")) continue
+            if (id.isBlank() || removedIds.contains(id) || resolvedHome.isBlank() ||
+                !resolvedHome.startsWith("https://")
+            ) continue
             if (resolvedMovie.isBlank() && resolvedTv.isBlank()) continue
-            if (!records.containsKey(e.id)) {
-                records[e.id] = DynamicServerRecord(
-                    id = e.id.trim(),
-                    name = e.name.ifBlank { e.id },
+            if (!records.containsKey(id)) {
+                if (records.size >= capacity) continue
+                records[id] = DynamicServerRecord(
+                    id = id,
+                    name = e.name.ifBlank { id },
                     homeUrl = resolvedHome,
                     movieTemplate = resolvedMovie,
                     tvTemplate = resolvedTv,
-                    family = e.family.ifBlank { e.id.substringBefore('-') },
+                    family = e.family.ifBlank { id.substringBefore('-') },
                     tier = e.tier,
                     state = State.STANDBY.name
                 )
@@ -228,6 +241,7 @@ class DynamicServerPoolEngine(
 
     /** Records a live success for [id]; promotes recovered standby/degraded hosts back to ACTIVE. */
     fun recordSuccess(id: String, latencyMs: Long, detail: String = "ok") {
+        if (removedIds.contains(id)) return
         val now = clock()
         val prev = records[id] ?: return
         val next = prev.copy(
@@ -263,6 +277,7 @@ class DynamicServerPoolEngine(
         isHardDnsOrBlock: Boolean,
         latencyMs: Long = 0L
     ): DynamicServerRecord? {
+        if (removedIds.contains(id)) return null
         val now = clock()
         val prev = records[id] ?: return null
         val fails = prev.consecutiveFailures + 1
@@ -315,6 +330,7 @@ class DynamicServerPoolEngine(
 
     /** True when [id] is currently quarantined and its cooldown hasn't expired. */
     fun isQuarantined(id: String): Boolean {
+        if (removedIds.contains(id)) return false
         val r = records[id] ?: return false
         return r.parsedState() == State.QUARANTINED && !r.isCooldownExpired(clock())
     }
@@ -324,7 +340,7 @@ class DynamicServerPoolEngine(
         val now = clock()
         return records.values
             .filter { r ->
-                r.id !in baseIds &&
+                r.id !in baseIds && !removedIds.contains(r.id) &&
                     (r.parsedState() == State.ACTIVE || r.parsedState() == State.DEGRADED) &&
                     r.isCooldownExpired(now)
             }
@@ -336,7 +352,7 @@ class DynamicServerPoolEngine(
     fun dueForReprobe(limit: Int = 5): List<DynamicServerRecord> {
         val now = clock()
         return records.values
-            .filter { it.parsedState() == State.QUARANTINED && it.isCooldownExpired(now) }
+            .filter { !removedIds.contains(it.id) && it.parsedState() == State.QUARANTINED && it.isCooldownExpired(now) }
             .sortedBy { it.quarantineUntilMs }
             .take(limit)
     }
@@ -348,6 +364,7 @@ class DynamicServerPoolEngine(
         var quarantined = 0
         val now = clock()
         for (r in records.values) {
+            if (removedIds.contains(r.id)) continue
             when (r.parsedState()) {
                 State.ACTIVE -> active++
                 State.DEGRADED -> degraded++
@@ -368,15 +385,15 @@ class DynamicServerPoolEngine(
         var firstPromoted: DynamicServerRecord? = null
         while (true) {
             val liveActiveCount = records.values.count {
-                val st = it.parsedState()
-                st == State.ACTIVE || st == State.DEGRADED
+                !removedIds.contains(it.id) && (it.parsedState() == State.ACTIVE || it.parsedState() == State.DEGRADED)
             }
             if (liveActiveCount >= minActive) break
 
             val candidate = records.values
                 .filter { r ->
                     val st = r.parsedState()
-                    (st == State.STANDBY || (st == State.QUARANTINED && r.isCooldownExpired(now))) &&
+                    !removedIds.contains(r.id) &&
+                        (st == State.STANDBY || (st == State.QUARANTINED && r.isCooldownExpired(now))) &&
                         !isKnownBrokenStandby(r)
                 }
                 .sortedWith(
@@ -429,21 +446,63 @@ class DynamicServerPoolEngine(
 
     fun allRecords(): List<DynamicServerRecord> = records.values.sortedBy { it.id }
 
-    /** Installs or promotes a live backup server discovered by the Supabase AI backend. */
-    fun installActive(record: DynamicServerRecord) {
-        val active = record.copy(
-            state = State.ACTIVE.name,
-            quarantineUntilMs = 0L,
-            lastCheckedMs = clock()
-        )
-        records[active.id] = active
+    /** True when a user removed this server; automatic discovery must not undo it. */
+    fun isRemoved(id: String): Boolean = removedIds.contains(id)
+
+    /** Removes a server from every active/promotion path while retaining its tombstone. */
+    fun remove(id: String) {
+        if (id.isBlank()) return
+        removedIds += id
         persist()
-        DiagTrace.log("DYNAMIC_POOL", "supabase_ai installed active=${active.id} (${active.name}) reason=${active.lastReason}")
+    }
+
+    /** Explicitly restores a previously removed server. */
+    fun restore(id: String) {
+        removedIds.remove(id)
+        persist()
+    }
+
+    fun restoreAll() {
+        removedIds.clear()
+        persist()
+    }
+
+    /** Installs or promotes a live backup server without reviving a user removal. */
+    fun installActive(record: DynamicServerRecord) {
+        if (installActiveBatch(listOf(record)) > 0) {
+            DiagTrace.log("DYNAMIC_POOL", "installed active=${record.id} (${record.name}) reason=${record.lastReason}")
+        }
+    }
+
+    /** Installs a discovery wave with one persistence write instead of one write per row. */
+    fun installActiveBatch(incoming: List<DynamicServerRecord>): Int {
+        val installed = synchronized(records) {
+            var count = 0
+            for (record in incoming) {
+                if (removedIds.contains(record.id)) continue
+                if (!records.containsKey(record.id) && records.size >= capacity) continue
+                val active = record.copy(
+                    state = State.ACTIVE.name,
+                    quarantineUntilMs = 0L,
+                    lastCheckedMs = clock()
+                )
+                records[active.id] = active
+                count++
+            }
+            count
+        }
+        if (installed > 0) persist()
+        return installed
     }
 
     fun reset() {
         records.clear()
+        removedIds.clear()
         swapCount = 0
         persist()
+    }
+
+    companion object {
+        const val DEFAULT_CAPACITY = 10_000
     }
 }

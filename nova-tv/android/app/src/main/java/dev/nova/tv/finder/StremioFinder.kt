@@ -141,11 +141,11 @@ class StremioFinder(private val http: HttpClient) {
     }
 
     companion object {
-        const val DIRECTORY_PAGES = 5
+        const val DIRECTORY_PAGES = 10
         const val GRAPH_DEPTH = 2
-        private const val MAX_FRONTIER = 12
-        private const val MAX_MANIFESTS = 160
-        private const val MANIFEST_CONCURRENCY = 8
+        private const val MAX_FRONTIER = 32
+        private const val MAX_MANIFESTS = 10_000
+        private const val MANIFEST_CONCURRENCY = 32
         private const val BUDGET_MS = 25_000L
         private const val MANIFEST_TIMEOUT_MS = 6_000L
         private val ACCEPT_JSON = mapOf("Accept" to "application/json", "User-Agent" to "NovaTV-Stremio-Finder/1.0")

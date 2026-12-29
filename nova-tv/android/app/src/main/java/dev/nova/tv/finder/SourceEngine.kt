@@ -1050,7 +1050,10 @@ class SourceEngine(
                     titleKey = identity.canonicalKey,
                     excludeIds = alreadyQueuedIds
                 )
-                val nativeCandidates = builtInCandidates + poolExtras
+                // The built-in lane gets priority, while the combined title
+                // candidate ceiling remains bounded at the requested 10,000.
+                val nativeCandidates = (builtInCandidates + poolExtras)
+                    .take(SourceEngineOrchestrator.MAX_POOL_BATCH_PER_TITLE)
                 val poolTotal = orchestrator.pool.size
                 if (nativeCandidates.isNotEmpty()) {
                     launch(io) {
@@ -1636,7 +1639,7 @@ class SourceEngine(
     }
 
     companion object {
-        const val PARALLELISM = 100
+        const val PARALLELISM = 192
 
         /**
          * PRIMARY/secondary source tiers: streams resolved from the user's

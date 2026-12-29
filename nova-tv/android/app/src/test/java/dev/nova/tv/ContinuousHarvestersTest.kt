@@ -123,6 +123,74 @@ class ContinuousHarvestersTest {
         assertFalse(found.any { "debrid" in it.manifestUrl || "torrent" in it.manifestUrl })
     }
 
+    @Test
+    fun addonStore_removedCustomAddonDoesNotReturnOnRediscoveryOrRestart() {
+        val prefs = InMemoryPrefs()
+        val seed = """{"entries":[]}"""
+        val store = AddonManagerStore(prefs, seed)
+        val addon = BundledAddon(
+            id = "custom-clean",
+            name = "Clean Catalog",
+            category = "catalog",
+            manifestUrl = "https://clean-catalog.example.org/manifest.json",
+            providesStreams = false
+        )
+        assertEquals(1, store.installBatch(listOf(addon)))
+        store.remove(addon.id)
+        assertTrue(store.activeAddons().isEmpty())
+        assertEquals(0, store.installBatch(listOf(addon)))
+
+        val reloaded = AddonManagerStore(prefs, seed)
+        assertTrue(reloaded.isRemoved(addon.id))
+        assertTrue(reloaded.activeAddons().isEmpty())
+        reloaded.restore(addon.id)
+        assertEquals(1, reloaded.activeAddons().size)
+    }
+
+    @Test
+    fun dynamicPool_removalSurvivesReinstallAndRestart() {
+        val store = DynamicServerPoolEngine.InMemoryDynamicStore()
+        val pool = DynamicServerPoolEngine(store = store, minActive = 0)
+        val record = DynamicServerPoolEngine.DynamicServerRecord(
+            id = "harv-clean",
+            name = "Clean Server",
+            homeUrl = "https://clean-server.example.org",
+            movieTemplate = "https://clean-server.example.org/movie/{tmdb}",
+            tvTemplate = "https://clean-server.example.org/tv/{tmdb}/{s}/{e}",
+            family = "clean",
+            state = DynamicServerPoolEngine.State.ACTIVE.name
+        )
+        pool.installActive(record)
+        pool.remove(record.id)
+        pool.installActive(record)
+        assertTrue(pool.isRemoved(record.id))
+        assertFalse(pool.promotedExtras(emptySet()).any { it.id == record.id })
+
+        val reloaded = DynamicServerPoolEngine(store = store, minActive = 0)
+        assertTrue(reloaded.isRemoved(record.id))
+        reloaded.restore(record.id)
+        reloaded.installActive(record)
+        assertTrue(reloaded.promotedExtras(emptySet()).any { it.id == record.id })
+    }
+
+    @Test
+    fun dynamicPool_batchInstallsOnlyUpToCapacity() {
+        val pool = DynamicServerPoolEngine(minActive = 0, capacity = 2)
+        val records = (1..3).map { i ->
+            DynamicServerPoolEngine.DynamicServerRecord(
+                id = "server-$i",
+                name = "Server $i",
+                homeUrl = "https://server$i.example.org",
+                movieTemplate = "https://server$i.example.org/movie/{tmdb}",
+                tvTemplate = "",
+                family = "test"
+            )
+        }
+        assertEquals(2, pool.installActiveBatch(records))
+        assertEquals(2, pool.allRecords().size)
+        assertEquals(10_000, DynamicServerPoolEngine.DEFAULT_CAPACITY)
+    }
+
     /** Minimal in-memory SharedPreferences fake for JVM tests. */
     private class InMemoryPrefs : android.content.SharedPreferences {
         private val map = mutableMapOf<String, Any?>()

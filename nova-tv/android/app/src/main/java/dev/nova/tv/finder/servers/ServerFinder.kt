@@ -23,8 +23,8 @@ class ServerFinder(ctx: Context) {
     private val pool = Pool(File(dir, "pool.json"))
     private val discovery = Discovery(File(dir, "sources.json"))
 
-    private val expansion = Semaphore(10)
-    private val fresh = Semaphore(8)
+    private val expansion = Semaphore(32)
+    private val fresh = Semaphore(24)
     private val roundId = UUID.randomUUID().toString().take(8)
     private val booted = AtomicBoolean(false)
     private val bootAttempts = AtomicInteger(0)

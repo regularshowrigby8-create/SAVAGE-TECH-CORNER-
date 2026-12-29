@@ -51,7 +51,9 @@ import java.util.concurrent.atomic.AtomicLong
 class ServerContinuousHarvester(
     private val pool: DynamicServerPoolEngine,
     baseClient: OkHttpClient = OkHttpClient(),
-    private val concurrency: Int = 16
+    private val concurrency: Int = 32,
+    private val onInstall: (DynamicServerPoolEngine.DynamicServerRecord) -> Unit = {},
+    private val knownHosts: () -> List<String> = { emptyList() }
 ) {
     data class HarvesterState(
         val running: Boolean = false,
@@ -103,6 +105,9 @@ class ServerContinuousHarvester(
         // Merge any newly known hosts without clearing previously seen items.
         pool.allRecords().forEach { rec ->
             extractHost(rec.homeUrl)?.let { seenHosts.add(it) }
+        }
+        knownHosts().forEach { url ->
+            extractHost(url)?.let { seenHosts.add(it) }
         }
 
         _state.value = _state.value.copy(running = true, activeFeed = "Starting mirror fan-out…")
@@ -330,12 +335,13 @@ class ServerContinuousHarvester(
 
     private fun ingestDiscovered(items: List<DynamicServerPoolEngine.DynamicServerRecord>, feedName: String) {
         if (items.isEmpty()) return
-        for (rec in items) {
-            pool.installActive(rec)
+        val installed = pool.installActiveBatch(items)
+        items.forEach { rec ->
+            runCatching { onInstall(rec) }
         }
-        admitted.addAndGet(items.size)
+        admitted.addAndGet(installed)
         lastAddedName = items.first().name
-        updateState(running = isRunning(), cycle = _state.value.cycle, activeFeed = "$feedName (+${items.size})")
+        updateState(running = isRunning(), cycle = _state.value.cycle, activeFeed = "$feedName (+$installed)")
     }
 
     private fun updateState(running: Boolean, cycle: Int, activeFeed: String) {

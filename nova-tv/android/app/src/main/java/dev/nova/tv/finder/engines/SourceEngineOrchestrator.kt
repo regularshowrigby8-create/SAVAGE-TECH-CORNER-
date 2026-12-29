@@ -11,6 +11,8 @@ import dev.nova.tv.finder.website.WebsiteRules
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -27,8 +29,8 @@ class SourceEngineOrchestrator(
     val health: ProviderHealthEngine = ProviderHealthEngine(),
     val validator: StreamValidatorEngine? = null,
     val racer: ParallelRaceEngine = ParallelRaceEngine(
-        tier1Concurrency = 80,
-        tier2Concurrency = 60,
+        tier1Concurrency = 160,
+        tier2Concurrency = 128,
         tier1ItemTimeoutMs = 6_000L,
         tier2ItemTimeoutMs = 12_000L,
         waveHardCapMs = 15_000L,
@@ -333,6 +335,7 @@ class SourceEngineOrchestrator(
         val plugins = jsPluginEntries(isSeries = isSeries, titleKey = titleKey, excludeIds = excludeIds)
         if (plugins.isEmpty()) return emptyList()
         val seenCanon = ConcurrentHashMap<String, Boolean>()
+        val pluginGate = Semaphore(32)
         val winners = kotlinx.coroutines.withTimeoutOrNull(12_000L) {
             coroutineScope {
                 plugins.map { entry ->
@@ -340,11 +343,13 @@ class SourceEngineOrchestrator(
                         val startNs = System.nanoTime()
                         var failureMsg: String? = null
                         val emitted = try {
-                            kotlinx.coroutines.withTimeoutOrNull(4_500L) {
-                                rt.runProvider(entry, tmdbId, isSeries, season, episode)
-                            } ?: run {
-                                failureMsg = "timeout 4.5s"
-                                emptyList()
+                            pluginGate.withPermit {
+                                kotlinx.coroutines.withTimeoutOrNull(4_500L) {
+                                    rt.runProvider(entry, tmdbId, isSeries, season, episode)
+                                } ?: run {
+                                    failureMsg = "timeout 4.5s"
+                                    emptyList()
+                                }
                             }
                         } catch (ce: kotlinx.coroutines.CancellationException) {
                             throw ce
@@ -455,8 +460,8 @@ class SourceEngineOrchestrator(
     }
 
     companion object {
-        const val MAX_POOL_BATCH_PER_TITLE = 250
-        const val MAX_JS_PLUGINS_PER_TITLE = 48
+        const val MAX_POOL_BATCH_PER_TITLE = 10_000
+        const val MAX_JS_PLUGINS_PER_TITLE = 10_000
         const val DEFAULT_FAMILY_CAP = 10
         const val TARGET_MIN_WORKING = 24
 
@@ -519,8 +524,8 @@ class SourceEngineOrchestrator(
                 health = health,
                 validator = validator,
                 racer = ParallelRaceEngine(
-                    tier1Concurrency = 80,
-                    tier2Concurrency = 60,
+                    tier1Concurrency = 160,
+                    tier2Concurrency = 128,
                     tier1ItemTimeoutMs = 6_000L,
                     tier2ItemTimeoutMs = 12_000L,
                     waveHardCapMs = 15_000L,

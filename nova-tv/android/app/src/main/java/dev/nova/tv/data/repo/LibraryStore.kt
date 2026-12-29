@@ -689,13 +689,25 @@ class LibraryStore(private val prefs: SharedPreferences) {
         persistNativeState()
     }
 
+    /**
+     * Installs a harvester-discovered server without clearing a user's removal
+     * tombstone. Explicit Add actions use [addCustomNativeProvider] instead.
+     */
+    fun installDiscoveredNativeProvider(record: CustomNativeRecord): Boolean {
+        if (record.id in _removedNative.value) return false
+        if (_customNative.value.any { it.id == record.id }) return false
+        if (allNativeCandidates().any { it.id == record.id }) return false
+        val next = listOf(record) + _customNative.value
+        _customNative.value = next
+        write(KEY_CUSTOM_NATIVE, CustomNativeRecord.serializer(), next)
+        persistNativeState()
+        return true
+    }
+
     fun removeCustomNativeProvider(id: String) {
-        val next = _customNative.value.filterNot { it.id == id }
-        if (next.size != _customNative.value.size) {
-            _customNative.value = next
-            write(KEY_CUSTOM_NATIVE, CustomNativeRecord.serializer(), next)
-        }
-        _removedNative.value = _removedNative.value - id
+        // Keep the custom row as a tombstone so automatic harvests cannot
+        // reinstall it; an explicit Add or Restore can revive it later.
+        _removedNative.value = _removedNative.value + id
         persistNativeState()
     }
 

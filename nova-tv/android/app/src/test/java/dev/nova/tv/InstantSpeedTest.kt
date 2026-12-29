@@ -16,12 +16,13 @@ class InstantSpeedTest {
     }
 
     @Test
-    fun parallelRaceEngine_firesAll120ActiveServersSimultaneously() {
+    fun parallelRaceEngine_supportsExpandedParallelPool() {
         assertTrue(
-            "Expected global concurrency >= 120, got ${ParallelRaceEngine.DEFAULT_GLOBAL_CONCURRENCY}",
-            ParallelRaceEngine.DEFAULT_GLOBAL_CONCURRENCY >= 120
+            "Expected global concurrency >= 192, got ${ParallelRaceEngine.DEFAULT_GLOBAL_CONCURRENCY}",
+            ParallelRaceEngine.DEFAULT_GLOBAL_CONCURRENCY >= 192
         )
-        assertTrue(ParallelRaceEngine.DEFAULT_PER_HOST_CONCURRENCY >= 6)
+        assertTrue(ParallelRaceEngine.DEFAULT_PER_HOST_CONCURRENCY >= 8)
+        assertEquals(10_000, dev.nova.tv.finder.engines.SourceEngineOrchestrator.MAX_POOL_BATCH_PER_TITLE)
     }
 
     @Test

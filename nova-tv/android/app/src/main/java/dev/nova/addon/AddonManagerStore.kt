@@ -43,7 +43,7 @@ class AddonManagerStore(
 
     fun removedAddons(): List<BundledAddon> {
         val removed = _removedIds.value
-        return bundled.filter { it.id in removed }
+        return allBundledAndCustom().filter { it.id in removed }
     }
 
     fun activeStreamAddons(): List<BundledAddon> =
@@ -52,20 +52,16 @@ class AddonManagerStore(
     fun isRemoved(id: String): Boolean = id in _removedIds.value
 
     fun remove(id: String) {
-        val customList = _customAddons.value
-        if (customList.any { it.id == id }) {
-            val next = customList.filterNot { it.id == id }
-            _customAddons.value = next
-            prefs.edit().putString(KEY_CUSTOM, json.encodeToString(next)).apply()
-            return
-        }
-        val next = _removedIds.value + id
+        // Keep custom rows in the persisted list as tombstones. Besides making
+        // removal immediately effective, this prevents the continuous harvester
+        // from discovering and reinstalling the same addon on its next cycle.
+        val next = loadRemoved() + id
         _removedIds.value = next
         prefs.edit().putStringSet(KEY_REMOVED, next).apply()
     }
 
     fun restore(id: String) {
-        val next = _removedIds.value - id
+        val next = loadRemoved() - id
         _removedIds.value = next
         prefs.edit().putStringSet(KEY_REMOVED, next).apply()
     }
@@ -76,6 +72,7 @@ class AddonManagerStore(
     }
 
     fun installFromDirectory(addon: BundledAddon): Result<BundledAddon> {
+        refreshPersistedState()
         val url = addon.manifestUrl.trim()
         if (!AddonTorrentGuard.isSafeManifestUrl(url)) {
             return Result.failure(IllegalArgumentException("Only HTTPS non-torrent /manifest.json URLs are allowed."))
@@ -89,8 +86,14 @@ class AddonManagerStore(
             restore(match.id)
             return Result.success(match)
         }
-        if (_customAddons.value.any { it.id == addon.id || it.manifestUrl.equals(url, ignoreCase = true) }) {
-            return Result.failure(IllegalArgumentException("Addon already installed."))
+        val existingCustom = _customAddons.value.firstOrNull {
+            it.id == addon.id || it.manifestUrl.equals(url, ignoreCase = true)
+        }
+        if (existingCustom != null) {
+            // Installing a row the user previously removed is an explicit
+            // restore, not a duplicate installation.
+            restore(existingCustom.id)
+            return Result.success(existingCustom)
         }
         val clean = addon.copy(
             manifestUrl = url,
@@ -107,6 +110,7 @@ class AddonManagerStore(
 
     fun installBatch(addons: List<BundledAddon>): Int {
         if (addons.isEmpty()) return 0
+        refreshPersistedState()
         val current = _customAddons.value
         val knownKeys = (bundled + current).map { canonicalUrlKey(it.manifestUrl) }.toMutableSet()
         val additions = mutableListOf<BundledAddon>()
@@ -115,7 +119,7 @@ class AddonManagerStore(
             if (!AddonTorrentGuard.isSafeManifestUrl(url)) continue
             if (!AddonTorrentGuard.isNonTorrentMetadata(a.name, a.description, url)) continue
             val key = canonicalUrlKey(url)
-            if (key in knownKeys) continue
+            if (a.id in _removedIds.value || key in knownKeys) continue
             knownKeys += key
             additions += a.copy(
                 manifestUrl = url,
@@ -156,25 +160,42 @@ class AddonManagerStore(
             val types = if (typesArr != null) {
                 (0 until typesArr.length()).map { typesArr.optString(it) }
             } else emptyList()
-            if (!AddonTorrentGuard.isWatchableStreamAddon(resources, types)) continue
             val torrents = o.optInt("torrents", 0)
             val liveStreams = o.optInt("streams", 0)
+            // Keep the existing torrent-only rejection, but do not require a
+            // stream resource: catalog, metadata and subtitle addons are useful
+            // installations too and must not be silently discarded.
             if (torrents > 0 && liveStreams == 0) continue
             val manifestUrl = "$base/manifest.json"
+            if (!AddonTorrentGuard.isSafeManifestUrl(manifestUrl)) continue
             val name = o.optString("name").ifBlank { base.removePrefix("https://").substringBefore('/') }
+            if (!AddonTorrentGuard.isNonTorrentMetadata(name, "", manifestUrl)) continue
             val rawId = o.optString("id").ifBlank { manifestUrl.lowercase().hashCode().toUInt().toString(16) }
             val score = o.optInt("score", 70).coerceIn(1, 100)
+            val providesStreams = AddonTorrentGuard.isWatchableStreamAddon(resources, types) ||
+                (resources.any { it.equals("stream", true) } && types.any { it.equals("live_tv", true) })
+            val category = when {
+                resources.any { it.equals("subtitles", true) } -> "subtitles"
+                resources.any { it.equals("catalog", true) || it.equals("meta", true) } -> "catalog"
+                providesStreams && types.any { it.equals("anime", true) } -> "anime"
+                providesStreams && types.any { it.equals("live_tv", true) } -> "live_tv"
+                else -> "http_streams"
+            }
             candidates += BundledAddon(
                 id = "pool-" + rawId.lowercase().replace(Regex("[^a-z0-9._-]"), "-").take(48) +
                     "-" + manifestUrl.lowercase().hashCode().toUInt().toString(16).take(4),
                 name = name.take(60),
-                category = if (types.any { it.equals("anime", true) }) "anime" else "http_streams",
+                category = category,
                 manifestUrl = manifestUrl,
                 base = base,
-                description = if (liveStreams > 0) "Verified by AddonFinder ($liveStreams live streams)" else "Discovered by AddonFinder",
-                providesStreams = true,
+                description = if (providesStreams && liveStreams > 0) {
+                    "Verified by AddonFinder ($liveStreams live streams)"
+                } else {
+                    "Discovered by AddonFinder"
+                },
+                providesStreams = providesStreams,
                 source = "addon-pool",
-                score = if (liveStreams > 0) maxOf(score, 90) else score,
+                score = if (providesStreams && liveStreams > 0) maxOf(score, 90) else score,
                 torrentFree = true,
                 removable = true,
                 isCustom = true
@@ -185,18 +206,11 @@ class AddonManagerStore(
 
     fun removeAll(ids: Set<String>) {
         if (ids.isEmpty()) return
-        val nextCustom = _customAddons.value.filterNot { it.id in ids }
-        if (nextCustom.size != _customAddons.value.size) {
-            _customAddons.value = nextCustom
-            prefs.edit().putString(KEY_CUSTOM, json.encodeToString(nextCustom)).apply()
-        }
-        val bundledIds = bundled.map { it.id }.toSet()
-        val toMarkRemoved = ids.intersect(bundledIds)
-        if (toMarkRemoved.isNotEmpty()) {
-            val nextRemoved = _removedIds.value + toMarkRemoved
-            _removedIds.value = nextRemoved
-            prefs.edit().putStringSet(KEY_REMOVED, nextRemoved).apply()
-        }
+        // Batch removal uses the same persistent tombstones as single removal;
+        // custom rows remain available for an explicit restore.
+        val nextRemoved = loadRemoved() + ids
+        _removedIds.value = nextRemoved
+        prefs.edit().putStringSet(KEY_REMOVED, nextRemoved).apply()
     }
 
     private fun canonicalUrlKey(url: String): String =
@@ -219,6 +233,7 @@ class AddonManagerStore(
     }
 
     fun addCustom(name: String, rawManifestUrl: String): Result<BundledAddon> {
+        refreshPersistedState()
         val url = rawManifestUrl.trim()
         if (!AddonTorrentGuard.isSafeManifestUrl(url)) {
             return Result.failure(IllegalArgumentException("Only HTTPS non-torrent /manifest.json URLs are allowed."))
@@ -230,7 +245,14 @@ class AddonManagerStore(
             return Result.failure(IllegalArgumentException("Torrent/debrid addons are blocked."))
         }
         val id = "custom-" + url.lowercase().hashCode().toUInt().toString(16)
-        if (allBundledAndCustom().any { it.id == id || it.manifestUrl.equals(url, ignoreCase = true) }) {
+        val existing = allBundledAndCustom().firstOrNull {
+            it.id == id || it.manifestUrl.equals(url, ignoreCase = true)
+        }
+        if (existing != null) {
+            if (existing.id in _removedIds.value) {
+                restore(existing.id)
+                return Result.success(existing)
+            }
             return Result.failure(IllegalArgumentException("Addon already installed."))
         }
         val entry = BundledAddon(
@@ -251,6 +273,14 @@ class AddonManagerStore(
         _customAddons.value = next
         prefs.edit().putString(KEY_CUSTOM, json.encodeToString(next)).apply()
         return Result.success(entry)
+    }
+
+    private fun refreshPersistedState() {
+        // Activities and the application harvester can own different store
+        // instances over the same preferences file. Merge the latest persisted
+        // state before a write so one instance cannot erase another's tombstone.
+        _removedIds.value = loadRemoved()
+        _customAddons.value = loadCustom()
     }
 
     private fun loadRemoved(): Set<String> =

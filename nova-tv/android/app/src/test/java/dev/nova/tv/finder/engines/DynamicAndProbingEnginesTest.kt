@@ -84,7 +84,7 @@ class DynamicAndProbingEnginesTest {
         val added = engine.ingestFeedJson(f.readText())
         assertEquals(100, added)
         assertEquals(24, SourceEngineOrchestrator.TARGET_MIN_WORKING)
-        assertEquals(250, SourceEngineOrchestrator.MAX_POOL_BATCH_PER_TITLE)
+        assertEquals(10_000, SourceEngineOrchestrator.MAX_POOL_BATCH_PER_TITLE)
     }
 
     @Test
@@ -196,10 +196,10 @@ class DynamicAndProbingEnginesTest {
         assertTrue("Expected high parallel fan-out across 100 hosts, peak=${peakInFlight.get()}", peakInFlight.get() >= 50)
         assertTrue("Expected 100x180ms burst under 1500ms, got ${elapsedMs}ms", elapsedMs < 1_500L)
 
-        assertEquals(100, dev.nova.tv.finder.SourceEngine.PARALLELISM)
+        assertEquals(192, dev.nova.tv.finder.SourceEngine.PARALLELISM)
         assertEquals(100, dev.nova.tv.player.StreamProbe.CONCURRENCY)
         assertEquals(100, dev.nova.tv.player.StreamProbe.DEFAULT_LIMIT)
-        assertEquals(100, dev.nova.tv.finder.plugin.PluginEngine.NATIVE_CONCURRENCY)
+        assertEquals(160, dev.nova.tv.finder.plugin.PluginEngine.NATIVE_CONCURRENCY)
         assertEquals(100, PoolFastReachEngine.DEFAULT_CONCURRENCY)
     }
 

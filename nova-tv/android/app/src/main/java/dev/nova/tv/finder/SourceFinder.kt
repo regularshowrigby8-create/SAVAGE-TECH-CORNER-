@@ -292,7 +292,7 @@ class SourceFinder(
     companion object {
         private const val SOURCE_TIMEOUT_MS = 20_000L
         private const val VERIFY_TIMEOUT_MS = 8_000L
-        private const val MANIFEST_CONCURRENCY = 6
+        private const val MANIFEST_CONCURRENCY = 32
         private val ACCEPT_JSON = mapOf(
             "Accept" to "application/json,text/plain;q=0.9,*/*;q=0.8",
             "User-Agent" to "NovaTV-Source-Finder/1.0"

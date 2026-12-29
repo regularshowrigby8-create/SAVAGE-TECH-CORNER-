@@ -975,7 +975,9 @@ class NovaViewModel : ViewModel() {
         identity = identity,
         mediaType = mediaType,
         audio = server.audio ?: "sub",
-        extraProviders = app.sourceOrchestrator.dynamicPool.allRecords().map { it.toNativeProvider() }
+        extraProviders = app.sourceOrchestrator.dynamicPool.allRecords()
+            .filterNot { app.sourceOrchestrator.dynamicPool.isRemoved(it.id) }
+            .map { it.toNativeProvider() }
     )
 
     /** Resolves & plays a backup server surfaced by the Supabase AI zero-source fallback. */
@@ -2243,6 +2245,7 @@ class NovaViewModel : ViewModel() {
 
     fun removeNativeProvider(id: String) {
         AssistantMemory.record("REMOVE", "You removed the native server $id.")
+        app.sourceOrchestrator.dynamicPool.remove(id)
         library.removeNativeProvider(id)
         _state.update { it.copy(nativeProviders = library.effectiveNativeProviders(), deadNativeCount = library.deadNativeIds().size) }
     }

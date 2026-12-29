@@ -23,7 +23,7 @@ class BaseHarvester(private val ctx: Context, private val pool: AddonPool) {
 
     private val seen = ConcurrentHashMap.newKeySet<String>()
 
-    fun collect(deadline: Long, maxCandidates: Int = 3_000): List<String> {
+    fun collect(deadline: Long, maxCandidates: Int = 10_000): List<String> {
         val out = LinkedHashSet<String>()
         if (maxCandidates <= 0) return emptyList()
         val add: (String?) -> Unit = { raw ->
@@ -81,7 +81,7 @@ class BaseHarvester(private val ctx: Context, private val pool: AddonPool) {
     }.getOrDefault(emptyList())
 
     /** Old-architecture keyless directories (multi-sort pagination + BFS addon_catalog graph). */
-    private fun stremioDirectories(cap: Int = 3_000, deadline: Long = Long.MAX_VALUE): List<String> = runCatching {
+    private fun stremioDirectories(cap: Int = 10_000, deadline: Long = Long.MAX_VALUE): List<String> = runCatching {
         val urls = LinkedHashSet<String>()
         // 1. stremio-addons.net v0 API (pages 1..15 across stars + updated + created + hosted instances)
         for (sortBy in listOf("stars", "updated", "created")) {

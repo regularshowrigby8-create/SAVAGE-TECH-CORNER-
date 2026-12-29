@@ -66,7 +66,21 @@ class NovaApplication : Application(), ImageLoaderFactory {
     val serverHarvester: dev.nova.tv.finder.engines.ServerContinuousHarvester by lazy {
         dev.nova.tv.finder.engines.ServerContinuousHarvester(
             pool = sourceOrchestrator.dynamicPool,
-            baseClient = http.okHttp
+            baseClient = http.okHttp,
+            onInstall = { record ->
+                library.installDiscoveredNativeProvider(
+                    LibraryStore.CustomNativeRecord(
+                        id = record.id,
+                        name = record.name,
+                        homeUrl = record.homeUrl,
+                        movieTemplate = record.movieTemplate,
+                        tvTemplate = record.tvTemplate,
+                        family = record.family,
+                        tier = record.tier
+                    )
+                )
+            },
+            knownHosts = { library.customNativeRecords().map { it.homeUrl } }
         )
     }
 
@@ -250,7 +264,7 @@ class NovaApplication : Application(), ImageLoaderFactory {
         }
         // Immediately sync any previously discovered addons from the purple-version pool,
         // then automatically run AddonFinder in the background on startup to fill up to
-        // the 3,000-addon pool without blocking the UI or playback.
+        // the 10,000-addon pool without blocking the UI or playback.
         appScope.launch(Dispatchers.IO) {
             runCatching {
                 val synced = addonManagerStore.syncFromFinderPool(this@NovaApplication)
@@ -269,6 +283,13 @@ class NovaApplication : Application(), ImageLoaderFactory {
                     targetPool = dev.nova.finder.addon.AddonFinder.TARGET_POOL_SIZE
                 )
             }
+        }
+        // Run the existing continuous server and addon engines alongside the
+        // bounded AddonFinder. Each harvester installs safe discoveries in the
+        // background; neither engine is replaced or duplicated here.
+        appScope.launch(Dispatchers.IO) {
+            runCatching { serverHarvester.start() }
+            runCatching { dev.nova.addon.AddonContinuousHarvester.shared(addonManagerStore).start() }
         }
         // Every few days, probe the hardcoded native servers and auto-remove
         // the ones that stay dead (see NativeServerHealth).

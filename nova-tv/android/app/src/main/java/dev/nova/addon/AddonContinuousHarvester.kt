@@ -55,7 +55,7 @@ import java.util.concurrent.atomic.AtomicLong
 class AddonContinuousHarvester(
     private val store: AddonManagerStore,
     baseClient: OkHttpClient = OkHttpClient(),
-    private val concurrency: Int = 12
+    private val concurrency: Int = 32
 ) {
     data class HarvesterState(
         val running: Boolean = false,

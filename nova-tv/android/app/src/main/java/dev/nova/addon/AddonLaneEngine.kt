@@ -123,7 +123,7 @@ class AddonLaneEngine(
         isSeries: Boolean,
         season: Int = 1,
         episode: Int = 1,
-        maxAddons: Int = 120,
+        maxAddons: Int = 10_000,
         forceRefresh: Boolean = false,
         onPartial: ((AddonResolveResult) -> Unit)? = null
     ): AddonResolveResult = withContext(Dispatchers.IO) {
@@ -161,7 +161,7 @@ class AddonLaneEngine(
             .filter { forceRefresh || (failureCooldown[it.id] ?: 0L) <= now }
             .take(8)
 
-        val gate = Semaphore(28)
+        val gate = Semaphore(64)
         val responding = AtomicInteger(0)
         val emittedHits = AtomicInteger(0)
         val lastEmitMs = java.util.concurrent.atomic.AtomicLong(0L)
@@ -172,8 +172,9 @@ class AddonLaneEngine(
             fetchExternalSubtitles(subtitleAddons, mediaType, encodedVideoId, videoId)
         }
 
-        supervisorScope {
-            eligible.map { addon ->
+        withTimeoutOrNull(TOTAL_ADDON_TIMEOUT_MS) {
+            supervisorScope {
+                eligible.map { addon ->
                 async {
                     gate.withPermit {
                         val startedNs = System.nanoTime()
@@ -195,7 +196,7 @@ class AddonLaneEngine(
                                 collected.addAll(parsed)
                                 if (onPartial != null) {
                                     // Emit immediately for the first 3 hits, then coalesce every 200ms
-                                    // so 120 responding addons never re-sort the list 120 times.
+                                    // so large addon batches never re-sort on every response.
                                     val hitNum = emittedHits.incrementAndGet()
                                     val ts = System.currentTimeMillis()
                                     val prevTs = lastEmitMs.get()
@@ -217,7 +218,8 @@ class AddonLaneEngine(
                         }
                     }
                 }
-            }.awaitAll()
+                }.awaitAll()
+            }
         }
 
         // Never stall playable streams waiting for slow subtitle addons.
@@ -486,7 +488,7 @@ class AddonLaneEngine(
         if (forceRefresh || now - lastAutoDiscoverMs >= AUTO_DISCOVER_COOLDOWN_MS) {
             lastAutoDiscoverMs = now
             // Never freeze the user's title tap for 30s running AddonFinder inline —
-            // return instant streams now and top up the 3,000-addon pool in the background.
+            // return instant streams now and top up the 10,000-addon pool in the background.
             bgScope.launch {
                 runCatching { runSeedlessDiscovery(budgetMs = 30_000L) }
             }
@@ -497,7 +499,7 @@ class AddonLaneEngine(
     /**
      * Runs the restored purple-version seedless AddonFinder discovery lane on demand,
      * then syncs every accepted stream addon from `finder-addon/addon-pool.json` directly
-     * into [store] so it is immediately usable as a watchable source.
+     * into [store] so safe discovered addons are immediately available.
      */
     suspend fun runSeedlessDiscovery(budgetMs: Long = 60_000L): AddonFinder.RunReport? {
         val ctx = appContext ?: return null
@@ -547,6 +549,7 @@ class AddonLaneEngine(
 
     companion object {
         const val PER_ADDON_TIMEOUT_MS = 3_500L
+        private const val TOTAL_ADDON_TIMEOUT_MS = 22_000L
         private const val SUBTITLE_TIMEOUT_MS = 2_500L
         private const val SUBTITLE_WAIT_CAP_MS = 800L
         private const val PARTIAL_EMIT_INTERVAL_MS = 200L

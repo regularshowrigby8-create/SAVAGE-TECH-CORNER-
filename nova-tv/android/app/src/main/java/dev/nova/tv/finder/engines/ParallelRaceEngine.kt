@@ -2,6 +2,7 @@ package dev.nova.tv.finder.engines
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -18,8 +19,8 @@ import java.util.concurrent.ConcurrentHashMap
  *
  *  - **`parallelAll = true`** (production 100-server instant burst): fires ALL
  *    Tier-1 and Tier-2 sources simultaneously on [Dispatchers.IO] behind a
- *    [globalConcurrency] gate (default 100) and a [perHostConcurrency] gate
- *    (default 4) so one host is never hammered. Tier-1 direct winners launch
+ *    fixed worker pool (default 192) and a [perHostConcurrency] gate
+ *    (default 8) so one host is never hammered. Tier-1 direct winners launch
  *    first at T = 0ms and publish live via [onResult] in <1–2s while all
  *    remaining servers probe right beside them in the same instant.
  *
@@ -27,8 +28,8 @@ import java.util.concurrent.ConcurrentHashMap
  *    kept for callers/tests that explicitly want grouped fallback.
  */
 class ParallelRaceEngine(
-    private val tier1Concurrency: Int = 100,
-    private val tier2Concurrency: Int = 100,
+    private val tier1Concurrency: Int = 160,
+    private val tier2Concurrency: Int = 128,
     private val tier1ItemTimeoutMs: Long = 12_000L,
     private val tier2ItemTimeoutMs: Long = 20_000L,
     private val waveHardCapMs: Long = 25_000L,
@@ -106,9 +107,9 @@ class ParallelRaceEngine(
     }
 
     /**
-     * Fires every task in [tasks] simultaneously with independent per-tier item
-     * timeouts, a global semaphore of [concurrency] (up to 100+), and per-host
-     * throttling of [perHostCap] so all distinct servers probe at the same instant.
+     * Runs every task in [tasks] through a bounded worker pool with independent
+     * per-tier item timeouts, [concurrency] workers, and per-host throttling of
+     * [perHostCap]. Busy-host tasks are requeued so other hosts keep moving.
      */
     private suspend fun <T> runBurst(
         tasks: List<Task<T>>,
@@ -121,35 +122,51 @@ class ParallelRaceEngine(
         if (tasks.isEmpty()) return emptyList()
         val burstConcurrency = concurrency.coerceAtLeast(1)
         val hostLimit = perHostCap.coerceAtLeast(1)
-        val globalGate = Semaphore(burstConcurrency)
+        val workerCount = burstConcurrency.coerceAtMost(tasks.size)
         val hostGates = ConcurrentHashMap<String, Semaphore>()
-        val ioDispatcher = Dispatchers.IO.limitedParallelism(burstConcurrency.coerceAtLeast(16))
+        val ioDispatcher = Dispatchers.IO.limitedParallelism(workerCount.coerceAtLeast(16))
         val done = java.util.Collections.synchronizedList(ArrayList<Outcome<T>>(tasks.size))
         val lastWinnerNs = java.util.concurrent.atomic.AtomicLong(0L)
+        val queue = Channel<Task<T>>(Channel.UNLIMITED)
+        tasks.forEach { queue.trySend(it) }
+        val remaining = java.util.concurrent.atomic.AtomicInteger(tasks.size)
+        val wrapped: suspend (Outcome<T>) -> Unit = { out ->
+            if (out.value != null && graceMs > 0L) {
+                lastWinnerNs.set(System.nanoTime())
+            }
+            onResult(out)
+        }
         withTimeoutOrNull(hardCapMs) {
             coroutineScope {
-                val jobs = tasks.map { task ->
-                    val itemTimeoutMs = if (task.isTier1Direct) tier1ItemTimeoutMs else tier2ItemTimeoutMs
-                    val hostKey = task.hostKey.trim().lowercase()
-                    async(ioDispatcher) {
-                        val hostGate = if (hostKey.isNotEmpty()) {
-                            hostGates.computeIfAbsent(hostKey) { Semaphore(hostLimit) }
-                        } else null
-                        val wrapped: suspend (Outcome<T>) -> Unit = { out ->
-                            if (out.value != null && graceMs > 0L) {
-                                lastWinnerNs.set(System.nanoTime())
+                // A fixed worker pool avoids allocating one coroutine per pool
+                // entry. If a host is busy, the task goes to the back of the
+                // queue instead of blocking workers needed by other hosts.
+                val workers = List(workerCount) {
+                    launch(ioDispatcher) {
+                        while (true) {
+                            val task = queue.receiveCatching().getOrNull() ?: break
+                            val itemTimeoutMs = if (task.isTier1Direct) tier1ItemTimeoutMs else tier2ItemTimeoutMs
+                            val hostKey = task.hostKey.trim().lowercase()
+                            val hostGate = if (hostKey.isNotEmpty()) {
+                                hostGates.computeIfAbsent(hostKey) { Semaphore(hostLimit) }
+                            } else null
+                            if (hostGate != null && !hostGate.tryAcquire()) {
+                                queue.trySend(task)
+                                delay(2L)
+                                continue
                             }
-                            onResult(out)
-                        }
-                        if (hostGate != null) {
-                            hostGate.withPermit {
-                                globalGate.withPermit {
+                            try {
+                                if (hostGate != null) {
+                                    try {
+                                        executeTask(task, itemTimeoutMs, done, wrapped)
+                                    } finally {
+                                        hostGate.release()
+                                    }
+                                } else {
                                     executeTask(task, itemTimeoutMs, done, wrapped)
                                 }
-                            }
-                        } else {
-                            globalGate.withPermit {
-                                executeTask(task, itemTimeoutMs, done, wrapped)
+                            } finally {
+                                if (remaining.decrementAndGet() == 0) queue.close()
                             }
                         }
                     }
@@ -162,18 +179,18 @@ class ParallelRaceEngine(
                             delay(150L)
                             val last = lastWinnerNs.get()
                             if (last > 0L && (System.nanoTime() - last) >= graceMs * 1_000_000L) {
-                                jobs.forEach { it.cancel() }
+                                workers.forEach { it.cancel() }
                                 break
                             }
                         }
                     }
                     try {
-                        jobs.forEach { runCatching { it.await() } }
+                        workers.forEach { it.join() }
                     } finally {
                         watcher.cancel()
                     }
                 } else {
-                    jobs.awaitAll()
+                    workers.forEach { it.join() }
                 }
             }
         }
@@ -241,7 +258,7 @@ class ParallelRaceEngine(
     }
 
     companion object {
-        const val DEFAULT_GLOBAL_CONCURRENCY = 140
-        const val DEFAULT_PER_HOST_CONCURRENCY = 6
+        const val DEFAULT_GLOBAL_CONCURRENCY = 192
+        const val DEFAULT_PER_HOST_CONCURRENCY = 8
     }
 }

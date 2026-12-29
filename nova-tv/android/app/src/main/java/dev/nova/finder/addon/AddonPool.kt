@@ -13,7 +13,7 @@ class AddonPool(private val ctx: android.content.Context) {
     private val dir = java.io.File(ctx.filesDir, "finder-addon").apply { mkdirs() }
     private val file = java.io.File(dir, "addon-pool.json")
 
-    var capacity = 5_000
+    @Volatile var capacity = 10_000
 
     init { runCatching { load() } }
 
@@ -22,11 +22,13 @@ class AddonPool(private val ctx: android.content.Context) {
     fun top(n: Int) = entries.values.filter { it.expiresAt > now() && it.health > 0 }
         .sortedByDescending { it.score }.take(n)
 
-    fun add(e: Entry): Boolean {
-        // Several discovery workers can finish the same manifest at once.
-        // putIfAbsent makes admission atomic; a check-then-put race could
-        // otherwise create duplicate rows and lose one worker's result.
-        return entries.putIfAbsent(key(e.base), e) == null
+    fun add(e: Entry): Boolean = synchronized(entries) {
+        // Admission and the capacity check must be one atomic operation when
+        // dozens of workers finish different manifests at the same time.
+        val k = key(e.base)
+        if (entries.containsKey(k) || entries.size >= capacity) return@synchronized false
+        entries[k] = e
+        true
     }
 
     fun decay(base: String) {
