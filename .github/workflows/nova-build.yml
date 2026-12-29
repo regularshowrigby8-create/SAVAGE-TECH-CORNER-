@@ -69,12 +69,16 @@ jobs:
             const log = fs.existsSync('nova-tests.txt') ? fs.readFileSync('nova-tests.txt', 'utf8') : 'nova-tests.txt missing';
             const base = { owner: context.repo.owner, repo: context.repo.repo, path };
             const content = Buffer.from(log).toString('base64');
+            let sha;
             try {
               const current = await github.rest.repos.getContent({ ...base, ref: branch });
-              await github.rest.repos.updateContent({ ...base, branch, sha: current.data.sha, content, message: `CI diagnostic test log ${context.runId}` });
+              sha = current.data.sha;
             } catch (e) {
-              await github.rest.repos.createContent({ owner: context.repo.owner, repo: context.repo.repo, path, content, message: `CI diagnostic test log ${context.runId}`, branch });
+              sha = undefined;
             }
+            await github.rest.repos.createOrUpdateFileContents({
+              ...base, branch, sha, content, message: `CI diagnostic test log ${context.runId}`
+            });
       - name: Assemble debug APKs (TV + Mobile)
         run: |
           set -o pipefail
