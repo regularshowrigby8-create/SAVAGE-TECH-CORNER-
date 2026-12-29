@@ -12,6 +12,7 @@ import app.nova.plane.v3.SolveCtx
 import app.nova.plane.v3.Solved
 import dev.nova.addon.AddonContinuousHarvester
 import dev.nova.addon.AddonManagerStore
+import dev.nova.addon.BundledAddon
 import dev.nova.tv.finder.engines.DynamicServerPoolEngine
 import dev.nova.tv.finder.engines.ServerContinuousHarvester
 import kotlinx.coroutines.runBlocking
