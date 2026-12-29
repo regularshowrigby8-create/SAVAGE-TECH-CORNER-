@@ -23,10 +23,10 @@ class AddonPool(private val ctx: android.content.Context) {
         .sortedByDescending { it.score }.take(n)
 
     fun add(e: Entry): Boolean {
-        val k = key(e.base)
-        if (entries.containsKey(k)) return false
-        entries[k] = e
-        return true
+        // Several discovery workers can finish the same manifest at once.
+        // putIfAbsent makes admission atomic; a check-then-put race could
+        // otherwise create duplicate rows and lose one worker's result.
+        return entries.putIfAbsent(key(e.base), e) == null
     }
 
     fun decay(base: String) {
@@ -35,7 +35,18 @@ class AddonPool(private val ctx: android.content.Context) {
         if (h <= 0) entries.remove(key(base)) else entries[key(base)] = e.copy(health = h)
     }
 
-    fun key(base: String) = base.trimEnd('/').lowercase()
+    fun key(base: String): String {
+        val clean = base.trim().substringBefore('?').substringBefore('#').trimEnd('/')
+        val marker = "://"
+        val schemeEnd = clean.indexOf(marker)
+        if (schemeEnd < 0) return clean
+        val scheme = clean.substring(0, schemeEnd).lowercase()
+        val rest = clean.substring(schemeEnd + marker.length)
+        val pathStart = rest.indexOf('/')
+        val authority = (if (pathStart >= 0) rest.substring(0, pathStart) else rest).lowercase()
+        val path = if (pathStart >= 0) rest.substring(pathStart) else ""
+        return "$scheme://$authority$path"
+    }
 
     private fun load() {
         val arr = org.json.JSONObject(file.readText()).optJSONArray("entries") ?: return

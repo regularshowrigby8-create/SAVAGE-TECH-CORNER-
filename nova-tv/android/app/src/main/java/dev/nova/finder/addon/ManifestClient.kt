@@ -1,6 +1,8 @@
 package dev.nova.finder.addon
 
 import org.json.JSONObject
+import java.net.URLEncoder
+import java.util.concurrent.ConcurrentHashMap
 
 class ManifestClient {
 
@@ -20,16 +22,62 @@ class ManifestClient {
 
     private val knownMovie = "tt1254207"
     private val knownSeries = listOf("tt0115341", "tt0944947")
+    private val blockedStreamTokens = listOf(
+        "magnet:", ".torrent", "btih:", "infohash", "info_hash",
+        "torrentio", "torrentsdb", "realdebrid", "real-debrid",
+        "alldebrid", "torbox", "premiumize", "debrid"
+    )
 
-    fun manifest(base: String): Manifest? =
-        Http.get("$base/manifest.json", emptyMap(), 1_500_000).body
+    private fun root(base: String): String = base.trim().trimEnd('/')
+
+    private fun encodeId(raw: String): String = URLEncoder.encode(raw.trim(), "UTF-8")
+        .replace("%3A", ":")
+        .replace("+", "%20")
+
+    private fun safeHttpUrl(raw: String?): String? {
+        val value = raw?.trim().orEmpty()
+        if (!value.startsWith("http://", ignoreCase = true) &&
+            !value.startsWith("https://", ignoreCase = true)
+        ) return null
+        val low = value.lowercase()
+        return if (blockedStreamTokens.any { it in low }) null else value
+    }
+
+    fun manifest(base: String): Manifest? {
+        // Keep path case: two addon paths that differ only by case can be
+        // distinct deployments on case-sensitive hosts.
+        val key = root(base)
+        val now = System.currentTimeMillis()
+        manifestCache[key]?.takeIf { it.expiresAtMs > now }?.let { return it.value }
+        // A per-base monitor provides single-flight behavior without caching
+        // media responses or holding a global network lock.
+        val lock = manifestLocks.computeIfAbsent(key) { Any() }
+        return synchronized(lock) {
+            val cached = manifestCache[key]?.takeIf { it.expiresAtMs > System.currentTimeMillis() }
+            if (cached != null) {
+                cached.value
+            } else {
+                val value = fetchManifest(base)
+                // Positive manifests get a short TTL; failures are cached only
+                // briefly so a transient outage does not hide the addon.
+                manifestCache[key] = CachedManifest(
+                    value, System.currentTimeMillis() + if (value == null) 15_000L else 300_000L
+                )
+                if (manifestCache.size > MAX_MANIFEST_CACHE) manifestCache.clear()
+                value
+            }
+        }
+    }
+
+    private fun fetchManifest(base: String): Manifest? =
+        Http.get("${root(base)}/manifest.json", emptyMap(), 1_500_000, rateLimitKey = root(base)).body
             .takeIf { it.trimStart().startsWith("{") }
             ?.let { Manifest.parse(it) }
 
     /** Uses the configured manifest when the addon is configurable; null means unusable. */
     fun configured(base: String, m: Manifest): Manifest? {
         if (m.configurable != true) return m
-        val raw = Http.get("$base/configure", emptyMap(), 1_500_000).body
+        val raw = Http.get("${root(base)}/configure", emptyMap(), 1_500_000, rateLimitKey = root(base)).body
         if (!raw.trimStart().startsWith("{")) return null
         val real = Manifest.parse(raw) ?: return null
         return if (real.resourceNames.isEmpty()) null else real
@@ -80,8 +128,8 @@ class ManifestClient {
     fun videoId(base: String, type: String, metaId: String): String {
         if (type != "series") return metaId
         val metaKey = metaId.replace(Regex(""":\d+:\d+$"""), "")
-        val raw = Http.get("$base/meta/series/$metaKey.json", mapOf("Accept" to "application/json"),
-            2_000_000).body
+        val raw = Http.get("${root(base)}/meta/series/${encodeId(metaKey)}.json", mapOf("Accept" to "application/json"),
+            2_000_000, rateLimitKey = root(base)).body
         val first = runCatching {
             JSONObject(raw).optJSONObject("meta")?.optJSONArray("videos")
                 ?.optJSONObject(0)?.optString("id")
@@ -90,8 +138,8 @@ class ManifestClient {
     }
 
     fun streams(base: String, type: String, id: String): List<Stream>? {
-        val raw = Http.get("$base/stream/$type/$id.json", mapOf("Accept" to "application/json"),
-            2_000_000).body
+        val raw = Http.get("${root(base)}/stream/$type/${encodeId(id)}.json", mapOf("Accept" to "application/json"),
+            2_000_000, rateLimitKey = root(base)).body
         if (!raw.trimStart().startsWith("{")) return null
         val arr = runCatching { JSONObject(raw).optJSONArray("streams") }.getOrNull() ?: return emptyList()
         return (0 until arr.length()).mapNotNull { i ->
@@ -99,7 +147,7 @@ class ManifestClient {
             val hints = o.optJSONObject("behaviorHints")
             val proxy = hints?.optJSONObject("proxyHeaders")?.optJSONObject("request")
             val headers = LinkedHashMap<String, String>()
-            headers["Referer"] = "$base/"
+            headers["Referer"] = "${root(base)}/"
             if (proxy != null) {
                 for (k in proxy.keys()) {
                     proxy.optString(k).takeIf { it.isNotBlank() }?.let { headers[k] = it }
@@ -118,13 +166,16 @@ class ManifestClient {
                 (0 until a.length()).map { a.optString(it).lowercase() }.filter { it.isNotBlank() }
             }.orEmpty()
 
-            val url = o.optString("url").takeIf { it.startsWith("http") }
-            val frame = o.optString("playerFrameUrl").takeIf { it.startsWith("http") }
-            val external = o.optString("externalUrl").takeIf { it.startsWith("http") }
+            val infoHash = o.optString("infoHash").takeIf { it.isNotBlank() }
+            // An infoHash makes the item a torrent even if a provider also
+            // includes a debrid URL. Never let that URL bypass the policy.
+            val url = if (infoHash == null) safeHttpUrl(o.optString("url")) else null
+            val frame = if (infoHash == null) safeHttpUrl(o.optString("playerFrameUrl")) else null
+            val external = safeHttpUrl(o.optString("externalUrl"))
             val source = when {
+                infoHash != null -> Source.TORRENT
                 url != null -> Source.URL
                 frame != null -> Source.FRAME
-                o.optString("infoHash").isNotBlank() -> Source.TORRENT
                 external != null -> Source.EXTERNAL
                 o.optString("ytId").isNotBlank() -> Source.YT
                 else -> return@mapNotNull null
@@ -132,7 +183,7 @@ class ManifestClient {
             Stream(
                 source = source,
                 url = url ?: frame ?: external,
-                infoHash = o.optString("infoHash").takeIf { it.isNotBlank() },
+                infoHash = infoHash,
                 name = o.optString("name").takeIf { it.isNotBlank() },
                 quality = o.optString("quality").ifBlank { o.optString("description") }.takeIf { it.isNotBlank() },
                 headers = headers,
@@ -145,8 +196,22 @@ class ManifestClient {
 
     /** Catalogue page; `skip` is Stremio's paging key on catalogs that declare it [37]. */
     fun catalog(base: String, type: String, id: String, skip: Int): Int {
-        val raw = Http.get("$base/catalog/$type/$id.json?skip=$skip", emptyMap(), 2_000_000).body
+        val raw = Http.get("${root(base)}/catalog/${encodeId(type)}/${encodeId(id)}.json?skip=$skip", emptyMap(), 2_000_000,
+            rateLimitKey = root(base)).body
         if (!raw.trimStart().startsWith("{")) return 0
         return runCatching { JSONObject(raw).optJSONArray("metas")?.length() ?: 0 }.getOrDefault(0)
     }
+
+    private data class CachedManifest(val value: Manifest?, val expiresAtMs: Long)
+
+    private companion object {
+        const val MAX_MANIFEST_CACHE = 2_048
+        val manifestCache = ConcurrentHashMap<String, CachedManifest>()
+        val manifestLocks = ConcurrentHashMap<String, Any>()
+    }
+}
+
+/** True when a sample can actually reach the direct/frame probe path. */
+internal fun hasPlayableSample(streams: List<ManifestClient.Stream>): Boolean = streams.any {
+    it.source == ManifestClient.Source.URL || it.source == ManifestClient.Source.FRAME
 }

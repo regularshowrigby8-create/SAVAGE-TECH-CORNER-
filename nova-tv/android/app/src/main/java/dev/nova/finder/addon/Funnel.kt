@@ -23,7 +23,14 @@ class Funnel(val runId: String) {
 
     fun estimateFunnel(): Audit {
         val inCount = entered.get()
-        val termSum = TERMINAL.sumOf { key -> outcomes.values.sumOf { it[key]?.get() ?: 0 } }
+        // Count every terminal outcome once, including gate reasons and
+        // isolated worker failures added by newer probes. A missing outcome is
+        // a real accounting bug; an `ok` flag must not hide it.
+        val termSum = outcomes.values.sumOf { values ->
+            values.entries.sumOf { (outcome, count) ->
+                if (isTerminal(outcome)) count.get() else 0
+            }
+        }
         val missing = inCount - termSum
         val survival = STAGES.map { stage ->
             val hit = arrivals[stage]?.get() ?: 0
@@ -47,8 +54,11 @@ class Funnel(val runId: String) {
         if (!audit.ok) put("unaccounted", audit.missing)
     }
 
+    private fun isTerminal(outcome: String): Boolean =
+        outcome in TERMINAL || outcome.startsWith("gate.rejected:") || outcome.startsWith("worker.exception:")
+
     private companion object {
         val STAGES = listOf("harvest", "gate", "probe", "pool")
-        val TERMINAL = setOf("gate.rejected:shape", "gate.rejected:scheme", "manifest.bad", "stream.dead", "pool.add", "pool.dup", "budget.exhausted")
+        val TERMINAL = setOf("manifest.bad", "stream.dead", "pool.add", "pool.dup", "budget.exhausted")
     }
 }

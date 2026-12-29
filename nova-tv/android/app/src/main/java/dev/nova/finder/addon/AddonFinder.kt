@@ -41,7 +41,10 @@ class AddonFinder(
         val deadline = System.currentTimeMillis() + budgetMs
         ColdSpare.install(ctx, pool)
 
-        val bases = harvest.collect(deadline, maxCandidates = (goal - pool.size()).coerceAtLeast(500))
+        // Do not launch a large directory crawl for a nearly full pool. The
+        // previous minimum of 500 candidates caused needless requests even
+        // when only one or two slots remained.
+        val bases = harvest.collect(deadline, maxCandidates = (goal - pool.size()).coerceAtLeast(0))
         val work = bases.take((goal - pool.size()).coerceAtLeast(0)).toMutableList()
         logger("harvested=${bases.size} queued=${work.size} poolAfterColdSpare=${pool.size()}")
         work.forEach { funnel.admit() }
@@ -53,6 +56,10 @@ class AddonFinder(
 
         work.forEach { base ->
             exec.execute {
+                // A malformed addon page or one broken upstream must not abort
+                // this worker's remaining queued sources. Other reference
+                // scrapers isolate failures per addon and still merge good rows.
+                try {
                 if (System.currentTimeMillis() > deadline || pool.size() >= goal) {
                     funnel.record("budget", "budget.exhausted"); return@execute
                 }
@@ -77,7 +84,14 @@ class AddonFinder(
                     client.catalog(base, t, cid, 0)
                 } ?: 0
 
-                val samples = client.sampleIds(m)
+                val samples = if (m.resources.any { it.name.equals("stream", ignoreCase = true) }) {
+                    client.sampleIds(m)
+                } else {
+                    // Catalog/meta-only addons are useful pool entries but have
+                    // no stream endpoint to probe. Do not spend three requests
+                    // on a known-unsupported endpoint.
+                    emptyList()
+                }
                 if (samples.isEmpty()) {
                     // Still admit catalog/metadata addons to the pool if they pass validation.
                     val addedMeta = pool.add(
@@ -92,9 +106,11 @@ class AddonFinder(
                         funnel.record("pool", "pool.add")
                         if (total % FLUSH_EVERY == 0) {
                             synchronized(flushLock) { pool.flush() }
-                            onFlush?.invoke()
+                            runCatching { onFlush?.invoke() }
                             logger("progress accepted=$total pool=${pool.size()}/$goal streams=${streams.get()}")
                         }
+                    } else {
+                        funnel.record("pool", "pool.dup")
                     }
                     return@execute
                 }
@@ -106,7 +122,10 @@ class AddonFinder(
                     if (System.currentTimeMillis() > deadline) break
                     val probeId = client.videoId(base, type, meta)
                     val found = client.streams(base, type, probeId) ?: continue
-                    if (found.isNotEmpty()) {
+                    // A non-empty response can contain only torrents, external
+                    // links, or metadata. Keep trying the other declared media
+                    // type instead of letting that response hide live streams.
+                    if (hasPlayableSample(found)) {
                         live = found
                         break
                     }
@@ -154,10 +173,14 @@ class AddonFinder(
                     funnel.record("pool", "pool.add")
                     if (total % FLUSH_EVERY == 0) {
                         synchronized(flushLock) { pool.flush() }
-                        onFlush?.invoke()
+                        runCatching { onFlush?.invoke() }
                         logger("progress accepted=$total pool=${pool.size()}/$goal streams=${streams.get()}")
                     }
                 } else funnel.record("pool", "pool.dup")
+                } catch (t: Exception) {
+                    funnel.record("probe", "worker.exception:${t.javaClass.simpleName}")
+                    logger("addon probe isolated failure host=${runCatching { java.net.URL(base).host }.getOrDefault("unknown")} error=${t.javaClass.simpleName}")
+                }
             }
         }
 

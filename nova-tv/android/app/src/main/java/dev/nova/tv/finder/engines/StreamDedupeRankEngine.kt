@@ -54,6 +54,9 @@ object StreamDedupeRankEngine {
         return runCatching {
             val u = URI(trimmed)
             val rawHost = u.host?.lowercase()?.removePrefix("www.").orEmpty()
+            val sessionCdn = rawHost in setOf(
+                "cdn.ngcloud.app", "cdn2.ngcloud.app", "img.hscow.com", "img1.hscow.com"
+            )
             // CDN aliases used by the Vidzee/VidRock extractors are the same
             // upstream when the media path matches.
             val host = when (rawHost) {
@@ -68,20 +71,43 @@ object StreamDedupeRankEngine {
             val normalizedSegments = path.split('/').filter { it.isNotEmpty() }.map { seg ->
                 val isMediaFile = seg.endsWith(".m3u8") || seg.endsWith(".mpd") ||
                     seg.endsWith(".mp4") || seg.endsWith(".mkv") || seg.endsWith(".webm")
-                val normalized = if (seg.length >= 24 && !isMediaFile) seg.take(20) else seg
+                val normalized = if (sessionCdn && seg.length >= 24 && !isMediaFile) seg.take(20) else seg
                 // index_287.m3u8 and index.m3u8 are session variants of the
-                // same playlist when the rest of the path is identical.
-                if (normalized.matches(Regex("index_\\d+\\.m3u8"))) "index.m3u8" else normalized
+                // same playlist on the known HLS CDN when the rest of the path
+                // is identical. Do not apply this heuristic to arbitrary hosts.
+                if (sessionCdn && normalized.matches(Regex("index_\\d+\\.m3u8"))) "index.m3u8" else normalized
             }
             "$host/${normalizedSegments.joinToString("/")}"
         }.getOrElse { trimmed.substringBefore('?').lowercase() }
     }
 
+    /** Quality-aware identity used wherever duplicate rows are suppressed. */
+    fun identityKey(
+        url: String,
+        providerId: String = "",
+        stream: Stream? = null,
+        resolutionHint: Int = 0
+    ): String {
+        val base = canonicalKey(url, providerId)
+        val fromProbe = when {
+            resolutionHint >= 2160 -> "2160p"
+            resolutionHint >= 1080 -> "1080p"
+            resolutionHint >= 720 -> "720p"
+            resolutionHint >= 480 -> "480p"
+            resolutionHint >= 360 -> "360p"
+            else -> ""
+        }
+        val quality = fromProbe.ifBlank { stream?.quality.orEmpty().trim().lowercase() }
+        // Keep the legacy key for unknown quality, but never let a known
+        // rendition and an unknown/different rendition share a dedupe bucket.
+        return if (quality.isBlank()) base else "$base|quality=$quality"
+    }
+
     /**
      * Dedupe the rows emitted to the detail sheet and player. The resolver's
      * live map only sees one race; cached, Plane-B, and addon results can still
-     * arrive later with a different signed URL. Keep distinct known resolutions,
-     * but treat an unknown-quality mirror as compatible with the same family.
+     * arrive later with a different signed URL. Provider names are not media
+     * identity: distinct playlists and renditions must remain visible.
      */
     fun dedupeForDisplay(streams: List<Stream>): List<Stream> {
         val out = ArrayList<Stream>()
@@ -91,11 +117,9 @@ object StreamDedupeRankEngine {
                 out += candidate
                 continue
             }
-            val candidateKey = canonicalKey(candidateUrl)
+            val candidateKey = identityKey(candidateUrl, stream = candidate)
             val urlDuplicate = out.indexOfFirst { existing ->
-                val existingQuality = existing.quality
-                canonicalKey(existing.url.orEmpty()) == candidateKey &&
-                    (candidate.quality.isBlank() || existingQuality.isBlank() || candidate.quality == existingQuality)
+                identityKey(existing.url.orEmpty(), stream = existing) == candidateKey
             }
             if (urlDuplicate >= 0) {
                 if (candidate.quality.isNotBlank() && out[urlDuplicate].quality.isBlank()) {
@@ -104,28 +128,9 @@ object StreamDedupeRankEngine {
                 continue
             }
 
-            val family = displayFamily(candidate)
-            if (family != null) {
-                val familyDuplicate = out.indexOfFirst { existing ->
-                    displayFamily(existing) == family &&
-                        (candidate.quality.isBlank() || existing.quality.isBlank() || candidate.quality == existing.quality)
-                }
-                if (familyDuplicate >= 0) {
-                    if (candidate.quality.isNotBlank() && out[familyDuplicate].quality.isBlank()) {
-                        out[familyDuplicate] = candidate
-                    }
-                    continue
-                }
-            }
             out += candidate
         }
         return out
-    }
-
-    private fun displayFamily(stream: Stream): String? {
-        if (!stream.isWebsiteServer) return null
-        val label = stream.sourceName.ifBlank { stream.name.orEmpty() }.lowercase()
-        return if ("vidzee" in label) "vidzee" else null
     }
 
     fun score(c: Candidate): Int {
@@ -159,7 +164,7 @@ object StreamDedupeRankEngine {
         val grouped = LinkedHashMap<String, MutableList<Candidate>>()
         for (c in candidates) {
             val url = c.stream.url ?: continue
-            val key = canonicalKey(url, c.providerId)
+            val key = identityKey(url, c.providerId, c.stream, c.resolutionHint)
             grouped.getOrPut(key) { ArrayList() }.add(c)
         }
         return grouped.map { (key, list) ->

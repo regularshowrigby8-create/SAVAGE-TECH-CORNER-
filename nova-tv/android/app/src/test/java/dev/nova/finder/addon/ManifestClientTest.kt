@@ -1,6 +1,7 @@
 package dev.nova.finder.addon
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -27,5 +28,18 @@ class ManifestClientTest {
     fun `mixed manifest tries both stream types`() {
         val samples = ManifestClient().sampleIds(manifest(listOf("movie", "series")))
         assertEquals(setOf("movie", "series"), samples.map { it.first }.toSet())
+    }
+
+    @Test
+    fun `torrent-only sample does not stop the remaining media-type probes`() {
+        val torrent = ManifestClient.Stream(
+            source = ManifestClient.Source.TORRENT,
+            infoHash = "0123456789abcdef0123456789abcdef01234567"
+        )
+        assertFalse(hasPlayableSample(listOf(torrent)))
+        assertTrue(hasPlayableSample(listOf(torrent, ManifestClient.Stream(
+            source = ManifestClient.Source.URL,
+            url = "https://cdn.example/video.m3u8"
+        ))))
     }
 }

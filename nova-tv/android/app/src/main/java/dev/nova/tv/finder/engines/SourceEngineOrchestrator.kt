@@ -203,7 +203,9 @@ class SourceEngineOrchestrator(
                                 healthScore = health.score(pid),
                                 isDirectApi = isFastTier
                             )
-                            val canon = StreamDedupeRankEngine.canonicalKey(taggedStream.url.orEmpty(), pid)
+                            val canon = StreamDedupeRankEngine.identityKey(
+                                taggedStream.url.orEmpty(), pid, taggedStream, check.resolutionHint
+                            )
                             val ranked = StreamDedupeRankEngine.RankedStream(
                                 providerId = pid,
                                 stream = taggedStream,
@@ -234,7 +236,7 @@ class SourceEngineOrchestrator(
                                 healthScore = health.score(pid),
                                 isDirectApi = pid in tier1DirectIds
                             )
-                            val canon = StreamDedupeRankEngine.canonicalKey(resolved.url.orEmpty(), pid)
+                            val canon = StreamDedupeRankEngine.identityKey(resolved.url.orEmpty(), pid, resolved)
                             val ranked = StreamDedupeRankEngine.RankedStream(
                                 providerId = pid,
                                 stream = resolved,
@@ -373,7 +375,7 @@ class SourceEngineOrchestrator(
                             FinderRules.StreamKind.HLS
                         }
                         val ms = ((System.nanoTime() - startNs) / 1_000_000L).coerceAtLeast(1L)
-                        val canon = StreamDedupeRankEngine.canonicalKey(url, entry.id)
+                        val canon = StreamDedupeRankEngine.identityKey(url, entry.id, stream)
                         if (seenCanon.putIfAbsent(canon, true) != null) continue
                         val cand = StreamDedupeRankEngine.Candidate(
                             providerId = "js:${entry.id}",

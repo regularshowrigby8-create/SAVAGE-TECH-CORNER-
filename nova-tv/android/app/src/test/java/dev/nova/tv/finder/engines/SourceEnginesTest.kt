@@ -149,7 +149,25 @@ class SourceEnginesTest {
     }
 
     @Test
-    fun `display dedupe collapses Vidzee mirrors but keeps distinct resolutions`() {
+    fun `rank dedupe keeps unknown and distinct known resolutions`() {
+        fun candidate(provider: String, resolution: Int) = StreamDedupeRankEngine.Candidate(
+            providerId = provider,
+            stream = Stream(url = "https://cdn.ngcloud.app/tv/shared/master.m3u8"),
+            kind = FinderRules.StreamKind.HLS,
+            latencyMs = 100L,
+            resolutionHint = resolution,
+            healthScore = 80,
+            isDirectApi = true
+        )
+        val ranked = StreamDedupeRankEngine.dedupeAndRank(listOf(
+            candidate("unknown", 0), candidate("720", 720), candidate("1080", 1080)
+        ))
+        assertEquals(3, ranked.size)
+        assertEquals(setOf(0, 720, 1080), ranked.map { it.resolutionHint }.toSet())
+    }
+
+    @Test
+    fun `display dedupe collapses canonical mirrors but keeps distinct playlists`() {
         fun server(name: String, url: String, quality: String = "") = Stream(
             url = url,
             name = name,
@@ -167,8 +185,11 @@ class SourceEnginesTest {
             server("Vidzee HD", "https://img.hscow.com/hls/245089905/1080/index.m3u8", "1080p")
         )
         val deduped = StreamDedupeRankEngine.dedupeForDisplay(rows)
-        assertEquals(2, deduped.size)
-        assertEquals(setOf("720p", "1080p"), deduped.map { it.quality }.toSet())
+        // The two ngcloud URLs and the two /720/ playlist URLs are canonical
+        // mirrors. The /1080/ playlist is a different media identity and must
+        // remain available instead of being hidden by a Vidzee family rule.
+        assertEquals(3, deduped.size)
+        assertEquals(setOf("", "720p", "1080p"), deduped.map { it.quality }.toSet())
     }
 
     @Test

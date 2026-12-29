@@ -15,17 +15,26 @@ class ServerPoolBridge(private val ctx: Context) {
     }
 
     fun offer(url: String, kind: RawCandidate.Kind, score: Int) {
-        val root = runCatching { JSONObject(file.readText()) }.getOrElse { JSONObject().put("schema", 3) }
-        val entries = root.optJSONArray("entries") ?: JSONArray().also { root.put("entries", it) }
-        for (i in 0 until entries.length()) {
-            if (entries.optJSONObject(i)?.optString("url") == url) return
+        // Discovery workers share this file, but not necessarily this bridge
+        // instance. Serialize the read/modify/write cycle across all bridges
+        // and use the same atomic rename as the addon pool.
+        synchronized(FILE_LOCK) {
+            val root = runCatching { JSONObject(file.readText()) }.getOrElse { JSONObject().put("schema", 3) }
+            val entries = root.optJSONArray("entries") ?: JSONArray().also { root.put("entries", it) }
+            for (i in 0 until entries.length()) {
+                if (entries.optJSONObject(i)?.optString("url") == url) return
+            }
+            val now = System.currentTimeMillis() / 1000
+            entries.put(JSONObject().apply {
+                put("url", url); put("host", runCatching { java.net.URI(url).host.orEmpty() }.getOrDefault(""))
+                put("kind", kind.name.lowercase()); put("score", score); put("rung", 0)
+                put("addedAt", now); put("expiresAt", now + 300); put("health", 1.0)
+            })
+            runCatching { atomicWrite(file, root.toString()) }
         }
-        val now = System.currentTimeMillis() / 1000
-        entries.put(JSONObject().apply {
-            put("url", url); put("host", runCatching { java.net.URI(url).host.orEmpty() }.getOrDefault(""))
-            put("kind", kind.name.lowercase()); put("score", score); put("rung", 0)
-            put("addedAt", now); put("expiresAt", now + 300); put("health", 1.0)
-        })
-        runCatching { file.writeText(root.toString()) }
+    }
+
+    private companion object {
+        val FILE_LOCK = Any()
     }
 }

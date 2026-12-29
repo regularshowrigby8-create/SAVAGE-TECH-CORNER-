@@ -30,10 +30,16 @@ object Http {
 
     private fun hostOf(u: String): String = runCatching { URL(u).host.orEmpty() }.getOrDefault("")
 
-    private fun coolDown(host: String) {
-        val until = cooldown[host] ?: return
-        val wait = until - System.currentTimeMillis()
-        if (wait > 0) Thread.sleep(min(wait, 5_000))
+    /** False while a rate-limit cooldown is active. Never occupy a worker
+     * sleeping through the whole cooldown; callers can skip just this source. */
+    private fun coolDown(key: String): Boolean {
+        val until = cooldown[key] ?: return true
+        val now = System.currentTimeMillis()
+        if (now >= until) {
+            cooldown.remove(key, until)
+            return true
+        }
+        return false
     }
 
     private fun noteRetry(host: String, header: String?) {
@@ -93,24 +99,31 @@ object Http {
         follow: Boolean = true,
         cookies: Boolean = true,
         paced: Boolean = true,
+        rateLimitKey: String? = null,
     ): Res {
         var target = url
         var hops = 0
         while (true) {
-            coolDown(hostOf(target))
-            val conn = open(target, headers, gzip = true)
+            val requestKey = rateLimitKey?.takeIf { it.isNotBlank() } ?: hostOf(target)
+            if (!coolDown(requestKey)) return Res(429, "", emptyMap(), target)
+            if (paced) pace(hostOf(target))
+            val conn = try {
+                open(target, headers, gzip = true)
+            } catch (t: Exception) {
+                return Res(0, "", emptyMap(), target)
+            }
             if (cookies) {
-                val jar = CookieManager.getInstance().getCookie(target)
+                val jar = runCatching { CookieManager.getInstance().getCookie(target) }.getOrNull()
                 if (!jar.isNullOrBlank()) conn.setRequestProperty("Cookie", jar)
             }
             val code = runCatching { conn.responseCode }.getOrElse {
                 conn.disconnect(); return Res(0, "", emptyMap(), target)
             }
-            if (code == 429 || code == 503) noteRetry(hostOf(target), conn.getHeaderField("Retry-After"))
+            if (code == 429 || code == 503) noteRetry(requestKey, conn.getHeaderField("Retry-After"))
             val location = conn.getHeaderField("Location")
             if (follow && code in 300..399 && !location.isNullOrBlank() && hops < 6) {
                 hops++
-                target = URL(URL(target), location).toString()
+                target = runCatching { URL(URL(target), location).toString() }.getOrNull() ?: target
                 conn.disconnect()
                 continue
             }
@@ -118,22 +131,27 @@ object Http {
                 .filterKeys { it != null }
                 .mapValues { it.value.orEmpty() }
 
-            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            val body = stream?.use { s ->
-                val src = if (conn.contentEncoding?.contains("gzip", true) == true)
-                    java.util.zip.GZIPInputStream(s) else s
-                val out = ByteArrayOutputStream()
-                val buf = ByteArray(8 * 1024)
-                var total = 0
-                while (total < maxBody) {
-                    val n = src.read(buf)
-                    if (n <= 0) break
-                    out.write(buf, 0, n)
-                    total += n
-                }
-                out.toString("UTF-8")
-            } ?: ""
-            conn.disconnect()
+            val body = try {
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                stream?.use { s ->
+                    val src = if (conn.contentEncoding?.contains("gzip", true) == true)
+                        java.util.zip.GZIPInputStream(s) else s
+                    val out = ByteArrayOutputStream()
+                    val buf = ByteArray(8 * 1024)
+                    var total = 0
+                    while (total < maxBody) {
+                        val n = src.read(buf)
+                        if (n <= 0) break
+                        out.write(buf, 0, n)
+                        total += n
+                    }
+                    out.toString("UTF-8")
+                }.orEmpty()
+            } catch (t: Exception) {
+                ""
+            } finally {
+                conn.disconnect()
+            }
             return Res(code, body, hdrs, target)
         }
     }
@@ -162,21 +180,24 @@ object Http {
         follow: Boolean,
         paced: Boolean,
         maxBytes: Int = 4 * 1024 * 1024,
+        rateLimitKey: String? = null,
     ): RawRes {
         var target = url
         var hops = 0
         while (true) {
-            coolDown(hostOf(target))
+            val requestKey = rateLimitKey?.takeIf { it.isNotBlank() } ?: hostOf(target)
+            if (!coolDown(requestKey)) return RawRes(429, ByteArray(0), OCTET, null)
+            if (paced) pace(hostOf(target))
             val conn = runCatching { open(target, headers, gzip = true) }.getOrNull()
                 ?: return RawRes(0, ByteArray(0), OCTET, null)
             if (!headers.containsKey("Cookie")) {
-                val jar = CookieManager.getInstance().getCookie(target)
+                val jar = runCatching { CookieManager.getInstance().getCookie(target) }.getOrNull()
                 if (!jar.isNullOrBlank()) conn.setRequestProperty("Cookie", jar)
             }
             val code = runCatching { conn.responseCode }.getOrElse {
                 conn.disconnect(); return RawRes(0, ByteArray(0), OCTET, null)
             }
-            if (code == 429 || code == 503) noteRetry(hostOf(target), conn.getHeaderField("Retry-After"))
+            if (code == 429 || code == 503) noteRetry(requestKey, conn.getHeaderField("Retry-After"))
             val location = conn.getHeaderField("Location")
             if (follow && code in 300..399 && !location.isNullOrBlank() && hops < 6) {
                 hops++
@@ -187,22 +208,27 @@ object Http {
 
             val type = conn.contentType?.substringBefore(';')?.trim().orEmpty().ifBlank { OCTET }
             val contentRange = conn.getHeaderField("Content-Range")
-            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            val body = stream?.use { s ->
-                val src = if (conn.contentEncoding?.contains("gzip", true) == true)
-                    java.util.zip.GZIPInputStream(s) else s
-                val out = ByteArrayOutputStream()
-                val buf = ByteArray(16 * 1024)
-                var total = 0
-                while (total < maxBytes) {
-                    val n = src.read(buf)
-                    if (n <= 0) break
-                    out.write(buf, 0, n)
-                    total += n
-                }
-                out.toByteArray()
-            } ?: ByteArray(0)
-            conn.disconnect()
+            val body = try {
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                stream?.use { s ->
+                    val src = if (conn.contentEncoding?.contains("gzip", true) == true)
+                        java.util.zip.GZIPInputStream(s) else s
+                    val out = ByteArrayOutputStream()
+                    val buf = ByteArray(16 * 1024)
+                    var total = 0
+                    while (total < maxBytes) {
+                        val n = src.read(buf)
+                        if (n <= 0) break
+                        out.write(buf, 0, n)
+                        total += n
+                    }
+                    out.toByteArray()
+                } ?: ByteArray(0)
+            } catch (t: Exception) {
+                ByteArray(0)
+            } finally {
+                conn.disconnect()
+            }
             return RawRes(code, body, type, contentRange)
         }
     }
