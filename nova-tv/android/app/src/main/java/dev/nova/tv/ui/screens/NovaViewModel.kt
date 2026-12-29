@@ -42,6 +42,7 @@ import dev.nova.tv.finder.FinderReport
 import dev.nova.tv.finder.FinderRules
 import dev.nova.tv.finder.SourceSnapshot
 import dev.nova.tv.finder.TitleRequest
+import dev.nova.tv.finder.engines.AiFallbackPlayback
 import dev.nova.tv.finder.website.ResolvedMedia
 import dev.nova.tv.finder.website.ServerEntry
 import dev.nova.tv.finder.website.NativeProvider
@@ -70,6 +71,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withContext
 import java.net.URL
 import java.util.Calendar
 
@@ -934,8 +936,17 @@ class NovaViewModel : ViewModel() {
                     triedServerIds = triedIds
                 )
             )
-            res.found.forEach { srv ->
-                app.sourceOrchestrator.dynamicPool.installActive(srv.toDynamicRecord())
+            val suggestions = res.found.mapNotNull { srv ->
+                resolveAiSuggestion(srv, reqIdentity, mediaType)?.let { srv to it }
+            }
+            suggestions.forEach { (_, playback) ->
+                playback.dynamicRecord?.let { app.sourceOrchestrator.dynamicPool.installActive(it) }
+            }
+            val fallbackMessage = when {
+                suggestions.isNotEmpty() ->
+                    "AI found ${suggestions.size} playable backup server(s). Tap to play."
+                res.found.isNotEmpty() -> "No playable title routes in the AI backup results."
+                else -> res.suggestion.ifBlank { "No extra backup servers responded for this title." }
             }
             _state.update { s ->
                 val cur = s.detail ?: return@update s
@@ -943,61 +954,84 @@ class NovaViewModel : ViewModel() {
                 s.copy(
                     detail = cur.copy(
                         aiFallbackLoading = false,
-                        aiFallbackSuggestions = res.found,
-                        aiFallbackMessage = res.suggestion.ifBlank {
-                            if (res.found.isNotEmpty()) "AI installed ${res.found.size} backup server(s). Tap to play."
-                            else "No extra backup servers responded for this title."
-                        }
+                        aiFallbackSuggestions = suggestions.map { it.first },
+                        aiFallbackMessage = fallbackMessage
                     )
                 )
             }
-            if (res.found.isNotEmpty()) {
-                narrate("AI found backup server: ${res.found.first().name}")
-                toast("Backup found: ${res.found.first().name} — tap to play")
+            if (suggestions.isNotEmpty()) {
+                narrate("AI found playable backup server: ${suggestions.first().first.name}")
+                toast("Backup found: ${suggestions.first().first.name} — tap to play")
             }
         }
     }
 
-    /** Installs & plays a backup server surfaced by the Supabase AI zero-source fallback. */
+    private fun resolveAiSuggestion(
+        server: dev.nova.tv.finder.engines.SupabaseSourcesClient.FallbackServer,
+        identity: CatalogueIdentity,
+        mediaType: String
+    ): AiFallbackPlayback.Resolved? = AiFallbackPlayback.resolve(
+        server = server,
+        identity = identity,
+        mediaType = mediaType,
+        audio = server.audio ?: "sub",
+        extraProviders = app.sourceOrchestrator.dynamicPool.allRecords().map { it.toNativeProvider() }
+    )
+
+    /** Resolves & plays a backup server surfaced by the Supabase AI zero-source fallback. */
     fun playAiSuggestion(server: dev.nova.tv.finder.engines.SupabaseSourcesClient.FallbackServer) {
         val d = _state.value.detail ?: return
-        val targetUrl = server.url.ifBlank { server.homeUrl }
-        if (targetUrl.isBlank()) {
-            toast("Backup server has no playable URL.")
+        val identity = CatalogueIdentity.from(d.title, d.season, d.episode)
+        val mediaType = when {
+            d.title.genres.any { it.equals("Anime", ignoreCase = true) || it.equals("Animation", ignoreCase = true) } && d.isSeries -> "anime"
+            d.isSeries -> "series"
+            else -> "movie"
+        }
+        val playback = resolveAiSuggestion(server, identity, mediaType) ?: run {
+            toast("${server.name} has no playable title route. Try another backup server.")
             return
         }
-        app.sourceOrchestrator.dynamicPool.installActive(server.toDynamicRecord())
-        viewModelScope.launch(Dispatchers.IO) {
-            supabaseSources.reportOutcome(
-                serverId = server.id,
-                titleKey = d.streamId,
-                ok = true,
-                latencyMs = server.latencyMs.toLong(),
-                streamUrl = targetUrl,
-                quality = server.quality,
-                audio = server.audio
-            )
-        }
-        val headers = if (server.headers.isNotEmpty()) ProxyHeaders(request = server.headers) else null
-        val stream = Stream(
-            name = "AI Backup · ${server.name}",
-            title = "${server.name}${if (server.latencyMs > 0) " (${server.latencyMs}ms)" else ""}",
-            url = targetUrl,
-            behaviorHints = StreamHints(
-                proxyHeaders = headers,
-                bingeGroup = "supabase-ai:${server.id}"
-            )
-        )
+        playback.dynamicRecord?.let { app.sourceOrchestrator.dynamicPool.installActive(it) }
+        val label = d.title.name + if (d.isSeries) "  ·  S${d.season} E${d.episode}" else ""
         val req = PlaybackRequest(
-            title = d.title.name,
+            title = label,
             meta = d.title,
             season = d.season,
             episode = d.episode,
-            streams = listOf(stream),
+            streams = listOf(playback.stream),
             startIndex = 0
         )
-        DiagTrace.log("SUPABASE_AI", "play suggestion id=${server.id} url=$targetUrl")
-        _state.update { it.copy(playback = req) }
+        DiagTrace.log("SUPABASE_AI", "play suggestion id=${server.id} url=${playback.targetUrl}")
+        viewModelScope.launch {
+            val (media, webFallback) = withContext(Dispatchers.IO) {
+                val resolved = if (playback.stream.isNativeServerEntry) {
+                    app.serverPlaybackEngine.resolve(playback.stream)
+                } else {
+                    playback.stream
+                }
+                val canUseWebFallback = resolved == null && playback.webFallback
+                supabaseSources.reportOutcome(
+                    serverId = server.id,
+                    titleKey = d.streamId,
+                    ok = resolved != null || canUseWebFallback,
+                    latencyMs = server.latencyMs.toLong(),
+                    streamUrl = resolved?.url ?: playback.targetUrl,
+                    quality = server.quality,
+                    audio = server.audio
+                )
+                resolved to canUseWebFallback
+            }
+            when {
+                media != null -> _state.update { it.copy(playback = req.copy(streams = listOf(media))) }
+                webFallback -> dev.nova.tv.player.embed.EmbedFallbackActivity.launch(
+                    context = app,
+                    embedUrl = playback.targetUrl,
+                    title = label,
+                    serverName = server.name
+                )
+                else -> toast("${server.name} did not provide playable media for this title.")
+            }
+        }
     }
 
     /** Re-check every callable server AND refresh/discover direct-server repos (no addons, no torrents). */
