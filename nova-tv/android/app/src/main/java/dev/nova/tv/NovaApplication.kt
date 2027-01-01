@@ -1,0 +1,343 @@
+package dev.nova.tv
+
+import dev.nova.tv.player.engine.ServerPlaybackEngine
+import android.app.Application
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import dev.nova.tv.assistant.MrNovaDeviceAuth
+import dev.nova.tv.assistant.MrNovaGatewayClient
+import dev.nova.tv.assistant.MrNovaKeylessRouter
+import dev.nova.tv.assistant.MrNovaOrchestrator
+import dev.nova.tv.data.remote.AddonClient
+import dev.nova.tv.data.remote.HttpClient
+import dev.nova.tv.data.remote.NovaDns
+import dev.nova.tv.data.repo.CatalogRepository
+import dev.nova.tv.download.DownloadManager
+import dev.nova.tv.data.repo.CrashLog
+import dev.nova.tv.data.repo.DiagTrace
+import dev.nova.tv.finder.AssistantMemory
+import dev.nova.tv.data.repo.LibraryStore
+import dev.nova.tv.data.repo.SettingsStore
+import dev.nova.tv.finder.SourceEngine
+import dev.nova.tv.finder.engines.DynamicServerPoolEngine
+import dev.nova.tv.finder.engines.ProviderHealthEngine
+import dev.nova.tv.finder.engines.ServerPoolEngine
+import dev.nova.tv.finder.engines.SourceEngineOrchestrator
+import dev.nova.tv.finder.engines.SourceRegistryEngine
+import dev.nova.tv.finder.engines.TitleStreamCacheEngine
+import dev.nova.tv.finder.streamflix.extractors.ExtractorRegistry
+import dev.nova.tv.finder.SourceFinder
+import dev.nova.tv.finder.StremioFinder
+import dev.nova.tv.finder.servers.ServerFinder
+import dev.nova.tv.finder.website.NativeServerHealth
+import dev.nova.tv.player.StreamProbe
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import java.io.File
+
+/**
+ * Manual dependency graph.
+ *
+ * Deliberately not Hilt: the graph is small enough that a single object is easier
+ * to read, and an Android TV app has enough startup cost without codegen.
+ */
+class NovaApplication : Application(), ImageLoaderFactory {
+
+    /** Survives every screen; cancelled only when the process dies. */
+    val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    val http: HttpClient by lazy { HttpClient() }
+    val addonClient: AddonClient by lazy { AddonClient(http) }
+
+    /**
+     * Completely isolated non-torrent Addon Lane (`dev.nova.addon` + restored
+     * purple-version `dev.nova.finder.addon`). Zero shared wiring or player
+     * with `engine`, `serverPlaybackEngine`, or `sourceOrchestrator`.
+     */
+    val addonManagerStore: dev.nova.addon.AddonManagerStore by lazy {
+        dev.nova.addon.AddonManagerStore.create(this)
+    }
+    val addonLaneEngine: dev.nova.addon.AddonLaneEngine by lazy {
+        dev.nova.addon.AddonLaneEngine(addonManagerStore, this)
+    }
+    /** Engine 2 — Continuous mirror-first server scraper (runs until user clicks Stop). */
+    val serverHarvester: dev.nova.tv.finder.engines.ServerContinuousHarvester by lazy {
+        dev.nova.tv.finder.engines.ServerContinuousHarvester(
+            pool = sourceOrchestrator.dynamicPool,
+            baseClient = http.okHttp,
+            onInstall = { record ->
+                library.installDiscoveredNativeProvider(
+                    LibraryStore.CustomNativeRecord(
+                        id = record.id,
+                        name = record.name,
+                        homeUrl = record.homeUrl,
+                        movieTemplate = record.movieTemplate,
+                        tvTemplate = record.tvTemplate,
+                        family = record.family,
+                        tier = record.tier
+                    )
+                )
+            },
+            knownHosts = { library.customNativeRecords().map { it.homeUrl } }
+        )
+    }
+
+    val settings: SettingsStore by lazy { SettingsStore(getSharedPreferences("nova_settings", MODE_PRIVATE)) }
+    val library: LibraryStore by lazy { LibraryStore(getSharedPreferences("nova_library", MODE_PRIVATE)) }
+    val repository: CatalogRepository by lazy { CatalogRepository(addonClient, settings) }
+    val zeroPlayFinder: SourceFinder by lazy { SourceFinder(http, addonClient) }
+    val stremioFinder: StremioFinder by lazy { StremioFinder(http) }
+    val probe: StreamProbe by lazy { StreamProbe(http.okHttp) }
+
+    /** Dedicated Media3 HLS/M3U8 offline downloader with non-evicting cache. */
+    val hlsDownloads: dev.nova.tv.download.HlsDownloadEngine by lazy {
+        dev.nova.tv.download.HlsDownloadEngine(
+            context = this,
+            cacheDir = File(getExternalFilesDir(null) ?: filesDir, "Downloads"),
+            httpClient = http.okHttp
+        )
+    }
+
+    /**
+     * Offline downloads. Files live in app-specific external storage, which
+     * needs no runtime permission and is removed with the app.
+     */
+    val downloads: DownloadManager by lazy {
+        DownloadManager(
+            dir = File(getExternalFilesDir(null) ?: filesDir, "Downloads"),
+            client = http.okHttp,
+            scope = appScope,
+            meteredProvider = { isNetworkMetered() },
+            hlsEngine = hlsDownloads
+        )
+    }
+
+    /** True on a metered connection (mobile data); downloads pause there. */
+    private fun isNetworkMetered(): Boolean = runCatching {
+        val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE)
+            as android.net.ConnectivityManager
+        cm.isActiveNetworkMetered
+    }.getOrDefault(false)
+
+    /**
+     * §58: the Streamflix extractor registry is now the single source
+     * resolution path (98 upstream extractors + Nova's §57 additions).
+     * The WebView sniff hook generalises the old EmbedWebProtocols
+     * stages (VidLink fetch-hook, VidSrc.ru /file2/ intercept, generic
+     * media sniff for PStream/MovieSrc) into (mediaUrl, referer) pairs
+     * for the registry's WebView-only extractors.
+     */
+    val embedWeb: dev.nova.tv.finder.website.EmbedWebProtocols by lazy {
+        dev.nova.tv.finder.website.EmbedWebProtocols(this)
+    }
+    val extractorRegistry: ExtractorRegistry by lazy {
+        ExtractorRegistry(
+            http = http,
+            webSniff = { url -> embedWeb.extract(url).map { it.url to it.referer } },
+            webSniffRich = { url -> embedWeb.extract(url) }
+        )
+    }
+
+    /** Sandboxed WebView JS runtime for user-added Nuvio direct-server manifests. */
+    val jsPluginRuntime: dev.nova.tv.finder.engines.NuvioJsPluginRuntime by lazy {
+        dev.nova.tv.finder.engines.NuvioJsPluginRuntime(
+            context = this,
+            http = http,
+            scriptCache = dev.nova.tv.finder.engines.NuvioJsPluginRuntime.FileScriptCache(
+                File(filesDir, "plugin_js_cache")
+            )
+        )
+    }
+
+    /** Unified 9-engine orchestrator: health circuit breakers, parallel race,
+     *  deep HLS-segment validator, live CDN dedupe/ranker, JSON recipe pack,
+     *  expiry-aware title stream cache, 15,000-entry server pool, HTTPS
+     *  multi-registry loader, and sandboxed Nuvio JS plugin runner. */
+    val sourceOrchestrator: SourceEngineOrchestrator by lazy {
+        SourceEngineOrchestrator.create(
+            http = http,
+            healthStore = ProviderHealthEngine.FileHealthStore(File(filesDir, "provider_health.json")),
+            cacheStore = TitleStreamCacheEngine.FileCacheStore(File(filesDir, "title_stream_cache.json")),
+            poolStore = ServerPoolEngine.FilePoolEngineStore(File(filesDir, "server_pool_10k.json")),
+            registryStore = SourceRegistryEngine.FileRegistryStore(File(filesDir, "source_registries.json")),
+            dynamicStore = DynamicServerPoolEngine.FileDynamicStore(File(filesDir, "dynamic_server_pool.json")),
+            jsRuntime = jsPluginRuntime
+        )
+    }
+
+    /** Auto-generated per-device token store for Mr. Nova (zero manual key creation for 1,000+ users). */
+    val mrNovaDeviceAuth: MrNovaDeviceAuth by lazy {
+        MrNovaDeviceAuth(getSharedPreferences("mr_nova_device", MODE_PRIVATE))
+    }
+
+    /** Live Supabase Edge Function gateway client (free-only routes, zero secrets in APK). */
+    val mrNovaGateway: MrNovaGatewayClient by lazy {
+        MrNovaGatewayClient(
+            baseClient = http.okHttp,
+            logger = { msg -> dev.nova.tv.data.repo.DiagTrace.log("MR_NOVA", msg) }
+        )
+    }
+
+    /** Zero-signup, per-device-IP free LLM router (Pollinations / LLM7 / OVH / Kilo). */
+    val mrNovaKeylessRouter: MrNovaKeylessRouter by lazy {
+        MrNovaKeylessRouter(
+            baseClient = http.okHttp,
+            logger = { msg -> dev.nova.tv.data.repo.DiagTrace.log("MR_NOVA", msg) }
+        )
+    }
+
+    /** 7-agent deterministic Orchestrator powering Mr. Nova on both TV and Mobile. */
+    val mrNovaOrchestrator: MrNovaOrchestrator by lazy {
+        MrNovaOrchestrator(
+            gateway = mrNovaGateway,
+            deviceAuth = mrNovaDeviceAuth,
+            platform = if (packageName.contains("mobile", ignoreCase = true)) "mobile" else "tv",
+            appVersion = BuildConfig.VERSION_NAME,
+            keylessRouter = mrNovaKeylessRouter
+        )
+    }
+
+    /** One engine for the whole app so discovery and probes are cached across titles. */
+    val engine: SourceEngine by lazy {
+        SourceEngine(
+            library, probe,
+            siteFinder = ServerFinder(this),
+            serverEngine = serverPlaybackEngine,
+            http = http,
+            orchestrator = sourceOrchestrator,
+            pageHydrator = { url -> embedWeb.hydratePage(url) }
+        )
+    }
+
+    /** Server playback engine (§50, §58 registry-backed): check-on-click
+     *  resolution for the native servers, backed by the 5-engine orchestrator. */
+    val serverPlaybackEngine: ServerPlaybackEngine by lazy {
+        ServerPlaybackEngine(extractorRegistry, orchestrator = sourceOrchestrator)
+    }
+
+    /**
+     * Artwork goes through the same guarded OkHttp client as addon calls, so a
+     * poster URL from an addon cannot reach a private address either.
+     */
+    override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
+        .okHttpClient { http.imageHttp }
+        .crossfade(true)
+        .respectCacheHeaders(false)
+        .build()
+
+    override fun onCreate() {
+        super.onCreate()
+        // Install Conscrypt (BoringSSL TLS 1.3) at provider slot 1 before any
+        // OkHttp client initializes (Flixclusive / Streamflix / Nuvio parity).
+        runCatching {
+            java.security.Security.insertProviderAt(org.conscrypt.Conscrypt.newProvider(), 1)
+        }
+        // Evict stale pooled sockets whenever DNS provider/cache resets (ARVIO pattern).
+        dev.nova.tv.data.remote.NovaDns.onChange = { http.evictPools() }
+        // Crash capture FIRST: every uncaught exception from here on is
+        // persisted to filesDir/crashes and readable in Sources ->
+        // Diagnostics on the next launch.
+        CrashLog.install(filesDir)
+        dev.nova.tv.data.repo.DiagTrace.install(filesDir)
+        dev.nova.tv.data.repo.DiagTrace.log("BOOT", "app start pkg=" + packageName + " process=" + android.os.Process.myPid())
+        CrashLog.contextSupplier = {
+            AssistantMemory.snapshot().takeLast(20)
+                .joinToString("\n") { "${it.tag}: ${it.message}" }
+        }
+        instance = this
+        NovaDns.provider = settings.settings.value.dns
+        // System B (nova-source-plane.md): zero-network-bytes cold boot mmap of
+        // `assets/nova_plane.pack` (1,100+ compiled template slots). Runs alongside
+        // System A (`sourceOrchestrator` / `SourceEngine`) as a competing fast lane.
+        runCatching {
+            val isTv = packageManager.hasSystemFeature("android.software.leanback")
+            val plane = app.nova.plane.PlaneBoot.start(this, http.okHttp, isTv = isTv)
+            DiagTrace.log(
+                "PLANE",
+                "boot readyMs=${app.nova.plane.api.BootTrace.planeReadyMs} rows=${app.nova.plane.api.BootTrace.packRowCount} families=${app.nova.plane.api.BootTrace.packFamilyCount} degraded=${app.nova.plane.api.BootTrace.degradedReason ?: "none"}"
+            )
+            if (plane.activeHosts().isEmpty()) {
+                DiagTrace.log("PLANE", "empty pack — System A handles all traffic")
+            }
+        }
+        // Immediately sync any previously discovered addons from the purple-version pool,
+        // then automatically run AddonFinder in the background on startup to fill up to
+        // the 10,000-addon pool without blocking the UI or playback.
+        appScope.launch(Dispatchers.IO) {
+            runCatching {
+                val synced = addonManagerStore.syncFromFinderPool(this@NovaApplication)
+                DiagTrace.log("ADDON_FINDER", "boot synced existing pool addons=$synced")
+                addonLaneEngine.prewarm(limit = 16)
+            }
+            kotlinx.coroutines.delay(2_000L)
+            runCatching {
+                dev.nova.finder.addon.AddonFinder(
+                    ctx = this@NovaApplication,
+                    logger = { msg -> DiagTrace.log("ADDON_FINDER", msg) },
+                    onFlush = { runCatching { addonManagerStore.syncFromFinderPool(this@NovaApplication) } }
+                ).run(
+                    budgetMs = 240_000L,
+                    workers = dev.nova.finder.addon.AddonFinder.DEFAULT_WORKERS,
+                    targetPool = dev.nova.finder.addon.AddonFinder.TARGET_POOL_SIZE
+                )
+            }
+        }
+        // Run the existing continuous server and addon engines alongside the
+        // bounded AddonFinder. Each harvester installs safe discoveries in the
+        // background; neither engine is replaced or duplicated here.
+        appScope.launch(Dispatchers.IO) {
+            runCatching { serverHarvester.start() }
+            runCatching { dev.nova.addon.AddonContinuousHarvester.shared(addonManagerStore).start() }
+        }
+        // Every few days, probe the hardcoded native servers and auto-remove
+        // the ones that stay dead (see NativeServerHealth).
+        appScope.launch { runCatching { NativeServerHealth.sweepIfDue(http, library, this@NovaApplication) } }
+        // Seed the 15,000-entry pool from bundled JSON pack and refresh any
+        // user-configured HTTPS Source Registries in the background.
+        appScope.launch(Dispatchers.IO) {
+            runCatching {
+                assets.open("nova_recipe_pack.json").bufferedReader().use { it.readText() }
+                    .let { sourceOrchestrator.registries.ingestBundledPack(it, "bundled") }
+            }
+            runCatching {
+                assets.open("nova_verified_100.json").bufferedReader().use { it.readText() }
+                    .let { raw ->
+                        val added = sourceOrchestrator.dynamicPool.ingestFeedJson(raw)
+                        DiagTrace.log("DYNAMIC_POOL", "loaded bundled verified_100 asset added=$added ${sourceOrchestrator.dynamicPool.statusSummary()}")
+                    }
+            }
+            runCatching {
+                assets.open("nova_mega_servers.json").bufferedReader().use { it.readText() }
+                    .let { raw ->
+                        val added = sourceOrchestrator.dynamicPool.ingestFeedJson(raw)
+                        DiagTrace.log("DYNAMIC_POOL", "loaded bundled mega_servers asset added=$added ${sourceOrchestrator.dynamicPool.statusSummary()}")
+                    }
+            }
+            runCatching {
+                sourceOrchestrator.registries.syncAll(SourceRegistryEngine.DEFAULT_REFRESH_INTERVAL_MS)
+            }
+        }
+        appScope.launch(Dispatchers.IO) {
+            runCatching { mrNovaOrchestrator.refreshGatewayMetadata() }
+        }
+        // Mobile-data download pauses resume by themselves back on
+        // unmetered Wi-Fi (and once at launch if already on it).
+        runCatching {
+            val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE)
+                as android.net.ConnectivityManager
+            cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: android.net.Network) {
+                    if (!isNetworkMetered()) downloads.resumeMeteredPaused()
+                }
+            })
+        }
+        if (!isNetworkMetered()) downloads.resumeMeteredPaused()
+    }
+
+    companion object {
+        lateinit var instance: NovaApplication
+            private set
+    }
+}

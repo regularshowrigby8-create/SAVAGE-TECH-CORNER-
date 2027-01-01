@@ -1,0 +1,33 @@
+name: Verify New Browser Targets
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/verify_new_browser_targets.py"
+      - ".github/workflows/verify-new-browser-targets.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install --quiet playwright && python3 -m playwright install chromium
+      - run: python3 -u scripts/verify_new_browser_targets.py
+      - run: |
+          git config user.name "nova-browser-lab[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/browser-lab/new-targets.md artifacts/browser-lab/new-targets.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(browser-lab): verify new Phase-B targets (run ${{ github.run_id }})"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true

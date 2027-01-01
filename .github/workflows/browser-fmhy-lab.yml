@@ -1,0 +1,58 @@
+name: Browser Sniff + Full FMHY Lab
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/browser_and_fmhy_lab.py"
+      - ".github/workflows/browser-fmhy-lab.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  browser-and-fmhy:
+    name: Playwright Chromium sniff + full FMHY probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright & Chromium
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install chromium
+
+      - name: Run Browser Sniff + Full FMHY Lab
+        run: |
+          mkdir -p artifacts/browser-lab
+          python3 -u scripts/browser_and_fmhy_lab.py 2>&1 | tee artifacts/browser-lab/run.log
+
+      - name: Publish summary
+        if: always()
+        run: |
+          head -n 120 artifacts/browser-lab/report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-fmhy-lab-report
+          path: artifacts/browser-lab/
+
+      - name: Commit report back to working branch
+        if: always()
+        run: |
+          git config user.name "nova-browser-lab[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/browser-lab/report.md artifacts/browser-lab/results.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(browser-lab): Playwright sniff + full FMHY report (run ${{ github.run_id }})"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true

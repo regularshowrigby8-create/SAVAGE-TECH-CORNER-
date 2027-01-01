@@ -1,0 +1,58 @@
+name: Nova Installed Servers Live Lab
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/nova_servers_lab.py"
+      - ".github/workflows/nova-servers-lab.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  probe-installed-servers:
+    name: Probe all 36 installed Nova servers live
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Nova Installed Servers Live Lab
+        run: |
+          mkdir -p artifacts/servers-lab
+          python3 -u scripts/nova_servers_lab.py 2>&1 | tee artifacts/servers-lab/run.log
+
+      - name: Publish summary
+        if: always()
+        run: |
+          head -n 140 artifacts/servers-lab/servers-report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-servers-lab-report
+          path: artifacts/servers-lab/
+
+      - name: Commit report back to working branch
+        if: always()
+        run: |
+          git config user.name "nova-servers-lab[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/servers-lab/servers-report.md artifacts/servers-lab/servers-results.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(servers-lab): live 36-server probe report (run ${{ github.run_id }})"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true

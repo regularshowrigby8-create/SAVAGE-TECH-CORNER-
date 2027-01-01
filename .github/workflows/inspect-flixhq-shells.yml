@@ -1,0 +1,59 @@
+name: Inspect FlixHQ Shells & Embed Wiring
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  inspect:
+    name: Playwright HTML + XHR Inspection
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright & Chromium
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install chromium
+      - name: Run HTML + XHR inspector
+        run: |
+          mkdir -p artifacts/site-inspect
+          python3 -u scripts/inspect_round3.py > artifacts/site-inspect/round3-run.txt 2>&1 || echo "INSPECTOR_EXIT=$?" >> artifacts/site-inspect/round3-run.txt
+          ls -la artifacts/site-inspect/
+      - name: Publish summary
+        if: always()
+        run: |
+          cat artifacts/site-inspect/round3.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-inspect-round3
+          path: artifacts/site-inspect/
+      - name: Post report to PR 25 (guaranteed readable backup)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f artifacts/site-inspect/round3.md ]; then
+            gh pr comment 25 --body-file artifacts/site-inspect/round3.md || true
+          fi
+      - name: Commit report back to branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f artifacts/site-inspect
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore(site-inspect): HTML + XHR report (run ${{ github.run_id }})"
+          git pull --rebase origin "${{ github.ref_name }}" || true
+          git push origin "HEAD:${{ github.ref_name }}"

@@ -1,0 +1,884 @@
+{
+  "round": "round-1",
+  "timestamp": "2026-12-27T00:03:36Z",
+  "supabase": {
+    "health": {
+      "status": 200,
+      "ms": 1475,
+      "body": "{\"ok\":true,\"service\":\"nova-sources\",\"version\":2,\"coreCount\":10,\"reserveCount\":126,\"healthyReserveCount\":43,\"titleCacheCount\":0}"
+    },
+    "config": {
+      "status": 200,
+      "ms": 555,
+      "core_len": 10
+    },
+    "probe_movie": {
+      "status": 200,
+      "ms": 6524,
+      "found": 3,
+      "probed": 20,
+      "winners": [
+        "vidzee-v4-en",
+        "wco",
+        "vidsrc-su"
+      ],
+      "suggestion": "Found & ready to install 3 backup server(s): Vidzee (v4 EN), WCO (Cartoons & Classic Animation), VidSrc.su. Tap to play now."
+    },
+    "probe_telenovela": {
+      "status": 200,
+      "ms": 4672,
+      "found": 3,
+      "probed": 16,
+      "winners": [
+        "vidsrc-su",
+        "snugtv",
+        "hexa"
+      ],
+      "suggestion": "Found & ready to install 3 backup server(s): VidSrc.su, SnugTV, Hexa. Tap to play now."
+    }
+  },
+  "titles": {
+    "movie:27205": {
+      "meta": {
+        "key": "movie:27205",
+        "type": "movie",
+        "title": "Inception",
+        "orig": "Inception",
+        "tmdb": 27205,
+        "anilist": null,
+        "s": 0,
+        "e": 0
+      },
+      "servers": {
+        "vidnest": {
+          "ok": true,
+          "status": 200,
+          "ms": 1199,
+          "media": [
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMk42VGpSTlJXUmFWa1pPU21Kc1pGZFViV3hWVWxSV1VHTnRXbTFhZW5CU1dUQlJNMDlJVms5TlYydzBUbXhDVkZadVl6UmlSRVoxVjBWb1FpOXBibVJsZUMxek1qRTJNSEF0ZGpFdFlURXViVE4xT0Q5elBYTXhMakUzT1Rnek5EZzFNRFF1TkM1bWQzVnZkWEJEWVdRelozVnZSVFJMWDNSZllUQnBJaXdpWlNJNk5Ua3NJbmdpT2pFM09UZ3pOREV6TURWOSIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDJONlRqUk5SV1JhVmtaT1NtSnNaRmRVYld4VlVsUldVR050V20xYWVuQlNXVEJSTTA5SVZrOU5WMncwVG14Q1ZGWnVZelJpUkVaMVYwVm9RaTlwYm1SbGVDMXpNVEE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UZ3pORGcxTURRdU5DNW1kM1Z2ZFhCRFlXUXpaM1Z2UlRSTFgzUmZZVEJwSWl3aVpTSTZOVGtzSW5naU9qRTNPVGd6TkRFek1EVjkiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wyTjZUalJOUldSYVZrWk9TbUpzWkZkVWJXeFZVbFJXVUdOdFdtMWFlbkJTV1RCUk0wOUlWazlOVjJ3MFRteENWRlp1WXpSaVJFWjFWMFZvUWk5cGJtUmxlQzF6TnpJd2NDMTJNUzFoTVM1dE0zVTRQM005Y3pFdU1UYzVPRE0wT0RVd05DNDBMbVozZFc5MWNFTmhaRE5uZFc5Rk5FdGZkRjloTUdraUxDSmxJam8xT1N3aWVDSTZNVGM1T0RNME1UTXdOWDAiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDJONlRqUk5SV1JhVmtaT1NtSnNaRmRVYld4VlVsUldVR050V20xYWVuQlNXVEJSTTA5SVZrOU5WMncwVG14Q1ZGWnVZelJpUkVaMVYwVm9RaTlwYm1SbGVDMXpORGd3Y0MxMk1TMWhNUzV0TTNVNFAzTTljekV1TVRjNU9ETTBPRFV3TkM0MExtWjNkVzkxY0VOaFpETm5kVzlGTkV0ZmRGOWhNR2tpTENKbElqbzFPU3dpZUNJNk1UYzVPRE0wTVRNd05YMCIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8",
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMk42VGpSTlJXUmFWa1pPU21Kc1pGZFViV3hWVWxSV1VHTnRXbTFhZW5CU1dUQlJNMDlJVms5TlYydzBUbXhDVkZadVl6UmlSRVoxVjBWb1FpOXBibVJsZUMxek5EZ3djQzEyTVMxaE1TNXRNM1U0UDNNOWN6RXVNVGM1T0RNME9EVXdOQzQwTG1aM2RXOTFjRU5oWkRObmRXOUZORXRmZEY5aE1Ha2lMQ0psSWpvMU9Td2llQ0k2TVRjNU9ETTBNVE13TlgwIiwiaCI6eyJSZWZlcmVyIjoiaHR0cHM6Ly93d3cubW92eS5zeC8ifX0/index.m3u8"
+          ],
+          "error": "",
+          "url": "https://vidnest.fun/movie/27205"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 381,
+          "url": "https://vidrock.net/api/movie/27205",
+          "detail": "api_bytes=2132"
+        },
+        "vixsrc": {
+          "ok": true,
+          "status": 200,
+          "ms": 253,
+          "url": "https://vixsrc.to/api/movie/27205",
+          "detail": "api_bytes=118"
+        },
+        "vidzee": {
+          "ok": true,
+          "status": 200,
+          "ms": 1484,
+          "url": "https://core.vidzee.wtf/streams/movie/27205?s=dcloud&e=0",
+          "detail": "server=dcloud bytes=137"
+        },
+        "vidlink": {
+          "ok": false,
+          "status": 200,
+          "ms": 14092,
+          "media": [],
+          "error": "",
+          "url": "https://vidlink.pro/movie/27205"
+        },
+        "2embed-online": {
+          "ok": true,
+          "status": 200,
+          "ms": 1093,
+          "url": "https://www.2embed.online/embed/movie/27205",
+          "detail": "bytes=12117"
+        },
+        "multiembed": {
+          "ok": true,
+          "status": 200,
+          "ms": 491,
+          "url": "https://streamingnow.mov/?play=TG1XWFRqZUcxTVFaNHJ6QVRGb0tTaXFRVStmQ3NRdkdNcXFuOWtFdWljQ01nQ1JLdzJSaGpVeTN5ajY0Q21Ra2FhN",
+          "detail": "direct_embed_url"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "wlext": {
+          "skip": true,
+          "reason": "telenovela_only"
+        },
+        "okru": {
+          "skip": true,
+          "reason": "niche_only"
+        },
+        "kisskh": {
+          "skip": true,
+          "reason": "drama_only"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "movie:157336": {
+      "meta": {
+        "key": "movie:157336",
+        "type": "movie",
+        "title": "Interstellar",
+        "orig": "Interstellar",
+        "tmdb": 157336,
+        "anilist": null,
+        "s": 0,
+        "e": 0
+      },
+      "servers": {
+        "vidnest": {
+          "ok": true,
+          "status": 200,
+          "ms": 1224,
+          "media": [
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWxxVW5SVmJFWTFXVlZTU1U5RVdtaFpiR3N5WkROb1MySkVWbmRrZW5CWVZqQkdSMVJyVmtwVmF6VktUVlJHYUZNeGNIcGlWMnhDVGpGc1UxZEljR1pPYlVwWlYxZDRkbGRxVmxkalJFSnRWbXBDUlV4V2JFb3ZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprNE16VXdOams0TGpRdWFsVXRZVW80TUY4MGMzbFNSSE16UjJScFdtNVNTU0lzSW1VaU9qSTJNaXdpZUNJNk1UYzVPRE0wTXpRNU9IMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFscVVuUlZiRVkxV1ZWU1NVOUVXbWhaYkdzeVpETm9TMkpFVm5ka2VuQllWakJHUjFSclZrcFZhelZLVFZSR2FGTXhjSHBpVjJ4Q1RqRnNVMWRJY0daT2JVcFpWMWQ0ZGxkcVZsZGpSRUp0Vm1wQ1JVeFdiRW92YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azRNelV3TmprNExqUXVhbFV0WVVvNE1GODBjM2xTUkhNelIyUnBXbTVTU1NJc0ltVWlPakkyTWl3aWVDSTZNVGM1T0RNME16UTVPSDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxbHFVblJWYkVZMVdWVlNTVTlFV21oWmJHc3laRE5vUzJKRVZuZGtlbkJZVmpCR1IxUnJWa3BWYXpWS1RWUkdhRk14Y0hwaVYyeENUakZzVTFkSWNHWk9iVXBaVjFkNGRsZHFWbGRqUkVKdFZtcENSVXhXYkVvdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGd6TlRBMk9UZ3VOQzVxVlMxaFNqZ3dYelJ6ZVZKRWN6TkhaR2xhYmxKSklpd2laU0k2TWpZeUxDSjRJam94TnprNE16UXpORGs0ZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFscVVuUlZiRVkxV1ZWU1NVOUVXbWhaYkdzeVpETm9TMkpFVm5ka2VuQllWakJHUjFSclZrcFZhelZLVFZSR2FGTXhjSHBpVjJ4Q1RqRnNVMWRJY0daT2JVcFpWMWQ0ZGxkcVZsZGpSRUp0Vm1wQ1JVeFdiRW92YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UZ3pOVEEyT1RndU5DNXFWUzFoU2pnd1h6UnplVkpFY3pOSFpHbGFibEpKSWl3aVpTSTZNall5TENKNElqb3hOems0TXpRek5EazRmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8"
+          ],
+          "error": "",
+          "url": "https://vidnest.fun/movie/157336"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 345,
+          "url": "https://vidrock.net/api/movie/157336",
+          "detail": "api_bytes=2189"
+        },
+        "vixsrc": {
+          "ok": true,
+          "status": 200,
+          "ms": 208,
+          "url": "https://vixsrc.to/api/movie/157336",
+          "detail": "api_bytes=122"
+        },
+        "vidzee": {
+          "ok": true,
+          "status": 200,
+          "ms": 730,
+          "url": "https://core.vidzee.wtf/streams/movie/157336?s=dcloud&e=0",
+          "detail": "server=dcloud bytes=137"
+        },
+        "vidlink": {
+          "ok": false,
+          "status": 200,
+          "ms": 14076,
+          "media": [],
+          "error": "",
+          "url": "https://vidlink.pro/movie/157336"
+        },
+        "2embed-online": {
+          "ok": true,
+          "status": 200,
+          "ms": 782,
+          "url": "https://www.2embed.online/embed/movie/157336",
+          "detail": "bytes=12129"
+        },
+        "multiembed": {
+          "ok": true,
+          "status": 200,
+          "ms": 183,
+          "url": "https://streamingnow.mov/?play=TEdhWlRqcUcxTVlhN0x6TlRGb0tTaXFRVStmQ3NRdkdNcXFuOWtFdWljZVBnQ1JKeVd0aGhreTN5VHk5Q1dJL2FiS",
+          "detail": "direct_embed_url"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "wlext": {
+          "skip": true,
+          "reason": "telenovela_only"
+        },
+        "okru": {
+          "skip": true,
+          "reason": "niche_only"
+        },
+        "kisskh": {
+          "skip": true,
+          "reason": "drama_only"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "tv:1396:1:1": {
+      "meta": {
+        "key": "tv:1396:1:1",
+        "type": "series",
+        "title": "Breaking Bad",
+        "orig": "Breaking Bad",
+        "tmdb": 1396,
+        "anilist": null,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": false,
+          "status": 200,
+          "ms": 8824,
+          "media": [],
+          "error": "",
+          "url": "https://vidnest.fun/tv/1396/1/1"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 331,
+          "url": "https://vidrock.net/api/tv/1396/1/1",
+          "detail": "api_bytes=2019"
+        },
+        "vixsrc": {
+          "ok": true,
+          "status": 200,
+          "ms": 199,
+          "url": "https://vixsrc.to/api/tv/1396/1/1",
+          "detail": "api_bytes=143"
+        },
+        "vidzee": {
+          "ok": true,
+          "status": 200,
+          "ms": 2955,
+          "url": "https://core.vidzee.wtf/streams/tv/1396/1/1?s=tik&e=0",
+          "detail": "server=tik bytes=133"
+        },
+        "vidlink": {
+          "ok": true,
+          "status": 200,
+          "ms": 1182,
+          "media": [
+            "https://surge.flooderrr.store/mp/resource/h265/bf2bc2a402a6ce9825052dc9a135e11b.mp4?sign=445e272aefc1c1a8a3d5a73e57a99a7f&t=1798200020&headers=%7B%7D&host=https%3A%2F%2Fbcdn.hakunaymatata.com"
+          ],
+          "error": "",
+          "url": "https://vidlink.pro/tv/1396/1/1"
+        },
+        "2embed-online": {
+          "ok": true,
+          "status": 200,
+          "ms": 839,
+          "url": "https://www.2embed.online/embed/tv/1396/1/1",
+          "detail": "bytes=12064"
+        },
+        "multiembed": {
+          "ok": true,
+          "status": 200,
+          "ms": 192,
+          "url": "https://streamingnow.mov/?play=SW1lV1RUbUcxTWdiNDcvT1RGb0tTaXFRVStmQ3NRdkdNcXFuOWtFdmljT0tnQ1JKdzJkbmcweTN5VHF6REh3a2RiS",
+          "detail": "direct_embed_url"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "wlext": {
+          "skip": true,
+          "reason": "telenovela_only"
+        },
+        "okru": {
+          "skip": true,
+          "reason": "niche_only"
+        },
+        "kisskh": {
+          "skip": true,
+          "reason": "drama_only"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "tv:125988:1:1": {
+      "meta": {
+        "key": "tv:125988:1:1",
+        "type": "series",
+        "title": "Silo",
+        "orig": "Silo",
+        "tmdb": 125988,
+        "anilist": null,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": true,
+          "status": 200,
+          "ms": 1162,
+          "media": [
+            "https://ss-cf.ehgfdas.workers.dev/hls/eyJ2IjpbeyJ1IjoiaHR0cHM6Ly9wcm9tb3gudmlkbmVzdC5mdW4vbW92eS9wbC9leUoxSWpvaWFIUjBjSE02THk5dGIyOXVMbWR2YkdSbGJtdHBkR1V1ZEc5d0wzWmtMMWxYU2xWYVdGb3pVekJrV2xsNlNuWmpWamgzVmxkT2NGbFRNVWhrZW5CUVVrY3dlRXhXUmt4aE0yUlFWVlJvTUZWdFdtdGFSMlJ2WkZoc1VHRnVVbFpqUlhScVRXMWFUMHhYVWpSVVJVNURVMjVXVmxWRVpISXZhVzVrWlhndGN6SXhOakJ3TFhZeExXRXhMbTB6ZFRnX2N6MXpNUzR4TnprNE16VXdNVEV5TGpRdWNtMVdVRkIxVTNCM2NYaHlZa1p3ZW1SdlpuTXhMU0lzSW1VaU9qUTRNU3dpZUNJNk1UYzVPRE0wTWpreE5IMCIsInEiOiIyMTYwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFsWFNsVmFXRm96VXpCa1dsbDZTblpqVmpoM1ZsZE9jRmxUTVVoa2VuQlFVa2N3ZUV4V1JreGhNMlJRVlZSb01GVnRXbXRhUjJSdlpGaHNVR0Z1VWxaalJYUnFUVzFhVDB4WFVqUlVSVTVEVTI1V1ZsVkVaSEl2YVc1a1pYZ3RjekV3T0RCd0xYWXhMV0V4TG0wemRUZ19jejF6TVM0eE56azRNelV3TVRFeUxqUXVjbTFXVUZCMVUzQjNjWGh5WWtad2VtUnZabk14TFNJc0ltVWlPalE0TVN3aWVDSTZNVGM1T0RNME1qa3hOSDAiLCJxIjoiMTA4MHAifSx7InUiOiJodHRwczovL3Byb21veC52aWRuZXN0LmZ1bi9tb3Z5L3BsL2V5SjFJam9pYUhSMGNITTZMeTl0YjI5dUxtZHZiR1JsYm10cGRHVXVkRzl3TDNaa0wxbFhTbFZhV0ZvelV6QmtXbGw2U25aalZqaDNWbGRPY0ZsVE1VaGtlbkJRVWtjd2VFeFdSa3hoTTJSUVZWUm9NRlZ0V210YVIyUnZaRmhzVUdGdVVsWmpSWFJxVFcxYVQweFhValJVUlU1RFUyNVdWbFZFWkhJdmFXNWtaWGd0Y3pjeU1IQXRkakV0WVRFdWJUTjFPRDl6UFhNeExqRTNPVGd6TlRBeE1USXVOQzV5YlZaUVVIVlRjSGR4ZUhKaVJuQjZaRzltY3pFdElpd2laU0k2TkRneExDSjRJam94TnprNE16UXlPVEUwZlEiLCJxIjoiNzIwcCJ9LHsidSI6Imh0dHBzOi8vcHJvbW94LnZpZG5lc3QuZnVuL21vdnkvcGwvZXlKMUlqb2lhSFIwY0hNNkx5OXRiMjl1TG1kdmJHUmxibXRwZEdVdWRHOXdMM1prTDFsWFNsVmFXRm96VXpCa1dsbDZTblpqVmpoM1ZsZE9jRmxUTVVoa2VuQlFVa2N3ZUV4V1JreGhNMlJRVlZSb01GVnRXbXRhUjJSdlpGaHNVR0Z1VWxaalJYUnFUVzFhVDB4WFVqUlVSVTVEVTI1V1ZsVkVaSEl2YVc1a1pYZ3RjelE0TUhBdGRqRXRZVEV1YlROMU9EOXpQWE14TGpFM09UZ3pOVEF4TVRJdU5DNXliVlpRVUhWVGNIZHhlSEppUm5CNlpHOW1jekV0SWl3aVpTSTZORGd4TENKNElqb3hOems0TXpReU9URTBmUSIsInEiOiI0ODBwIn1dLCJoIjp7IlJlZmVyZXIiOiJodHRwczovL3d3dy5tb3Z5LnN4LyJ9fQ/master.m3u8"
+          ],
+          "error": "",
+          "url": "https://vidnest.fun/tv/125988/1/1"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 329,
+          "url": "https://vidrock.net/api/tv/125988/1/1",
+          "detail": "api_bytes=1658"
+        },
+        "vixsrc": {
+          "ok": true,
+          "status": 200,
+          "ms": 210,
+          "url": "https://vixsrc.to/api/tv/125988/1/1",
+          "detail": "api_bytes=147"
+        },
+        "vidzee": {
+          "ok": true,
+          "status": 200,
+          "ms": 9928,
+          "url": "https://core.vidzee.wtf/streams/tv/125988/1/1?s=dcloud&e=0",
+          "detail": "server=dcloud bytes=134"
+        },
+        "vidlink": {
+          "ok": true,
+          "status": 200,
+          "ms": 1385,
+          "media": [
+            "https://surge.flooderrr.store/mp/tran-audio/20250525/new-34536258ae66115b385db5276ce96361.mp4?sign=4ef13e31b06447f9de73d1ba57e2851b&t=1798206686&headers=%7B%7D&host=https%3A%2F%2Fbcdn.hakunaymatata.com"
+          ],
+          "error": "",
+          "url": "https://vidlink.pro/tv/125988/1/1"
+        },
+        "2embed-online": {
+          "ok": true,
+          "status": 200,
+          "ms": 813,
+          "url": "https://www.2embed.online/embed/tv/125988/1/1",
+          "detail": "bytes=12057"
+        },
+        "multiembed": {
+          "ok": true,
+          "status": 200,
+          "ms": 189,
+          "url": "https://streamingnow.mov/?play=TG1PUVN6K0cxTVFmNWJuSVRGb0tTaXFRVStmQ3NRdkdNcXFuOWtFdmljR0dnQ1JJd1dwaGpVeTN5VHUvQTJreGFiS",
+          "detail": "direct_embed_url"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "wlext": {
+          "skip": true,
+          "reason": "telenovela_only"
+        },
+        "okru": {
+          "skip": true,
+          "reason": "niche_only"
+        },
+        "kisskh": {
+          "skip": true,
+          "reason": "drama_only"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "anime:21355:1:1": {
+      "meta": {
+        "key": "anime:21355:1:1",
+        "type": "anime",
+        "title": "Re:ZERO",
+        "orig": "Re:Zero kara Hajimeru Isekai Seikatsu",
+        "tmdb": 65942,
+        "anilist": 21355,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": false,
+          "status": 200,
+          "ms": 8824,
+          "media": [],
+          "error": "",
+          "url": "https://vidnest.fun/anime/21355/1/sub"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 342,
+          "url": "https://vidrock.net/api/tv/65942/1/1",
+          "detail": "api_bytes=1605"
+        },
+        "vixsrc": {
+          "ok": false,
+          "status": 200,
+          "ms": 8845,
+          "media": [],
+          "error": "",
+          "url": "https://vixsrc.to/tv/65942/1/1"
+        },
+        "vidzee": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "vidlink": {
+          "ok": false,
+          "status": 200,
+          "ms": 13956,
+          "media": [],
+          "error": "",
+          "url": "https://vidlink.pro/anime/21355/1/sub"
+        },
+        "2embed-online": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "multiembed": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "megaplay": {
+          "ok": true,
+          "status": 200,
+          "ms": 640,
+          "url": "https://megaplay.buzz/stream/ani/21355/1/dub",
+          "detail": "modes=sub,dub"
+        },
+        "flixcloud": {
+          "ok": false,
+          "status": 404,
+          "ms": 438,
+          "url": "https://reanime.cz/watch/21355/1/sub",
+          "detail": "<!doctype html>\n\n<!-- color-scheme is declared here, in the HTML, and nowhere else: the site is\n    "
+        },
+        "wlext": {
+          "skip": true,
+          "reason": "telenovela_only"
+        },
+        "okru": {
+          "skip": true,
+          "reason": "niche_only"
+        },
+        "kisskh": {
+          "ok": false,
+          "status": 0,
+          "ms": 78,
+          "url": "https://kisskh.la/api/DramaList/Search?q=Re%3AZERO&type=0",
+          "detail": "<urlopen error [Errno -5] No address associated with hostname>"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "anime:16498:1:1": {
+      "meta": {
+        "key": "anime:16498:1:1",
+        "type": "anime",
+        "title": "Attack on Titan",
+        "orig": "Shingeki no Kyojin",
+        "tmdb": 1429,
+        "anilist": 16498,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": false,
+          "status": 200,
+          "ms": 8834,
+          "media": [],
+          "error": "",
+          "url": "https://vidnest.fun/anime/16498/1/sub"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 388,
+          "url": "https://vidrock.net/api/tv/1429/1/1",
+          "detail": "api_bytes=3244"
+        },
+        "vixsrc": {
+          "ok": false,
+          "status": 200,
+          "ms": 8833,
+          "media": [],
+          "error": "",
+          "url": "https://vixsrc.to/tv/1429/1/1"
+        },
+        "vidzee": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "vidlink": {
+          "ok": false,
+          "status": 200,
+          "ms": 13956,
+          "media": [],
+          "error": "",
+          "url": "https://vidlink.pro/anime/16498/1/sub"
+        },
+        "2embed-online": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "multiembed": {
+          "skip": true,
+          "reason": "n/a"
+        },
+        "megaplay": {
+          "ok": true,
+          "status": 200,
+          "ms": 494,
+          "url": "https://megaplay.buzz/stream/ani/16498/1/dub",
+          "detail": "modes=sub,dub"
+        },
+        "flixcloud": {
+          "ok": false,
+          "status": 404,
+          "ms": 149,
+          "url": "https://reanime.cz/watch/16498/1/sub",
+          "detail": "<!doctype html>\n\n<!-- color-scheme is declared here, in the HTML, and nowhere else: the site is\n    "
+        },
+        "wlext": {
+          "skip": true,
+          "reason": "telenovela_only"
+        },
+        "okru": {
+          "skip": true,
+          "reason": "niche_only"
+        },
+        "kisskh": {
+          "ok": false,
+          "status": 0,
+          "ms": 32,
+          "url": "https://kisskh.la/api/DramaList/Search?q=Attack%20on%20Titan&type=0",
+          "detail": "<urlopen error [Errno -5] No address associated with hostname>"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "telenovela:36700:1:1": {
+      "meta": {
+        "key": "telenovela:36700:1:1",
+        "type": "telenovela",
+        "title": "La Reina del Sur",
+        "orig": "La Reina del Sur",
+        "tmdb": 36700,
+        "anilist": null,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": false,
+          "status": 200,
+          "ms": 8827,
+          "media": [],
+          "error": "",
+          "url": "https://vidnest.fun/tv/36700/1/1"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 1914,
+          "url": "https://vidrock.net/api/tv/36700/1/1",
+          "detail": "api_bytes=793"
+        },
+        "vixsrc": {
+          "ok": false,
+          "status": 200,
+          "ms": 8830,
+          "media": [],
+          "error": "",
+          "url": "https://vixsrc.to/tv/36700/1/1"
+        },
+        "vidzee": {
+          "ok": false,
+          "status": 502,
+          "ms": 2862,
+          "url": "https://core.vidzee.wtf/streams/tv/36700/1/1?s=v6%3AEnglish&e=0",
+          "detail": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <!"
+        },
+        "vidlink": {
+          "ok": false,
+          "status": 200,
+          "ms": 13955,
+          "media": [],
+          "error": "",
+          "url": "https://vidlink.pro/tv/36700/1/1"
+        },
+        "2embed-online": {
+          "ok": true,
+          "status": 200,
+          "ms": 828,
+          "url": "https://www.2embed.online/embed/tv/36700/1/1",
+          "detail": "bytes=11967"
+        },
+        "multiembed": {
+          "ok": true,
+          "status": 200,
+          "ms": 316,
+          "url": "https://streamingnow.mov/?play=STJLU1NUaUcxTWtlNTd2UFRGb0tTaXFRVStmQ3NRdkdNcXFuOWtFaWljQ1BnQ1JOeVdaZ2dVeTN5eis5Q21Fa2FhN",
+          "detail": "direct_embed_url"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "wlext": {
+          "ok": true,
+          "status": 200,
+          "ms": 2711,
+          "url": "https://wlext.is/series/la-reina-del-sur-season-3-1/",
+          "detail": "score=1.00 hit=La Reina del Sur &#8211; Season 3"
+        },
+        "okru": {
+          "ok": false,
+          "status": 200,
+          "ms": 2867,
+          "url": "https://m.ok.ru/dk?st.cmd=searchResult&st.mode=Movie&st.query=La%20Reina%20del%20Sur",
+          "detail": "bytes=221635 hits=0"
+        },
+        "kisskh": {
+          "ok": false,
+          "status": 200,
+          "ms": 365,
+          "url": "https://kisskh.do/api/DramaList/Search?q=La%20Reina%20del%20Sur&type=0",
+          "detail": "no_strict_match best=0.25:Hotel del Luna"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    },
+    "classic:dragnet": {
+      "meta": {
+        "key": "classic:dragnet",
+        "type": "classic",
+        "title": "Dragnet",
+        "orig": "Dragnet 1951",
+        "tmdb": 2911,
+        "anilist": null,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": false,
+          "status": 200,
+          "ms": 8840,
+          "media": [],
+          "error": "",
+          "url": "https://vidnest.fun/tv/2911/1/1"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 940,
+          "url": "https://vidrock.net/api/tv/2911/1/1",
+          "detail": "api_bytes=793"
+        },
+        "vixsrc": {
+          "ok": false,
+          "status": 200,
+          "ms": 8823,
+          "media": [],
+          "error": "",
+          "url": "https://vixsrc.to/tv/2911/1/1"
+        },
+        "vidzee": {
+          "ok": false,
+          "status": 502,
+          "ms": 7345,
+          "url": "https://core.vidzee.wtf/streams/tv/2911/1/1?s=v6%3AEnglish&e=0",
+          "detail": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <!"
+        },
+        "vidlink": {
+          "ok": false,
+          "status": 200,
+          "ms": 14120,
+          "media": [],
+          "error": "",
+          "url": "https://vidlink.pro/tv/2911/1/1"
+        },
+        "2embed-online": {
+          "ok": true,
+          "status": 200,
+          "ms": 1197,
+          "url": "https://www.2embed.online/embed/tv/2911/1/1",
+          "detail": "bytes=12164"
+        },
+        "multiembed": {
+          "ok": true,
+          "status": 200,
+          "ms": 208,
+          "url": "https://streamingnow.mov/?play=TG1DVVNqbUcxTVFjNGJqT1RGb0tTaXFRVStmQ3NRdkdNcXFuOWtFamljQ01nQ1JPd0dKbWhreTN5akM3QzN3a2RiS",
+          "detail": "direct_embed_url"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "wlext": {
+          "skip": true,
+          "reason": "telenovela_only"
+        },
+        "okru": {
+          "ok": false,
+          "status": 200,
+          "ms": 2937,
+          "url": "https://m.ok.ru/dk?st.cmd=searchResult&st.mode=Movie&st.query=Dragnet%201951",
+          "detail": "bytes=221642 hits=0"
+        },
+        "kisskh": {
+          "skip": true,
+          "reason": "drama_only"
+        },
+        "internet-archive": {
+          "ok": true,
+          "status": 200,
+          "ms": 839,
+          "url": "https://archive.org/download/Dragnet1951/Dragnet/Season%201/Dragnet%20%281951%29%20-%20S01E01%20-%20The%20Human%20Bomb.mp4",
+          "detail": "matched=5 mp4s=58 title=Dragnet ( 1951)"
+        }
+      }
+    },
+    "drama:93405:1:1": {
+      "meta": {
+        "key": "drama:93405:1:1",
+        "type": "drama",
+        "title": "Squid Game",
+        "orig": "Squid Game",
+        "tmdb": 93405,
+        "anilist": null,
+        "s": 1,
+        "e": 1
+      },
+      "servers": {
+        "vidnest": {
+          "ok": false,
+          "status": 200,
+          "ms": 8869,
+          "media": [],
+          "error": "",
+          "url": "https://vidnest.fun/tv/93405/1/1"
+        },
+        "vidrock": {
+          "ok": true,
+          "status": 200,
+          "ms": 832,
+          "url": "https://vidrock.net/api/tv/93405/1/1",
+          "detail": "api_bytes=2865"
+        },
+        "vixsrc": {
+          "ok": true,
+          "status": 200,
+          "ms": 231,
+          "url": "https://vixsrc.to/api/tv/93405/1/1",
+          "detail": "api_bytes=173"
+        },
+        "vidzee": {
+          "ok": true,
+          "status": 200,
+          "ms": 1332,
+          "url": "https://core.vidzee.wtf/streams/tv/93405/1/1?s=dcloud&e=0",
+          "detail": "server=dcloud bytes=134"
+        },
+        "vidlink": {
+          "ok": true,
+          "status": 200,
+          "ms": 1177,
+          "media": [
+            "https://surge.flooderrr.store/mp/tran-audio/20250523/new-cf9435483aebe0f0ddf9c7e58368b540.mp4?sign=8b4efdaa3a58e98d95fb0077ae64bb8f&t=1798201887&headers=%7B%7D&host=https%3A%2F%2Fbcdn.hakunaymatata.com"
+          ],
+          "error": "",
+          "url": "https://vidlink.pro/tv/93405/1/1"
+        },
+        "2embed-online": {
+          "ok": true,
+          "status": 200,
+          "ms": 813,
+          "url": "https://www.2embed.online/embed/tv/93405/1/1",
+          "detail": "bytes=12109"
+        },
+        "multiembed": {
+          "ok": true,
+          "status": 200,
+          "ms": 162,
+          "url": "https://streamingnow.mov/?play=SzJhWlNUeUcxTUVhN0x2TFRGb0tTaXFRVStmQ3NRdkdNcXFuOWtFamljZVBnQ1JLeUdCaWhVeTN3VHErQ21Ra2FhN",
+          "detail": "direct_embed_url"
+        },
+        "megaplay": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "flixcloud": {
+          "skip": true,
+          "reason": "anime_only"
+        },
+        "wlext": {
+          "ok": true,
+          "status": 200,
+          "ms": 1615,
+          "url": "https://wlext.is/series/squid-game-season-3/",
+          "detail": "score=1.00 hit=Squid Game &#8211; Season 3"
+        },
+        "okru": {
+          "ok": false,
+          "status": 200,
+          "ms": 2237,
+          "url": "https://m.ok.ru/dk?st.cmd=searchResult&st.mode=Movie&st.query=Squid%20Game",
+          "detail": "bytes=221642 hits=0"
+        },
+        "kisskh": {
+          "ok": false,
+          "status": 0,
+          "ms": 50,
+          "url": "https://kisskh.la/api/DramaList/Search?q=Squid%20Game&type=0",
+          "detail": "<urlopen error [Errno -5] No address associated with hostname>"
+        },
+        "internet-archive": {
+          "skip": true,
+          "reason": "classic_only"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1335 @@
+{
+  "watches": [
+    {
+      "label": "1movies-sopranos",
+      "requested_url": "https://1movies.stream/watch-series/the-sopranos-1999-watch-online/",
+      "final_url": "https://1movies.stream/watch-series/the-sopranos-1999-watch-online/",
+      "status": 200,
+      "title": "Watch The Sopranos (1999) 1Movies Online streaming",
+      "search_hits": [],
+      "iframes_initial": [
+        {
+          "id": "iframe-embed",
+          "cls": "",
+          "src": "",
+          "dataSrc": ""
+        },
+        {
+          "id": "trailerMainVideo",
+          "cls": "video-frame aspect-video",
+          "src": "",
+          "dataSrc": ""
+        }
+      ],
+      "server_buttons": [
+        {
+          "tag": "DIV",
+          "text": "Home TV Shows The Sopranos",
+          "attrs": {
+            "data-id": "8812",
+            "data-type": "1",
+            "class": "watch_block detail_page-watch"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 1: The Sopranos",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item active",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e01/",
+            "title": "Eps 1: The Sopranos"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 2: 46 Long",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e02/",
+            "title": "Eps 2: 46 Long"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 3: Denial, Anger, Acceptance",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e03/",
+            "title": "Eps 3: Denial, Anger, Acceptance"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 4: Meadowlands",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e04/",
+            "title": "Eps 4: Meadowlands"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 5: College",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e05/",
+            "title": "Eps 5: College"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 6: Pax Soprana",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e06/",
+            "title": "Eps 6: Pax Soprana"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 7: Down Neck",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e07/",
+            "title": "Eps 7: Down Neck"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 8: The Legend of Tennessee Moltisanti",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e08/",
+            "title": "Eps 8: The Legend of Tennessee Moltisanti"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 9: Boca",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e09/",
+            "title": "Eps 9: Boca"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 10: A Hit Is a Hit",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e10/",
+            "title": "Eps 10: A Hit Is a Hit"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 11: Nobody Knows Anything",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e11/",
+            "title": "Eps 11: Nobody Knows Anything"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 12: Isabella",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e12/",
+            "title": "Eps 12: Isabella"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 13: I Dream of Jeannie Cusamano",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s01-e13/",
+            "title": "Eps 13: I Dream of Jeannie Cusamano"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 1: Guy Walks into a Psychiatrist's Office",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item active",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e01/",
+            "title": "Eps 1: Guy Walks into a Psychiatrist's Office"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 2: Do Not Resuscitate",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e02/",
+            "title": "Eps 2: Do Not Resuscitate"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 3: Toodle-Fucking-Oo",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e03/",
+            "title": "Eps 3: Toodle-Fucking-Oo"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 4: Commendatori",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e04/",
+            "title": "Eps 4: Commendatori"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 5: Big Girls Don't Cry",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e05/",
+            "title": "Eps 5: Big Girls Don't Cry"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 6: The Happy Wanderer",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e06/",
+            "title": "Eps 6: The Happy Wanderer"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 7: D-Girl",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e07/",
+            "title": "Eps 7: D-Girl"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 8: Full Leather Jacket",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e08/",
+            "title": "Eps 8: Full Leather Jacket"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 9: From Where to Eternity",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e09/",
+            "title": "Eps 9: From Where to Eternity"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 10: Bust Out",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e10/",
+            "title": "Eps 10: Bust Out"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 11: House Arrest",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e11/",
+            "title": "Eps 11: House Arrest"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 12: The Knight in White Satin Armor",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e12/",
+            "title": "Eps 12: The Knight in White Satin Armor"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 13: Funhouse",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s02-e13/",
+            "title": "Eps 13: Funhouse"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 1: Mr. Ruggerio's Neighborhood",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item active",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e01/",
+            "title": "Eps 1: Mr. Ruggerio's Neighborhood"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 2: Proshai, Livushka",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e02/",
+            "title": "Eps 2: Proshai, Livushka"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 3: Fortunate Son",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e03/",
+            "title": "Eps 3: Fortunate Son"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 4: Employee of the Month",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e04/",
+            "title": "Eps 4: Employee of the Month"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 5: Another Toothpick",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e05/",
+            "title": "Eps 5: Another Toothpick"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 6: University",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e06/",
+            "title": "Eps 6: University"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 7: Second Opinion",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e07/",
+            "title": "Eps 7: Second Opinion"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 8: He Is Risen",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e08/",
+            "title": "Eps 8: He Is Risen"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 9: The Telltale Moozadell",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e09/",
+            "title": "Eps 9: The Telltale Moozadell"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 10: To Save Us All from Satan's Power",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e10/",
+            "title": "Eps 10: To Save Us All from Satan's Power"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 11: Pine Barrens",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e11/",
+            "title": "Eps 11: Pine Barrens"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 12: Amour Fou",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e12/",
+            "title": "Eps 12: Amour Fou"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Eps 13: Army of One",
+          "attrs": {
+            "class": "nav-link btn btn-sm btn-secondary eps-item",
+            "href": "https://1movies.stream/episode/the-sopranos-1999-watch-online/s03-e13/",
+            "title": "Eps 13: Army of One"
+          }
+        }
+      ],
+      "season_episode_dom": [
+        {
+          "tag": "DIV",
+          "id": "content-episodes",
+          "cls": "container",
+          "text": "If current server doesn't work please try other se"
+        },
+        {
+          "tag": "DIV",
+          "id": "content-episodes",
+          "cls": "container",
+          "text": "If current server doesn't work please try other se"
+        },
+        {
+          "tag": "DIV",
+          "id": "content-episodes",
+          "cls": "container",
+          "text": "Season 1 Eps 1: The Sopranos Eps 2: 46 Long Eps 3:"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "seasons-list seasons-list-new border-bottom-block",
+          "text": "Season 1 Eps 1: The Sopranos Eps 2: 46 Long Eps 3:"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "slt-seasons-dropdown",
+          "text": "Season 1"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "btn btn-seasons dropdown-toggle",
+          "text": "Season 1"
+        },
+        {
+          "tag": "SPAN",
+          "id": "current-season",
+          "cls": "",
+          "text": "Season 1"
+        },
+        {
+          "tag": "DIV",
+          "id": "ss-episodes-1",
+          "cls": "ss-episodes tab-pane fade active show",
+          "text": "Eps 1: The Sopranos Eps 2: 46 Long Eps 3: Denial, "
+        },
+        {
+          "tag": "DIV",
+          "id": "ss-episodes-2",
+          "cls": "ss-episodes tab-pane fade",
+          "text": "Eps 1: Guy Walks into a Psychiatrist's Office Eps "
+        },
+        {
+          "tag": "DIV",
+          "id": "ss-episodes-3",
+          "cls": "ss-episodes tab-pane fade",
+          "text": "Eps 1: Mr. Ruggerio's Neighborhood Eps 2: Proshai,"
+        },
+        {
+          "tag": "DIV",
+          "id": "ss-episodes-4",
+          "cls": "ss-episodes tab-pane fade",
+          "text": "Eps 1: For All Debts Public and Private Eps 2: No-"
+        },
+        {
+          "tag": "DIV",
+          "id": "ss-episodes-5",
+          "cls": "ss-episodes tab-pane fade",
+          "text": "Eps 1: Two Tonys Eps 2: Rat Pack Eps 3: Where's Jo"
+        },
+        {
+          "tag": "DIV",
+          "id": "ss-episodes-6",
+          "cls": "ss-episodes tab-pane fade",
+          "text": "Eps 1: Members Only Eps 2: Join the Club Eps 3: Ma"
+        }
+      ],
+      "player_html": "<div data-id=\"8812\" data-type=\"1\" class=\"watch_block detail_page-watch\"> <div class=\"w_b-cover\" style=\"background-image:url('https://qqqcdn.cloud/images/backdrops/lNpkvX2s8LGB0mjGODMT4o6Up7j.webp');\"></div> <div class=\"container\"> <div class=\"prebreadcrumb\"> <nav aria-label=\"breadcrumb\"> <ol class=\"breadcrumb\"> <li class=\"breadcrumb-item\"><a href=\"https://1movies.stream/\">Home</a></li> <li class=\"breadcrumb-item\"><a href=\"https://1movies.stream/watch-series-online/\" title=\"TV Shows\">TV Shows</a></li> <li class=\"breadcrumb-item active\" aria-current=\"page\">The Sopranos</li> </ol> </nav> </div> <!-- PLAYER: wired to players_show --> <div class=\"w_b-player\" id=\"series-player\" data-token=\"d04xdksxRG5YNVhpR0puNnhlRitDNEdWSjFxVG5VTnd2TUJDM3B6WGpZQkRCUkVtbi8vRGQ4RkJDTzFxVE16WnBPYXI4dStRdnBSdFhVWWJLZ25rekdSOFVNUGxLeFUzNEZ5Sjk0Mm9LbmVHQ1pIUnBrN3o5WjRmNXdvOHQzS2VIZDJNRklPZk4yU1UrV1prWm0zciszNGRHc3kzV2FYMVVSYWk4Q0Nac3BiK0J2ckFOM2t2U0dIVTRUZndsRXRDNUdBMVRCTDdQdGhTMFdGTlQ1Zk9HZz09\"> <a href=\"javascript:void(0)\" class=\"wbp-play\" id=\"btn-big-play\"><i class=\"fa fa-play\"></i></a> <!-- movie-style wrapper --> <div class=\"watching_player-area\"> <div id=\"mask-player\" style=\"display:none;\"> <div class=\"loading-relative\"> <div class=\"loading\"> <div class=\"span1\"></div> <div class=\"span2\"></div> <div class=\"span3\"></div> </div> </div> </div> <!-- leave this empty; we use only the iframe --> <div id=\"watch-player\" style=\"display:none;\"></div> <div id=\"watch-iframe\" style=\"display:none;\"> <iframe id=\"iframe-embed\" width=\"100%\" height=\"500\" scrolling=\"no\" frameborder=\"0\" src=\"\" allowfullscreen=\"allowfullscreen\" webkitallowfullscreen=\"true\" mozallowfullscreen=\"true\"></iframe> </div> </div> </div> <!-- /PLAYER --> </div> </div>",
+      "inline_js_snippets": [
+        "// Simple debounce function debounce(fn, wait) { let t; return function (...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), wait); }; } // Live search logic for #search structure (no Tailwind classes) (function () { const root = document.getElementById('search'); if (!root) return; const input = root.querySelector('.search-input'); const results = root.querySelector('.search-result-pop.search-suggest'); // Helpers function showPanel() { if (results) results.style.display = 'flex'; } function hidePanel() { if (results) { results.innerHTML = ''; results.style.display = 'none'; } } function setMessage(text) { if (results) { results.innerHTML = '<div style=\"padding:8px;font-size:14px;color:#ddd;\">' + text + '</div>'; showPanel(); } } // Core fetcher const showResult = debounce(async function (q) { if (!results) return; const term = (q || '').trim(); if (term.length < 1) { hidePanel(); return; } setMessage('Searching\u2026'); try { const resp = await fetch('/livesearch?q=' + encodeURIComponent(term), { credentials: 'same-origin' }); const text = (await resp.text()).trim(); let htmlToUse = text; // Try to extract a known container from server HTML if present try { const tmp = document.createElement('div'); tmp.innerHTML = text; // Prefer a container that already formats suggestions const known = tmp.querySelector('.search-suggest') || tmp.querySelector('.site-search-su",
+        "// update \"Season X\" label on dropdown click (no data-id / id used on items) document.addEventListener('click', function(e){ var a = e.target.closest('.dropdown-menu .ss-item'); if(!a) return; var span = document.getElementById('current-season'); if(span) { span.textContent = a.textContent.trim(); } });",
+        "(function(){ const shell = document.getElementById('series-player'); if(!shell) return; const token = shell.dataset.token || ''; const playBtn = document.getElementById('btn-big-play'); const serverList = document.getElementById('server-list'); const box = document.getElementById('watch-iframe'); const mask = document.getElementById('mask-player'); let iframe = document.getElementById('iframe-embed'); let serversCache = null; let opening = false; let opened = false; function ensureIframe(){ if (iframe) return iframe; const f = document.createElement('iframe'); f.id = 'iframe-embed'; f.width = '100%'; f.height = '500'; f.scrolling = 'no'; f.frameBorder = '0'; f.setAttribute('allowfullscreen','allowfullscreen'); f.setAttribute('webkitallowfullscreen','true'); f.setAttribute('mozallowfullscreen','true'); box.appendChild(f); iframe = f; return iframe; } function setBusy(on){ if(mask) mask.style.display = on ? 'block' : 'none'; } async function fetchServers(){ if (serversCache) return serversCache; if (!token) throw new Error('Missing players_show token'); const fd = new FormData(); fd.append('players_show', token); // <-- keep series endpoint key const res = await fetch('/ajax/ajax.php', { method: 'POST', body: fd }); if (!res.ok) throw new Error('players_show request failed'); const json = await res.json(); serversCache = Array.isArray(json) ? json : (json ? [json] : []); return s",
+        "(function () { // Utils const qs = (sel, ctx=document) => ctx.querySelector(sel); const qsa = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel)); function closeAll(except) { qsa('.slt-seasons-dropdown.show').forEach(dd => { if (dd !== except) closeDropdown(dd); }); } function openDropdown(wrapper) { const btn = qs('.btn.btn-seasons', wrapper); const menu = qs('.dropdown-menu', wrapper); wrapper.classList.add('show'); menu.classList.add('show'); btn.setAttribute('aria-expanded', 'true'); // basic positioning: place menu right under the button wrapper.style.position = 'relative'; menu.style.position = 'absolute'; menu.style.left = '0'; menu.style.top = (btn.offsetHeight) + 'px'; menu.style.transform = 'translate3d(0,0,0)'; menu.style.willChange = 'transform'; } function closeDropdown(wrapper) { const btn = qs('.btn.btn-seasons', wrapper); const menu = qs('.dropdown-menu', wrapper); wrapper.classList.remove('show'); menu.classList.remove('show'); btn.setAttribute('aria-expanded', 'false'); } function toggleDropdown(wrapper) { if (wrapper.classList.contains('show')) closeDropdown(wrapper); else { closeAll(wrapper); openDropdown(wrapper); } } function activateTabById(targetId) { if (!targetId) return; // Deactivate all panes that match the \"ss-episodes-\" pattern qsa('[id^=\"ss-episodes-\"]').forEach(pane => { pane.classList.remove('active', 'show'); // Optional: hide if your"
+      ],
+      "script_srcs": [
+        "https://www.googletagmanager.com/gtag/js?id=G-ZP4CKKBPTR",
+        "https://llvpn.com/tag.min.js",
+        "https://platform-api.sharethis.com/js/sharethis.js#property=68e117689ac1bf93b5eb1f10&product=sop"
+      ],
+      "js_ajax_hits": [],
+      "xhrs": [
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/images/logo.png?v=0.1",
+          "status": 200,
+          "ct": "image/png",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/watch-series/the-sopranos-1999-watch-online/",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "post": "",
+          "body": "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"en\" lang=\"en\"> <head> <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <meta name=\"revisit-after\" content=\"1 days\"> <title>Watch The Sopranos (1999) 1Movies Online streaming</title> <meta name=\"description\" content=\"The Sopranos (1999) Watch Online streaming in full HD on 1Movies. The story of New Jersey-based Italian-American mobster Tony Soprano and the difficulties he faces as he tries to...\" /> <meta name=\"keywords\" content=\"the sopranos 1999 series streaming in HD, series streaming, hd episodes, the sopranos streaming\"> <meta name=\"robots\" content=\"index, follow\"> <link rel=\"canonical\" href=\"https://1movies.stream/watch-series/the-sopranos-1999-watch-online/\"> <meta http-equiv=\"Content-Language\" content=\"en\"> <meta name=\"author\" content=\"1Movies\"> <meta property=\"og:locale\" content=\"en_US\"> <meta property=\"og:title\" conte"
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/avatar/no-avatar.webp",
+          "status": 200,
+          "ct": "image/webp",
+          "post": "",
+          "body": ""
+        }
+      ],
+      "media_urls": [],
+      "clicks": [
+        {
+          "server": "1Movies",
+          "clicked": false,
+          "matched_html": "<title>Watch The Sopranos (1999) 1Movies Online streaming</title>",
+          "frames_after": [],
+          "new_xhrs": [],
+          "new_media": []
+        },
+        {
+          "server": "Vidmoly",
+          "clicked": false,
+          "matched_html": "",
+          "frames_after": [],
+          "new_xhrs": [],
+          "new_media": []
+        },
+        {
+          "server": "Vidcore",
+          "clicked": false,
+          "matched_html": "",
+          "frames_after": [],
+          "new_xhrs": [],
+          "new_media": []
+        }
+      ],
+      "errors": [
+        "click 1Movies: Locator.click: Element is not visible\nCall log:\n  - waiting for locator(\"//*[contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVW"
+      ]
+    },
+    {
+      "label": "1movies-movie",
+      "requested_url": "https://1movies.stream/watch-movie/the-hunger-games-sunrise-on-the-reaping-2026-watch-online/",
+      "final_url": "https://1movies.stream/watch-movie/the-hunger-games-sunrise-on-the-reaping-2026-watch-online/",
+      "status": 200,
+      "title": "Watch The Hunger Games: Sunrise on the Reaping (2026) 1Movies Online streaming",
+      "search_hits": [],
+      "iframes_initial": [
+        {
+          "id": "iframe-embed",
+          "cls": "",
+          "src": "",
+          "dataSrc": ""
+        },
+        {
+          "id": "trailerMainVideo",
+          "cls": "video-frame aspect-video",
+          "src": "",
+          "dataSrc": ""
+        }
+      ],
+      "server_buttons": [
+        {
+          "tag": "A",
+          "text": "1Movies",
+          "attrs": {
+            "title": "1Movies",
+            "href": "/"
+          }
+        }
+      ],
+      "season_episode_dom": [
+        {
+          "tag": "DIV",
+          "id": "content-episodes",
+          "cls": "container",
+          "text": "If current server doesn't work please try other se"
+        }
+      ],
+      "player_html": "<div data-id=\"301274\" data-type=\"2\" class=\"watch_block detail_page-watch\"> <div class=\"w_b-cover\" style=\"background-image:url('https://qqqcdn.cloud/images/backdrops/aqFZcr2dxSZ2UwWSo1WC6C0rwDf.webp');\"></div> <div class=\"container\"> <!-- Breadcrumbs --> <div class=\"prebreadcrumb\"> <nav aria-label=\"breadcrumb\"> <ol class=\"breadcrumb\"> <li class=\"breadcrumb-item\"><a href=\"https://1movies.stream/\">Home</a></li> <li class=\"breadcrumb-item\"> <a href=\"https://1movies.stream/watch-movies-online/\" title=\"Movie\">Movies</a> </li> <li class=\"breadcrumb-item active\" aria-current=\"page\"> The Hunger Games: Sunrise on the Reaping </li> </ol> </nav> </div> <!-- Big player poster/play --> <div class=\"w_b-player\"> <a href=\"javascript:void(0)\" class=\"wbp-play\" id=\"btn-big-play\"><i class=\"fa fa-play\"></i></a> <div class=\"watching_player-area\"> <div id=\"mask-player\" style=\"display:none;\"> <div class=\"loading-relative\"> <div class=\"loading\"> <div class=\"span1\"></div> <div class=\"span2\"></div> <div class=\"span3\"></div> </div> </div> </div> <div id=\"watch-player\" style=\"display:none;\"></div> <div id=\"watch-iframe\" style=\"display:none;\"> <iframe id=\"iframe-embed\" width=\"100%\" height=\"500\" scrolling=\"no\" frameborder=\"0\" src=\"\" allowfullscreen=\"allowfullscreen\" webkitallowfullscreen=\"true\" mozallowfullscreen=\"true\"></iframe> </div> </div> </div> </div> </div>",
+      "inline_js_snippets": [
+        "// Simple debounce function debounce(fn, wait) { let t; return function (...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), wait); }; } // Live search logic for #search structure (no Tailwind classes) (function () { const root = document.getElementById('search'); if (!root) return; const input = root.querySelector('.search-input'); const results = root.querySelector('.search-result-pop.search-suggest'); // Helpers function showPanel() { if (results) results.style.display = 'flex'; } function hidePanel() { if (results) { results.innerHTML = ''; results.style.display = 'none'; } } function setMessage(text) { if (results) { results.innerHTML = '<div style=\"padding:8px;font-size:14px;color:#ddd;\">' + text + '</div>'; showPanel(); } } // Core fetcher const showResult = debounce(async function (q) { if (!results) return; const term = (q || '').trim(); if (term.length < 1) { hidePanel(); return; } setMessage('Searching\u2026'); try { const resp = await fetch('/livesearch?q=' + encodeURIComponent(term), { credentials: 'same-origin' }); const text = (await resp.text()).trim(); let htmlToUse = text; // Try to extract a known container from server HTML if present try { const tmp = document.createElement('div'); tmp.innerHTML = text; // Prefer a container that already formats suggestions const known = tmp.querySelector('.search-suggest') || tmp.querySelector('.site-search-su",
+        "(function () { const wrapper = document.getElementById('main-wrapper') || document.querySelector('.watch_block'); const playArea = document.querySelector('.w_b-player'); const mask = document.getElementById('mask-player'); const iframeBox = document.getElementById('watch-iframe'); let iframe = document.getElementById('iframe-embed'); const token = (wrapper?.dataset?.token) || (document.querySelector('.watch_block')?.dataset?.token) || ''; const serverList= document.getElementById('server-list'); let servers = null; let opening = false; let opened = false; function ensureIframe() { if (!iframe) { iframe = document.createElement('iframe'); iframe.id = 'iframe-embed'; iframe.width = '100%'; iframe.height = '500'; iframe.scrolling = 'no'; iframe.frameBorder = '0'; iframe.setAttribute('allowfullscreen','allowfullscreen'); iframe.setAttribute('webkitallowfullscreen','true'); iframe.setAttribute('mozallowfullscreen','true'); iframeBox.appendChild(iframe); } } async function fetchServers() { if (servers) return servers; if (!token) throw new Error('Missing players token'); const fd = new FormData(); fd.append('players', token); const res = await fetch('/ajax/ajax.php', { method: 'POST', body: fd }); const json = await res.json(); servers = Array.isArray(json) ? json : json ? [json] : []; return servers; } function setActive(el){ if (!serverList) return; serverList.querySelectorAll('.na",
+        "(function () { // Utils const qs = (sel, ctx=document) => ctx.querySelector(sel); const qsa = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel)); function closeAll(except) { qsa('.slt-seasons-dropdown.show').forEach(dd => { if (dd !== except) closeDropdown(dd); }); } function openDropdown(wrapper) { const btn = qs('.btn.btn-seasons', wrapper); const menu = qs('.dropdown-menu', wrapper); wrapper.classList.add('show'); menu.classList.add('show'); btn.setAttribute('aria-expanded', 'true'); // basic positioning: place menu right under the button wrapper.style.position = 'relative'; menu.style.position = 'absolute'; menu.style.left = '0'; menu.style.top = (btn.offsetHeight) + 'px'; menu.style.transform = 'translate3d(0,0,0)'; menu.style.willChange = 'transform'; } function closeDropdown(wrapper) { const btn = qs('.btn.btn-seasons', wrapper); const menu = qs('.dropdown-menu', wrapper); wrapper.classList.remove('show'); menu.classList.remove('show'); btn.setAttribute('aria-expanded', 'false'); } function toggleDropdown(wrapper) { if (wrapper.classList.contains('show')) closeDropdown(wrapper); else { closeAll(wrapper); openDropdown(wrapper); } } function activateTabById(targetId) { if (!targetId) return; // Deactivate all panes that match the \"ss-episodes-\" pattern qsa('[id^=\"ss-episodes-\"]').forEach(pane => { pane.classList.remove('active', 'show'); // Optional: hide if your"
+      ],
+      "script_srcs": [
+        "https://www.googletagmanager.com/gtag/js?id=G-ZP4CKKBPTR",
+        "https://llvpn.com/tag.min.js",
+        "https://platform-api.sharethis.com/js/sharethis.js#property=68e117689ac1bf93b5eb1f10&product=sop"
+      ],
+      "js_ajax_hits": [],
+      "xhrs": [
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/avatar/no-avatar.webp",
+          "status": 200,
+          "ct": "image/webp",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/watch-movie/the-hunger-games-sunrise-on-the-reaping-2026-watch-online/",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "post": "",
+          "body": "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"en\" lang=\"en\"> <head> <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <meta name=\"revisit-after\" content=\"1 days\"> <title>Watch The Hunger Games: Sunrise on the Reaping (2026) 1Movies Online streaming</title> <meta name=\"description\" content=\"The Hunger Games: Sunrise on the Reaping (2026) Watch online streaming in full HD on 1Movies. Return to the world of Panem 24 years before the events of the Hunger Games, starting with the morning of the\" /> <meta name=\"robots\" content=\"index, follow\"> <link rel=\"canonical\" href=\"https://1movies.stream/watch-movie/the-hunger-games-sunrise-on-the-reaping-2026-watch-online/\"> <meta http-equiv=\"Content-Language\" content=\"en\"> <meta name=\"author\" content=\"1Movies\"> <meta property=\"og:locale\" content=\"en_US\"> <meta property=\"og:title\" content=\"Watch The Hunger Games: Sunrise on the Reaping (2"
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/images/logo.png?v=0.1",
+          "status": 200,
+          "ct": "image/png",
+          "post": "",
+          "body": ""
+        }
+      ],
+      "media_urls": [],
+      "clicks": [
+        {
+          "server": "1Movies",
+          "clicked": false,
+          "matched_html": "<title>Watch The Hunger Games: Sunrise on the Reaping (2026) 1Movies Online streaming</title>",
+          "frames_after": [],
+          "new_xhrs": [],
+          "new_media": []
+        },
+        {
+          "server": "Vidmoly",
+          "clicked": false,
+          "matched_html": "",
+          "frames_after": [],
+          "new_xhrs": [],
+          "new_media": []
+        },
+        {
+          "server": "Vidcore",
+          "clicked": false,
+          "matched_html": "",
+          "frames_after": [],
+          "new_xhrs": [],
+          "new_media": []
+        }
+      ],
+      "errors": [
+        "click 1Movies: Locator.click: Element is not visible\nCall log:\n  - waiting for locator(\"//*[contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVW"
+      ]
+    },
+    {
+      "label": "123series-sopranos",
+      "requested_url": "https://123serieshd.org/series/mobland-50327/",
+      "final_url": "https://123serieshd.org/movie/the-last-supper-a-sopranos-session-90787/?__cf_chl_rt_tk=Cv9PdTV48fv_TXW6pqbKkVpDs-KRdiIub_59-wNNK80aMhSJx5QTVi3uWYX5VU6epk5_WMXeX_tBMsgcYMNpjGUVxLfonieQHSnNj6aqKlV2moXqvt0LUF1pzmGi7-8Bdhctz82HPdZNutk2Fyg5smMbSJOdPo34Dw",
+      "status": 403,
+      "title": "Just a moment...",
+      "search_hits": [
+        {
+          "href": "https://123serieshd.org/movie/the-last-supper-a-sopranos-session-90787/",
+          "text": "The Last Supper: A Sopranos Session"
+        },
+        {
+          "href": "https://123serieshd.org/movie/the-last-supper-a-sopranos-session-90787/",
+          "text": "The Last Supper: A Sopranos Session"
+        },
+        {
+          "href": "https://123serieshd.org/series/wise-guy-david-chase-and-the-sopranos-12655/",
+          "text": "Wise Guy David Chase and The Sopranos"
+        },
+        {
+          "href": "https://123serieshd.org/series/wise-guy-david-chase-and-the-sopranos-12655/",
+          "text": "Wise Guy David Chase and The Sopranos"
+        },
+        {
+          "href": "https://123serieshd.org/series/the-sopranos-00125/",
+          "text": "The Sopranos"
+        },
+        {
+          "href": "https://123serieshd.org/series/the-sopranos-00125/",
+          "text": "The Sopranos"
+        }
+      ],
+      "iframes_initial": [],
+      "server_buttons": [],
+      "season_episode_dom": [],
+      "player_html": "",
+      "inline_js_snippets": [],
+      "script_srcs": [
+        "/cdn-cgi/challenge-platform/h/g/orchestrate/chl_page/v1?ray=a7127c8e6ba89bd0",
+        "https://challenges.cloudflare.com/turnstile/v0/g/17ee31ac63b7/api.js?onload=_9daa0a529e7536d6c0ae1eb5&render=explicit"
+      ],
+      "js_ajax_hits": [],
+      "xhrs": [
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/postscribe/2.0.8/postscribe.min.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://123serieshd.org/cdn-cgi/challenge-platform/h/g/jsd/oneshot/17ee31ac63b7/0.6986176382900556:1798477831:mhqIM_Al3NMNdGaHfbXEvVurNIJBwZVjIBiCiKgChPI/a7127c7b9f79812b",
+          "status": 200,
+          "ct": "text/plain; charset=utf-8",
+          "post": "FsFw$BewDYQhfd2w$Vqdwe8VG99DzzkR4CqzKNPyDJWtCwv2TDudzaAOKzIaOzhLY6+gZWTKP$+s$MHg35kWo3yMcsCkD+irDwaxZU2b$v0hGq$GsfprpI7A6V2o583mQHkwgl3twJXciZ$4iRis9RcipUQ5aaNPEA6v0HKrbuOJRq7fRPW5QaGyNfVM77Iq0qMG6+xk$+5Rwe7cVI9YaHN4gMhG$q$TUQMVeai1CmBp+CAZ$JpfQE+j42JYZZzrIAPqTGhvoX9wOgNts131GYrAJoa2nNCndtw2cWifsnIb",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://123serieshd.org/cdn-cgi/challenge-platform/h/g/fo/2643771606:1798477823:15ta453jPWG_BD8Aq2JZXyQ9seFafXgOHxGga7nq03w/a7127c8e6ba89bd0/CgM3Lw58JP4zjjQAClxqoRBC6z8I4B4qKArjkZFWnHN8whqkdjHeRkRdZxAh1jPQ8Su8WvBaBohbp1xLpQAevtVlx3fuDB2Gm7u8cMJ3eEM5vBLqPx0Q9OFC86jNUy5PCQ",
+          "status": 200,
+          "ct": "text/plain; charset=utf-8",
+          "post": "*\ufffd^`\u0018\ufffd\ufffd{\\@ \ufffd\u0001\ufffd\u0375h\ufffd|\ufffd\ufffd\u01fc\ufffdPe\u007f>@\ufffd-\ufffd9{\u0012\ufffd\ufffd\u0000\ufffd7$j^kFb\ufffd\ufffd\u001b \u0018\u06dd\ufffd\ufffd?o\ufffdc\ufffd\u00038\ufffd\ufffd\ufffd0\u0007\ufffdr\ufffdD\u0017L> \u0332J\ufffd \ufffd\ufffda\ufffdr\ufffd\ufffd\ufffd\u02c3\ufffd\ufffd \u060a\ufffdm@\ufffdF e\ufffd\u0010\ufffd\u0011:rg;\ufffd1kH\u0536\ufffdK\ufffd3Z\ufffd\ufffd\ufffd\ufffd\u0002\ufffd'\ufffd'B\ufffd\ufffd\ufffd \ufffd\u0005ab\u0004(\ufffdz\ufffd]\u0001T\u0556U\ufffd3,z\u0005c\ufffd#\u0019\u04f1c5\ufffd\ufffdf\u0011\ufffdN\ufffdK \ufffd\u0017h\ufffdP<\ufffd\ufffdpx\ufffd\ufffd\ufffd\ufffdO\ufffd\ufffd\u0004G\ufffdG/\ufffd:c\ufffd\u000f\ufffd\ufffd(\ufffd\ufffd\u0011 } \ufffd&j\u0007G\b;\ufffd$ \ufffd$\u000ec@N\u0014\ufffdC\ufffdD\u0003\ufffd\ufffd\ufffdb\ufffd\ufffdj*\ufffd\ufffd\ufffdp\ufffd\ufffd*\ufffdhC\ufffd\u001b\ufffd\ufffd[\ufffd\\N \ufffd\ufffd@iU \ufffd\ufffdK9TT\ufffd\u0012\ufffd_\u07ba\ufffd\ufffd\ufffd\ufffd\u0003\\g\u0004,\ufffdK\ufffd/@ \u001a\ufffd\u04aa\u0016v:\ufffdns\ufffd\ufffd?a O\u000e\u0016\u0518g\ufffd",
+          "body": "RYddVo5OWYt9TktkUY1xhlJ4W5yIclqUi12TgG6RhYCaYZWinYdmh6pxkIKncG+Pc7malHy7q46Lo3q2loS+lruBfsymh4vKpJCvi6OQxdaa0pbN1tbSu9jYw763z5rf2saora7evcyx8srS5fPkw7DR+LW++Lza7LXE+eHcCgveyMfi1g/nDw/c7wrW4Ojm6RkOHenR2wHf++IY4xca4/cG9x78CScf+iMzB/YkJfMEBC4tCwkNEQExPkQPIEcoGQolHA9MTyUFUktBIkUwUxYSLzBcTF1RX0QfHT0kRiJKZVkoLGluPk1iQ0YwTlpacXhVOUdUektWZVd1ZGmIekmBWECDX3x/bF5UVJBwkZp7lY2Vj5aRlaClgKaYf4mAo6afaGWHsomcfIG0l5C4oqOqpb+oun+NoIG5sJ2ikrealKW+isuMxsXSlMuwwMGt18vZucvTmL/NrqCjuabZ5LTV6+Lu2urk7vGu3rHpsdDN2ubL3ODt6tLT9gDf0di82QIGDccI6/EIytUB9vXZ9e8JGRjtHRMY+Bkd3B0KJPQFBvknCyUeByTxMO0R6vAR7RMPFxQdO/kCNj5EHD5JOjQIGS4JUSweMR0MLkRZM1UWJxpQTRpONFUfVjhIQGpjaR9KXWxOTmsyMlVxRHA4RTZ0NFVvPnxUVWJ+ckZ1QFRkY398SWZIgXRpgnOVimV5cHJ+mVZTo3CfXWGAYXmeql58jp18fa+0j3Nys6mJuaqsm359dpt6sMCfkLDGpLuemqXBztGwoKSRycrHsLK72ancl6+vvuPh4L7D6Oap2MvUqt/ixL6+8ubA7N+4yejHy73a6bv1v/Du7eHX6NfT5P312wbh5M8N0RLhBu7i2fEdEh8L/QML4hPt/eHf+RkeIS4l+ioIJ+kwFyY1JPgrBvwtLPovF/v5GEAoRjYIATwIFjsiLiQmHD0NMkgWMVA0NhdMEkw5HV0gHVBYSD9UZGUpPUpZX0Fha3d4YkU4"
+        },
+        {
+          "method": "POST",
+          "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/4225194233:1798477826:MAINmMvw2nXIORhm-OHMlnQA9S_SxstrLOx6-5m0YDE/a7127c9109a4710e/CpQdQt_24lzhSaqytJt5fZ64CrWPKPiFWbqymHadV8l-kczrL9QX6XVmNFKV86UgREFzHw3HMh8yiUbbt6OhAoMqWRRyq6JFWk7typQCpwYHI0IqLeGaL8_uol0UCTUze",
+          "status": 200,
+          "ct": "text/plain; charset=utf-8",
+          "post": "\ufffd0& J \ufffd\u0013\ufffd\u000f\u0006J\ufffd\u0014\ufffd/L1nP\ufffd0U\u0003FYw^P\ufffd\ufffdEs\ufffd\ufffdYH\u000e\ufffd~\ufffd(f:\ufffd\"\ufffd\ufffd\ufffd\u0018\ufffd\u0002& &xn\ufffd\ufffdKH ,\ufffd\ufffdq\u06e8}I0\u0015\ufffda\ufffdH\ufffd\u000f\ufffd:\ufffd-\"\ufffd}\ufffd;\ufffd;\ufffd\ufffd\ufffdl\u0010\ufffd,\ufffd,^[\ufffdC{\ufffdT\ufffdad\u001a\ufffduR\b\u0001\ufffdo\ufffd\u0007/\ufffd\ufffd\ufffd\ufffd\ufffd3\ufffd\ufffd\u0003\u007fH\ufffd\ufffd 3\ufffd\u001a\ufffd+\ufffd\ufffd\ufffd\ufffdN\u0000\ufffd\ufffd\ufffdO\ufffd\ufffdr\ufffd\ufffds\ufffd\ufffd\ufffd\u000e\ufffdR\ufffd7<\ufffd\ufffdX\ufffdB2\ufffd\u000f\u0019\u04dc*\ufffdg\u0003\u0003\ufffd\ufffd+\ufffd.\ufffd\ufffd9u\ufffd;g<\ufffdl\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\u8e18\ufffd\ufffd\u0154 S\u0013_@,\ufffd\ufffd59\"\ufffdr\u0015\ufffd\ufffd\u0224)%\u001b\ufffd\u0003A6\ufffdl\u0015\ufffd\u001ag\ufffd\ufffd>SR\ufffd\ufffd(\ufffdRJS\u071d\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdXo\u0017\ufffd\ufffd >\ufffd\u04fc\ufffd\ufffdW\ufffd \u000e,p)\ufffd\u02d1]t\ufffd\ufffd\ufffd\ufffdAk\ufffd\ufffd$3 \ufffd#t\ufffd\ufffd \ufffdE\ufffd#\ufffdf\ufffd",
+          "body": "eZCtmn2QopirvJu7uM/On8WjnbWTwMva2dG1pdKpnOG91c2u5LDYuarW27u5rrjRy/DE3s/s6cH19fvL8dPI4eK5/dPf/v3R2NjXB8oC8OQR3ATj08n27xHU5QwfFRgaCwMe/tgH3/kBFPcM9uf6Av4o7h4X6QMX+C0WGSgSMzlBOBARNx41KxZLJxwmTkcgTR4jKRUOSSlbUk82TzJhNCwfVD1ZRDs+XFdLPi1QXjFjSE9GRFhrVmtUeU5IYG96ckRXVl1YfmV7bH5Hf2d9YpBPh3SHYoVrbGySeY9zip2TeXd3YJ6XlpuWd39na6RpioSol4euq6Krh4uOlJCydLJ6l5eDqL2gnsK8jIawu5DDs8asx7W5psvG0a6+ys2zmrTVpdvavcTbw8e/7dDi4ePM08fGyOj6yrfu+u/aAtMA/Pf09/MK2sHsAcvB4P7LBP3l8AjyBurR/AsgEPra8hsbIycX3ycYHAMEAAYnJTT9KysmKBAuDD33MyowLT4TMzRCGDERAxtMHT9DQDswIkswQicpT09KSxpWOi8xVT5cJVo4NiRaI0JNX1tgO0BDPjBpTDA0aFFsXUYxcFl2VIGBUFZdaX9ffFdLYEuHhpRgUImLcGSObI+Zmm50XJV8WnWShqhkl3SchWeAhZGjkKShaIe2dKqtsJOIj3KhrJy0r5iXvqGUm4KIwK7AnZ6KxK7Kp8WXpNi2pZCwvN2fs6Kg26TYtaXL3MPmwNijpMKvsOXyzMns6+zT5s+yvPK/2Pv02PjcvNvEBAIB2PEH9OblDBkIzwvs8/0UExH0ERUVERf3+/kaI+j9GfohEgQgBiwo6SkCJw32HinxMRkNFEMBPDQ5JR0dI0RAI0E/ISUyKhAoS1MqXE0mXzAuHVgaVS5fOEAgVzsnKWRJYT09RDExa241SmlcbVZnUUl4eG51ZVJXeVqAfH1YZWBmTYhRhXGXaFZqjGqNeVhwYYKUfJWHgHZ7iqCNnYSNf6Zu"
+        },
+        {
+          "method": "GET",
+          "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/pat/a7127c9109a4710e/1798481057978/544ee58b7155c882b1d0df4f821534f0d91f907f5896479f5546564ee99ddc89/Cklk6c6B9Llxogdnthkxp2nImCS5XjDE8KL69Nq2OoOfm1_GDLwrLZpYp9S7XPQJO9_kpscCVs5w8mi-YrkP3o2J-UMrNvbkA8qFeOHFc_OgYITFBwz",
+          "status": 401,
+          "ct": "text/plain; charset=utf-8",
+          "post": "",
+          "body": "J"
+        },
+        {
+          "method": "POST",
+          "url": "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/fo/4225194233:1798477826:MAINmMvw2nXIORhm-OHMlnQA9S_SxstrLOx6-5m0YDE/a7127c9109a4710e/CpQdQt_24lzhSaqytJt5fZ64CrWPKPiFWbqymHadV8l-kczrL9QX6XVmNFKV86UgREFzHw3HMh8yiUbbt6OhAoMqWRRyq6JFWk7typQCpwYHI0IqLeGaL8_uol0UCTUze",
+          "status": 200,
+          "ct": "text/plain; charset=utf-8",
+          "post": "\ufffd0& J \ufffd\u0013\ufffd\u000f\u0006J\ufffd\u0014\ufffd/L1nP\ufffd0U\u0003FYw^P\ufffd\ufffdEs\ufffd\ufffdYH\u000e\ufffd~\ufffd(f:\ufffd\"\ufffd\ufffd\ufffd\u0018\ufffd\u0002& &xn\ufffd\ufffdKH ,\ufffd\ufffdq\u06e8}I0\u0015\ufffda\ufffdH\ufffd\u000f\ufffd:\ufffd-\"\ufffd}\ufffd;\ufffd;\ufffd\ufffd\ufffdl\u0010\ufffd,\ufffd,^[\ufffdC{\ufffdT\ufffdad\u001a\ufffduR\b\u0001\ufffdo\ufffd\u0007/\ufffd\ufffd\ufffd\ufffd\ufffd3\ufffd\ufffd\u0001\ufffdOw\ufffd \ufffd\ufffd\ufffdG]\ufffd \ufffd\ufffdlv<$T \ufffd\ufffdB\ufffd\ufffd\ufffd\u0019\ufffdT\ufffd\b\ufffd-\u07fdU\ufffd\ufffd\ufffd\u000f\ufffd7\ufffd\ufffd\u0014\ufffdl\ufffdV\"(\u03bd\u06ff\u0003[\ufffd\ufffd\ufffd\ufffd\u0016\ufffd'\ufffda\u000e\ufffd\u01e0\u007f\u0001\ufffd\bN\u007f\ufffd\ufffd LO##\ufffd\ufffd\ufffd\u0016e*\ufffd$\ufffdr\u0545Z\ufffdD\u06ca6 \ufffd3\ufffd}\ufffd\ufffd(\ufffd\ufffd\ufffd9\ufffd\ufffd=\ufffd8 \ufffd| \u0017/\ufffdB\ufffdDl\ufffd\b\ufffdot\ufffd\u0012l\ufffd\ufffdE\u0017\u001b}\u0271\u4792d,2\ufffdp\ufffdt\ufffd\u0409\ufffd\ufffdraj\ufffdV\ufffd\u0014)\ufffdo\u0000E\ufffdV6H2\u0016\ufffd\ufffd~\ufffdd",
+          "body": "eZl+rZmfuLagxZu4t76HjMKrzI3TtKGZuKS91Zu+mLrfzdi6nNLEqbi5q+W53Kq9yczk0sjurrnL7LPd2wD477jd/sXU2fYC4+LFA+Xv78PI7P7V5OrTEhoU+xz+7eoNIA3eDwUTJvP5GyUqJOjoMiwUI+0zIA4tLAk6M/v5FwIP9R8QEUQaSSYa/isJJBspKTATQS1VFBhXXUw9PDsTQEJcMyRiOENDRzk/KmhAP05vQFZNcUtHbWp1U1J3PFJifEF0PH1/OzyDhEpLf0iJcZBkX5aKeFF7i29WV5eIiVyAdpGXm3WVpZlkjnegaKx8opSofpOZj4y2pIaZsZKbmI99sqCQk7mghp6HzpyPraLLsMKSibLRxLibqM+on7DAvrSf0Z/ZtuLXrLi/7+XNyKvcv+PvwsLs5dXT6vzM+O3v+wLk3NEI6N7lD9/328vPARAHFRTg7eTj1B0e9fISEAwQHuAdE+AaLPvq7iQt7ivvJi/2JgTwGyk9MzU1EfMLORcvBDxGRCoqHTc7KghPQkAiKEESQlUUSxRPGiAvNRlfPF1eUyRbJx5ATlgoKlxeaHFSYUZyUXhLRl1KT04+T2FmdmhBWldDZYOMg31miX6AkotXboSFkoSFW1t9U5eaoo9cX5efimamgKCYoI2jn56WjrC1t6+rppR8urqqrJy+r5+zhrqmhLe3i4mPkcOtk8DWn82qt7XRptXdt77KzcKwu8a208fborrercXEx8e/z/bS0tXs1tbT1O31vL/OzQUC58QHAMgEAOnh2OEP9PLdBgcWCBrrBR0KCeDu/e4mGu/w2tv1GRoF6iwOAAQtFQQHCC8sFjI9NhotPxX0GxY3/iElQj1NN0hIHUgzQSUURVAsUlUxLCwwKVBcYz88I1xVUl88PFo9XmleQWdyKm1jQHM4NzRMTlF1X3s6a25ZZYhGiYJ/hIVugWGJen1ob2uWhnmOV2punXZ5eo+YXpuHfqekaJNoqGysYoGH"
+        }
+      ],
+      "media_urls": [],
+      "clicks": [
+        {
+          "server": "UpCloud",
+          "clicked": false,
+          "matched_html": "",
+          "frames_after": [
+            "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/f/av0/rch/bh1cu/0x4AAAAAAADnPIDROrmt1Wwj/light/fbE/new/normal?lang=auto&cpfb=CsqjA6K3XUHZoxKvDnE30y2YADbiBSFpiA9PWYjYcD7anoIyy6jju4V-lL33ZMf2910bvEYJpokxKcq1a6GU2sS654RmDB-5MfROavTxdbTV"
+          ],
+          "new_xhrs": [],
+          "new_media": []
+        },
+        {
+          "server": "Vidsrc",
+          "clicked": false,
+          "matched_html": "",
+          "frames_after": [
+            "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/f/av0/rch/bh1cu/0x4AAAAAAADnPIDROrmt1Wwj/light/fbE/new/normal?lang=auto&cpfb=CsqjA6K3XUHZoxKvDnE30y2YADbiBSFpiA9PWYjYcD7anoIyy6jju4V-lL33ZMf2910bvEYJpokxKcq1a6GU2sS654RmDB-5MfROavTxdbTV"
+          ],
+          "new_xhrs": [],
+          "new_media": []
+        },
+        {
+          "server": "Vidfast",
+          "clicked": false,
+          "matched_html": "",
+          "frames_after": [
+            "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/f/av0/rch/bh1cu/0x4AAAAAAADnPIDROrmt1Wwj/light/fbE/new/normal?lang=auto&cpfb=CsqjA6K3XUHZoxKvDnE30y2YADbiBSFpiA9PWYjYcD7anoIyy6jju4V-lL33ZMf2910bvEYJpokxKcq1a6GU2sS654RmDB-5MfROavTxdbTV"
+          ],
+          "new_xhrs": [],
+          "new_media": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "label": "123series-movie",
+      "requested_url": "https://123serieshd.org/movie/focker-in-law-76071/",
+      "final_url": "https://123serieshd.org/movie/focker-in-law-76071/",
+      "status": 200,
+      "title": "123Series | Watch Focker In-Law (2026) Online free on 123Series",
+      "search_hits": [],
+      "iframes_initial": [
+        {
+          "id": "iframe-player",
+          "cls": "",
+          "src": "https://0123movie.space/mv/tt34966140/1400336/",
+          "dataSrc": ""
+        },
+        {
+          "id": "dsq-app8595",
+          "cls": "",
+          "src": "https://disqus.com/embed/comments/?base=default&f=movies-s16jx2ene3&t_u=https%3A%2F%2F123serieshd.org%2Fmovie%2Ffocker-in-law-76071%2F&t_d=123Series%20%7C%20Watch%20Focker%20In-Law%20(2026)%20Online%20free%20on%20123Series&t_t=123Series%20%7C%20Watch%20Focker%20In-Law%20(2026)%20Online%20free%20on%20123Series&s_o=default#version=97cdf0ae0b81b2ff4e1edb1a65f0b613",
+          "dataSrc": ""
+        },
+        {
+          "id": "",
+          "cls": "",
+          "src": "",
+          "dataSrc": ""
+        },
+        {
+          "id": "",
+          "cls": "",
+          "src": "",
+          "dataSrc": ""
+        }
+      ],
+      "server_buttons": [
+        {
+          "tag": "LI",
+          "text": "UpCloud",
+          "attrs": {
+            "class": "nav-item"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "UpCloud",
+          "attrs": {
+            "id": "first",
+            "data-srv": "UpCloud",
+            "data-id": "https://0123movie.space/mv/tt34966140/1400336/",
+            "class": "sv-item nav-link btn btn-sm btn-secondary link-item active",
+            "href": "javascript:;",
+            "title": "Server UpCloud"
+          }
+        },
+        {
+          "tag": "SPAN",
+          "text": "UpCloud",
+          "attrs": {}
+        },
+        {
+          "tag": "LI",
+          "text": "Vidsrc",
+          "attrs": {
+            "class": "nav-item"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Vidsrc",
+          "attrs": {
+            "data-srv": "Vidsrc",
+            "data-id": "https://vidsrc.sh/embed/movie/tt34966140",
+            "class": "sv-item nav-link btn btn-sm btn-secondary link-item",
+            "href": "javascript:;",
+            "title": "Server Vidsrc"
+          }
+        },
+        {
+          "tag": "SPAN",
+          "text": "Vidsrc",
+          "attrs": {}
+        },
+        {
+          "tag": "LI",
+          "text": "Vidfast",
+          "attrs": {
+            "class": "nav-item"
+          }
+        },
+        {
+          "tag": "A",
+          "text": "Vidfast",
+          "attrs": {
+            "data-srv": "Vidfast",
+            "data-id": "https://vidfast.pro/movie/tt34966140",
+            "class": "sv-item nav-link btn btn-sm btn-secondary link-item",
+            "href": "javascript:;",
+            "title": "Server Vidfast"
+          }
+        },
+        {
+          "tag": "SPAN",
+          "text": "Vidfast",
+          "attrs": {}
+        },
+        {
+          "tag": "DIV",
+          "text": "0 of 0",
+          "attrs": {
+            "id": "vote-info",
+            "data-movie-id": "d04xdU5WSDNJc2FrQzVDdGlLOCtCY3FNT2tpZjIxdDRzcFpmaW8vWm5vbEZBZ0U4anFtR0ljaEZYcmc3Y00zSTY1ZitvS1hJNGM0cVNRbE1NQVQ3MHljekU4MjY=",
+            "class": "fmrating"
+          }
+        }
+      ],
+      "season_episode_dom": [],
+      "player_html": "<div class=\"watch_block detail_page-watch\"> <div class=\"w_b-cover\" style=\"background-image: url(https://image.tmdb.org/t/p/original//6IfsmHoVWwgJwzxA9DLim2XZbSn.jpg);\"></div> <div class=\"container\"> <div class=\"prebreadcrumb\"> <nav aria-label=\"breadcrumb\"> <ol class=\"breadcrumb\"> <li class=\"breadcrumb-item\"> <a href=\"https://123serieshd.org/home/\">Home</a> </li> <li class=\"breadcrumb-item\"> <a href=\"https://123serieshd.org/movies/\" title=\"Movie\">Movies</a> </li> <li aria-current=\"page\" class=\"breadcrumb-item active\">Focker In-Law</li> </ol> </nav> </div> <div class=\"w_b-player\"> <div class=\"watching_player-area\"> <div id=\"mask-player\"><iframe id=\"iframe-player\" width=\"100%\" height=\"500\" scrolling=\"no\" frameborder=\"0\" src=\"https://0123movie.space/mv/tt34966140/1400336/\" allowfullscreen=\"true\" webkitallowfullscreen=\"true\" mozallowfullscreen=\"true\"></iframe></div> </div> </div> </div> </div>",
+      "inline_js_snippets": [
+        "const page_link = 'https://123serieshd.org/movie/focker-in-law-76071//';const identifier = 'focker-in-law-76071'; const disqus_config = function() { this.page.url = page_link; this.page.identifier = identifier; }; (function() { // DON'T EDIT BELOW THIS LINE var d = document, s = d.createElement('script'); s.src = 'https://movies-s16jx2ene3.disqus.com/embed.js'; s.setAttribute('data-timestamp', +new Date()); (d.head || d.body).appendChild(s); })();",
+        "const pl_url = 'https://123serieshd.org/ajax/ajax.php?vdkz=d04xdksxRG5GTXZpRTRpM2lmQm1FTjdPY2d6SzIwMW82dGxTakkvWm5vbERCd001anIySUw0OUlRN2tqT3A2ZTdNR3c4dTdMak5SQ1VGc0xiUVB4Mnk4akVvZWpiQjVudlNLZW90UHNZVDc0VTRUYnQzci80NUZNcXdWODlIYldTNWpUVGUzVGJpdVQvV0FwTHpTdXJXRUNVWVg2QmZTYkQxciswVENsNUk2eQ==';",
+        "(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML=\"window.__CF$cv$params={r:'a7127cb43a805756',t:'MTc5ODQ4MTA2Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7127cb43a805756',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);\";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();"
+      ],
+      "script_srcs": [
+        "https://123serieshd.org/assets/js/sly.min.js",
+        "https://123serieshd.org/assets/js/jquery.easing.min.js",
+        "https://123serieshd.org/assets/js/sweetalert.js",
+        "https://www.googletagmanager.com/gtag/js?id=G-H9SS467XQJ",
+        "https://movies-s16jx2ene3.disqus.com/embed.js",
+        "https://123serieshd.org/assets/js/custom.js",
+        "https://123serieshd.org/assets/js/lights.js?v=3"
+      ],
+      "js_ajax_hits": [
+        {
+          "src": "https://123serieshd.org/assets/js/custom.js",
+          "hits": [
+            "a_ss = jQuery(this).attr(\"data-ss\"); var ajax_url = ''+WebsiteURL+'ajax/ajax.php?episode='+data+''; var btn_call_action = jQuery('#episodes'); var btn_current_ss = jQuery('#current-ss'); jQuer",
+            "attr(\"data-movie-id\"); if(data) { var ajax_url = ''+WebsiteURL+'ajax/ajax.php?rating='+data+''; var ajax = ''+WebsiteURL+'ajax/ajax.php'; var vote_info = jQuery('#vote-info'); jQuery.a",
+            "siteURL+'ajax/ajax.php?rating='+data+''; var ajax = ''+WebsiteURL+'ajax/ajax.php'; var vote_info = jQuery('#vote-info'); jQuery.ajax({ type:'GET', url: ajax_url, success:",
+            "on() { jQuery(\"#wl-content\").click(function() { var ajax_url = \"/ajax/ajax.php\"; var added_ok_watchlist = \"This movie has been added to your Watch List.\"; var removed_watchlist = \"This movie h",
+            "tion() { jQuery(\".is-fav a\").click(function() { var ajax_url = \"/ajax/ajax.php\"; var added_ok_watchlist = \"This movie has been added to your Watch List.\"; var removed_watchlist = \"This movie h",
+            "= theSelect.options[theSelect.selectedIndex].text; var finish = theIframe.src.split('?')[0] + '?c1_file=' + theUrl + '&c1_label=' + theName; document.getElementById(\"iframe-player\").src = finish;"
+          ]
+        }
+      ],
+      "xhrs": [
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/postscribe/2.0.8/postscribe.min.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://movies-s16jx2ene3.disqus.com/embed.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://123serieshd.org/ajax/ajax.php?vdkz=d04xdksxRG5GTXZpRTRpM2lmQm1FTjdPY2d6SzIwMW82dGxTakkvWm5vbERCd001anIySUw0OUlRN2tqT3A2ZTdNR3c4dTdMak5SQ1VGc0xiUVB4Mnk4akVvZWpiQjVudlNLZW90UHNZVDc0VTRUYnQzci80NUZNcXdWODlIYldTNWpUVGUzVGJpdVQvV0FwTHpTdXJXRUNVWVg2QmZTYkQxciswVENsNUk2eQ==",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "post": "",
+          "body": "<div class=\"server-select\" > <div class=\"server-notice text-center\"> <span>If current server doesn't work please try other servers below.</span> </div> <ul class=\"nav\"> <li class=\"nav-item\"> <a id=\"first\" data-srv=\"UpCloud\" data-id=\"https://0123movie.space/mv/tt34966140/1400336/\" class=\"sv-item nav-link btn btn-sm btn-secondary link-item active\" href=\"javascript:;\" title=\"Server UpCloud\"> <i class=\"fas fa-play mr-2\"></i> <span>UpCloud</span> </a> </li> <li class=\"nav-item\"> <a data-srv=\"Vidsrc\" data-id=\"https://vidsrc.sh/embed/movie/tt34966140\" class=\"sv-item nav-link btn btn-sm btn-secondary link-item\" href=\"javascript:;\" title=\"Server Vidsrc\"> <i class=\"fas fa-play mr-2\"></i> <span>Vidsrc</span> </a> </li> <li class=\"nav-item\"> <a data-srv=\"Vidfast\" data-id=\"https://vidfast.pro/movie/tt34966140\" class=\"sv-item nav-link btn btn-sm btn-secondary link-item\" href=\"javascript:;\" title=\"Server Vidfast\"> <i class=\"fas fa-play mr-2\"></i> <span>Vidfast</span> </a> </li> </ul> </div>"
+        },
+        {
+          "method": "POST",
+          "url": "https://123serieshd.org/cdn-cgi/challenge-platform/h/g/jsd/oneshot/17ee31ac63b7/0.6986176382900556:1798477831:mhqIM_Al3NMNdGaHfbXEvVurNIJBwZVjIBiCiKgChPI/a7127cb43a805756",
+          "status": 200,
+          "ct": "text/plain; charset=utf-8",
+          "post": "FsFw$BewDYQhfd2w$Vqdwe8zYP9DzzkR4CqzKNPyDJWtCwv2TDudzaAOKzIaOzhLY6+gZWTKP$+s$MHg35kWo3yMcsCkD+irDwaxZU2b$v0hGq$GsfprpI7A6V2o583mQHkwgl3twJXciZ$4iRis9RcipUQ5aaNPEA6v0HKrbuOJRq7fRPW5QaGyNfVM77Iq0qMG6+xk$+5Rwe7cVI9YaHN4gMhG$q$TUQMVeai1CmBp+CAZ$JpfQE+j42JYZZzrIAPqTGhvoX9wOgNts131GYrAJoa2nNCndtw2cWifsnIb",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://123serieshd.org/ajax/ajax.php?rating=d04xdU5WSDNJc2FrQzVDdGlLOCtCY3FNT2tpZjIxdDRzcFpmaW8vWm5vbEZBZ0U4anFtR0ljaEZYcmc3Y00zSTY1ZitvS1hJNGM0cVNRbE1NQVQ3MHljekU4MjY=",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "post": "",
+          "body": "<div class=\"star-ratings\"> <span class=\"fa fa-star-o popup \"></span> <span class=\"fa fa-star-o popup \"></span> <span class=\"fa fa-star-o popup \"></span> <span class=\"fa fa-star-o popup \"></span> <span class=\"fa fa-star-o popup \"></span> <input type=\"hidden\" name=\"rating\" id=\"rating\"> <span class=\"text\">0 of 0</span> </div> <style> .star-rating { display: inline-block; font-size: 24px; color: #ccc; } .star-ratings { display: inline-block; font-size: 24px; color: #ccc; } .fa-star-half-alt:before { content: '\\f5c0'; } .fa-star:before, .fa-star-half-alt:before { content: '\\f005'; } .fa-star-o:before { content: '\\f006'; } .fa-star.checked:before, .fa-star.hover:before { color: gold; } .fa-star-half-alt.checked:before, .fa-star-half-alt.hover:before { content: '\\f089'; color: gold; } .fa-star-half-alt.hover:before { content: '\\f123'; color: gold; } .hover { color: gold !important; } .star-rating .text { color: #afafaf; font-size: 17px; display: block; text-align: center; font-style: italic; "
+        },
+        {
+          "method": "GET",
+          "url": "https://disqus.com/embed/comments/?base=default&f=movies-s16jx2ene3&t_u=https%3A%2F%2F123serieshd.org%2Fmovie%2Ffocker-in-law-76071%2F&t_d=123Series%20%7C%20Watch%20Focker%20In-Law%20(2026)%20Online%20free%20on%20123Series&t_t=123Series%20%7C%20Watch%20Focker%20In-Law%20(2026)%20",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "post": "",
+          "body": "<!DOCTYPE html> <!--[if IE 8]><html lang=\"en\" dir=\"ltr\" class=\"ie8\"><![endif]--> <!--[if IE 9]><html lang=\"en\" dir=\"ltr\" class=\"ie9\"><![endif]--> <!--[if gt IE 9]><!--><html lang=\"en\" dir=\"ltr\"><!--<![endif]--> <head> <title>Disqus Comments</title> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\"> <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"/> <style> .alert--warning { border-radius: 3px; padding: 10px 15px; margin-bottom: 10px; background-color: #FFE070; color: #A47703; } .alert--warning a, .alert--warning a:hover, .alert--warning strong { color: #A47703; font-weight: bold; } .alert--error p, .alert--warning p { margin-top: 5px; margin-bottom: 5px; } </style> <style> html { overflow: hidden; } #error { display: none; } .clearfix:after { content: \"\"; display: block; height: 0; clear: both; visibility: hidden; } </style> </head> <body> <div id=\"error\" class=\"alert--error\"> <p>We were unable to load Disqus. If you are a modera"
+        },
+        {
+          "method": "GET",
+          "url": "https://c.disquscdn.com/next/embed/lounge.load.97cdf0ae0b81b2ff4e1edb1a65f0b613.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://c.disquscdn.com/next/embed/common.bundle.7f9b975149a1e538422352a64ef3ceba.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://c.disquscdn.com/next/embed/styles/lounge.0cac168e69be819cc3e3a9bc73b7d30a.css",
+          "status": 200,
+          "ct": "text/css; charset=utf-8",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://c.disquscdn.com/next/embed/lounge.bundle.6ef281c28388501791d06d7bf7bea025.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://referrer.disqus.com/juggler/stat.gif?event=failed_embed.server.15",
+          "status": 200,
+          "ct": "image/gif",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://ntwwju5fb.org/api/videos/40pa76bvh0mi/embed/details",
+          "status": 200,
+          "ct": "application/json",
+          "post": "",
+          "body": "{\"id\":63091423,\"code\":\"40pa76bvh0mi\",\"title\":\"tt34966140\",\"poster_url\":\"https://img-place.com/40pa76bvh0mi.jpg\",\"description\":\"\",\"created_at\":\"2026-11-27T14:59:26Z\",\"owner_private\":true,\"direct_here_url\":\"https://main.ntwwju5fb.org\",\"cache_status\":\"hit\"}"
+        },
+        {
+          "method": "GET",
+          "url": "https://ntwwju5fb.org/player/jw8_26/bafsd.js",
+          "status": 200,
+          "ct": "application/javascript",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://ntwwju5fb.org/api/videos/40pa76bvh0mi/embed/settings",
+          "status": 200,
+          "ct": "application/json",
+          "post": "",
+          "body": "{\"code\":\"40pa76bvh0mi\",\"premium_only\":false,\"download_allowed\":true,\"allowed_countries\":\"All\",\"banned_countries\":\"All\",\"embed_domain_allowed\":\"\",\"subtitle\":{\"autoplay\":true,\"language\":\"Romanian\"},\"audio_autoplay\":false,\"download_button\":false,\"vpn_access_disabled\":false,\"residential_proxy_access_disabled\":false,\"ads_mode\":\"1\",\"ads_mode_dl\":\"1\",\"custom_ads\":[{\"direct_link\":\"https://onclickperformance.com/jump/next.php?r=11829434\",\"pop_slots\":2,\"delay_seconds\":3,\"capping\":\"per_page\"}],\"player_theme_color\":\"#ff0033\",\"time_slider_preview\":true,\"captcha_required\":true,\"direct_base_url\":\"https://main.ntwwju5fb.org\",\"cache_status\":\"hit\"}"
+        },
+        {
+          "method": "POST",
+          "url": "https://main.ntwwju5fb.org/api/videos/access/challenge",
+          "status": 200,
+          "ct": "application/json",
+          "post": "",
+          "body": "{\"challenge_id\":\"MMFMhAF1chYnWWaS32XkHX6E\",\"expires_at\":\"2026-12-28T18:09:25.146748971Z\",\"nonce\":\"-94mgVgDZY9W8zHWCCYYaoQYo4X3-t1EK6iAmNi-1Z4\",\"operation\":\"access_challenge\"}"
+        },
+        {
+          "method": "GET",
+          "url": "https://qqqcdn.cloud/subtitles/fs/token/1g5155i.json",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "post": "",
+          "body": "[]"
+        },
+        {
+          "method": "GET",
+          "url": "https://ntwwju5fb.org/api/videos/40pa76bvh0mi/embed/details",
+          "status": 200,
+          "ct": "application/json",
+          "post": "",
+          "body": "{\"id\":63091423,\"code\":\"40pa76bvh0mi\",\"title\":\"tt34966140\",\"poster_url\":\"https://img-place.com/40pa76bvh0mi.jpg\",\"description\":\"\",\"created_at\":\"2026-11-27T14:59:26Z\",\"owner_private\":true,\"direct_here_url\":\"https://main.ntwwju5fb.org\",\"cache_status\":\"hit\"}"
+        },
+        {
+          "method": "GET",
+          "url": "https://qqqcdn.cloud/subtitles/fs/token/1g5155i.json",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "post": "",
+          "body": "[]"
+        },
+        {
+          "method": "GET",
+          "url": "https://ntwwju5fb.org/player/jw8_26/bafsd.js",
+          "status": 200,
+          "ct": "application/javascript",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://main.ntwwju5fb.org/api/videos/access/challenge",
+          "status": 200,
+          "ct": "application/json",
+          "post": "",
+          "body": "{\"challenge_id\":\"-YtZA2hkpz27zJk97srllulm\",\"expires_at\":\"2026-12-28T18:09:29.935050102Z\",\"nonce\":\"kQSitFgnCQv-iYfoTiJ5WzKsLe4paiASGoAYasxeXVk\",\"operation\":\"access_challenge\"}"
+        },
+        {
+          "method": "GET",
+          "url": "https://ntwwju5fb.org/api/videos/40pa76bvh0mi/embed/settings",
+          "status": 200,
+          "ct": "application/json",
+          "post": "",
+          "body": "{\"code\":\"40pa76bvh0mi\",\"premium_only\":false,\"download_allowed\":true,\"allowed_countries\":\"All\",\"banned_countries\":\"All\",\"embed_domain_allowed\":\"\",\"subtitle\":{\"autoplay\":true,\"language\":\"Romanian\"},\"audio_autoplay\":false,\"download_button\":false,\"vpn_access_disabled\":false,\"residential_proxy_access_disabled\":false,\"ads_mode\":\"1\",\"ads_mode_dl\":\"1\",\"custom_ads\":[{\"direct_link\":\"https://onclickperformance.com/jump/next.php?r=11829434\",\"pop_slots\":2,\"delay_seconds\":3,\"capping\":\"per_page\"}],\"player_theme_color\":\"#ff0033\",\"time_slider_preview\":true,\"captcha_required\":true,\"direct_base_url\":\"https://main.ntwwju5fb.org\",\"cache_status\":\"hit\"}"
+        },
+        {
+          "method": "GET",
+          "url": "https://vidsrc.sh/embed/movie/tt34966140",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "post": "",
+          "body": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\"> <meta name=\"referrer\" content=\"origin\"> <title>Player</title> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap\" rel=\"stylesheet\"> <script src=\"/assets/sbx.js?v=1786671805\"></script> <style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden;background:#000}iframe{width:100%;height:100%;border:0;display:block}#message{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#ccc;font:15px/1.4 system-ui,-apple-system,\"Segoe UI\",Roboto,Arial,sans-serif;text-align:center;padding:24px} #vs-bar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:12px;padding:14px 20px;font:6"
+        },
+        {
+          "method": "GET",
+          "url": "https://vidsrc.sh/vs_src.php?type=movie&id=tt34966140&po=https%3A%2F%2F123serieshd.org",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "post": "",
+          "body": "{\"src\":\"https://stellarconductornexus.com/embed/movie/tt34966140?vs=z4aVD_oqfcuj5J2tiYFAnjRb_cCBUWpB92FFjfykjoLbh6Hugc4rALkVowset7tdvwZCr66nb_Q2JjgjuoDnW8MjHgNwip33M20PkKBxgVhkUfRughkBFrvx9YROdjN13a7GDZNJGtQ5kA\"}"
+        },
+        {
+          "method": "GET",
+          "url": "https://ntwkbc21.com/ip",
+          "status": 200,
+          "ct": "text/plain",
+          "post": "",
+          "body": "74.249.190.58"
+        },
+        {
+          "method": "GET",
+          "url": "https://stellarconductornexus.com/embed/movie/tt34966140?vs=z4aVD_oqfcuj5J2tiYFAnjRb_cCBUWpB92FFjfykjoLbh6Hugc4rALkVowset7tdvwZCr66nb_Q2JjgjuoDnW8MjHgNwip33M20PkKBxgVhkUfRughkBFrvx9YROdjN13a7GDZNJGtQ5kA",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "post": "",
+          "body": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\"> <meta name=\"referrer\" content=\"origin\"> <title>Player</title> <link rel=\"stylesheet\" href=\"/embed/iframe_player/assets/player.css?v=1796575580\"> <script src=\"/embed/iframe_player/assets/vsdec.js?v=1796942685\"></script> </head> <body> <div id=\"player\" class=\"jw landing\"> <div id=\"poster\" class=\"jw-poster\"></div> <div id=\"landingLoad\" class=\"jw-gate\" style=\"z-index:9;background:transparent;padding:0\"> <img style=\"display:block;margin:0 auto;width:54px;height:54px\" src=\"/embed/iframe_player/rings.svg?v=1786492668\" alt=\"\" aria-hidden=\"true\"> </div> <div class=\"jw-center\"> <button id=\"bigPlay\" class=\"jw-bigplay\" aria-label=\"Play\"> <svg viewBox=\"0 0 24 24\"><path d=\"M8 5v14l11-7z\"/></svg> </button> </div> </div> <script>window.CFG = {\"metaApi\":\"https://data.vidsrc.sh/api.php?type=movie\\u0026imdb=tt34966140\",\"playerUrl\":\"/embed/p"
+        },
+        {
+          "method": "GET",
+          "url": "https://saiabdasbklar.online/7355f70dgg075?xnmMfGVVEcTzOOoxnSgx7tEz=Y2JrZXl3b3Jkcz0mY2J1cj0wLjg3OTA2ODgxNTI4MzY0NTkmY2hwPVdpbmRvd3MmYXR2PTkxLjMmY2hwdj0xMC4wJnRzPTE3OTg0ODEwNzMyNDAmc2FkYmw9MiZjYmlmcmFtZT0xJmNiSGVpZ2h0PTY3NCZjaHVhZnY9MTYxLjAuODIxOS40JnI9MTA1NzY3NDImY2htb2I9JTNGMCZj",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "post": "",
+          "body": "{\"url\":\"https:\\/\\/my.foruftuiov.com\\/c4371815-2081-4eda-a608-338a73b12a67?zone=3744087-1141452111-0&ban=24241258&ssp=Adcash&campaign=459740318&advertiser=158134&country=US&org=Microsoft Azure&platform=Windows 10&mzone=3744087&device_make=Unknown&redirection_cost=0.000670628&clickid=1798481073100010US4af9be3a1cfef94cI\",\"iurl\":\"https:\\/\\/saiabdasbklar.online\\/44nj0j3p33i0njlo5l2?t=1&c=24241258&stamat=m%257C%252C%252CQ2E6oienoGU3BJ-GH0dEdHP3xP.a4c%252CgQV6fo1eyTAHVeKVqnJ7lR0E9FY4-mhxA47YlMF5KlJAXFhN8wnf9zj1bjyya16_0c_nlqammoEFJK-1978yEp7ezlsZhweROwr_cSDN6QjE2OuzCOMmRkU71Cd2san-42PjgdhwO90IAdDz3NW9YRQEXGhTHfk57VjSfmARbQj0-x8_nChvBYL05V182sq4-MZDSRpPXb2v_cGXIe1rDe4Txds4k8gMYJ78y3L1Go6FaJG30iB9Ks0mlRjGojQNHyvmfs-ty9SRtfaKSSiXQ4gynWqcdL-rY01CtZ6Ft48ZO7Onks2JaRAMlf-XNF9qlj4RJo3uJevTea__J6wIE92Gs5n1PHp0Vp5FAaNl9FFFTG3l23zvoqzpSMHBBWNfUIk3l2hLNrfHAaIscxirHsIM0M8WvV93X5sAQ71ZQBDl-yzTIO0-6cEzH7QiGR5vGGDnGY1XTjXD5qsF3H_Eow2fGk_pkjrLpLLqJSVaVKPPT3uHj2-FjAJDXbFJDoffuQf8sHtj0mSgHuUI92iGU9DZFc4uMHaLPoc"
+        },
+        {
+          "method": "GET",
+          "url": "https://stellarconductornexus.com/embed/iframe_player/assets/vsdec.js?v=1796942685",
+          "status": 200,
+          "ct": "text/javascript",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://stellarconductornexus.com/embed/iframe_player/assets/player.css?v=1796575580",
+          "status": 200,
+          "ct": "text/css",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://stellarconductornexus.com/embed/iframe_player/rings.svg?v=1786492668",
+          "status": 200,
+          "ct": "image/svg+xml",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://stellarconductornexus.com/embed/iframe_player/assets/disable-devtool.js?v=1786492668",
+          "status": 200,
+          "ct": "text/javascript",
+          "post": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://data.vidsrc.sh/api.php?type=movie&imdb=tt34966140",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "post": "",
+          "body": "{\"status_code\":\"200\",\"data\":{\"title\":\"Focker In-Law 2026\",\"imdb_id\":\"tt34966140\",\"file_name\":\"Focker.In.Law.2026.1080p.CAM.x264-DKS.mkv\",\"stream_urls_api_host\":\"startadropshippingstore.site\",\"backdrop\":\"https://image.tmdb.org/t/p/w1280/6IfsmHoVWwgJwzxA9DLim2XZbSn.jpg\"},\"default_subs\":[],\"thumbnails_url\":\"https://vidapi.cloud/static/i0in/1/lbgiq/8c2c6878b1666c084900ada7c16d69c669cc4f42/12kymj1/thumbnails.vtt\"}"
+        }
+      ],
+      "media_urls": [],
+      "clicks": [
+        {
+          "server": "UpCloud",
+          "clicked": true,
+          "matched_html": "<span>UpCloud</span>",
+          "frames_after": [
+            "https://disqus.com/embed/comments/?base=default&f=movies-s16jx2ene3&t_u=https%3A%2F%2F123serieshd.org%2Fmovie%2Ffocker-in-law-76071%2F&t_d=123Series%20%7C%20Watch%20Focker%20In-Law%20(2026)%20Online%20free%20on%20123Series&t_t=123Series%20%7C%20Watch%20Focker%",
+            "https://ntwwju5fb.org/e/40pa76bvh0mi?sub.info=https%3A%2F%2Fqqqcdn.cloud%2Fsubtitles%2Ffs%2Ftoken%2F1g5155i.json"
+          ],
+          "new_xhrs": [
+            {
+              "method": "GET",
+              "url": "https://ntwwju5fb.org/api/videos/40pa76bvh0mi/embed/details",
+              "status": 200,
+              "ct": "application/json",
+              "post": "",
+              "body": "{\"id\":63091423,\"code\":\"40pa76bvh0mi\",\"title\":\"tt34966140\",\"poster_url\":\"https://img-place.com/40pa76bvh0mi.jpg\",\"description\":\"\",\"created_at\":\"2026-11-27T14:59:26Z\",\"owner_private\":true,\"direct_here_url\":\"https://main.ntwwju5fb.org\",\"cache_status\":\"hit\"}"
+            },
+            {
+              "method": "GET",
+              "url": "https://qqqcdn.cloud/subtitles/fs/token/1g5155i.json",
+              "status": 200,
+              "ct": "application/json; charset=utf-8",
+              "post": "",
+              "body": "[]"
+            },
+            {
+              "method": "GET",
+              "url": "https://ntwwju5fb.org/player/jw8_26/bafsd.js",
+              "status": 200,
+              "ct": "application/javascript",
+              "post": "",
+              "body": ""
+            },
+            {
+              "method": "POST",
+              "url": "https://main.ntwwju5fb.org/api/videos/access/challenge",
+              "status": 200,
+              "ct": "application/json",
+              "post": "",
+              "body": "{\"challenge_id\":\"-YtZA2hkpz27zJk97srllulm\",\"expires_at\":\"2026-12-28T18:09:29.935050102Z\",\"nonce\":\"kQSitFgnCQv-iYfoTiJ5WzKsLe4paiASGoAYasxeXVk\",\"operation\":\"access_challenge\"}"
+            },
+            {
+              "method": "GET",
+              "url": "https://ntwwju5fb.org/api/videos/40pa76bvh0mi/embed/settings",
+              "status": 200,
+              "ct": "application/json",
+              "post": "",
+              "body": "{\"code\":\"40pa76bvh0mi\",\"premium_only\":false,\"download_allowed\":true,\"allowed_countries\":\"All\",\"banned_countries\":\"All\",\"embed_domain_allowed\":\"\",\"subtitle\":{\"autoplay\":true,\"language\":\"Romanian\"},\"audio_autoplay\":false,\"download_button\":false,\"vpn_access_disabled\":false,\"residential_proxy_access_disabled\":false,\"ads_mode\":\"1\",\"ads_mode_dl\":\"1\",\"custom_ads\":[{\"direct_link\":\"https://onclickperformance.com/jump/next.php?r=11829434\",\"pop_slots\":2,\"delay_seconds\":3,\"capping\":\"per_page\"}],\"player_theme_color\":\"#ff0033\",\"time_slider_preview\":true,\"captcha_required\":true,\"direct_base_url\":\"https://main.ntwwju5fb.org\",\"cache_status\":\"hit\"}"
+            }
+          ],
+          "new_media": []
+        },
+        {
+          "server": "Vidsrc",
+          "clicked": true,
+          "matched_html": "<span>Vidsrc</span>",
+          "frames_after": [
+            "https://disqus.com/embed/comments/?base=default&f=movies-s16jx2ene3&t_u=https%3A%2F%2F123serieshd.org%2Fmovie%2Ffocker-in-law-76071%2F&t_d=123Series%20%7C%20Watch%20Focker%20In-Law%20(2026)%20Online%20free%20on%20123Series&t_t=123Series%20%7C%20Watch%20Focker%",
+            "https://vidsrc.sh/embed/movie/tt34966140",
+            "https://stellarconductornexus.com/embed/movie/tt34966140?vs=z4aVD_oqfcuj5J2tiYFAnjRb_cCBUWpB92FFjfykjoLbh6Hugc4rALkVowset7tdvwZCr66nb_Q2JjgjuoDnW8MjHgNwip33M20PkKBxgVhkUfRughkBFrvx9YROdjN13a7GDZNJGtQ5kA"
+          ],
+          "new_xhrs": [
+            {
+              "method": "GET",
+              "url": "https://vidsrc.sh/embed/movie/tt34966140",
+              "status": 200,
+              "ct": "text/html; charset=utf-8",
+              "post": "",
+              "body": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\"> <meta name=\"referrer\" content=\"origin\"> <title>Player</title> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap\" rel=\"stylesheet\"> <script src=\"/assets/sbx.js?v=1786671805\"></script> <style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden;background:#000}iframe{width:100%;height:100%;border:0;display:block}#message{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#ccc;font:15px/1.4 system-ui,-apple-system,\"Segoe UI\",Roboto,Arial,sans-serif;text-align:center;padding:24px} #vs-bar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:12px;padding:14px 20px;font:6"
+            },
+            {
+              "method": "GET",
+              "url": "https://vidsrc.sh/vs_src.php?type=movie&id=tt34966140&po=https%3A%2F%2F123serieshd.org",
+              "status": 200,
+              "ct": "application/json; charset=utf-8",
+              "post": "",
+              "body": "{\"src\":\"https://stellarconductornexus.com/embed/movie/tt34966140?vs=z4aVD_oqfcuj5J2tiYFAnjRb_cCBUWpB92FFjfykjoLbh6Hugc4rALkVowset7tdvwZCr66nb_Q2JjgjuoDnW8MjHgNwip33M20PkKBxgVhkUfRughkBFrvx9YROdjN13a7GDZNJGtQ5kA\"}"
+            },
+            {
+              "method": "GET",
+              "url": "https://ntwkbc21.com/ip",
+              "status": 200,
+              "ct": "text/plain",
+              "post": "",
+              "body": "74.249.190.58"
+            },
+            {
+              "method": "GET",
+              "url": "https://stellarconductornexus.com/embed/movie/tt34966140?vs=z4aVD_oqfcuj5J2tiYFAnjRb_cCBUWpB92FFjfykjoLbh6Hugc4rALkVowset7tdvwZCr66nb_Q2JjgjuoDnW8MjHgNwip33M20PkKBxgVhkUfRughkBFrvx9YROdjN13a7GDZNJGtQ5kA",
+              "status": 200,
+              "ct": "text/html; charset=utf-8",
+              "post": "",
+              "body": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\"> <meta name=\"referrer\" content=\"origin\"> <title>Player</title> <link rel=\"stylesheet\" href=\"/embed/iframe_player/assets/player.css?v=1796575580\"> <script src=\"/embed/iframe_player/assets/vsdec.js?v=1796942685\"></script> </head> <body> <div id=\"player\" class=\"jw landing\"> <div id=\"poster\" class=\"jw-poster\"></div> <div id=\"landingLoad\" class=\"jw-gate\" style=\"z-index:9;background:transparent;padding:0\"> <img style=\"display:block;margin:0 auto;width:54px;height:54px\" src=\"/embed/iframe_player/rings.svg?v=1786492668\" alt=\"\" aria-hidden=\"true\"> </div> <div class=\"jw-center\"> <button id=\"bigPlay\" class=\"jw-bigplay\" aria-label=\"Play\"> <svg viewBox=\"0 0 24 24\"><path d=\"M8 5v14l11-7z\"/></svg> </button> </div> </div> <script>window.CFG = {\"metaApi\":\"https://data.vidsrc.sh/api.php?type=movie\\u0026imdb=tt34966140\",\"playerUrl\":\"/embed/p"
+            },
+            {
+              "method": "GET",
+              "url": "https://saiabdasbklar.online/7355f70dgg075?xnmMfGVVEcTzOOoxnSgx7tEz=Y2JrZXl3b3Jkcz0mY2J1cj0wLjg3OTA2ODgxNTI4MzY0NTkmY2hwPVdpbmRvd3MmYXR2PTkxLjMmY2hwdj0xMC4wJnRzPTE3OTg0ODEwNzMyNDAmc2FkYmw9MiZjYmlmcmFtZT0xJmNiSGVpZ2h0PTY3NCZjaHVhZnY9MTYxLjAuODIxOS40JnI9MTA1NzY3NDImY2htb2I9JTNGMCZj",
+              "status": 200,
+              "ct": "application/json; charset=utf-8",
+              "post": "",
+              "body": "{\"url\":\"https:\\/\\/my.foruftuiov.com\\/c4371815-2081-4eda-a608-338a73b12a67?zone=3744087-1141452111-0&ban=24241258&ssp=Adcash&campaign=459740318&advertiser=158134&country=US&org=Microsoft Azure&platform=Windows 10&mzone=3744087&device_make=Unknown&redirection_cost=0.000670628&clickid=1798481073100010US4af9be3a1cfef94cI\",\"iurl\":\"https:\\/\\/saiabdasbklar.online\\/44nj0j3p33i0njlo5l2?t=1&c=24241258&stamat=m%257C%252C%252CQ2E6oienoGU3BJ-GH0dEdHP3xP.a4c%252CgQV6fo1eyTAHVeKVqnJ7lR0E9FY4-mhxA47YlMF5KlJAXFhN8wnf9zj1bjyya16_0c_nlqammoEFJK-1978yEp7ezlsZhweROwr_cSDN6QjE2OuzCOMmRkU71Cd2san-42PjgdhwO90IAdDz3NW9YRQEXGhTHfk57VjSfmARbQj0-x8_nChvBYL05V182sq4-MZDSRpPXb2v_cGXIe1rDe4Txds4k8gMYJ78y3L1Go6FaJG30iB9Ks0mlRjGojQNHyvmfs-ty9SRtfaKSSiXQ4gynWqcdL-rY01CtZ6Ft48ZO7Onks2JaRAMlf-XNF9qlj4RJo3uJevTea__J6wIE92Gs5n1PHp0Vp5FAaNl9FFFTG3l23zvoqzpSMHBBWNfUIk3l2hLNrfHAaIscxirHsIM0M8WvV93X5sAQ71ZQBDl-yzTIO0-6cEzH7QiGR5vGGDnGY1XTjXD5qsF3H_Eow2fGk_pkjrLpLLqJSVaVKPPT3uHj2-FjAJDXbFJDoffuQf8sHtj0mSgHuUI92iGU9DZFc4uMHaLPoc"
+            },
+            {
+              "method": "GET",
+              "url": "https://stellarconductornexus.com/embed/iframe_player/assets/vsdec.js?v=1796942685",
+              "status": 200,
+              "ct": "text/javascript",
+              "post": "",
+              "body": ""
+            },
+            {
+              "method": "GET",
+              "url": "https://stellarconductornexus.com/embed/iframe_player/assets/player.css?v=1796575580",
+              "status": 200,
+              "ct": "text/css",
+              "post": "",
+              "body": ""
+            },
+            {
+              "method": "GET",
+              "url": "https://stellarconductornexus.com/embed/iframe_player/rings.svg?v=1786492668",
+              "status": 200,
+              "ct": "image/svg+xml",
+              "post": "",
+              "body": ""
+            }
+          ],
+          "new_media": []
+        },
+        {
+          "server": "Vidfast",
+          "clicked": true,
+          "matched_html": "<span>Vidfast</span>",
+          "frames_after": [
+            "https://disqus.com/embed/comments/?base=default&f=movies-s16jx2ene3&t_u=https%3A%2F%2F123serieshd.org%2Fmovie%2Ffocker-in-law-76071%2F&t_d=123Series%20%7C%20Watch%20Focker%20In-Law%20(2026)%20Online%20free%20on%20123Series&t_t=123Series%20%7C%20Watch%20Focker%"
+          ],
+          "new_xhrs": [],
+          "new_media": []
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "raw": [
+    {
+      "label": "vidsrcme-ru",
+      "url": "https://vidsrcme.ru/embed/movie/550",
+      "status": 200,
+      "final_url": "https://vidsrcme.ru/embed/movie/550",
+      "html_preview": "<!DOCTYPE html><html lang=\"en\"><head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"robots\" content=\"noindex,noarchive,nofollow\"> <style> body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; } .hidden { display: none !important; } .card { max-width: 720px; margin: 0 auto; padding: 18px; border: 1px solid #ddd; border-radius: 12px; } .muted { opacity: .75; } </style> </head> <body> <div id=\"teaser\" class=\"card hidden\"> <h1>This domain is for sale</h1> <p class=\"muted\">Re-visit the page to contact the owner.</p> </div> <div id=\"details\" class=\"card\"> <h1>This domain is for sale</h1> <h3>Contact the Owner</h3> <form id=\"contactForm\"> <div style=\"margin-bottom: 16px;\"> <label for=\"name\" style=\"display: block; margin-bottom: 4px;\">Name</label> <input type=\"text\" id=\"name\" name=\"name\" minlength=\"3\" maxlength=\"64\" required=\"\" style=\"width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box;\"> </div> <div style=\"margin-bottom: 16px;\"> <label for=\"email\" style=\"display: block; margin-bottom: 4px;\">Email</label> <input type=\"email\" id=\"email\" name=\"email\" maxlength=\"64\" required=\"\" style=\"width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box;\"> </div> <div style=\"margin-bottom: 16px;\"> <label for=\"message\" style=\"display: block; margin-bottom: 4px;\">Message</label> <textarea id=\"message\" name=\"message\" minlength=\"5\" maxlength=\"256\" rows=\"4\" required=\"\" style=\"width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; resize: vertical;\"></textarea> </div> <div aria-hidden=\"true\" style=\"position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;\"> <label for=\"website\">Website</label> <i",
+      "frames": []
+    },
+    {
+      "label": "vidnest-api",
+      "url": "https://vidnest.pro/api/stream/v1/movie/550",
+      "status": 401,
+      "final_url": "https://vidnest.pro/api/stream/v1/movie/550",
+      "html_preview": "<html><head><meta name=\"color-scheme\" content=\"light dark\"><meta charset=\"utf-8\"></head><body><pre>{\"error\":\"pass\"}</pre><div class=\"json-formatter-container\"></div></body></html>",
+      "frames": []
+    },
+    {
+      "label": "vidsrc-sh-api",
+      "url": "https://data.vidsrc.sh/api.php?type=movie&tmdb=550",
+      "status": 200,
+      "final_url": "https://data.vidsrc.sh/api.php?type=movie&tmdb=550",
+      "html_preview": "<html><head><meta name=\"color-scheme\" content=\"light dark\"><meta charset=\"utf-8\"></head><body><pre>{\"status_code\":\"200\",\"data\":{\"title\":\"Fight Club 1999\",\"imdb_id\":\"tt0137523\",\"file_name\":\"Fight Club (1999) [1080p]/Fight.Club.10th.Anniversary.Edition.1999.1080p.BrRip.x264.YIFY.mp4\",\"stream_urls_api_host\":\"littlecometlab.space\",\"backdrop\":\"https://image.tmdb.org/t/p/w1280/c6OLXfKAk5BKeR6broC8pYiCquX.jpg\"},\"default_subs\":[],\"thumbnails_url\":\"https://vidapi.cloud/static/i0ie/1/kyl5/a086ce4afabbd8ab949662e30134a49e22d1f0c7/zp41kr/thumbnails.vtt\"}</pre><div class=\"json-formatter-container\"></div></body></html>",
+      "frames": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+1movies-sopranos     | http=200 btns=40 xhrs=3 iframes=2 media=0 js_hits=0 clicks=[('1Movies', False, 0), ('Vidmoly', False, 0), ('Vidcore', False, 0)]
+1movies-movie        | http=200 btns=1 xhrs=3 iframes=2 media=0 js_hits=0 clicks=[('1Movies', False, 0), ('Vidmoly', False, 0), ('Vidcore', False, 0)]
+123series-sopranos   | http=403 btns=0 xhrs=6 iframes=0 media=0 js_hits=0 clicks=[('UpCloud', False, 1), ('Vidsrc', False, 1), ('Vidfast', False, 1)]
+123series-movie      | http=200 btns=10 xhrs=31 iframes=4 media=0 js_hits=1 clicks=[('UpCloud', True, 2), ('Vidsrc', True, 3), ('Vidfast', True, 1)]
+RAW vidsrcme-ru      | http=200 len=1800 frames=0
+RAW vidnest-api      | http=401 len=179 frames=0
+RAW vidsrc-sh-api    | http=200 len=612 frames=0

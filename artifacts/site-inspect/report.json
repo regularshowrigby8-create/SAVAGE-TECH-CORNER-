@@ -1,0 +1,1228 @@
+{
+  "shells": [
+    {
+      "name": "1movies",
+      "home_url": "https://1movies.stream/home",
+      "home_status": 200,
+      "home_final_url": "https://1movies.stream/home",
+      "home_title": "1Movies | Watch Movies & Series Online in Full HD",
+      "cf_wall": false,
+      "search_forms": [
+        {
+          "action": "https://1movies.stream/search",
+          "method": "GET",
+          "inputs": [
+            {
+              "name": "keyword",
+              "type": "text",
+              "placeholder": "Enter keywords..."
+            }
+          ]
+        },
+        {
+          "action": "",
+          "method": "GET",
+          "inputs": [
+            {
+              "name": "list_name",
+              "type": "text",
+              "placeholder": "Enter the list name"
+            }
+          ]
+        },
+        {
+          "action": "",
+          "method": "GET",
+          "inputs": []
+        }
+      ],
+      "sample_links": [
+        {
+          "href": "/genre/tv-movie",
+          "text": "TV Movie"
+        },
+        {
+          "href": "/watch-movies-online/",
+          "text": "Movies"
+        },
+        {
+          "href": "/watch-series-online/",
+          "text": "TV Shows"
+        },
+        {
+          "href": "/genre/tv-movie",
+          "text": "TV Movie"
+        },
+        {
+          "href": "/watch-movies-online/",
+          "text": "Movies"
+        },
+        {
+          "href": "/watch-series-online/",
+          "text": "TV Shows"
+        },
+        {
+          "href": "https://1movies.stream/watch-series/the-body-2026-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-movie/the-hunger-games-sunrise-on-the-reaping-2026-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-series/the-lord-of-the-rings-the-rings-of-power-2022-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-movie/you-can-see-everything-2026-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-series/the-hunting-wives-2025-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-movie/the-mosquito-bowl-2026-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-series/mobland-2025-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-movie/the-odyssey-2026-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-series/dexter-resurrection-2025-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-movie/guarding-stars-2026-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-series/from-2022-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-movie/focker-in-law-2026-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-movie/the-hunger-games-sunrise-on-the-reaping-2026-watch-online/",
+          "text": ""
+        },
+        {
+          "href": "https://1movies.stream/watch-movie/the-hunger-games-sunrise-on-the-reaping-2026-watch-online/",
+          "text": "The Hunger Games: Sunrise on the Reaping"
+        }
+      ],
+      "watch_url": "https://1movies.stream/genre/tv-movie",
+      "watch_status": 200,
+      "watch_title": "1Movies | TV Movie Movies & Series \u2013 Watch Online in Full HD",
+      "scripts": [
+        "https://llvpn.com/tag.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.1.1/lazysizes.min.js",
+        "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      ],
+      "inline_js_hits": [
+        "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebSite\",\"@id\":\"https://1movies.stream/genre/tv-movie/#website\",\"url\":\"https://1movies.stream/genre/tv-movie/\",\"name\":\"1Movies\",\"inLanguage\":\"en-US\",\"potentialAction\":{\"@type\":\"SearchAction\",\"target\":\"https://1movies.stream/genre/tv-movie/search?keyword={search_term_string}\",\"query-input\":\"required name=search_term_string\"}},{\"@type\":\"FAQPage\",\"inLanguage\":\"en-US\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Where can I watch TV Movie movies online?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"1Movies streams TV Movie movies online in Full HD. Watch instantly on 1Movies with fast, reliable playback.\"}},{\"@type\":\"Question\",\"name\":\"Can I watch T",
+        "// Simple debounce function debounce(fn, wait) { let t; return function (...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), wait); }; } // Live search logic for #search structure (no Tailwind classes) (function () { const root = document.getElementById('search'); if (!root) return; const input = root.querySelector('.search-input'); const results = root.querySelector('.search-result-pop.search-suggest'); // Helpers function showPanel() { if (results) results.style.display = 'flex'; } function hidePanel() { if (results) { results.innerHTML = ''; results.style.display = 'none'; } } function setMessage(text) { if (results) { results.innerHTML = '<div style=\"padding:8px;font-s",
+        "function openModal(id){const el=document.getElementById(id);el&&el.classList.add(\"is-open\")} function closeModal(id){const el=document.getElementById(id);el&&el.classList.remove(\"is-open\")} ! function() { let e = (window.WebsiteURL || \"/\") + \"ajax/load-login-modal.php\", t = null, s = !1; function a(e) { \"Escape\" === e.key && window.closeAuthModal() } async function o() { if (s) return; let e = window.WebsiteURL || \"/\"; for (let t of [e + \"user/assets/js/vendor/sha512.js\", e + \"user/assets/js/vendor/jquery.min.js\", e + \"user/assets/js/vendor/jquery-validate/jquery.validate.min.js\", e + \"user/assets/js/app/bootstrap.php\", e + \"user/assets/js/app/common.js?v=232\", e + \"user/assets/js/app/login.",
+        "document.addEventListener(\"DOMContentLoaded\",function(){ const modal=document.getElementById(\"trailerModal\"); const mainVideo=document.getElementById(\"trailerMainVideo\"); const trigger=document.getElementById(\"trailer\"); const closeBtn=document.getElementById(\"trailerModalCloseBtn\"); function hide(){closeModal(\"trailerModal\"); if(mainVideo) mainVideo.src=\"\"} if(modal && mainVideo && trigger){ trigger.addEventListener(\"click\", function(e){ e.preventDefault(); const key = this.dataset.trailer; if(!key || typeof WebsiteURL!==\"string\") return; const base = WebsiteURL.endsWith(\"/\")?WebsiteURL:WebsiteURL+\"/\"; const url = base+\"ajax/ajax.php?trailers=\"+encodeURIComponent(key); fetch(url,{headers:{\"",
+        "(function () { // Utils const qs = (sel, ctx=document) => ctx.querySelector(sel); const qsa = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel)); function closeAll(except) { qsa('.slt-seasons-dropdown.show').forEach(dd => { if (dd !== except) closeDropdown(dd); }); } function openDropdown(wrapper) { const btn = qs('.btn.btn-seasons', wrapper); const menu = qs('.dropdown-menu', wrapper); wrapper.classList.add('show'); menu.classList.add('show'); btn.setAttribute('aria-expanded', 'true'); // basic positioning: place menu right under the button wrapper.style.position = 'relative'; menu.style.position = 'absolute'; menu.style.left = '0'; menu.style.top = (btn.offsetHeight) + 'px'; menu"
+      ],
+      "server_buttons": [],
+      "season_elements": [],
+      "xhrs": [
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/images/logo.png?v=0.1",
+          "status": 200,
+          "ct": "image/png",
+          "rt": "image",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/home",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "rt": "document",
+          "body": "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"en\" lang=\"en\"> <head> <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <meta name=\"revisit-after\" content=\"1 days\"> <title>1Movies | Watch Movies &amp; Series Online in Full HD</title> <meta name=\"description\" content=\"1Movies is your home for streaming movies and series online in Full HD. Watch the latest releases, discover trending titles, and enjoy smooth, high-quality streaming for free.\" /> <meta name=\"robots\" content=\"index, fol"
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.9.0/webfonts/fa-solid-900.woff2",
+          "status": 200,
+          "ct": "application/octet-stream; charset=utf-8",
+          "rt": "font",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.1.1/lazysizes.min.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "rt": "script",
+          "body": "/*! lazysizes - v5.1.1 */ !function(a,b){var c=b(a,a.document);a.lazySizes=c,\"object\"==typeof module&&module.exports&&(module.exports=c)}(\"undefined\"!=typeof window?window:{},function(a,b){\"use strict\";var c,d;if(function(){var b,c={lazyClass:\"lazyload\",loadedClass:\"lazyloaded\",loadingClass:\"lazyloading\",preloadClass:\"lazypreload\",errorClass:\"lazyerror\",autosizesClass:\"lazyautosizes\",srcAttr:\"data-src\",srcsetAttr:\"data-srcset\",sizesAttr:\"data-sizes\",minSize:40,customMedia:{},init:!0,expFactor:1.5,hFac:.8,loadMode:2,loadHidden:!0,ricTimeout:0,throttleDelay:125};d=a.lazySizesConfig||a.lazysizesC"
+        },
+        {
+          "method": "POST",
+          "url": "https://1movies.stream/cdn-cgi/rum?",
+          "status": 204,
+          "ct": "text/plain",
+          "rt": "xhr",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://my.rtmark.net/gid.js?fsa=1",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "rt": "xhr",
+          "body": "{\"gid\":\"08041ab940a64ec7f4667db974c2f53b\",\"skipSubscribe\":false,\"fsa\":3}"
+        },
+        {
+          "method": "POST",
+          "url": "https://luugy.com/5/11274619/?oo=1&js_build=iclick-v1.2046.0&userId=08041ab940a64ec7f4667db974c2f53b&fsa=3&dmn=llvpn.com&tt=2&ix=0&tspl=711&cslt=42",
+          "status": 204,
+          "ct": "",
+          "rt": "xhr",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/images/logo.png?v=0.1",
+          "status": 200,
+          "ct": "image/png",
+          "rt": "image",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.9.0/webfonts/fa-solid-900.woff2",
+          "status": 200,
+          "ct": "application/octet-stream; charset=utf-8",
+          "rt": "font",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.1.1/lazysizes.min.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "rt": "script",
+          "body": "/*! lazysizes - v5.1.1 */ !function(a,b){var c=b(a,a.document);a.lazySizes=c,\"object\"==typeof module&&module.exports&&(module.exports=c)}(\"undefined\"!=typeof window?window:{},function(a,b){\"use strict\";var c,d;if(function(){var b,c={lazyClass:\"lazyload\",loadedClass:\"lazyloaded\",loadingClass:\"lazyloading\",preloadClass:\"lazypreload\",errorClass:\"lazyerror\",autosizesClass:\"lazyautosizes\",srcAttr:\"data-src\",srcsetAttr:\"data-srcset\",sizesAttr:\"data-sizes\",minSize:40,customMedia:{},init:!0,expFactor:1.5,hFac:.8,loadMode:2,loadHidden:!0,ricTimeout:0,throttleDelay:125};d=a.lazySizesConfig||a.lazysizesC"
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/search?keyword=the+sopranos",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "rt": "document",
+          "body": "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"en\" lang=\"en\"> <head> <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <meta name=\"revisit-after\" content=\"1 days\"> <title>Search results for &quot;the sopranos&quot; - 1Movies</title> <meta name=\"description\" content=\"Search results for &quot;the sopranos&quot; on 1Movies. Find movies, series, actors and more.\" /> <meta name=\"robots\" content=\"noindex, nofollow\"> <link rel=\"canonical\" href=\"https://1movies.stream/search/\"> <meta http-"
+        },
+        {
+          "method": "POST",
+          "url": "https://luugy.com/5/11274619/?oo=1&js_build=iclick-v1.2046.0&userId=08041ab940a64ec7f4667db974c2f53b&fsa=3&dmn=llvpn.com&tt=2&ix=0&tspl=595&cslt=0",
+          "status": 204,
+          "ct": "",
+          "rt": "xhr",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://1movies.stream/cdn-cgi/rum?",
+          "status": 204,
+          "ct": "text/plain",
+          "rt": "xhr",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://pippio.com/api/sync?pid=5324&it=1&iv=cf4cb69d724de7a958abcb2d1851efe4e1590c95e044646669e79a4e183b1102791426b5417dce21&_=2",
+          "status": 307,
+          "ct": "",
+          "rt": "image",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://pippio.com/api/sync?gdpr=0&it=1&pid=500040&_=1798480859.8623843&iv=97109ec2-05f3-45c4-b907-33a0d6bc999b:1798480859.861798",
+          "status": 200,
+          "ct": "image/gif",
+          "rt": "image",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/genre/tv-movie",
+          "status": 301,
+          "ct": "text/html",
+          "rt": "document",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/images/logo.png?v=0.1",
+          "status": 200,
+          "ct": "image/png",
+          "rt": "image",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/genre/tv-movie/",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "rt": "document",
+          "body": "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"en\" lang=\"en\"> <head> <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <meta name=\"revisit-after\" content=\"1 days\"> <title>1Movies | TV Movie Movies &amp; Series \u2013 Watch Online in Full HD</title> <meta name=\"description\" content=\"1Movies lets you watch TV Movie movies and series online in Full HD. Stream instantly, explore trailers and synopses, and discover popular titles for free on 1Movies.\" /> <meta name=\"robots\" content=\"index, f"
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.9.0/webfonts/fa-solid-900.woff2",
+          "status": 200,
+          "ct": "application/octet-stream; charset=utf-8",
+          "rt": "font",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.1.1/lazysizes.min.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "rt": "script",
+          "body": "/*! lazysizes - v5.1.1 */ !function(a,b){var c=b(a,a.document);a.lazySizes=c,\"object\"==typeof module&&module.exports&&(module.exports=c)}(\"undefined\"!=typeof window?window:{},function(a,b){\"use strict\";var c,d;if(function(){var b,c={lazyClass:\"lazyload\",loadedClass:\"lazyloaded\",loadingClass:\"lazyloading\",preloadClass:\"lazypreload\",errorClass:\"lazyerror\",autosizesClass:\"lazyautosizes\",srcAttr:\"data-src\",srcsetAttr:\"data-srcset\",sizesAttr:\"data-sizes\",minSize:40,customMedia:{},init:!0,expFactor:1.5,hFac:.8,loadMode:2,loadHidden:!0,ricTimeout:0,throttleDelay:125};d=a.lazySizesConfig||a.lazysizesC"
+        },
+        {
+          "method": "POST",
+          "url": "https://luugy.com/5/11274619/?oo=1&js_build=iclick-v1.2046.0&userId=08041ab940a64ec7f4667db974c2f53b&fsa=3&dmn=llvpn.com&tt=2&ix=0&tspl=746&cslt=0",
+          "status": 204,
+          "ct": "",
+          "rt": "xhr",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://1movies.stream/cdn-cgi/rum?",
+          "status": 204,
+          "ct": "text/plain",
+          "rt": "xhr",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://csync.smilewanted.com/getuid?source=id5&gdpr=0&gdprconsent=&us_privacy=&redirect=https%3A%2F%2Fid5-sync.com%2Fc%2F121%2F846%2F0%2F3.gif%3Fpuid%3D%24UID%26gdpr%3D0%26gdpr_consent%3D",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "rt": "image",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/images/logo.png?v=0.1",
+          "status": 200,
+          "ct": "image/png",
+          "rt": "image",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.1.1/lazysizes.min.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "rt": "script",
+          "body": "/*! lazysizes - v5.1.1 */ !function(a,b){var c=b(a,a.document);a.lazySizes=c,\"object\"==typeof module&&module.exports&&(module.exports=c)}(\"undefined\"!=typeof window?window:{},function(a,b){\"use strict\";var c,d;if(function(){var b,c={lazyClass:\"lazyload\",loadedClass:\"lazyloaded\",loadingClass:\"lazyloading\",preloadClass:\"lazypreload\",errorClass:\"lazyerror\",autosizesClass:\"lazyautosizes\",srcAttr:\"data-src\",srcsetAttr:\"data-srcset\",sizesAttr:\"data-sizes\",minSize:40,customMedia:{},init:!0,expFactor:1.5,hFac:.8,loadMode:2,loadHidden:!0,ricTimeout:0,throttleDelay:125};d=a.lazySizesConfig||a.lazysizesC"
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.9.0/webfonts/fa-solid-900.woff2",
+          "status": 200,
+          "ct": "application/octet-stream; charset=utf-8",
+          "rt": "font",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "rt": "document",
+          "body": "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"en\" lang=\"en\"> <head> <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <meta name=\"revisit-after\" content=\"1 days\"> <title>Watch Movies and Watch Series HD Online on FlixHQ</title> <meta name=\"description\" content=\"Official Flix website to watch movies online HD for free, Watch TV show &amp;amp; TV series and Download all movies and series FREE\" /> <meta name=\"robots\" content=\"index, follow\"> <link rel=\"canonical\" href=\"https://1movie"
+        },
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/images/logo.png",
+          "status": 200,
+          "ct": "image/png",
+          "rt": "image",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://1movies.stream/cdn-cgi/rum?",
+          "status": 204,
+          "ct": "text/plain",
+          "rt": "xhr",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://luugy.com/5/11274619/?oo=1&js_build=iclick-v1.2046.0&userId=08041ab940a64ec7f4667db974c2f53b&fsa=3&dmn=llvpn.com&tt=2&ix=0&tspl=417&cslt=0",
+          "status": 204,
+          "ct": "",
+          "rt": "xhr",
+          "body": ""
+        }
+      ],
+      "iframes": [
+        {
+          "src": "//t.sharethis.com/a/t_.htm?ver=1.2168.23443&cid=c010&cls=B#cid=c010&cls=B&dmn=1movies.stream&rnd=1798480861599&tt=t.dhj&dhjLcy=56&lbl=pxcel&flbl=pxcel&ll=d&ver=1.2168.23443&ell=d&cck=__stid&pn=%2Fgenre%2Ftv-movie%2F&qs=na&rdn=1movies.stream&rpn=%2Fgenre%2Ftv-movie%2F&rqs=na&ipaddr=MjAuNTkuMjM5LjMy&cc=US&cont=NA&rc=IL",
+          "dataSrc": "",
+          "id": "pxcelframe"
+        },
+        {
+          "src": "",
+          "dataSrc": "",
+          "id": "trailerMainVideo"
+        }
+      ],
+      "media_urls": [],
+      "server_clicks": [
+        {
+          "server": "1Movies",
+          "clicked": true,
+          "new_xhrs": [
+            {
+              "method": "GET",
+              "url": "https://1movies.stream/images/logo.png?v=0.1",
+              "status": 200,
+              "ct": "image/png",
+              "rt": "image",
+              "body": ""
+            },
+            {
+              "method": "GET",
+              "url": "https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.1.1/lazysizes.min.js",
+              "status": 200,
+              "ct": "application/javascript; charset=utf-8",
+              "rt": "script",
+              "body": "/*! lazysizes - v5.1.1 */ !function(a,b){var c=b(a,a.document);a.lazySizes=c,\"object\"==typeof module&&module.exports&&(module.exports=c)}(\"undefined\"!=typeof window?window:{},function(a,b){\"use strict\";var c,d;if(function(){var b,c={lazyClass:\"lazyload\",loadedClass:\"lazyloaded\",loadingClass:\"lazyloading\",preloadClass:\"lazypreload\",errorClass:\"lazyerror\",autosizesClass:\"lazyautosizes\",srcAttr:\"data-src\",srcsetAttr:\"data-srcset\",sizesAttr:\"data-sizes\",minSize:40,customMedia:{},init:!0,expFactor:1.5,hFac:.8,loadMode:2,loadHidden:!0,ricTimeout:0,throttleDelay:125};d=a.lazySizesConfig||a.lazysizesC"
+            },
+            {
+              "method": "GET",
+              "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.9.0/webfonts/fa-solid-900.woff2",
+              "status": 200,
+              "ct": "application/octet-stream; charset=utf-8",
+              "rt": "font",
+              "body": ""
+            },
+            {
+              "method": "GET",
+              "url": "https://1movies.stream/",
+              "status": 200,
+              "ct": "text/html; charset=utf-8",
+              "rt": "document",
+              "body": "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"en\" lang=\"en\"> <head> <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <meta name=\"revisit-after\" content=\"1 days\"> <title>Watch Movies and Watch Series HD Online on FlixHQ</title> <meta name=\"description\" content=\"Official Flix website to watch movies online HD for free, Watch TV show &amp;amp; TV series and Download all movies and series FREE\" /> <meta name=\"robots\" content=\"index, follow\"> <link rel=\"canonical\" href=\"https://1movie"
+            },
+            {
+              "method": "GET",
+              "url": "https://1movies.stream/images/logo.png",
+              "status": 200,
+              "ct": "image/png",
+              "rt": "image",
+              "body": ""
+            },
+            {
+              "method": "POST",
+              "url": "https://1movies.stream/cdn-cgi/rum?",
+              "status": 204,
+              "ct": "text/plain",
+              "rt": "xhr",
+              "body": ""
+            }
+          ],
+          "new_media": [],
+          "frames_after": [
+            "https://t.sharethis.com/a/t_.htm?ver=1.2168.23443&cid=c010&cls=B#cid=c010&cls=B&dmn=1movies.stream&rnd=1798480866564&tt=t.dhj&dhjLcy=72&lbl=pxcel&flbl=pxcel&ll=d&ver=1.2168.23443&ell=d&cck=__stid&pn=%2F&qs=na&rdn=1movies"
+          ]
+        },
+        {
+          "server": "Vidmoly",
+          "clicked": false,
+          "new_xhrs": [],
+          "new_media": [],
+          "frames_after": [
+            "https://t.sharethis.com/a/t_.htm?ver=1.2168.23443&cid=c010&cls=B#cid=c010&cls=B&dmn=1movies.stream&rnd=1798480866564&tt=t.dhj&dhjLcy=72&lbl=pxcel&flbl=pxcel&ll=d&ver=1.2168.23443&ell=d&cck=__stid&pn=%2F&qs=na&rdn=1movies"
+          ]
+        },
+        {
+          "server": "Vidcore",
+          "clicked": false,
+          "new_xhrs": [],
+          "new_media": [],
+          "frames_after": [
+            "https://t.sharethis.com/a/t_.htm?ver=1.2168.23443&cid=c010&cls=B#cid=c010&cls=B&dmn=1movies.stream&rnd=1798480866564&tt=t.dhj&dhjLcy=72&lbl=pxcel&flbl=pxcel&ll=d&ver=1.2168.23443&ell=d&cck=__stid&pn=%2F&qs=na&rdn=1movies"
+          ]
+        }
+      ],
+      "errors": [],
+      "search_url": "https://1movies.stream/search?keyword=the+sopranos",
+      "search_links": [
+        {
+          "href": "https://1movies.stream/watch-series/the-sopranos-1999-watch-online/",
+          "text": "The Sopranos Watch Online full TV Show"
+        },
+        {
+          "href": "https://1movies.stream/watch-series/the-sopranos-1999-watch-online/",
+          "text": "The Sopranos"
+        },
+        {
+          "href": "https://1movies.stream/watch-series/wise-guy-david-chase-and-the-sopranos-2024-watch-online/",
+          "text": "Wise Guy: David Chase and The Sopranos Watch Online full TV "
+        },
+        {
+          "href": "https://1movies.stream/watch-series/wise-guy-david-chase-and-the-sopranos-2024-watch-online/",
+          "text": "Wise Guy: David Chase and The Sopranos"
+        }
+      ],
+      "player_dom_html": ""
+    },
+    {
+      "name": "123serieshd",
+      "home_url": "https://123serieshd.org/home",
+      "home_status": 200,
+      "home_final_url": "https://123serieshd.org/home",
+      "home_title": "123Series | Watch Movies and Series Online Free",
+      "cf_wall": false,
+      "search_forms": [
+        {
+          "action": "https://123serieshd.org/search",
+          "method": "GET",
+          "inputs": [
+            {
+              "name": "keyword",
+              "type": "text",
+              "placeholder": "Enter keywords..."
+            }
+          ]
+        }
+      ],
+      "sample_links": [
+        {
+          "href": "https://123serieshd.org/genre/tv-movie/",
+          "text": "TV Movie"
+        },
+        {
+          "href": "https://123serieshd.org/tv-series/",
+          "text": "TV Shows"
+        },
+        {
+          "href": "https://123serieshd.org/genre/tv-movie/",
+          "text": "TV Movie"
+        },
+        {
+          "href": "https://123serieshd.org/tv-series/",
+          "text": "TV Shows"
+        },
+        {
+          "href": "https://123serieshd.org/movie/focker-in-law-76071/",
+          "text": ""
+        },
+        {
+          "href": "https://123serieshd.org/movie/focker-in-law-76071/",
+          "text": "Focker In-Law"
+        },
+        {
+          "href": "https://123serieshd.org/movie/focker-in-law-76071/",
+          "text": "Watch now"
+        },
+        {
+          "href": "https://123serieshd.org/movie/the-hunger-games-sunrise-on-the-reaping-63687/",
+          "text": ""
+        },
+        {
+          "href": "https://123serieshd.org/movie/the-hunger-games-sunrise-on-the-reaping-63687/",
+          "text": "The Hunger Games: Sunrise on the Reaping"
+        },
+        {
+          "href": "https://123serieshd.org/movie/the-hunger-games-sunrise-on-the-reaping-63687/",
+          "text": "Watch now"
+        },
+        {
+          "href": "https://123serieshd.org/series/the-lord-of-the-rings-the-rings-of-power-11963/",
+          "text": ""
+        },
+        {
+          "href": "https://123serieshd.org/series/the-lord-of-the-rings-the-rings-of-power-11963/",
+          "text": "The Lord of the Rings: The Rings of Power"
+        },
+        {
+          "href": "https://123serieshd.org/series/the-lord-of-the-rings-the-rings-of-power-11963/",
+          "text": "Watch now"
+        },
+        {
+          "href": "https://123serieshd.org/movie/you-can-see-everything-38389/",
+          "text": ""
+        },
+        {
+          "href": "https://123serieshd.org/movie/you-can-see-everything-38389/",
+          "text": "You Can See Everything"
+        },
+        {
+          "href": "https://123serieshd.org/movie/you-can-see-everything-38389/",
+          "text": "Watch now"
+        },
+        {
+          "href": "https://123serieshd.org/movie/the-mosquito-bowl-55072/",
+          "text": ""
+        },
+        {
+          "href": "https://123serieshd.org/movie/the-mosquito-bowl-55072/",
+          "text": "The Mosquito Bowl"
+        },
+        {
+          "href": "https://123serieshd.org/movie/the-mosquito-bowl-55072/",
+          "text": "Watch now"
+        },
+        {
+          "href": "https://123serieshd.org/series/mobland-50327/",
+          "text": ""
+        }
+      ],
+      "watch_url": "",
+      "watch_status": 0,
+      "watch_title": "",
+      "scripts": [],
+      "inline_js_hits": [],
+      "server_buttons": [],
+      "season_elements": [],
+      "xhrs": [
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/postscribe/2.0.8/postscribe.min.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "rt": "script",
+          "body": "/** * @file postscribe * @description Asynchronously write javascript, even with document.write. * @version v2.0.8 * @see {@link https://krux.github.io/postscribe} * @license MIT * @author Derek Brans * @copyright 2016 Krux Digital, Inc */ !function(t,e){\"object\"==typeof exports&&\"object\"==typeof module?module.exports=e():\"function\"==typeof define&&define.amd?define([],e):\"object\"==typeof exports?exports[\"postscribe\"]=e():t[\"postscribe\"]=e()}(this,function(){return function(t){function e(n){if(r[n])return r[n].exports;var o=r[n]={\"exports\":{},\"id\":n,\"loaded\":!1};return t[n].call(o.exports,o,o."
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.3/css/bootstrap.min.css",
+          "status": 200,
+          "ct": "text/css; charset=utf-8",
+          "rt": "stylesheet",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+          "status": 200,
+          "ct": "text/css; charset=utf-8",
+          "rt": "stylesheet",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/Swiper/8.4.5/swiper-bundle.min.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "rt": "script",
+          "body": "/** * Swiper 8.4.5 * Most modern mobile touch slider and framework with hardware accelerated transitions * https://swiperjs.com * * Copyright 2014-2022 Vladimir Kharlampidi * * Released under the MIT License * * Released on: November 21, 2022 */ !function(e,t){\"object\"==typeof exports&&\"undefined\"!=typeof module?module.exports=t():\"function\"==typeof define&&define.amd?define(t):(e=\"undefined\"!=typeof globalThis?globalThis:e||self).Swiper=t()}(this,(function(){\"use strict\";function e(e){return null!==e&&\"object\"==typeof e&&\"constructor\"in e&&e.constructor===Object}function t(s,a){void 0===s&&(s"
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2",
+          "status": 200,
+          "ct": "application/octet-stream; charset=utf-8",
+          "rt": "font",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://123serieshd.org/cdn-cgi/rum?",
+          "status": 204,
+          "ct": "text/plain",
+          "rt": "xhr",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://123serieshd.org/cdn-cgi/challenge-platform/h/g/jsd/oneshot/17ee31ac63b7/0.6986176382900556:1798477831:mhqIM_Al3NMNdGaHfbXEvVurNIJBwZVjIBiCiKgChPI/a71277fb8ee9188c",
+          "status": 200,
+          "ct": "text/plain; charset=utf-8",
+          "rt": "xhr",
+          "body": ""
+        }
+      ],
+      "iframes": [],
+      "media_urls": [],
+      "server_clicks": [],
+      "errors": [
+        "'search_links'"
+      ]
+    }
+  ],
+  "embeds": [
+    {
+      "id": "vidcore-net",
+      "url": "https://vidcore.net/movie/550",
+      "status": 200,
+      "final_url": "https://vidcore.to/movie/550",
+      "title": "",
+      "cf_wall": false,
+      "iframes": [],
+      "xhrs": [
+        {
+          "method": "POST",
+          "url": "https://vidcore.to/cdn-cgi/rum?",
+          "status": 204,
+          "ct": "text/plain",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://vidcore.to/_protection/v3/fQ0Yl2uKUFR70_MgwEUVPwDXOYf6-xX-h6Ss7I4CAzo/5X5b5v58F9KiG-4JzDmDBL/manifest.vfm",
+          "status": 200,
+          "ct": "application/octet-stream",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://vidcore.to/vc-api/76c49506388f2f3137967ebdd1fbd0df34334c3a/1000065655484245/ku/aginebej/r/13550ddc011323b28f961b61f7aa9d55e72484d7b7025e8fa438c9465b2abca4/axsH26qPbbw",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "body": "{\"header\":{\"v\":3,\"request\":\"FlqGfX_FdYwBor-ss6CJCM0W53RiVmQjw78QFsj3uos\",\"salt\":\"mBSxuwv7r_tVX3w18ZDlTA\",\"nonce\":\"0v9xj_nUYbA6EReW\",\"length\":552},\"cipher\":\"BVjiugtgrHPdaSfudxhcnbov__cpc6jj6RpvAfputXO62BmRXbwfSMhH0ki-oTI964GOLY5blBd1vePhKFYHzflrkFegvjTUwQqBGM90K_6FSbBeS_cCnl5aNez556S2AoI2YxSHaNGxOUYDdP6HwDTzO9MKa2Xlcaj2J0d5cvuf7SZMOhQMWbr6tl-HiyJ-4m"
+        },
+        {
+          "method": "POST",
+          "url": "https://umami.vidcore.net/api/send",
+          "status": 200,
+          "ct": "application/json",
+          "body": "{\"cache\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ3ZWJzaXRlSWQiOiI4NjllMWI3Zi1jZWZkLTQ5NjQtYjAxZC0xODM1M2NlNzg3OWIiLCJzZXNzaW9uSWQiOiI3ZmQzY2IxZC1hZTFjLTU0MDYtYTA2OC02MDg4Y2I3ZDAyNGQiLCJ2aXNpdElkIjoiNTRkMTNlOTgtODI3MC01ZGUxLWJiNjAtMDQ2OTJmY2ExYTFhIiwiaWF0IjoxNzk4NDgwODc1fQ.vbaM08YFP_O6f2PER3T74cCZUa0tGiTvjhVmoWtPf8Y\",\"sessionId\":\"7fd3cb1d-ae1c-5406"
+        },
+        {
+          "method": "GET",
+          "url": "https://vidcore.to/_protection/v3/fQ0Yl2uKUFR70_MgwEUVPwDXOYf6-xX-h6Ss7I4CAzo/5X5b5v58F9KiG-4JzDmDBL/section-eeb7be9c.vfs",
+          "status": 200,
+          "ct": "application/octet-stream",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://vidcore.to/_protection/v3/fQ0Yl2uKUFR70_MgwEUVPwDXOYf6-xX-h6Ss7I4CAzo/5X5b5v58F9KiG-4JzDmDBL/section-63891839.vfs",
+          "status": 200,
+          "ct": "application/octet-stream",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://vidcore.to/_protection/v3/fQ0Yl2uKUFR70_MgwEUVPwDXOYf6-xX-h6Ss7I4CAzo/5X5b5v58F9KiG-4JzDmDBL/section-4badb0e9.vfs",
+          "status": 200,
+          "ct": "application/octet-stream",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://vidcore.to/_protection/v3/fQ0Yl2uKUFR70_MgwEUVPwDXOYf6-xX-h6Ss7I4CAzo/5X5b5v58F9KiG-4JzDmDBL/section-820d547a.vfs",
+          "status": 200,
+          "ct": "application/octet-stream",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://vidcore.to/vc-api/76c49506388f2f3137967ebdd1fbd0df34334c3a/1000065655484245/ku/aginebej/r/13550ddc011323b28f961b61f7aa9d55e72484d7b7025e8fa438c9465b2abca4/9o0g_s6Akb8",
+          "status": 500,
+          "ct": "",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://vidcore.to/vc-api/76c49506388f2f3137967ebdd1fbd0df34334c3a/1000065655484245/ku/aginebej/r/13550ddc011323b28f961b61f7aa9d55e72484d7b7025e8fa438c9465b2abca4/axsH26qPbbw",
+          "status": 409,
+          "ct": "",
+          "body": ""
+        }
+      ],
+      "media_urls": [],
+      "scripts": [
+        "/_next/static/chunks/4bd1b696-21f374d1156f834a.js",
+        "/_next/static/chunks/255-a410b26be8129cf9.js",
+        "/_next/static/chunks/main-app-c5d9e1ab4b5092fb.js",
+        "/_next/static/chunks/304-ea220f3cf70946c2.js",
+        "/_next/static/chunks/app/layout-027bfabb637fabb8.js",
+        "/_next/static/chunks/app/movie/%5Bid%5D/page-ad6d5fe18b26007f.js",
+        "/_next/static/chunks/polyfills-42372ed130431b0a.js",
+        "https://3zcqpg1nt1q.75myro85izl8nb5uhyl7cf21qlh.cfd/kIb6U9T3BYyHzkg2lZqG/rwOme",
+        "https://umami.vidcore.net/script.js",
+        "/_next/static/chunks/webpack-fe3ff7ff475e92af.js",
+        "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      ],
+      "verdict": "HTTP_200",
+      "error": ""
+    },
+    {
+      "id": "vidcore-org",
+      "url": "https://vidcore.org/embed/movie/550",
+      "status": 200,
+      "final_url": "https://vidcore.org/embed/movie/550",
+      "title": "Vidcore Player.........",
+      "cf_wall": false,
+      "iframes": [
+        "https://vidnest.pro/movie/550",
+        "https://1xbet-official.wiki/ads.html"
+      ],
+      "xhrs": [
+        {
+          "method": "GET",
+          "url": "https://vidcore.org/embed/movie/550",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://6.adsco.re/",
+          "status": 200,
+          "ct": "text/plain;charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://6.adsco.re:2087/",
+          "status": 200,
+          "ct": "text/plain;charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://4.adsco.re/",
+          "status": 200,
+          "ct": "text/plain",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://4.adsco.re:2087/",
+          "status": 200,
+          "ct": "text/plain",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://adsco.re/p",
+          "status": 200,
+          "ct": "text/plain",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://adsco.re/p",
+          "status": 200,
+          "ct": "text/plain",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://adsco.re/p",
+          "status": 200,
+          "ct": "text/plain",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://vidnest.pro/cdn-cgi/rum?",
+          "status": 204,
+          "ct": "text/plain",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://api.themoviedb.org/3/movie/550?api_key=e716f19ab4d25edc5247239a8f3494f8",
+          "status": 200,
+          "ct": "application/json;charset=utf-8",
+          "body": "{\"adult\":false,\"backdrop_path\":\"/c6OLXfKAk5BKeR6broC8pYiCquX.jpg\",\"belongs_to_collection\":null,\"budget\":63000000,\"genres\":[{\"id\":18,\"name\":\"Drama\"},{\"id\":53,\"name\":\"Thriller\"}],\"homepage\":\"https://www.20thcenturystudios.com/movies/fight-club\",\"id\":550,\"imdb_id\":\"tt0137523\",\"origin_country\":[\"US\"],\"original_language\":\"en\",\"original_title\":\"Fight Clu"
+        },
+        {
+          "method": "POST",
+          "url": "https://adsco.re/p",
+          "status": 200,
+          "ct": "text/plain",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://vidnest.pro/api/stream/v1/movie/550",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "body": "{\"result\":true,\"type\":\"movie\",\"title\":\"Fight Club\",\"tmdb_id\":\"550\",\"imdb_id\":\"tt0137523\",\"year\":1999,\"view_type\":\"movie\",\"view_id\":7476,\"sources\":[{\"link\":\"zmmw26_nR9xkAm9MpUmdbP3NvzoH2UgGoLI82Ty6SsXiBC_e8YTCcfzLvJPKk8UGIyZD7xwnoRtc8CpxG7yNw0gss6l4ECBuhJoAw9TIgcWAyB4zeoVMwxaxNPpbulIiU9D4VIxSZXM9bxgV1VXpt3We1wSebzd8tK4poOY-MPFnz2KI_dEbADPuSQp0ZbtaLA"
+        },
+        {
+          "method": "GET",
+          "url": "https://vidnest.pro/api/stream/v1/subtitles/movie/550",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "body": "{\"result\":true,\"tracks\":[{\"language\":\"en\",\"languageName\":\"English\",\"flag\":\"us\",\"kind\":\"main\",\"label\":\"English\",\"src\":\"subs/movie/550/en.vtt?f=194l842aw8ib\"},{\"language\":\"cs\",\"languageName\":\"Czech\",\"flag\":\"cz\",\"kind\":\"main\",\"label\":\"Czech\",\"src\":\"subs/movie/550/cs.vtt?f=194l842aw8ib\"},{\"language\":\"da\",\"languageName\":\"Danish\",\"flag\":\"dk\",\"kind\":\"main"
+        },
+        {
+          "method": "GET",
+          "url": "https://vidnest.pro/api/stream/v1/subtitles/alt/movie/550",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "body": "{\"result\":true,\"titleKey\":\"movie:550\",\"video\":{\"kind\":\"BluRay\",\"res\":\"1080\"},\"tracks\":[{\"key\":\"sdb:1306576384\",\"language\":\"ar\",\"label\":\"BluRay 1080p \u00b7 YTS\",\"kind\":\"BluRay\",\"release\":\"Fight.Club.10th.Anniversary.Edition.1999.1080p.BrRip.x264.YIFY\",\"hi\":false,\"forced\":false,\"ai\":false,\"score\":60,\"src\":\"https://api.thesubtitledb.org/get/1306576384?for"
+        },
+        {
+          "method": "POST",
+          "url": "https://vidnest.pro/api/views/increment",
+          "status": 200,
+          "ct": "application/json",
+          "body": "{\"success\":true,\"counted\":false}"
+        }
+      ],
+      "media_urls": [],
+      "scripts": [
+        "https://www.antiadblocksystems.com/Iu/IINqGy/jleaflet.polylineDecorator.min.js",
+        "https://afders.org/1/618f4ad8da0b99e8bfa2246c77b5c7bc",
+        "https://c.adsco.re/",
+        "https://antiadblocksystems.com/pghzinnzhk?wuijrexI=BQQiAAAAAAAACZUAAp3H9tLZyBOmUoKNdxm9zRrrw62XxsozX5WrPPEC8j6pOHIUq8ShlO6SsLDOkibEG3YDUE-9AR1-qoAJXmxlUCe0C1G4Ae9Rj8gUozJ9d8wgsiyQ_V7u7sstBjmBcCmplYTjaWkYfWRbqqc_ZqNVFzDtMBSXM7XVAvNz75Gp2AKDwJr04nWFMcBYf3ykzcUS7v9hxaXrvhlPwMrs6SdHx9hBLpm4vjCqjUsquImpTiExieyGpUu1gN7vPAVSEGWcRYGel742Ow2aXUMqdy3SFaO2uyTOtsWwm9QqhlO_tSVNrXg0fvH6kPGXD6peC-DJxbo49zPZ59ZjcEsGAfpgsIijzFOR0uNsV2jlwcLO0FcDp5KB4ZqDo1HDribteBigimKrRnUjuWBiG8N2hTbrottsk0K8leoGBWYduy38m99c4TESTM7nYpT0rLZIFOO-6FrnUGiHJgTlYFbOVzIifyVOw_Q3qoTYpHcpRKgXH6dMKOdyaB_8gHzWjuoy7JnJnCbvHnGBF8Cee9DCfE5sdcgWHW3sZAzYYjeiz5RveJdrmrnG7_PhCvJlgJum1b-01mif1OlVqCGlqt2Q5C_sWtyXYbSf_X3jY3JX7TY8JV1OICIQgTohZ80tOwRJjbdBprPtVjYYnp2NTYMp9XqnilFJKSIgEJl6iTHzFO3md3fh9-LYJbzXSUpZt2dsWszj6NGyYQBqk-w0YSeDXZmMRcy5XUHsXYbPk2AuQtRUYxCojcxaHFDQbbFKxiti5JQbdWZShAvDWnpjrfKlCzjxUR_SPqUbM5QpJnWKlOnTODm3ZDKClo4H4gu75wTDg6RvRnxTYWRn4GgOPrewsUaXrvGVZqaMW0mc3sBDuO8kUswg13Cqh_q5DMmAwphwPOiCFN1dJdkyWnhEX1But5d5Wk6dlE_GGzQUiX4Zp6r-dsXZWnv6TUbNYRHJiy4yNLEzUY3-m6t27AekMUaxpwe76lWxH4zv_zs79qgpTkkPGRiloIH5EBfdwF8uyl7uy5e0AEkQeWOm2_6InFDmelA2nPVJ_zrsswnmsTuCp3xDlc_0jfApxUTuTj_Vd-ywuSVBhfZ02TEsyZo2Qi3oHZejzVThuTGxs8cYKZwmlrq6ANk9BFvKl0R3t2bkHz36pj9YBbeRylHQvgVoapwRRVe2erVo1yrc4JkjU5hIWPdpjgaPQml6PPrOnyRV38OrNNy9MZ184JpXpRjvexTrfbOuUGGNvNR6n_HUwImbvEatB9XFrcDpOVIObA8rDUt_rBM4Aj_BwoD2TrUKChvxCW4FFDsnPmEZMJt0dR_1XKrJ1HR44-KruxU5IokiZuyLsYanoP7hXMHy4kLOGkj9QdlJCEJaBbmT2r72oG0L_Bz_RAjnlou3nL3zu9qqVxxALidHXw&cETCeHqv=4&pClaNtSk=5324896&iqBLvkla=&wsPLBJgc=0,0&hfvptsZA=&rTdmfgpa=&fWtiGDhL=1280,720,1,1280,720,0"
+      ],
+      "verdict": "IFRAMES",
+      "error": ""
+    },
+    {
+      "id": "vidfast-vc",
+      "url": "https://vidfast.vc/movie/550",
+      "status": 403,
+      "final_url": "https://vidfast.vc/movie/550",
+      "title": "Attention Required! | Cloudflare",
+      "cf_wall": false,
+      "iframes": [],
+      "xhrs": [
+        {
+          "method": "POST",
+          "url": "https://vidfast.vc/cdn-cgi/rum?",
+          "status": 204,
+          "ct": "text/plain",
+          "body": ""
+        }
+      ],
+      "media_urls": [],
+      "scripts": [
+        "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      ],
+      "verdict": "HTTP_403",
+      "error": ""
+    },
+    {
+      "id": "vidsrcme-ru",
+      "url": "https://vidsrcme.ru/embed/movie/550",
+      "status": 200,
+      "final_url": "https://vidsrcme.ru/embed/movie/550",
+      "title": "",
+      "cf_wall": false,
+      "iframes": [],
+      "xhrs": [
+        {
+          "method": "GET",
+          "url": "https://vidsrcme.ru/embed/movie/550",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "body": ""
+        }
+      ],
+      "media_urls": [],
+      "scripts": [],
+      "verdict": "HTTP_200",
+      "error": ""
+    },
+    {
+      "id": "vidsrc-in",
+      "url": "https://vidsrc.in/embed/movie/550",
+      "status": 0,
+      "final_url": "",
+      "title": "",
+      "cf_wall": false,
+      "iframes": [],
+      "xhrs": [],
+      "media_urls": [],
+      "scripts": [],
+      "verdict": "ERROR",
+      "error": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://vidsrc.in/embed/movie/550\nCall log:\n  - navigating to \"https://vidsrc.in/embed/movie/550\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "id": "vidsrc-to",
+      "url": "https://vidsrc.to/embed/movie/550",
+      "status": 200,
+      "final_url": "https://vidsrc.to/embed/movie/550",
+      "title": "",
+      "cf_wall": false,
+      "iframes": [
+        "https://vidsrc.sh/embed/movie/550/",
+        "https://stellarconductornexus.com/embed/movie/550?vs=MqaFN-7rcoowlTSklXTLUCnZR7PWMLQX77gZle6pLAMiEMoknAQSnZ86zo6pTwo9XJqEEppxE0CiWxHCF_ueFX8CtxskHDJ_uc2a9uaz1QBnuy15sSjG_UWduqQBeFCn7mQZKkFQY5tI1g",
+        "https://t.dtscout.com/idg/?su=51A017984809001EB5F057EF5FF41FAE",
+        "https://t.dtscout.com/idg/?su=51A01798480900B4E90B592985C6EEA2",
+        "https://pxdrop.lijit.com/a/t_.htm?ver=1.2168.1227&cid=c026&cls=sync#cls=sync&dmn=vidsrc.sh&GDPR_v2=&us_privacy=&pubid=dt_scout&gpp=&gpp_sid=&tt=t.dhj&cid=c026&lbl=lijit&flbl=pxcel&ll=d&ver=1.2168.1227&ell=d&cck=ljt_reade",
+        "https://pxdrop.lijit.com/a/t_.htm?ver=1.2168.1227&cid=c026&cls=sync#cls=sync&dmn=vidsrc.to&GDPR_v2=&us_privacy=&pubid=dt_scout&gpp=&gpp_sid=&tt=t.dhj&cid=c026&lbl=lijit&flbl=pxcel&ll=d&ver=1.2168.1227&ell=d&cck=ljt_reade",
+        "https://t.sharethis.com/a/t_.htm?ver=1.2168.23443&cid=c010&cls=C#cid=c010&cls=C&rnd=0.4433799812174454&stid=CgsNL2sypAQAAAAJH7VUAw%253D%253D&tt=t.dhj&dhjLcy=1798480901823&lbl=pxcel&flbl=pxcel&ll=d&ver=1.2168.23443&ell=d&",
+        "https://t.sharethis.com/a/t_.htm?ver=1.2168.23443&cid=c010&cls=C#cid=c010&cls=C&rnd=0.8427504525133956&stid=CgsMnmsypAQAAAAJBh8PAw%253D%253D&tt=t.dhj&dhjLcy=1798480903305&lbl=pxcel&flbl=pxcel&ll=d&ver=1.2168.23443&ell=d&"
+      ],
+      "xhrs": [
+        {
+          "method": "GET",
+          "url": "https://vidsrc.to/embed/movie/550",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://vidsrc.sh/embed/movie/550/",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://s4.histats.com/stats/0.php?4896283&@f16&@g1&@h1&@i1&@j1798480900500&@k0&@l1&@m&@n0&@o1000&@q0&@r0&@s0&@ten-US&@u1280&@b1:51350658&@b3:1798480901&@b4:js15_as.js&@b5:0&@a-_0.2.1&@vhttps%3A%2F%2Fvidsrc.to%2Fembed%2F",
+          "status": 200,
+          "ct": "application/javascript;charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://s4.histats.com/stats/0.php?4873540&@f16&@g1&@h0&@i0&@j0&@k0&@l0&@mPlayer&@n0&@ohttps%3A%2F%2Fvidsrc.to%2F&@q0&@r0&@s0&@ten-US&@u1280&@b1:-49919613&@b3:1798480901&@b4:js15_as.js&@b5:0&@a-_0.2.1&@vhttps%3A%2F%2Fvid",
+          "status": 200,
+          "ct": "application/javascript;charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://e.dtscout.com/e/?v=1a&pid=5200&site=1&l=https%3A%2F%2Fvidsrc.to%2Fembed%2Fmovie%2F550&j=",
+          "status": 200,
+          "ct": "application/javascript",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://vidsrc.sh/vs_src.php?type=movie&id=550&po=https%3A%2F%2Fvidsrc.to",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "body": "{\"src\":\"https://stellarconductornexus.com/embed/movie/550?vs=MqaFN-7rcoowlTSklXTLUCnZR7PWMLQX77gZle6pLAMiEMoknAQSnZ86zo6pTwo9XJqEEppxE0CiWxHCF_ueFX8CtxskHDJ_uc2a9uaz1QBnuy15sSjG_UWduqQBeFCn7mQZKkFQY5tI1g\"}"
+        },
+        {
+          "method": "GET",
+          "url": "https://e.dtscout.com/e/?v=1a&pid=5200&site=1&l=https%3A%2F%2Fvidsrc.sh%2Fembed%2Fmovie%2F550%2F&j=https%3A%2F%2Fvidsrc.to%2F",
+          "status": 200,
+          "ct": "application/javascript",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://yamaexchange.com/script/suurl5.php?r=10576742&chu=%22HeadlessChrome%22%3Bv%3D161%2C%20%22Chromium%22%3Bv%3D161%2C%20%22Not%3BA%3DBrand%22%3Bv%3D24&chmob=%3F0&chp=Windows&chpv=10.0&chuafv=161.0.8219.4&cbur=0.60742",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "body": "{\"url\":\"https:\\/\\/my.foruftuiov.com\\/c4371815-2081-4eda-a608-338a73b12a67?zone=3744083-1141452111-0&ban=24241258&ssp=Adcash&campaign=459740318&advertiser=158134&country=US&org=Microsoft Azure&platform=Windows 10&mzone=3744083&device_make=Unknown&redirection_cost=0.003&clickid=1798480900100000US143bef20fb3ced6dI\",\"iurl\":\"https:\\/\\/yamaexchange.com\\/"
+        },
+        {
+          "method": "GET",
+          "url": "https://ic.tynt.com/b/p?id=wu!&lm=0&ts=1798480900980&dn=AFWU&iso=0&pu=https%3A%2F%2Fvidsrc.to%2Fembed%2Fmovie%2F550&t=vidsrc.to&chpv=10.0&chuav=HeadlessChrome%3Bv%3D161.0.8219.4%2C%20Chromium%3Bv%3D161.0.8219.4%2C%20Not%",
+          "status": 200,
+          "ct": "image/gif",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://stellarconductornexus.com/embed/movie/550?vs=MqaFN-7rcoowlTSklXTLUCnZR7PWMLQX77gZle6pLAMiEMoknAQSnZ86zo6pTwo9XJqEEppxE0CiWxHCF_ueFX8CtxskHDJ_uc2a9uaz1QBnuy15sSjG_UWduqQBeFCn7mQZKkFQY5tI1g",
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://de.tynt.com/deb/v2?id=wu!&dn=AFWU&cc=1&chpv=10.0&chuav=HeadlessChrome%3Bv%3D161.0.8219.4%2C%20Chromium%3Bv%3D161.0.8219.4%2C%20Not%3BA%3DBrand%3Bv%3D24.0.0.0&chp=Windows&chmob=0&chua=HeadlessChrome%3Bv%3D161%2C%2",
+          "status": 200,
+          "ct": "application/javascript",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://stellarconductornexus.com/embed/iframe_player/assets/player.css?v=1796575580",
+          "status": 200,
+          "ct": "text/css",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://stellarconductornexus.com/embed/iframe_player/rings.svg?v=1786492668",
+          "status": 200,
+          "ct": "image/svg+xml",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://stellarconductornexus.com/embed/iframe_player/assets/vsdec.js?v=1796942685",
+          "status": 200,
+          "ct": "text/javascript",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://stellarconductornexus.com/embed/iframe_player/assets/disable-devtool.js?v=1786492668",
+          "status": 200,
+          "ct": "text/javascript",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://dp1.33across.com/ps/?pid=669&uid=CoIKSWsypAWgQ3h3C5UTAg%3D%3D&us_privacy=&random=1798480901059.7&pu=https%3A%2F%2Fvidsrc.to%2Fembed%2Fmovie%2F550",
+          "status": 302,
+          "ct": "",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://stellarconductornexus.com/cdn-cgi/rum?",
+          "status": 204,
+          "ct": "text/plain",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://t.dtscdn.com/widget/?d=51A017984809001EB5F057EF5FF41FAE&nid=300&p=0&t=0&s=1280x720x24&u=https%3A%2F%2Fvidsrc.to%2Fembed%2Fmovie%2F550&r=",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://t.dtscdn.com/widget/?d=51A01798480900B4E90B592985C6EEA2&nid=300&p=0&t=0&s=1280x720x24&u=https%3A%2F%2Fvidsrc.sh%2Fembed%2Fmovie%2F550%2F&r=https%3A%2F%2Fvidsrc.to%2F",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://data.vidsrc.sh/api.php?type=movie&tmdb=550",
+          "status": 200,
+          "ct": "application/json; charset=utf-8",
+          "body": "{\"status_code\":\"200\",\"data\":{\"title\":\"Fight Club 1999\",\"imdb_id\":\"tt0137523\",\"file_name\":\"Fight Club (1999) [1080p]/Fight.Club.10th.Anniversary.Edition.1999.1080p.BrRip.x264.YIFY.mp4\",\"stream_urls_api_host\":\"littlecometlab.space\",\"backdrop\":\"https://image.tmdb.org/t/p/w1280/c6OLXfKAk5BKeR6broC8pYiCquX.jpg\"},\"default_subs\":[],\"thumbnails_url\":\"https"
+        }
+      ],
+      "media_urls": [],
+      "scripts": [
+        "https://de.tynt.com/deb/v2?id=wu!&dn=AFWU&cc=1&chpv=10.0&chuav=HeadlessChrome%3Bv%3D161.0.8219.4%2C%20Chromium%3Bv%3D161.0.8219.4%2C%20Not%3BA%3DBrand%3Bv%3D24.0.0.0&chp=Windows&chmob=0&chua=HeadlessChrome%3Bv%3D161%2C%20Chromium%3Bv%3D161%2C%20Not%3BA%3DBrand%3Bv%3D24&r=&pu=https%3A%2F%2Fvidsrc.to%2Fembed%2Fmovie%2F550",
+        "//e.dtscout.com/e/?v=1a&pid=5200&site=1&l=https%3A%2F%2Fvidsrc.to%2Fembed%2Fmovie%2F550&j=",
+        "https://createlouisville.org/14/ca0843f2a5e7d293c826930890ccf5f5",
+        "https://wallabooks.com/1/9f1c268d58f04723465fe5c884b4cea2?tm=1523",
+        "//s10.histats.com/js15_as.js",
+        "https://cdn.tynt.com/afwu.js",
+        "https://s4.histats.com/stats/0.php?4896283&@f16&@g1&@h1&@i1&@j1798480900500&@k0&@l1&@m&@n0&@o1000&@q0&@r0&@s0&@ten-US&@u1280&@b1:51350658&@b3:1798480901&@b4:js15_as.js&@b5:0&@a-_0.2.1&@vhttps%3A%2F%2Fvidsrc.to%2Fembed%2Fmovie%2F550&@w",
+        "https://pd.sharethis.com/pd/dtscout",
+        "https://p.mrktmtrcs.net/mm.js",
+        "https://tags.crwdcntrl.net/lt/c/3825/lt.min.js",
+        "https://t.dtscdn.com/widget/?d=51A017984809001EB5F057EF5FF41FAE&nid=300&p=0&t=0&s=1280x720x24&u=https%3A%2F%2Fvidsrc.to%2Fembed%2Fmovie%2F550&r="
+      ],
+      "verdict": "IFRAMES",
+      "error": ""
+    },
+    {
+      "id": "1movies-tmdb",
+      "url": "https://1movies.stream/movie/550",
+      "status": 404,
+      "final_url": "https://1movies.stream/movie/550",
+      "title": "404 Not Found",
+      "cf_wall": false,
+      "iframes": [],
+      "xhrs": [
+        {
+          "method": "GET",
+          "url": "https://1movies.stream/movie/550",
+          "status": 404,
+          "ct": "text/html",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://1movies.stream/cdn-cgi/rum?",
+          "status": 204,
+          "ct": "text/plain",
+          "body": ""
+        }
+      ],
+      "media_urls": [],
+      "scripts": [
+        "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      ],
+      "verdict": "HTTP_404",
+      "error": ""
+    },
+    {
+      "id": "123series-tmdb",
+      "url": "https://123serieshd.org/movie/550",
+      "status": 200,
+      "final_url": "https://123serieshd.org/movie/550/",
+      "title": "123Series | Watch Online free on 123Series",
+      "cf_wall": false,
+      "iframes": [],
+      "xhrs": [
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.3/css/bootstrap.min.css",
+          "status": 200,
+          "ct": "text/css; charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+          "status": 200,
+          "ct": "text/css; charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/postscribe/2.0.8/postscribe.min.js",
+          "status": 200,
+          "ct": "application/javascript; charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2",
+          "status": 200,
+          "ct": "application/octet-stream; charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://123serieshd.org/cdn-cgi/challenge-platform/h/g/jsd/oneshot/17ee31ac63b7/0.6986176382900556:1798477831:mhqIM_Al3NMNdGaHfbXEvVurNIJBwZVjIBiCiKgChPI/a7127906eeb3a670",
+          "status": 200,
+          "ct": "text/plain; charset=utf-8",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "url": "https://123serieshd.org/cdn-cgi/rum?",
+          "status": 204,
+          "ct": "text/plain",
+          "body": ""
+        }
+      ],
+      "media_urls": [],
+      "scripts": [
+        "https://code.jquery.com/jquery-3.0.0.min.js",
+        "https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js",
+        "https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/js/bootstrap.min.js",
+        "https://123serieshd.org/assets/js/sly.min.js",
+        "https://123serieshd.org/assets/js/jquery.easing.min.js",
+        "https://123serieshd.org/assets/js/sweetalert.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/postscribe/2.0.8/postscribe.min.js",
+        "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      ],
+      "verdict": "HTTP_200",
+      "error": ""
+    }
+  ]
+}
