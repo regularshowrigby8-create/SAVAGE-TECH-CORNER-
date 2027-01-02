@@ -30,9 +30,9 @@ Daemon will be stopped at the end of the build
 > Task :app:compressTvDebugAssets
 > Task :app:desugarTvDebugFileDependencies FROM-CACHE
 > Task :app:checkTvDebugDuplicateClasses
-> Task :app:dexBuilderTvDebug
 > Task :app:mergeExtDexTvDebug FROM-CACHE
 > Task :app:mergeLibDexTvDebug FROM-CACHE
+> Task :app:dexBuilderTvDebug
 > Task :app:mergeTvDebugGlobalSynthetics FROM-CACHE
 > Task :app:processTvDebugJavaRes UP-TO-DATE
 > Task :app:mergeProjectDexTvDebug
@@ -42,12 +42,12 @@ Daemon will be stopped at the end of the build
 > Task :app:stripTvDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libconscrypt_jni.so. Run with --info option to learn more.
 
+> Task :app:mergeTvDebugJavaResource
 > Task :app:validateSigningTvDebug
 > Task :app:writeTvDebugAppMetadata
 > Task :app:writeTvDebugSigningConfigVersions
 > Task :app:preMobileDebugBuild UP-TO-DATE
 > Task :app:mergeMobileDebugNativeDebugMetadata NO-SOURCE
-> Task :app:mergeTvDebugJavaResource
 > Task :app:generateMobileDebugBuildConfig FROM-CACHE
 > Task :app:checkMobileDebugAarMetadata
 > Task :app:processMobileDebugNavigationResources FROM-CACHE
@@ -106,5 +106,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileDebugApkListingFileRedirect
 > Task :app:assembleMobileDebug
 
-BUILD SUCCESSFUL in 1m 51s
+BUILD SUCCESSFUL in 1m 50s
 78 actionable tasks: 35 executed, 23 from cache, 20 up-to-date
