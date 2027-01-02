@@ -300,6 +300,20 @@ class NovaApplication : Application(), ImageLoaderFactory {
                 // Idle-time top-up only — never a boot-time code-search fan-out.
                 runCatching { dev.nova.addon.AddonContinuousHarvester.shared(addonManagerStore).startIdleTopUp() }
             }
+            // Idle-time enrichment only: one bounded ServerFinder round every
+            // 12h, well after the first frame and never inside the detail or
+            // playback lane. Verified sites install as normal catalog entries.
+            appScope.launch(Dispatchers.IO) {
+                kotlinx.coroutines.delay(5 * 60_000L)
+                val prefs = getSharedPreferences("server_idle_enrich", MODE_PRIVATE)
+                val last = prefs.getLong("last_round", 0L)
+                if (System.currentTimeMillis() - last < 12 * 60 * 60 * 1000L) return@launch
+                prefs.edit().putLong("last_round", System.currentTimeMillis()).apply()
+                runCatching {
+                    val saved = engine.discoverSites(budgetMs = 25_000L)
+                    DiagTrace.log("DISCOVER", "idle enrichment saved=$saved")
+                }
+            }
             // Servers must never wait for addons. Bundled FMHY catalog is a
             // local asset (zero network), so play-first can see the full roster
             // before the first frame; the repo refresh is conditional and
