@@ -386,3 +386,46 @@ hundreds of cheap checks over families rather than six providers.
 receives every detail update, and changing queue admission in the same batch as
 a new producer would make a regression impossible to attribute. `admitDiverse`
 is in place for it when it lands.
+
+## 11. Anchor fleet, English gate, warm-up window, addon persistence
+
+### Ten anchor families first (`website/AnchorFleet.kt`)
+`vixsrc · vidlink · vidrock · vidzee · vidsrc · aether · rivestream · vidcore ·
+flixer · 2embed`, ordered by how wide the catalogue is (FMHY's own mirror counts:
+vidsrc 18, aether 7, rivestream/vidcore 6, arrowthv/flixer/spacedom 5,
+vidzee/vidnest/vidbox 4). One mirror per family leads; second mirrors and
+everything else follow in health order, so a dead anchor costs a slot, never the
+ordering. Aliases (`vidsrc-me`, `vidsrc-sh`, `vidnest`, `multiembed`, …) resolve
+to their family, which is what lets the 322-row FMHY catalogue and the native
+roster agree. Wired into `rankSeeded` (read by both play-first and the fountain)
+and into boot via `promoteAnchorFamilies` (≤2 rows/family, under the 140 ceiling).
+
+### The stored-source bug
+`RESOLVE step0 linked directs=0 []` on a title that had stored rows: the filter
+was one exact string. `linkedDirectSources` now matches an alias set (canonical,
+legacy, bare/typed ids, `:sNeM` forms), canonical first, and the secondary tail
+the sheet keeps reachable went from 12 to 40.
+
+### Non-English findings (`finder/LanguageFilter.kt`)
+Whole-token label filter applied once in `EngineState.add`, so the sheet, the
+player queue, failover and the fountain merge share one rule. `multi-lang`,
+VOSTFR/VF, Latino/Dublado, Deutsch/Arabic/Indian/Indo/Thai/Viet, `ru`/`rus`, CJK
+and Korean markers; Cyrillic/CJK/Arabic/Devanagari text refused; English words
+("trusted", "brush") untouched; a non-Latin title disables the filter.
+
+### Launch animation = warm-up window (`ui/components/NovaLaunchScreen.kt`)
+Four offline steps (anchors, FMHY, addons, roster) plus the catalogue's first
+rows. Gate: min 1.8 s, hand over when local steps are done **and** the catalogue
+answered, hard hand-over at 4.5 s. Credit: *animation by EMPEROR SAVAGE*.
+Wired into both shells.
+
+### Addons no longer reset
+`installDefaults` dropped any addon whose manifest missed the boot deadline and
+`persist()` then wrote the shorter list back, making the loss permanent.
+Unanswered saved addons now keep a placeholder row and `persist()` unions with
+what is stored — only an explicit removal shrinks the list.
+
+### More options while watching
+The play tap no longer kills the mesh (only the fountain's phase changes), and
+the mesh merge works during playback again; both append at the end of the list,
+where no index the player holds can move.
