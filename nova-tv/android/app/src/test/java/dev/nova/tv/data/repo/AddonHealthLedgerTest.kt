@@ -33,10 +33,10 @@ class AddonHealthLedgerTest {
     fun `three misses inside the quiet window still keep the addon`() {
         val f = FakePrefs()
         val url = "https://b.example/manifest.json"
-        f.ledger.record(url, alive = true, nowMs = 0L)
-        repeat(3) { i -> f.ledger.record(url, alive = false, nowMs = hour * (i + 1)) }
-        // It answered an hour ago: a flaky network is not addon rot.
-        assertFalse(f.ledger.shouldPause(url, nowMs = 3 * hour))
+        f.ledger.record(url, alive = true, nowMs = hour)
+        repeat(3) { i -> f.ledger.record(url, alive = false, nowMs = hour * (2 + i)) }
+        // It answered three hours ago: a flaky network is not addon rot.
+        assertFalse(f.ledger.shouldPause(url, nowMs = 4 * hour))
         assertEquals(3, f.ledger.strike(url).failures)
     }
 
@@ -44,9 +44,9 @@ class AddonHealthLedgerTest {
     fun `three misses over six hours pause the addon`() {
         val f = FakePrefs()
         val url = "https://c.example/manifest.json"
-        f.ledger.record(url, alive = true, nowMs = 0L)
-        repeat(3) { i -> f.ledger.record(url, alive = false, nowMs = hour * (3 + i)) }
-        assertTrue(f.ledger.shouldPause(url, nowMs = 9 * hour))
+        f.ledger.record(url, alive = true, nowMs = hour)
+        repeat(3) { i -> f.ledger.record(url, alive = false, nowMs = hour * (4 + i)) }
+        assertTrue(f.ledger.shouldPause(url, nowMs = 10 * hour))
     }
 
     @Test
