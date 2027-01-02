@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.nova.tv.NovaApplication
 import dev.nova.tv.player.NovaPlayer
+import dev.nova.tv.player.PlayFirstConfig
 import dev.nova.tv.ui.player.PlayerSurface
 import kotlinx.coroutines.delay
 
@@ -69,6 +70,10 @@ fun NovaPlayerHost(
             // itself was cancelled on play tap.
             onFirstFrame = {
                 if (state.playFirst) viewModel.startPlayFirstBackgroundFill(request)
+            },
+            maxQueueSize = if (state.playFirst) PlayFirstConfig.MAX_CANDIDATES else Int.MAX_VALUE,
+            onQueueExhausted = {
+                if (state.playFirst) viewModel.onPlayFirstQueueExhausted(request)
             },
             onServerResolved = { resolved ->
                 val url = resolved.url

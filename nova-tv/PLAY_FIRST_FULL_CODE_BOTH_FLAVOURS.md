@@ -1,7 +1,9 @@
 # Nova Play-First — Full Applied Kotlin Code (Both Flavours)
 
 This document contains the **complete Kotlin source** of every file added or changed
-when the `Nova Stripped: Play-First Test Harness` logic was applied to the Nova app.
+when the `Nova Stripped: Play-First Test Harness` logic was applied to the Nova app,
+including the invariant fixes from review (hard 6-candidate cap, episode reset,
+WebView cancellation, fallback on player queue exhaustion, actual HTTP request counting).
 Both product flavours are covered: `tv` (`dev.nova.tv`) and `mobile` (`dev.nova.mobile`).
 
 Source basis: `arena/2d05fa02-savage-tech-corner` (`versionCode = 510`, `versionName = "3.35.0"`).
@@ -25,7 +27,7 @@ productFlavors {
 
 | Source set | Flavours | Files changed here |
 |---|---|---|
-| `app/src/main` (shared core + TV Compose UI) | `tv` + `mobile` (core); `tv` (UI screens) | PlayFirst, SettingsStore, NovaApplication, SourceEngine, NovaPlayer, NovaViewModel, NovaPlayerHost, NovaDetail, NovaSources, PlayFirstMetricsTest |
+| `app/src/main` (shared core + TV Compose UI) | `tv` + `mobile` (core); `tv` (UI screens) | PlayFirst, SettingsStore, HttpClient, NovaApplication, SourceEngine, NovaPlayer, NovaViewModel, NovaPlayerHost, NovaDetail, NovaSources, PlayFirstMetricsTest |
 | `app/src/mobile` | `mobile` only | MobileDetail, MobileSources |
 | `app/src/tv` | `tv` only | no changes required (entry activity unchanged) |
 
@@ -33,30 +35,31 @@ productFlavors {
 
 ### Shared core (both flavours)
 
-- [main/java/dev/nova/tv/player/PlayFirst.kt](#main-java-dev-nova-tv-player-playfirst-kt) — NEW — play-first config + 4-timestamp/request-count metrics
-- [main/java/dev/nova/tv/data/repo/SettingsStore.kt](#main-java-dev-nova-tv-data-repo-settingsstore-kt) — MODIFIED — `playFirst` setting (default true) + persistence
-- [main/java/dev/nova/tv/NovaApplication.kt](#main-java-dev-nova-tv-novaapplication-kt) — MODIFIED — gated boot-time plane, harvesters, AddonFinder, registry sync
-- [main/java/dev/nova/tv/finder/SourceEngine.kt](#main-java-dev-nova-tv-finder-sourceengine-kt) — MODIFIED — `TitleRequest.playFirst`, `playFirstResolve`, `playFirstFill`, `addCapped`
-- [main/java/dev/nova/tv/player/NovaPlayer.kt](#main-java-dev-nova-tv-player-novaplayer-kt) — MODIFIED — `onFirstFrame` callback, first-frame reporting, failover metrics
-- [main/java/dev/nova/tv/ui/screens/NovaViewModel.kt](#main-java-dev-nova-tv-ui-screens-novaviewmodel-kt) — MODIFIED — resolve cancelled on play, legacy fallback, post-first-frame background fill, settings toggle
-- [main/java/dev/nova/tv/ui/screens/NovaPlayerHost.kt](#main-java-dev-nova-tv-ui-screens-novaplayerhost-kt) — MODIFIED — `resolveRaw` in play-first, first-frame → background fill
-- [test/java/dev/nova/tv/player/PlayFirstMetricsTest.kt](#test-java-dev-nova-tv-player-playfirstmetricstest-kt) — NEW — JVM unit tests for config + metrics
+- `main/java/dev/nova/tv/player/PlayFirst.kt` — NEW — play-first config, cap invariants + 4-timestamp/actual-HTTP-request metrics
+- `main/java/dev/nova/tv/data/repo/SettingsStore.kt` — MODIFIED — `playFirst` setting (default true) + persistence
+- `main/java/dev/nova/tv/data/remote/HttpClient.kt` — MODIFIED — tagged scraper requests + actual HTTP request counting
+- `main/java/dev/nova/tv/NovaApplication.kt` — MODIFIED — quiet boot gating of plane, harvesters, AddonFinder, ingest, gateway, registry sync, download resume
+- `main/java/dev/nova/tv/finder/SourceEngine.kt` — MODIFIED — `TitleRequest.playFirst`, capped seed/snapshot, `playFirstResolve` with wave refill, per-episode `playFirstFill`
+- `main/java/dev/nova/tv/player/NovaPlayer.kt` — MODIFIED — `maxQueueSize` cap, first-frame callback, queue-exhaustion callback, failover metrics
+- `main/java/dev/nova/tv/ui/screens/NovaViewModel.kt` — MODIFIED — cancel on play (incl. WebView), cap play queue, episode reset, legacy fallback, post-first-frame fill, toggle
+- `main/java/dev/nova/tv/ui/screens/NovaPlayerHost.kt` — MODIFIED — `resolveRaw`, `maxQueueSize`, first-frame → fill, queue-exhausted → fallback
+- `test/java/dev/nova/tv/player/PlayFirstMetricsTest.kt` — NEW — JVM tests for cap enforcement, dedupe, episode reset, counter stability, metrics
 
 ### TV flavour UI
 
-- [main/java/dev/nova/tv/ui/screens/NovaDetail.kt](#main-java-dev-nova-tv-ui-screens-novadetail-kt) — MODIFIED — on-screen play-first metrics line on TV detail screen
-- [main/java/dev/nova/tv/ui/screens/NovaSources.kt](#main-java-dev-nova-tv-ui-screens-novasources-kt) — MODIFIED — TV Settings row for Play-first toggle
+- `main/java/dev/nova/tv/ui/screens/NovaDetail.kt` — MODIFIED — on-screen play-first metrics line on TV detail screen
+- `main/java/dev/nova/tv/ui/screens/NovaSources.kt` — MODIFIED — TV Settings row for Play-first toggle
 
 ### Mobile flavour UI
 
-- [mobile/java/dev/nova/tv/mobile/MobileDetail.kt](#mobile-java-dev-nova-tv-mobile-mobiledetail-kt) — MODIFIED — on-screen play-first metrics line on mobile detail screen
-- [mobile/java/dev/nova/tv/mobile/MobileSources.kt](#mobile-java-dev-nova-tv-mobile-mobilesources-kt) — MODIFIED — mobile Settings row for Play-first toggle
+- `mobile/java/dev/nova/tv/mobile/MobileDetail.kt` — MODIFIED — on-screen play-first metrics line on mobile detail screen
+- `mobile/java/dev/nova/tv/mobile/MobileSources.kt` — MODIFIED — mobile Settings row for Play-first toggle
 
 ## 1. Shared core (both flavours)
 
 ### `main/java/dev/nova/tv/player/PlayFirst.kt`
 
-NEW — play-first config + 4-timestamp/request-count metrics
+NEW — play-first config, cap invariants + 4-timestamp/actual-HTTP-request metrics
 
 ```kotlin
 package dev.nova.tv.player
@@ -78,12 +81,14 @@ import java.util.concurrent.atomic.AtomicLong
  * cancels resolve as soon as playback starts.
  */
 object PlayFirstConfig {
-    /** Maximum candidates handed to the player, best past health first. */
+    /** Invariant: hard cap on the candidate queue (seed, lane, player, fill). */
     const val MAX_CANDIDATES = 6
     /** Concurrent extractions in the single lane (harness: 6..8). */
     const val CONCURRENCY = 6
-    /** Quiet, post-first-frame background fill, capped to the same depth. */
-    const val MAX_BACKGROUND_FILL = 6
+    /** Upper bound on extraction attempts across refill waves in the lane. */
+    const val MAX_LANE_ATTEMPTS = 18
+    /** Quiet, post-first-frame background fill (never exceeds MAX_CANDIDATES total). */
+    const val MAX_BACKGROUND_FILL = MAX_CANDIDATES
     const val BACKGROUND_CONCURRENCY = 3
     /**
      * Safety net only: if the single lane has produced NOTHING at all after
@@ -93,14 +98,41 @@ object PlayFirstConfig {
      * overlaps an in-flight play-first attempt.
      */
     const val FALLBACK_AFTER_MS = 12_000L
+
+    /** Take at most [cap] items — used at every queue boundary. */
+    fun <T> capQueue(items: List<T>, cap: Int = MAX_CANDIDATES): List<T> =
+        if (cap >= items.size) items else items.take(cap.coerceAtLeast(0))
+
+    /**
+     * Append distinct new items without letting the queue exceed [cap].
+     * Keying by [key] (URL for streams) also prevents duplicates from eating
+     * slots before dedupe.
+     */
+    fun <T> appendCapped(
+        current: List<T>,
+        incoming: List<T>,
+        key: (T) -> String?,
+        cap: Int = MAX_CANDIDATES
+    ): List<T> {
+        val out = current.toMutableList()
+        val known = current.mapNotNull(key).toHashSet()
+        for (item in incoming) {
+            if (out.size >= cap) break
+            val k = key(item) ?: continue
+            if (known.add(k)) out += item
+        }
+        return out
+    }
 }
 
 /**
  * Four-timestamp + request-count instrumentation from the stripped harness:
  * `open`, `candidate`, `tap`, `firstFrame`, plus `requests` per resolve.
  *
- * Logged to [DiagTrace] under the PLAYFIRST tag and exposed on screen for A/B
- * comparison against the legacy full sweep on the same title and network.
+ * [countHttp] is toggled only while the play-first lane is running and
+ * [addHttpRequest] is called by the tagged scraper interceptor in [dev.nova.tv.data.remote.HttpClient],
+ * so the number is actual HTTP requests (including retries/redirects), not
+ * extraction attempts and not ExoPlayer media segment traffic.
  */
 object PlayFirstMetrics {
 
@@ -136,6 +168,12 @@ object PlayFirstMetrics {
             if (ms >= 1_000L) "${ms / 1_000}.${(ms % 1_000) / 100}s" else "${ms}ms"
     }
 
+    /** Request tag attached to scraper calls so playback traffic is never counted. */
+    const val HTTP_TAG = "nova-play-first-count"
+
+    /** True only while a play-first resolve or fill is in flight. */
+    @Volatile var countHttp: Boolean = false
+
     private val openedAt = AtomicLong(-1L)
     private val candidateAt = AtomicLong(-1L)
     private val tapAt = AtomicLong(-1L)
@@ -150,7 +188,10 @@ object PlayFirstMetrics {
 
     private fun now(): Long = System.nanoTime() / 1_000_000L
 
-    /** Detail screen opened (or episode changed): resets all four timestamps. */
+    /**
+     * Detail screen opened OR episode changed: resets all four timestamps and
+     * counters via CAS so a new episode never inherits the previous one's.
+     */
     fun onDetailOpen(playFirst: Boolean) {
         openedAt.set(now())
         candidateAt.set(-1L)
@@ -159,26 +200,24 @@ object PlayFirstMetrics {
         requests.set(0)
         candidates.set(0)
         failovers.set(0)
+        countHttp = false
         mode = if (playFirst) "play-first" else "legacy"
         publish("open")
     }
 
     /**
-     * A resolve leg started. In play-first mode the request counter resets so
-     * the number reported is for the resolve that actually fed this playback.
+     * A resolve leg started. Never resets counters — a metadata re-resolve or
+     * legacy fallback must keep the original open timestamp and request total
+     * so the on-screen numbers stay comparable to the harness.
      */
     fun onResolveStart(playFirst: Boolean, backgroundFill: Boolean = false) {
         mode = if (playFirst) "play-first" else "legacy"
-        if (!backgroundFill) {
-            requests.set(0)
-            candidates.set(0)
-        }
-        publish("resolve start")
+        publish("resolve start${if (backgroundFill) " (background fill)" else ""}")
     }
 
-    /** Called once per network extraction attempt in the play-first lane. */
-    fun addRequests(count: Int = 1) {
-        if (count > 0) requests.addAndGet(count)
+    /** Called by the tagged scraper interceptor for every actual HTTP request. */
+    fun addHttpRequest() {
+        requests.incrementAndGet()
     }
 
     /** First candidate became available to the UI / player. */
@@ -225,6 +264,7 @@ object PlayFirstMetrics {
 
     fun clear() {
         openedAt.set(-1L)
+        countHttp = false
         _line.value = ""
     }
 
@@ -448,9 +488,581 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
 }
 ```
 
+### `main/java/dev/nova/tv/data/remote/HttpClient.kt`
+
+MODIFIED — tagged scraper requests + actual HTTP request counting
+
+```kotlin
+package dev.nova.tv.data.remote
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import okhttp3.Cookie
+import okhttp3.CookieJar
+import okhttp3.Dispatcher
+import okhttp3.HttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.FormBody
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import kotlin.random.Random
+import dev.nova.tv.player.PlayFirstMetrics
+
+/**
+ * Hybrid CookieJar mirroring Streamflix Reborn (`git.gay/streamflix-reborn2/streamflix`
+ * `NetworkClient.kt`): bridges OkHttp cookies with Android WebView's [android.webkit.CookieManager]
+ * so Cloudflare (`cf_clearance`) and session cookies solved in [EmbedWebProtocols] flow
+ * automatically into OkHttp extractors and ExoPlayer playback.
+ *
+ * Falls back transparently to pure in-memory storage on JVM unit tests (where Android's
+ * `CookieManager` is unavailable).
+ */
+internal class SessionCookieJar : CookieJar {
+    private val store = ConcurrentHashMap<String, MutableList<Cookie>>()
+    private val webCookieManager: android.webkit.CookieManager? by lazy {
+        runCatching { android.webkit.CookieManager.getInstance() }.getOrNull()
+    }
+
+    override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
+        if (cookies.isEmpty()) return
+        val now = System.currentTimeMillis()
+        for (cookie in cookies) {
+            val bucket = store.computeIfAbsent(cookie.domain.lowercase()) { ArrayList() }
+            synchronized(bucket) {
+                bucket.removeAll { existing ->
+                    existing.expiresAt <= now ||
+                        (existing.name == cookie.name &&
+                            existing.domain.equals(cookie.domain, ignoreCase = true) &&
+                            existing.path == cookie.path)
+                }
+                if (cookie.expiresAt > now) {
+                    bucket.add(cookie)
+                }
+            }
+        }
+        val cm = webCookieManager ?: return
+        runCatching {
+            val urlStr = url.toString()
+            for (cookie in cookies) {
+                cm.setCookie(urlStr, cookie.toString())
+            }
+            cm.flush()
+        }
+    }
+
+    override fun loadForRequest(url: HttpUrl): List<Cookie> {
+        val now = System.currentTimeMillis()
+        val host = url.host.lowercase()
+        val byName = LinkedHashMap<String, Cookie>()
+        // 1. Seed from Android WebView CookieManager (picks up cf_clearance solved in WebView).
+        webCookieManager?.let { cm ->
+            runCatching {
+                val raw = cm.getCookie(url.toString())
+                if (!raw.isNullOrBlank()) {
+                    for (pair in raw.split(";")) {
+                        val trimmed = pair.trim()
+                        if (trimmed.isEmpty()) continue
+                        Cookie.parse(url, trimmed)?.let { byName[it.name] = it }
+                    }
+                }
+            }
+        }
+        // 2. Overlay in-memory RFC-6265 jar (more recent OkHttp responses win).
+        for ((domain, bucket) in store) {
+            if (host != domain && !host.endsWith(".$domain")) continue
+            synchronized(bucket) {
+                bucket.removeAll { it.expiresAt <= now }
+                for (cookie in bucket) {
+                    if (cookie.matches(url)) byName[cookie.name] = cookie
+                }
+            }
+        }
+        return byName.values.toList()
+    }
+}
+
+/**
+ * Small HTTP layer over OkHttp.
+ *
+ * Addon feeds are attacker-controlled input, so this class is the place the
+ * safety rules live: scheme and host are checked before every request, bodies are
+ * size-capped, and transient failures are retried with backoff.
+ *
+ * Streamflix's contract: every extractor hop speaks with a browser User-Agent
+ * and shares one cookie jar across the handshake chain. Callers that need a
+ * different User-Agent (e.g. addon finders) pass it explicitly in headers.
+ */
+class HttpClient internal constructor(
+    private val userAgent: String,
+    private val maxBytes: Long,
+    private val urlGuard: (String) -> Boolean,
+    private val dns: okhttp3.Dns,
+    private val mockInterceptor: okhttp3.Interceptor? = null
+) {
+    constructor(
+        userAgent: String = SF_BROWSER_UA,
+        maxBytes: Long = 8L * 1024 * 1024
+    ) : this(userAgent, maxBytes, ::isAllowedUrl, NovaDns)
+
+    /**
+     * Separate connection pools (ARVIO OkHttpProvider parity) so 100 concurrent
+     * scraper probes can never starve live HLS video segments or poster images.
+     */
+    private val sharedCookieJar = SessionCookieJar()
+    private val scraperPool = okhttp3.ConnectionPool(100, 5, TimeUnit.MINUTES)
+    private val playbackPool = okhttp3.ConnectionPool(32, 5, TimeUnit.MINUTES)
+    private val imagePool = okhttp3.ConnectionPool(8, 30, TimeUnit.SECONDS)
+
+    private val noCacheErrorsInterceptor = okhttp3.Interceptor { chain ->
+        val response = chain.proceed(chain.request())
+        if (response.isSuccessful) response
+        else response.newBuilder().header("Cache-Control", "no-store").build()
+    }
+
+    /**
+     * Shared with scraper/API callers (large pool + dispatcher for wide sweeps).
+     * Redirects re-run [urlGuard] on every hop so a public host cannot 302 to
+     * a private/loopback address.
+     */
+    val okHttp: OkHttpClient = OkHttpClient.Builder()
+        .cookieJar(sharedCookieJar)
+        .socketFactory(NoDelaySocketFactory)
+        .connectionSpecs(
+            listOf(
+                okhttp3.ConnectionSpec.Builder(okhttp3.ConnectionSpec.MODERN_TLS)
+                    .tlsVersions(
+                        okhttp3.TlsVersion.TLS_1_3,
+                        okhttp3.TlsVersion.TLS_1_2,
+                        okhttp3.TlsVersion.TLS_1_1,
+                        okhttp3.TlsVersion.TLS_1_0
+                    )
+                    .build(),
+                okhttp3.ConnectionSpec.COMPATIBLE_TLS,
+                okhttp3.ConnectionSpec.CLEARTEXT
+            )
+        )
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(20, TimeUnit.SECONDS)
+        .callTimeout(30, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .followSslRedirects(true)
+        .connectionPool(scraperPool)
+        .dispatcher(Dispatcher().apply { maxRequests = 256; maxRequestsPerHost = 20 })
+        .dns(dns)
+        .retryOnConnectionFailure(true)
+        .addInterceptor(noCacheErrorsInterceptor)
+        // Play-first harness metric: count actual HTTP requests (including
+        // retries and redirect hops) made by the scraper lane, never ExoPlayer
+        // playback traffic (playbackHttp inherits this interceptor but its
+        // requests do not carry HTTP_TAG).
+        .addNetworkInterceptor { chain ->
+            if (PlayFirstMetrics.countHttp &&
+                chain.request().tag(String::class.java) == PlayFirstMetrics.HTTP_TAG
+            ) {
+                PlayFirstMetrics.addHttpRequest()
+            }
+            chain.proceed(chain.request())
+        }
+        // Streamflix Reborn (git.gay NetworkClient.kt) browser-parity headers:
+        // fill Accept / Accept-Language / Sec-Fetch-* ONLY when unset, and never
+        // force document/navigate headers onto CORS calls or media segments.
+        .addInterceptor { chain ->
+            val orig = chain.request()
+            val path = orig.url.encodedPath.lowercase()
+            val isMedia = orig.header("Range") != null ||
+                path.endsWith(".m3u8") || path.endsWith(".mpd") ||
+                path.endsWith(".ts") || path.endsWith(".m4s") ||
+                path.endsWith(".mp4") || path.endsWith(".mkv") ||
+                path.endsWith(".vtt") || path.endsWith(".srt") ||
+                path.endsWith(".aac")
+            val isCors = orig.header("Sec-Fetch-Mode") == "cors" ||
+                orig.header("Sec-Fetch-Dest") == "empty" ||
+                orig.method != "GET" ||
+                path.contains("/api/") ||
+                path.endsWith(".json")
+            val b = orig.newBuilder()
+            if (!isMedia) {
+                if (orig.header("Accept") == null) {
+                    b.header(
+                        "Accept",
+                        if (isCors) "application/json, text/plain, */*"
+                        else "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+                    )
+                }
+                if (orig.header("Accept-Language") == null) {
+                    b.header("Accept-Language", "en-US,en;q=0.9")
+                }
+                if (!isCors) {
+                    if (orig.header("Sec-Fetch-Dest") == null) b.header("Sec-Fetch-Dest", "document")
+                    if (orig.header("Sec-Fetch-Mode") == null) b.header("Sec-Fetch-Mode", "navigate")
+                    if (orig.header("Sec-Fetch-Site") == null) b.header("Sec-Fetch-Site", "none")
+                    if (orig.header("Upgrade-Insecure-Requests") == null) b.header("Upgrade-Insecure-Requests", "1")
+                } else {
+                    if (orig.header("Sec-Fetch-Dest") == null) b.header("Sec-Fetch-Dest", "empty")
+                    if (orig.header("Sec-Fetch-Mode") == null) b.header("Sec-Fetch-Mode", "cors")
+                }
+            }
+            chain.proceed(b.build())
+        }
+        .apply { if (mockInterceptor != null) addInterceptor(mockInterceptor) }
+        .addNetworkInterceptor { chain ->
+            val url = chain.request().url.toString()
+            if (!urlGuard(url)) throw HttpFailure("refused unsafe redirect: $url")
+            chain.proceed(chain.request())
+        }
+        .build()
+
+    /**
+     * Dedicated ExoPlayer / preloader client (shares cookies & TLS specs,
+     * isolated pool + dispatcher + NoDelaySocketFactory so scraping never
+     * stalls live HLS playback).
+     */
+    val playbackHttp: OkHttpClient by lazy {
+        okHttp.newBuilder()
+            .connectionPool(playbackPool)
+            .dispatcher(Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 12 })
+            .connectTimeout(12, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(0, TimeUnit.SECONDS)
+            .build()
+    }
+
+    /**
+     * Dedicated artwork client for Coil (ARVIO OkHttpProvider parity: short 10s
+     * timeouts + isolated pool so dead scrapers never freeze poster grids).
+     */
+    val imageHttp: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .socketFactory(NoDelaySocketFactory)
+            .connectionPool(imagePool)
+            .dispatcher(Dispatcher().apply { maxRequests = 32; maxRequestsPerHost = 12 })
+            .dns(dns)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
+            .addInterceptor(noCacheErrorsInterceptor)
+            .addNetworkInterceptor { chain ->
+                val url = chain.request().url.toString()
+                if (!urlGuard(url)) throw HttpFailure("refused unsafe redirect: $url")
+                chain.proceed(chain.request())
+            }
+            .build()
+    }
+
+    /** Call after changing DNS provider so stale pooled sockets reconnect cleanly. */
+    fun evictPools() {
+        runCatching { scraperPool.evictAll() }
+        runCatching { playbackPool.evictAll() }
+        runCatching { imagePool.evictAll() }
+    }
+
+    private val client get() = okHttp
+
+    val agent: String get() = userAgent
+
+    /** Thrown for anything the caller should surface to the user. */
+    class HttpFailure(message: String, val status: Int? = null) : IOException(message)
+
+    /**
+     * GET a text body.
+     *
+     * [attempts] and [limitBytes] exist for the source finder, which probes
+     * dozens of unknown hosts: one try each, and a manifest larger than
+     * 160 kB is not a manifest.
+     */
+    suspend fun get(
+        url: String,
+        headers: Map<String, String> = emptyMap(),
+        attempts: Int = MAX_ATTEMPTS,
+        limitBytes: Long = maxBytes
+    ): String =
+        withContext(Dispatchers.IO) {
+            if (!urlGuard(url)) throw HttpFailure("refused unsafe url: $url")
+            var lastError: IOException? = null
+            repeat(attempts.coerceIn(1, MAX_ATTEMPTS)) { attempt ->
+                try {
+                    return@withContext execute(url, headers, limitBytes)
+                } catch (error: HttpFailure) {
+                    // 4xx other than 429 is not worth retrying.
+                    if (error.status != null && error.status in 400..499 && error.status != 429) throw error
+                    lastError = error
+                } catch (error: IOException) {
+                    lastError = error
+                }
+                if (attempt < attempts - 1) delay(backoffMillis(attempt))
+            }
+            val err = lastError ?: HttpFailure("request failed: $url")
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", "request failed " + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> " + err.javaClass.simpleName + ": " + err.message)
+            throw err
+        }
+
+    /**
+     * POST a UTF-8 JSON body (the embed services' decrypt round-trips,
+     * e.g. Videasy). Same safety rules and retry shape as [get].
+     */
+    suspend fun post(
+        url: String,
+        body: String,
+        headers: Map<String, String> = emptyMap(),
+        attempts: Int = MAX_ATTEMPTS,
+        limitBytes: Long = maxBytes
+    ): String =
+        withContext(Dispatchers.IO) {
+            if (!urlGuard(url)) throw HttpFailure("refused unsafe url: $url")
+            var lastError: IOException? = null
+            repeat(attempts.coerceIn(1, MAX_ATTEMPTS)) { attempt ->
+                try {
+                    return@withContext execute(
+                        url, headers, limitBytes,
+                        requestBody = body.toRequestBody("application/json".toMediaTypeOrNull())
+                    )
+                } catch (error: HttpFailure) {
+                    if (error.status != null && error.status in 400..499 && error.status != 429) throw error
+                    lastError = error
+                } catch (error: IOException) {
+                    lastError = error
+                }
+                if (attempt < attempts - 1) delay(backoffMillis(attempt))
+            }
+            val err = lastError ?: HttpFailure("request failed: $url")
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", "request failed " + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> " + err.javaClass.simpleName + ": " + err.message)
+            throw err
+        }
+
+    /**
+     * POST a raw UTF-8 body with a caller-chosen content type (§58: the
+     * ported Streamflix extractors round-trip crypto payloads and token
+     * forms that are neither JSON nor form-encoded). Same safety rules
+     * and retry shape as [post].
+     */
+    suspend fun postRaw(
+        url: String,
+        body: String,
+        contentType: String = "text/plain; charset=utf-8",
+        headers: Map<String, String> = emptyMap(),
+        attempts: Int = MAX_ATTEMPTS,
+        limitBytes: Long = maxBytes
+    ): String =
+        withContext(Dispatchers.IO) {
+            if (!urlGuard(url)) throw HttpFailure("refused unsafe url: $url")
+            val requestBody = body.toRequestBody(contentType.toMediaTypeOrNull())
+            var lastError: IOException? = null
+            repeat(attempts.coerceIn(1, MAX_ATTEMPTS)) { attempt ->
+                try {
+                    return@withContext execute(url, headers, limitBytes, requestBody = requestBody)
+                } catch (error: HttpFailure) {
+                    if (error.status != null && error.status in 400..499 && error.status != 429) throw error
+                    lastError = error
+                } catch (error: IOException) {
+                    lastError = error
+                }
+                if (attempt < attempts - 1) delay(backoffMillis(attempt))
+            }
+            val err = lastError ?: HttpFailure("request failed: $url")
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", "request failed " + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> " + err.javaClass.simpleName + ": " + err.message)
+            throw err
+        }
+
+    /** POST an application/x-www-form-urlencoded body (file-host token forms). */
+    suspend fun postForm(
+        url: String,
+        fields: Map<String, String>,
+        headers: Map<String, String> = emptyMap(),
+        attempts: Int = MAX_ATTEMPTS,
+        limitBytes: Long = maxBytes
+    ): String =
+        withContext(Dispatchers.IO) {
+            if (!urlGuard(url)) throw HttpFailure("refused unsafe url: $url")
+            val builder = FormBody.Builder()
+            fields.forEach { (k, v) -> builder.add(k, v) }
+            val requestBody = builder.build()
+            var lastError: IOException? = null
+            repeat(attempts.coerceIn(1, MAX_ATTEMPTS)) { attempt ->
+                try {
+                    return@withContext execute(url, headers, limitBytes, requestBody = requestBody)
+                } catch (error: HttpFailure) {
+                    if (error.status != null && error.status in 400..499 && error.status != 429) throw error
+                    lastError = error
+                } catch (error: IOException) {
+                    lastError = error
+                }
+                if (attempt < attempts - 1) delay(backoffMillis(attempt))
+            }
+            val err = lastError ?: HttpFailure("request failed: $url")
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", "request failed " + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> " + err.javaClass.simpleName + ": " + err.message)
+            throw err
+        }
+
+    /** GET parsed as Jsoup (the Streamflix Jsoup-converter shape). */
+    suspend fun doc(
+        url: String,
+        headers: Map<String, String> = emptyMap()
+    ): Document = Jsoup.parse(get(url, headers), url)
+
+    /**
+     * GET returning the final URL after redirects plus response headers
+     * (Streamflix protocol: extractors whose protocol continues from the
+     * landed page — redirect chains, token cookies echoed as headers).
+     * Same guarded client + SSRF rules as [get]; like the upstream
+     * shape it follows redirects itself and reads the whole body.
+     */
+    suspend fun getMeta(
+        url: String,
+        headers: Map<String, String> = emptyMap()
+    ): SfResponse = withContext(Dispatchers.IO) {
+        if (!urlGuard(url)) throw HttpFailure("refused unsafe url: $url")
+        val builder = Request.Builder().url(url).header("User-Agent", userAgent)
+        headers.forEach { (k, v) -> builder.header(k, v) }
+        okHttp.newCall(builder.build()).execute().use { response ->
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", "getMeta " + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> HTTP " + response.code)
+            val body = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                throw HttpFailure("HTTP ${response.code} for $url", response.code)
+            }
+            SfResponse(
+                finalUrl = response.request.url.toString(),
+                headers = response.headers.toMap(),
+                body = body
+            )
+        }
+    }
+
+    /**
+     * POST variant of [getMeta] (Streamflix protocol): raw body with final
+     * URL + headers back — Filemoon's cookie-carrying attestation handshake.
+     */
+    suspend fun postMeta(
+        url: String,
+        body: String = "",
+        headers: Map<String, String> = emptyMap(),
+        contentType: String = "application/json"
+    ): SfResponse = withContext(Dispatchers.IO) {
+        if (!urlGuard(url)) throw HttpFailure("refused unsafe url: $url")
+        val requestBody = body.toRequestBody(contentType.toMediaTypeOrNull())
+        val builder = Request.Builder().url(url).post(requestBody)
+            .header("User-Agent", userAgent)
+        headers.forEach { (k, v) -> builder.header(k, v) }
+        okHttp.newCall(builder.build()).execute().use { response ->
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", "postMeta " + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> HTTP " + response.code)
+            val text = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                throw HttpFailure("HTTP ${response.code} for $url", response.code)
+            }
+            SfResponse(
+                finalUrl = response.request.url.toString(),
+                headers = response.headers.toMap(),
+                body = text
+            )
+        }
+    }
+
+    private fun execute(
+        url: String,
+        headers: Map<String, String>,
+        limitBytes: Long,
+        requestBody: okhttp3.RequestBody? = null
+    ): String {
+        val builder = Request.Builder().url(url).header("User-Agent", userAgent)
+            .tag(String::class.java, PlayFirstMetrics.HTTP_TAG)
+            .method(if (requestBody == null) "GET" else "POST", requestBody)
+        headers.forEach { (key, value) -> builder.header(key, value) }
+        client.newCall(builder.build()).execute().use { response ->
+            if (!response.isSuccessful) throw HttpFailure("HTTP ${response.code} for $url", response.code)
+            val body = response.body ?: throw HttpFailure("empty body for $url")
+            val declared = body.contentLength()
+            if (declared > limitBytes) throw HttpFailure("response too large: $declared bytes")
+            // Read at most limit+1 bytes, so a server that lies about (or
+            // omits) Content-Length cannot make the app buffer gigabytes.
+            val source = body.source()
+            source.request(limitBytes + 1)
+            if (source.buffer.size > limitBytes) throw HttpFailure("response too large after read")
+            val text = source.buffer.readUtf8()
+            dev.nova.tv.data.repo.DiagTrace.log("HTTP", (if (requestBody == null) "GET " else "POST ") + dev.nova.tv.data.repo.DiagTrace.urlPreview(url) + " -> " + response.code + " " + text.length + "b")
+            return text
+        }
+    }
+
+    private fun backoffMillis(attempt: Int): Long {
+        val base = (400L shl attempt).coerceAtMost(8_000L)
+        return (base * (0.6 + Random.nextDouble() * 0.8)).toLong()
+    }
+
+    companion object {
+        private const val MAX_ATTEMPTS = 3
+
+        /**
+         * Only http/https, and never a loopback or private address. Without this
+         * an addon could point the app at the user's own router or a metadata
+         * service and read the response back through the UI.
+         */
+        fun isAllowedUrl(url: String): Boolean {
+            val parsed = runCatching { java.net.URI(url) }.getOrNull() ?: return false
+            val scheme = parsed.scheme?.lowercase() ?: return false
+            if (scheme != "http" && scheme != "https") return false
+            // A trailing dot is the same host ("localhost." resolves like
+            // "localhost"), and a bare integer is still an IPv4 address
+            // ("http://2130706433/" is 127.0.0.1), so neither may slip past.
+            val host = parsed.host?.lowercase()?.removePrefix("[")?.removeSuffix("]")?.trimEnd('.') ?: return false
+            if (host.isEmpty()) return false
+            if (host.all { it.isDigit() }) return false
+            if (host.startsWith("0x") && host.length > 2 && host.drop(2).all { it in '0'..'9' || it in 'a'..'f' }) return false
+            if (host == "localhost" || host.endsWith(".localhost") ||
+                host.endsWith(".local") || host.endsWith(".internal")
+            ) return false
+            if (host == "0.0.0.0") return false
+            // IPv6 literals: loopback, unspecified, unique-local (fc00::/7),
+            // link-local (fe80::/10) and IPv4-mapped private ranges.
+            if (host.contains(':')) {
+                if (host == "::1" || host == "::") return false
+                if (host.startsWith("fc") || host.startsWith("fd")) return false
+                if (host.startsWith("fe8") || host.startsWith("fe9") ||
+                    host.startsWith("fea") || host.startsWith("feb")
+                ) return false
+                if (host.startsWith("::ffff:")) return isAllowedUrl("http://" + host.removePrefix("::ffff:") + "/")
+            }
+            val ipv4 = Regex("""^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$""")
+            val match = ipv4.find(host)
+            if (match != null) {
+                val octets = match.groupValues.drop(1).mapNotNull { it.toIntOrNull() }
+                if (octets.size != 4) return false
+                val (a, b) = octets
+                if (a == 10 || a == 127) return false
+                if (a == 192 && b == 168) return false
+                if (a == 172 && b in 16..31) return false
+                if (a == 169 && b == 254) return false
+                if (a == 0) return false
+                if (a == 100 && b in 64..127) return false // carrier-grade NAT
+                if (octets.any { it > 255 }) return false
+            }
+            return true
+        }
+    }
+}
+
+/** Browser UA stamped on extractor (Streamflix-protocol) traffic. */
+const val SF_BROWSER_UA =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+
+/** Final URL + headers + body of a [HttpClient.getMeta]/[HttpClient.postMeta] call. */
+data class SfResponse(
+    val finalUrl: String,
+    val headers: Map<String, String>,
+    val body: String
+)
+```
+
 ### `main/java/dev/nova/tv/NovaApplication.kt`
 
-MODIFIED — gated boot-time plane, harvesters, AddonFinder, registry sync
+MODIFIED — quiet boot gating of plane, harvesters, AddonFinder, ingest, gateway, registry sync, download resume
 
 ```kotlin
 package dev.nova.tv
@@ -762,48 +1374,49 @@ class NovaApplication : Application(), ImageLoaderFactory {
         // the ones that stay dead (see NativeServerHealth).
         appScope.launch { runCatching { NativeServerHealth.sweepIfDue(http, library, this@NovaApplication) } }
         } // end legacy boot-time background machinery
-        // Seed the 15,000-entry pool from bundled JSON pack (local assets, zero
-        // network). HTTPS registry refresh only runs on the legacy path above.
-        appScope.launch(Dispatchers.IO) {
-            runCatching {
-                assets.open("nova_recipe_pack.json").bufferedReader().use { it.readText() }
-                    .let { sourceOrchestrator.registries.ingestBundledPack(it, "bundled") }
-            }
-            runCatching {
-                assets.open("nova_verified_100.json").bufferedReader().use { it.readText() }
-                    .let { raw ->
-                        val added = sourceOrchestrator.dynamicPool.ingestFeedJson(raw)
-                        DiagTrace.log("DYNAMIC_POOL", "loaded bundled verified_100 asset added=$added ${sourceOrchestrator.dynamicPool.statusSummary()}")
-                    }
-            }
-            runCatching {
-                assets.open("nova_mega_servers.json").bufferedReader().use { it.readText() }
-                    .let { raw ->
-                        val added = sourceOrchestrator.dynamicPool.ingestFeedJson(raw)
-                        DiagTrace.log("DYNAMIC_POOL", "loaded bundled mega_servers asset added=$added ${sourceOrchestrator.dynamicPool.statusSummary()}")
-                    }
-            }
-            if (!playFirstBoot) {
+        // Boot must be quiet on the play-first path: no pack/feed ingest,
+        // gateway metadata refresh, registry sync, or automatic download
+        // resume competing with the first frame.
+        if (!playFirstBoot) {
+            appScope.launch(Dispatchers.IO) {
+                runCatching {
+                    assets.open("nova_recipe_pack.json").bufferedReader().use { it.readText() }
+                        .let { sourceOrchestrator.registries.ingestBundledPack(it, "bundled") }
+                }
+                runCatching {
+                    assets.open("nova_verified_100.json").bufferedReader().use { it.readText() }
+                        .let { raw ->
+                            val added = sourceOrchestrator.dynamicPool.ingestFeedJson(raw)
+                            DiagTrace.log("DYNAMIC_POOL", "loaded bundled verified_100 asset added=$added ${sourceOrchestrator.dynamicPool.statusSummary()}")
+                        }
+                }
+                runCatching {
+                    assets.open("nova_mega_servers.json").bufferedReader().use { it.readText() }
+                        .let { raw ->
+                            val added = sourceOrchestrator.dynamicPool.ingestFeedJson(raw)
+                            DiagTrace.log("DYNAMIC_POOL", "loaded bundled mega_servers asset added=$added ${sourceOrchestrator.dynamicPool.statusSummary()}")
+                        }
+                }
                 runCatching {
                     sourceOrchestrator.registries.syncAll(SourceRegistryEngine.DEFAULT_REFRESH_INTERVAL_MS)
                 }
             }
+            appScope.launch(Dispatchers.IO) {
+                runCatching { mrNovaOrchestrator.refreshGatewayMetadata() }
+            }
+            // Mobile-data download pauses resume by themselves back on
+            // unmetered Wi-Fi (and once at launch if already on it).
+            runCatching {
+                val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE)
+                    as android.net.ConnectivityManager
+                cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+                    override fun onAvailable(network: android.net.Network) {
+                        if (!isNetworkMetered()) downloads.resumeMeteredPaused()
+                    }
+                })
+            }
+            if (!isNetworkMetered()) downloads.resumeMeteredPaused()
         }
-        appScope.launch(Dispatchers.IO) {
-            runCatching { mrNovaOrchestrator.refreshGatewayMetadata() }
-        }
-        // Mobile-data download pauses resume by themselves back on
-        // unmetered Wi-Fi (and once at launch if already on it).
-        runCatching {
-            val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE)
-                as android.net.ConnectivityManager
-            cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: android.net.Network) {
-                    if (!isNetworkMetered()) downloads.resumeMeteredPaused()
-                }
-            })
-        }
-        if (!isNetworkMetered()) downloads.resumeMeteredPaused()
     }
 
     companion object {
@@ -815,7 +1428,7 @@ class NovaApplication : Application(), ImageLoaderFactory {
 
 ### `main/java/dev/nova/tv/finder/SourceEngine.kt`
 
-MODIFIED — `TitleRequest.playFirst`, `playFirstResolve`, `playFirstFill`, `addCapped`
+MODIFIED — `TitleRequest.playFirst`, capped seed/snapshot, `playFirstResolve` with wave refill, per-episode `playFirstFill`
 
 ```kotlin
 package dev.nova.tv.finder
@@ -1026,8 +1639,8 @@ class SourceEngine(
     /** At most [PARALLELISM] network calls at once, across every finder. */
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
     private val background = CoroutineScope(SupervisorJob() + io)
-    /** Providers already used by the current play-first resolve (for quiet fill). */
-    @Volatile private var lastPlayFirstProviderIds: Set<String> = emptySet()
+    /** Providers attempted per title/episode key, so fill never mixes visits. */
+    private val playFirstAttemptedProviders = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
 
     /** Plugin engine (§48): runs the whole installed plugin fleet —
      *  site projects, direct links and native servers — in parallel,
@@ -1680,14 +2293,18 @@ class SourceEngine(
                 detail = "Saved title page"
             )
         }
-        return out
+        // Play-first invariant: never seed more than the candidate cap.
+        return if (request.playFirst) PlayFirstConfig.capQueue(out) else out
     }
 
     /** First-frame snapshot for a freshly opened title (§52). */
     fun seedSnapshot(request: TitleRequest): SourceSnapshot {
         val entries = seedEntries(request)
+        val seededStreams = entries.mapNotNull { it.stream }.let {
+            if (request.playFirst) PlayFirstConfig.capQueue(it) else it
+        }
         return SourceSnapshot(
-            streams = entries.mapNotNull { it.stream },
+            streams = seededStreams,
             entries = entries,
             revision = 1L,
             serverDiagnostics = ServerDiagnostics(
@@ -1825,13 +2442,19 @@ class SourceEngine(
         // ViewModel seeds the same snapshot synchronously on open.)
         val seeded = seedEntries(request)
         DiagTrace.log("RESOLVE", "seeded=" + seeded.size)
-        state.add(seeded.mapNotNull { it.stream })
-        send(state.snapshot(done = false))
+        val playFirst = request.playFirst
+        val snapshotCap = if (playFirst) PlayFirstConfig.MAX_CANDIDATES else MAX_SHOWN
+        if (playFirst) {
+            state.addCapped(seeded.mapNotNull { it.stream }, PlayFirstConfig.MAX_CANDIDATES)
+        } else {
+            state.add(seeded.mapNotNull { it.stream })
+        }
+        send(state.snapshot(done = false, maxShown = snapshotCap))
 
         // Main path: the stripped play-first harness. One lane, capped
         // candidates, no probing, no validation, no harvesters, no parallel
         // systems. The entire legacy multi-engine sweep below is skipped.
-        if (request.playFirst) {
+        if (playFirst) {
             playFirstResolve(request, state, identity)
             return@channelFlow
         }
@@ -2294,135 +2917,152 @@ class SourceEngine(
         identity: CatalogueIdentity
     ) {
         val started = System.currentTimeMillis()
+        val titleKey = identity.canonicalKey
         PlayFirstMetrics.onResolveStart(playFirst = true)
-        val cap = PlayFirstConfig.MAX_CANDIDATES
+        PlayFirstMetrics.countHttp = true
+        try {
+            val cap = PlayFirstConfig.MAX_CANDIDATES
 
-        // Zero-request local candidates: persisted title directs and cached
-        // verified winners. Instant on revisit, no network needed.
-        val local = ArrayList<Stream>()
-        library.linkedDirectSources(identity).forEach { d ->
-            if (local.size >= cap) return@forEach
-            val s = directStream(d, request)
-            if (s.url != null) local += s
-        }
-        if (local.size < cap) {
-            orchestrator?.titleCache?.getValidStreams(identity.canonicalKey)
-                ?.filter { it.url != null }
-                ?.let { local.addAll(it.take(cap - local.size)) }
-        }
-
-        // Health-ranked native providers fill the remaining slots.
-        val tmdb = identity.tmdbId
-        val rankedProviders = if (tmdb != null && serverEngine != null && local.size < cap) {
-            val dead = library.deadNativeIds()
-            val eligible = library.nativeSweepTargets()
-                .filter { it.id !in dead }
-                .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
-            val ranked = orchestrator?.rankSeeded(
-                providers = eligible,
-                skipOpen = true,
-                titleKey = identity.canonicalKey
-            ) ?: eligible.sortedByDescending { orchestrator?.health?.score(it.id) ?: 0 }
-            ranked.take(cap - local.size)
-        } else emptyList()
-        lastPlayFirstProviderIds = rankedProviders.mapTo(HashSet()) { it.id }
-        val nativeEntries = if (tmdb != null) {
-            rankedProviders.map { nativeServerEntry(it, request, tmdb) }
-        } else emptyList()
-
-        if (local.isNotEmpty()) {
-            state.addCapped(local, cap)
-            publishPlayFirst(state)
-        }
-        if (nativeEntries.isNotEmpty()) {
-            val semaphore = Semaphore(PlayFirstConfig.CONCURRENCY)
-            coroutineScope {
-                nativeEntries.map { entry ->
-                    launch(io) {
-                        semaphore.withPermit {
-                            PlayFirstMetrics.addRequests()
-                            // resolveRaw extracts only — no StreamValidatorEngine
-                            // HLS/segment check, no StreamProbe.
-                            val resolved = try {
-                                serverEngine?.resolveRaw(entry)
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (_: Exception) {
-                                null
-                            }
-                            if (resolved?.url != null && state.streamCount() < cap) {
-                                state.addCapped(listOf(resolved), cap)
-                                publishPlayFirst(state)
-                            }
-                        }
-                    }
-                }.joinAll()
+            // Zero-request local candidates: persisted title directs and cached
+            // verified winners. addCapped dedupes by URL BEFORE slot counting,
+            // so duplicates never shrink the provider list.
+            val local = ArrayList<Stream>()
+            library.linkedDirectSources(identity).forEach { d ->
+                val s = directStream(d, request)
+                if (s.url != null) local += s
             }
+            state.addCapped(local, cap)
+            val cached = orchestrator?.titleCache?.getValidStreams(titleKey).orEmpty()
+                .filter { it.url != null }
+            state.addCapped(cached, cap)
+            if (state.streamCount() > 0) publishPlayFirst(state)
+
+            // Health-ranked native providers refill in bounded waves until the
+            // queue is full: a failed extraction does not shrink the lane.
+            val tmdb = identity.tmdbId
+            val resolver = serverEngine
+            if (tmdb != null && resolver != null) {
+                val dead = library.deadNativeIds()
+                val eligible = library.nativeSweepTargets()
+                    .filter { it.id !in dead }
+                    .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
+                val ranked = orchestrator?.rankSeeded(
+                    providers = eligible,
+                    skipOpen = true,
+                    titleKey = titleKey
+                ) ?: eligible.sortedByDescending { orchestrator?.health?.score(it.id) ?: 0 }
+                val semaphore = Semaphore(PlayFirstConfig.CONCURRENCY)
+                val attempted = java.util.concurrent.atomic.AtomicInteger(0)
+                val attemptedIds = HashSet<String>()
+                var cursor = 0
+                while (cursor < ranked.size &&
+                    attempted.get() < PlayFirstConfig.MAX_LANE_ATTEMPTS &&
+                    state.streamCount() < cap
+                ) {
+                    val wave = ranked.subList(cursor, minOf(ranked.size, cursor + PlayFirstConfig.CONCURRENCY))
+                    cursor += wave.size
+                    attemptedIds.addAll(wave.map { it.id })
+                    coroutineScope {
+                        wave.map { provider ->
+                            async(io) {
+                                semaphore.withPermit {
+                                    val entry = nativeServerEntry(provider, request, tmdb)
+                                    // resolveRaw extracts only — no StreamValidatorEngine
+                                    // HLS/segment check, no StreamProbe.
+                                    val resolved = try {
+                                        resolver.resolveRaw(entry)
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (_: Exception) {
+                                        null
+                                    }
+                                    attempted.incrementAndGet()
+                                    if (resolved?.url != null && state.streamCount() < cap) {
+                                        state.addCapped(listOf(resolved), cap)
+                                        publishPlayFirst(state)
+                                    }
+                                }
+                            }
+                        }.awaitAll()
+                    }
+                }
+                playFirstAttemptedProviders[titleKey] = attemptedIds
+            }
+            DiagTrace.log(
+                "PLAYFIRST",
+                "resolve done streams=" + state.streamCount() +
+                    " requests=" + PlayFirstMetrics.snapshot().requests +
+                    " elapsedMs=" + (System.currentTimeMillis() - started) +
+                    " title=" + titleKey
+            )
+            send(state.snapshot(done = true, maxShown = cap))
+        } finally {
+            PlayFirstMetrics.countHttp = false
         }
-        DiagTrace.log(
-            "PLAYFIRST",
-            "resolve done streams=" + state.streamCount() +
-                " requests=" + PlayFirstMetrics.snapshot().requests +
-                " elapsedMs=" + (System.currentTimeMillis() - started) +
-                " title=" + identity.canonicalKey
-        )
-        send(state.snapshot(done = true))
     }
 
     private suspend fun ProducerScope<SourceSnapshot>.publishPlayFirst(state: EngineState) {
-        send(state.snapshot(done = false))
+        send(state.snapshot(done = false, maxShown = PlayFirstConfig.MAX_CANDIDATES))
         PlayFirstMetrics.onFirstCandidate(state.streamCount().coerceAtMost(PlayFirstConfig.MAX_CANDIDATES))
     }
 
     /**
      * Quiet, capped background fill: ONLY called after the first rendered
-     * frame. Continues down the health-ranked provider list at low concurrency
-     * and never probes, validates, or resets playback.
+     * frame. [limit] is the exact number of free slots in the 6-candidate
+     * queue, [titleKey] scopes the attempted-provider set to this episode,
+     * and no probing or validation ever runs.
      */
     suspend fun playFirstFill(
         request: TitleRequest,
         excludeUrls: Set<String>,
-        limit: Int = PlayFirstConfig.MAX_BACKGROUND_FILL
+        limit: Int,
+        titleKey: String = request.identity.canonicalKey
     ): List<Stream> {
         val tmdb = request.identity.tmdbId ?: return emptyList()
         val resolver = serverEngine ?: return emptyList()
         if (limit <= 0) return emptyList()
+        val attemptedBefore = playFirstAttemptedProviders[titleKey].orEmpty()
         val dead = library.deadNativeIds()
         val eligible = library.nativeSweepTargets()
             .filter { it.id !in dead }
-            .filter { it.id !in lastPlayFirstProviderIds }
+            .filter { it.id !in attemptedBefore }
             .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
         val ranked = orchestrator?.rankSeeded(
             providers = eligible,
             skipOpen = true,
-            titleKey = request.identity.canonicalKey
+            titleKey = titleKey
         ) ?: eligible.sortedByDescending { orchestrator?.health?.score(it.id) ?: 0 }
-        val entries = ranked.take(limit * 2).map { nativeServerEntry(it, request, tmdb) }
-            .filter { it.url !in excludeUrls }
-        if (entries.isEmpty()) return emptyList()
-        val semaphore = Semaphore(PlayFirstConfig.BACKGROUND_CONCURRENCY)
-        val found = coroutineScope {
-            entries.map { entry ->
-                async(io) {
-                    semaphore.withPermit {
-                        PlayFirstMetrics.addRequests()
-                        try {
-                            resolver.resolveRaw(entry)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            null
+        val pairs = ranked.take(limit).map { it to nativeServerEntry(it, request, tmdb) }
+            .filter { (_, entry) -> entry.url !in excludeUrls }
+        if (pairs.isEmpty()) return emptyList()
+        PlayFirstMetrics.countHttp = true
+        try {
+            val semaphore = Semaphore(PlayFirstConfig.BACKGROUND_CONCURRENCY)
+            val found = coroutineScope {
+                pairs.map { (_, entry) ->
+                    async(io) {
+                        semaphore.withPermit {
+                            try {
+                                resolver.resolveRaw(entry)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                null
+                            }
                         }
                     }
-                }
-            }.awaitAll()
+                }.awaitAll()
+            }
+            playFirstAttemptedProviders[titleKey] = attemptedBefore + pairs.map { (provider, _) -> provider.id }
+            val fresh = found.filterNotNull()
+                .filter { it.url != null && it.url !in excludeUrls }
+                .distinctBy { it.url }
+                .take(limit)
+            DiagTrace.log("PLAYFIRST", "background fill added=" + fresh.size + " title=" + titleKey)
+            return fresh
+        } finally {
+            PlayFirstMetrics.countHttp = false
         }
-        val fresh = found.filterNotNull()
-            .filter { it.url != null && it.url !in excludeUrls }
-            .distinctBy { it.url }
-            .take(limit)
-        DiagTrace.log("PLAYFIRST", "background fill added=" + fresh.size + " title=" + request.identity.canonicalKey)
-        return fresh
     }
 
     private suspend fun ProducerScope<SourceSnapshot>.publish(state: EngineState) {
@@ -2554,7 +3194,7 @@ class SourceEngine(
             synchronized(lock) { probes.putAll(results) }
         }
 
-        fun snapshot(done: Boolean): SourceSnapshot = synchronized(lock) {
+        fun snapshot(done: Boolean, maxShown: Int = MAX_SHOWN): SourceSnapshot = synchronized(lock) {
             val p = probes.toMap()
             val ranked = StreamRanker.rank(streams.values.toList(), ctx.copy(probes = p))
             // The race engine dedupes its own winners, but cached/Plane-B and
@@ -2578,7 +3218,7 @@ class SourceEngine(
             // Tier order is preserved, so if every server failed its probe
             // but an addon passes, only secondaries remain — the fallback.
             val working = tieredNow.filter { val u = it.url; u != null && (p[u]?.ok == true || u in everShown) }
-            val shown = shownStreams(tieredNow, working, p)
+            val shown = shownStreams(tieredNow, working, p, maxShown)
             // Latch shown membership: an addon vanishing merely because its
             // probe landed badly made the counts jump around mid-resolve.
             // Once listed, a source stays listed for this resolve; the
@@ -2658,7 +3298,8 @@ class SourceEngine(
         internal fun shownStreams(
             tiered: List<Stream>,
             working: List<Stream>,
-            probes: Map<String, ProbeResult> = emptyMap()
+            probes: Map<String, ProbeResult> = emptyMap(),
+            cap: Int = MAX_SHOWN
         ): List<Stream> {
             val workingUrls = working.mapNotNull { it.url }.toSet()
             // §52 probe demotion: probing ranks, it never hides. Servers
@@ -2676,8 +3317,11 @@ class SourceEngine(
                 it.url !in workingUrls && it.url != null && it.url in probes
             }
             val ordered = servers + workingAddons + unprobedAddons + failedAddons
-            val shown = ordered.take(MAX_SHOWN).toMutableList()
-            if (shown.size >= MAX_SHOWN) {
+            val limit = cap.coerceAtLeast(0)
+            val shown = ordered.take(limit).toMutableList()
+            // The fallback tail is a legacy-sweep feature only; play-first
+            // keeps [cap] as a strict invariant at every boundary.
+            if (cap == MAX_SHOWN && shown.size >= MAX_SHOWN) {
                 val known = shown.mapNotNull { it.url }.toSet()
                 // Keep the best remaining secondaries reachable behind
                 // a full server tier: working addons first. (The tail
@@ -2735,7 +3379,7 @@ class SourceEngine(
 
 ### `main/java/dev/nova/tv/player/NovaPlayer.kt`
 
-MODIFIED — `onFirstFrame` callback, first-frame reporting, failover metrics
+MODIFIED — `maxQueueSize` cap, first-frame callback, queue-exhaustion callback, failover metrics
 
 ```kotlin
 @file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
@@ -2825,7 +3469,11 @@ class NovaPlayer(
      */
     private val onServerOutcome: ((Stream, Boolean) -> Unit)? = null,
     /** Play-first harness: fired once on the first rendered frame of a session. */
-    private val onFirstFrame: (() -> Unit)? = null
+    private val onFirstFrame: (() -> Unit)? = null,
+    /** Hard cap on the failover queue (PlayFirstConfig.MAX_CANDIDATES in play-first). */
+    private val maxQueueSize: Int = Int.MAX_VALUE,
+    /** Fired once when the whole queue fails, so play-first can invoke its fallback. */
+    private val onQueueExhausted: (() -> Unit)? = null
 ) {
     private val appContext: Context = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -2915,6 +3563,7 @@ class NovaPlayer(
     private val downshifted = mutableSetOf<String>()
     private val stalls = StallTracker()
     private var firstFrameReported = false
+    private var queueExhaustedReported = false
     private var lastErrorCode: Int = -1
     private val serverEngine = ServerEngine()
     private val seekEngine = SeekEngine()
@@ -3042,13 +3691,14 @@ class NovaPlayer(
         startPositionMs: Long = 0L,
         subtitles: List<SubtitleRef> = emptyList()
     ) {
-        val playable = sources.filter { it.isPlayable }
+        val playable = PlayFirstConfig.capQueue(sources.filter { it.isPlayable }, maxQueueSize)
         if (playable.isEmpty()) {
             fail(PlaybackFailure("no-source", "None of these sources can be played here.", retryable = false))
             return
         }
         val start = index.coerceIn(0, playable.lastIndex)
         firstFrameReported = false
+        queueExhaustedReported = false
         stalls.reset()
         downshifted.clear()
         clearQualityCeiling()
@@ -3072,8 +3722,12 @@ class NovaPlayer(
      */
     fun appendSources(more: List<Stream>) {
         val current = _session.value
+        val slots = (maxQueueSize - current.sources.size).coerceAtLeast(0)
+        if (slots == 0) return
         val known = current.sources.mapNotNull { it.url }.toHashSet()
-        val fresh = more.filter { it.isPlayable && it.url !in known }
+        val fresh = PlayFirstConfig.appendCapped(
+            emptyList(), more.filter { it.isPlayable }, { it.url }, slots
+        )
         if (fresh.isEmpty()) return
         // Sources can arrive before there is a session to append to (Play was
         // pressed with nothing playable yet). Dropping them left the viewer on
@@ -3799,6 +4453,10 @@ class NovaPlayer(
             )
         } else {
             _failure.value = problem
+            if (!queueExhaustedReported) {
+                queueExhaustedReported = true
+                onQueueExhausted?.invoke()
+            }
             val exhausted = !locked && next >= 0
             _session.value = current.copy(
                 triedReasons = updatedReasons,
@@ -4367,7 +5025,7 @@ fun groupedAddonOptions(session: NovaPlayer.Session): List<GroupedAddonOption> {
 
 ### `main/java/dev/nova/tv/ui/screens/NovaViewModel.kt`
 
-MODIFIED — resolve cancelled on play, legacy fallback, post-first-frame background fill, settings toggle
+MODIFIED — cancel on play (incl. WebView), cap play queue, episode reset, legacy fallback, post-first-frame fill, toggle
 
 ```kotlin
 package dev.nova.tv.ui.screens
@@ -5139,7 +5797,10 @@ class NovaViewModel : ViewModel() {
                     // saved pages) — visible on the first frame, before
                     // any network producer answers.
                     sources = engine.seedSnapshot(
-                        TitleRequest(title, season, episode, autoImportNative = true)
+                        TitleRequest(
+                            title, season, episode, autoImportNative = true,
+                            playFirst = settings.settings.value.playFirst
+                        )
                     ),
                     inList = library.inList(title.id),
                     fromDualAudio = it.route == Route.DUAL_AUDIO,
@@ -5235,6 +5896,14 @@ class NovaViewModel : ViewModel() {
         val d = _state.value.detail ?: return
         if (!d.isSeries || (d.season == season && d.episode == episode)) return
         val resume = library.progressFor(d.meta.id, season, episode)?.takeIf { !it.finished }
+        // New episode = fresh metrics via CAS and a fresh legacy-fallback
+        // budget; never inherit episode 1's timestamps or exhausted fallback.
+        resolveJob?.cancel()
+        fallbackJob?.cancel()
+        backgroundFillJob?.cancel()
+        playFirstResolveActive = false
+        legacyFallbackUsed = false
+        PlayFirstMetrics.onDetailOpen(settings.settings.value.playFirst)
         _state.update { it.copy(detail = d.copy(season = season, episode = episode, resume = resume, sources = SourceSnapshot(), resolving = true)) }
         resolve()
     }
@@ -6275,6 +6944,7 @@ class NovaViewModel : ViewModel() {
     fun openWebPlayerIfWeb(stream: Stream): Boolean {
         if (stream.behaviorHints?.bingeGroup?.startsWith("webpage:") != true) return false
         val url = stream.url?.takeIf { it.isNotBlank() } ?: return false
+        DiagTrace.log("PLAYFIRST", "web player path — resolve cancelled on tap")
         val intent = android.content.Intent(app, dev.nova.tv.ui.player.WebPlayerActivity::class.java).apply {
             putExtra("url", url)
             putExtra("referer", stream.requestHeaders["Referer"])
@@ -6285,20 +6955,25 @@ class NovaViewModel : ViewModel() {
     }
 
     fun play(index: Int = 0, fromStart: Boolean = false) {
-        // Intact web pages play in the in-app WebView, never ExoPlayer.
-        _state.value.detail?.sources?.streams?.getOrNull(index)?.let { if (openWebPlayerIfWeb(it)) return }
         val s = _state.value
         val d = s.detail ?: return
-        val streams = d.sources.streams
+        // Cap invariant: the player never receives more than MAX_CANDIDATES
+        // in play-first mode, regardless of what was seeded or cached.
+        val streams = if (s.playFirst) {
+            PlayFirstConfig.capQueue(d.sources.streams)
+        } else d.sources.streams
         if (streams.isEmpty()) return
         PlayFirstMetrics.onPlayTap()
-        // Prototype rule: nothing keeps scanning while ExoPlayer buffers.
+        // Prototype rule: nothing keeps scanning during playback — including
+        // the WebView path, which previously returned before cancellation.
         if (playFirstResolveActive) {
             resolveJob?.cancel()
             fallbackJob?.cancel()
             playFirstResolveActive = false
             DiagTrace.log("PLAYFIRST", "resolve cancelled on play tap")
         }
+        // Intact web pages play in the in-app WebView, never ExoPlayer.
+        streams.getOrNull(index)?.let { if (openWebPlayerIfWeb(it)) return }
         val label = if (d.isSeries) "${d.title.name}  ·  S${d.season} E${d.episode}" else d.title.name
         AssistantMemory.record("PLAY", "Playing $label from source ${index + 1} of ${streams.size}.")
         streams.getOrNull(index)?.let { picked ->
@@ -6344,8 +7019,7 @@ class NovaViewModel : ViewModel() {
      */
     fun startPlayFirstBackgroundFill(playback: PlaybackRequest) {
         if (!settings.settings.value.playFirst) return
-        val cap = PlayFirstConfig.MAX_CANDIDATES + PlayFirstConfig.MAX_BACKGROUND_FILL
-        if (playback.streams.size >= cap) return
+        if (playback.streams.size >= PlayFirstConfig.MAX_CANDIDATES) return
         backgroundFillJob?.cancel()
         val session = titleSessionId.get()
         backgroundFillJob = viewModelScope.launch {
@@ -6353,26 +7027,48 @@ class NovaViewModel : ViewModel() {
             // bandwidth on extra candidates.
             delay(2_000L)
             if (titleSessionId.get() != session || _state.value.playback?.token != playback.token) return@launch
-            val exclude = playback.streams.mapNotNull { it.url }.toSet()
+            val existing = _state.value.detail?.takeIf {
+                it.meta.id == playback.meta.id && it.season == playback.season && it.episode == playback.episode
+            }?.sources?.streams ?: playback.streams
+            val slots = PlayFirstConfig.MAX_CANDIDATES - existing.size
+            if (slots <= 0) return@launch
+            val exclude = existing.mapNotNull { it.url }.toSet()
             val request = TitleRequest(
                 playback.meta, playback.season, playback.episode,
                 preferDualAudio = settings.settings.value.preferEnglishAudio,
                 preferredQuality = settings.settings.value.preferredQuality,
                 autoImportNative = true
             )
-            val fresh = engine.playFirstFill(request, excludeUrls = exclude)
+            val fresh = engine.playFirstFill(
+                request,
+                excludeUrls = exclude,
+                limit = slots.coerceAtMost(PlayFirstConfig.MAX_BACKGROUND_FILL),
+                titleKey = _state.value.detail?.streamId.orEmpty()
+            )
             if (fresh.isEmpty() || titleSessionId.get() != session) return@launch
             _state.update { s ->
                 val d = s.detail
                 if (d == null || d.meta.id != playback.meta.id || d.season != playback.season || d.episode != playback.episode) {
                     s
                 } else {
-                    val known = d.sources.streams.mapNotNull { it.url }.toSet()
-                    val merged = (d.sources.streams + fresh.filter { it.url !in known }).take(cap)
+                    val merged = PlayFirstConfig.appendCapped(
+                        d.sources.streams, fresh, { it.url }, PlayFirstConfig.MAX_CANDIDATES
+                    )
                     s.copy(detail = d.copy(sources = d.sources.copy(streams = merged)))
                 }
             }
         }
+    }
+
+    /** Player exhausted every play-first candidate: invoke the legacy sweep once. */
+    fun onPlayFirstQueueExhausted(playback: PlaybackRequest) {
+        if (!settings.settings.value.playFirst || legacyFallbackUsed) return
+        val cur = _state.value.detail ?: return
+        if (cur.meta.id != playback.meta.id || cur.season != playback.season || cur.episode != playback.episode) return
+        legacyFallbackUsed = true
+        playFirstResolveActive = false
+        DiagTrace.log("PLAYFIRST", "player queue exhausted — falling back to legacy sweep title=" + cur.streamId)
+        resolve(playFirstOverride = false)
     }
 
     /**
@@ -6990,7 +7686,13 @@ class NovaViewModel : ViewModel() {
         val next = !_state.value.playFirst
         settings.setPlayFirst(next)
         _state.update { it.copy(playFirst = next) }
-        toast(if (next) "Play-first: instant start" else "Legacy full sweep (fallback)")
+        if (next) {
+            app.serverHarvester.stop()
+            dev.nova.addon.AddonContinuousHarvester.shared(app.addonManagerStore).stop()
+            toast("Play-first: instant start")
+        } else {
+            toast("Legacy full sweep — restart for background boot engines")
+        }
     }
 
     fun clearHistory() {
@@ -7018,7 +7720,7 @@ class NovaViewModel : ViewModel() {
         const val MORE_SHELVES = 4
         const val HERO_COUNT = 6
         const val NEXT_WAIT_MS = 20_000L
-        const val PLAY_FIRST_AUTOPLAY_WAIT_MS = 4_000L
+        const val PLAY_FIRST_AUTOPLAY_WAIT_MS = PlayFirstConfig.FALLBACK_AFTER_MS
         const val KEY_CONTINUE = "continue"
         const val KEY_MY_LIST = "mylist"
         const val KEY_MORE = "more-shelves"
@@ -7033,7 +7735,7 @@ class NovaViewModel : ViewModel() {
 
 ### `main/java/dev/nova/tv/ui/screens/NovaPlayerHost.kt`
 
-MODIFIED — `resolveRaw` in play-first, first-frame → background fill
+MODIFIED — `resolveRaw`, `maxQueueSize`, first-frame → fill, queue-exhausted → fallback
 
 ```kotlin
 package dev.nova.tv.ui.screens
@@ -7048,6 +7750,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.nova.tv.NovaApplication
 import dev.nova.tv.player.NovaPlayer
+import dev.nova.tv.player.PlayFirstConfig
 import dev.nova.tv.ui.player.PlayerSurface
 import kotlinx.coroutines.delay
 
@@ -7107,6 +7810,10 @@ fun NovaPlayerHost(
             // itself was cancelled on play tap.
             onFirstFrame = {
                 if (state.playFirst) viewModel.startPlayFirstBackgroundFill(request)
+            },
+            maxQueueSize = if (state.playFirst) PlayFirstConfig.MAX_CANDIDATES else Int.MAX_VALUE,
+            onQueueExhausted = {
+                if (state.playFirst) viewModel.onPlayFirstQueueExhausted(request)
             },
             onServerResolved = { resolved ->
                 val url = resolved.url
@@ -7237,7 +7944,7 @@ private const val PROGRESS_EVERY_MS = 10_000L
 
 ### `test/java/dev/nova/tv/player/PlayFirstMetricsTest.kt`
 
-NEW — JVM unit tests for config + metrics
+NEW — JVM tests for cap enforcement, dedupe, episode reset, counter stability, metrics
 
 ```kotlin
 package dev.nova.tv.player
@@ -7256,10 +7963,29 @@ class PlayFirstMetricsTest {
         assertTrue(PlayFirstConfig.CONCURRENCY in 6..8)
         assertEquals(6, PlayFirstConfig.MAX_BACKGROUND_FILL)
         assertTrue(PlayFirstConfig.BACKGROUND_CONCURRENCY < PlayFirstConfig.CONCURRENCY)
+        assertTrue(PlayFirstConfig.FALLBACK_AFTER_MS >= 10_000L)
     }
 
     @Test
-    fun `timestamps are monotonic and logged with request count`() {
+    fun `capQueue enforces the six candidate invariant at every queue boundary`() {
+        val ten = (1..10).toList()
+        assertEquals((1..6).toList(), PlayFirstConfig.capQueue(ten))
+        assertEquals(ten, PlayFirstConfig.capQueue(ten, 10))
+        assertEquals(emptyList<Int>(), PlayFirstConfig.capQueue(ten, 0))
+    }
+
+    @Test
+    fun `appendCapped dedupes by url and never exceeds cap`() {
+        val current = listOf("a", "b")
+        val incoming = listOf("b", "c", "c", "d", "e", "f")
+        val merged = PlayFirstConfig.appendCapped(current, incoming, { it })
+        assertEquals(listOf("a", "b", "c", "d", "e", "f"), merged)
+        assertEquals(6, merged.size)
+        assertEquals(merged, PlayFirstConfig.appendCapped(merged, listOf("g", "h"), { it }))
+    }
+
+    @Test
+    fun `timestamps are monotonic and logged with actual http request count`() {
         PlayFirstMetrics.onDetailOpen(playFirst = true)
         assertEquals("play-first", PlayFirstMetrics.snapshot().mode)
         assertNull(PlayFirstMetrics.snapshot().candidateMs)
@@ -7267,7 +7993,7 @@ class PlayFirstMetricsTest {
         assertNull(PlayFirstMetrics.snapshot().firstFrameMs)
 
         PlayFirstMetrics.onResolveStart(playFirst = true)
-        PlayFirstMetrics.addRequests(4)
+        repeat(4) { PlayFirstMetrics.addHttpRequest() }
         PlayFirstMetrics.onFirstCandidate(4)
         PlayFirstMetrics.onPlayTap()
         PlayFirstMetrics.onFirstFrame()
@@ -7288,9 +8014,43 @@ class PlayFirstMetricsTest {
     }
 
     @Test
-    fun `reopening a title resets the counters and marks legacy mode`() {
+    fun `a metadata re-resolve does not reset counters or keep a stale timestamp hidden`() {
         PlayFirstMetrics.onDetailOpen(playFirst = true)
-        PlayFirstMetrics.addRequests(9)
+        PlayFirstMetrics.addHttpRequest()
+        PlayFirstMetrics.addHttpRequest()
+        PlayFirstMetrics.onFirstCandidate(3)
+        val candidateBefore = PlayFirstMetrics.snapshot().candidateMs
+
+        PlayFirstMetrics.onResolveStart(playFirst = true)
+        assertEquals(2, PlayFirstMetrics.snapshot().requests)
+        assertEquals(candidateBefore, PlayFirstMetrics.snapshot().candidateMs)
+        assertEquals(3, PlayFirstMetrics.snapshot().candidates)
+    }
+
+    @Test
+    fun `episode change resets metrics via CAS so timestamps are never inherited`() {
+        PlayFirstMetrics.onDetailOpen(playFirst = true)
+        PlayFirstMetrics.addHttpRequest()
+        PlayFirstMetrics.onFirstCandidate(6)
+        PlayFirstMetrics.onPlayTap()
+        PlayFirstMetrics.onFirstFrame()
+        assertTrue(PlayFirstMetrics.snapshot().firstFrameMs != null)
+
+        // selectEpisode calls onDetailOpen again.
+        PlayFirstMetrics.onDetailOpen(playFirst = true)
+        val fresh = PlayFirstMetrics.snapshot()
+        assertEquals(0, fresh.requests)
+        assertEquals(0, fresh.candidates)
+        assertEquals(0, fresh.failovers)
+        assertNull(fresh.candidateMs)
+        assertNull(fresh.tapMs)
+        assertNull(fresh.firstFrameMs)
+    }
+
+    @Test
+    fun `reopening a title marks legacy mode and clears all counters`() {
+        PlayFirstMetrics.onDetailOpen(playFirst = true)
+        PlayFirstMetrics.addHttpRequest()
         PlayFirstMetrics.onFirstCandidate(6)
         PlayFirstMetrics.onDetailOpen(playFirst = false)
         val s = PlayFirstMetrics.snapshot()

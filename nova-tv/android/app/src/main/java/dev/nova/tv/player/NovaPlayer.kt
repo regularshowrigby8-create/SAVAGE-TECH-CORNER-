@@ -85,7 +85,11 @@ class NovaPlayer(
      */
     private val onServerOutcome: ((Stream, Boolean) -> Unit)? = null,
     /** Play-first harness: fired once on the first rendered frame of a session. */
-    private val onFirstFrame: (() -> Unit)? = null
+    private val onFirstFrame: (() -> Unit)? = null,
+    /** Hard cap on the failover queue (PlayFirstConfig.MAX_CANDIDATES in play-first). */
+    private val maxQueueSize: Int = Int.MAX_VALUE,
+    /** Fired once when the whole queue fails, so play-first can invoke its fallback. */
+    private val onQueueExhausted: (() -> Unit)? = null
 ) {
     private val appContext: Context = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -175,6 +179,7 @@ class NovaPlayer(
     private val downshifted = mutableSetOf<String>()
     private val stalls = StallTracker()
     private var firstFrameReported = false
+    private var queueExhaustedReported = false
     private var lastErrorCode: Int = -1
     private val serverEngine = ServerEngine()
     private val seekEngine = SeekEngine()
@@ -302,13 +307,14 @@ class NovaPlayer(
         startPositionMs: Long = 0L,
         subtitles: List<SubtitleRef> = emptyList()
     ) {
-        val playable = sources.filter { it.isPlayable }
+        val playable = PlayFirstConfig.capQueue(sources.filter { it.isPlayable }, maxQueueSize)
         if (playable.isEmpty()) {
             fail(PlaybackFailure("no-source", "None of these sources can be played here.", retryable = false))
             return
         }
         val start = index.coerceIn(0, playable.lastIndex)
         firstFrameReported = false
+        queueExhaustedReported = false
         stalls.reset()
         downshifted.clear()
         clearQualityCeiling()
@@ -332,8 +338,12 @@ class NovaPlayer(
      */
     fun appendSources(more: List<Stream>) {
         val current = _session.value
+        val slots = (maxQueueSize - current.sources.size).coerceAtLeast(0)
+        if (slots == 0) return
         val known = current.sources.mapNotNull { it.url }.toHashSet()
-        val fresh = more.filter { it.isPlayable && it.url !in known }
+        val fresh = PlayFirstConfig.appendCapped(
+            emptyList(), more.filter { it.isPlayable }, { it.url }, slots
+        )
         if (fresh.isEmpty()) return
         // Sources can arrive before there is a session to append to (Play was
         // pressed with nothing playable yet). Dropping them left the viewer on
@@ -1059,6 +1069,10 @@ class NovaPlayer(
             )
         } else {
             _failure.value = problem
+            if (!queueExhaustedReported) {
+                queueExhaustedReported = true
+                onQueueExhausted?.invoke()
+            }
             val exhausted = !locked && next >= 0
             _session.value = current.copy(
                 triedReasons = updatedReasons,

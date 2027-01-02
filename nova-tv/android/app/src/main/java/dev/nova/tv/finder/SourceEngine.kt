@@ -206,8 +206,8 @@ class SourceEngine(
     /** At most [PARALLELISM] network calls at once, across every finder. */
     private val io = Dispatchers.IO.limitedParallelism(PARALLELISM)
     private val background = CoroutineScope(SupervisorJob() + io)
-    /** Providers already used by the current play-first resolve (for quiet fill). */
-    @Volatile private var lastPlayFirstProviderIds: Set<String> = emptySet()
+    /** Providers attempted per title/episode key, so fill never mixes visits. */
+    private val playFirstAttemptedProviders = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
 
     /** Plugin engine (§48): runs the whole installed plugin fleet —
      *  site projects, direct links and native servers — in parallel,
@@ -860,14 +860,18 @@ class SourceEngine(
                 detail = "Saved title page"
             )
         }
-        return out
+        // Play-first invariant: never seed more than the candidate cap.
+        return if (request.playFirst) PlayFirstConfig.capQueue(out) else out
     }
 
     /** First-frame snapshot for a freshly opened title (§52). */
     fun seedSnapshot(request: TitleRequest): SourceSnapshot {
         val entries = seedEntries(request)
+        val seededStreams = entries.mapNotNull { it.stream }.let {
+            if (request.playFirst) PlayFirstConfig.capQueue(it) else it
+        }
         return SourceSnapshot(
-            streams = entries.mapNotNull { it.stream },
+            streams = seededStreams,
             entries = entries,
             revision = 1L,
             serverDiagnostics = ServerDiagnostics(
@@ -1005,13 +1009,19 @@ class SourceEngine(
         // ViewModel seeds the same snapshot synchronously on open.)
         val seeded = seedEntries(request)
         DiagTrace.log("RESOLVE", "seeded=" + seeded.size)
-        state.add(seeded.mapNotNull { it.stream })
-        send(state.snapshot(done = false))
+        val playFirst = request.playFirst
+        val snapshotCap = if (playFirst) PlayFirstConfig.MAX_CANDIDATES else MAX_SHOWN
+        if (playFirst) {
+            state.addCapped(seeded.mapNotNull { it.stream }, PlayFirstConfig.MAX_CANDIDATES)
+        } else {
+            state.add(seeded.mapNotNull { it.stream })
+        }
+        send(state.snapshot(done = false, maxShown = snapshotCap))
 
         // Main path: the stripped play-first harness. One lane, capped
         // candidates, no probing, no validation, no harvesters, no parallel
         // systems. The entire legacy multi-engine sweep below is skipped.
-        if (request.playFirst) {
+        if (playFirst) {
             playFirstResolve(request, state, identity)
             return@channelFlow
         }
@@ -1474,135 +1484,152 @@ class SourceEngine(
         identity: CatalogueIdentity
     ) {
         val started = System.currentTimeMillis()
+        val titleKey = identity.canonicalKey
         PlayFirstMetrics.onResolveStart(playFirst = true)
-        val cap = PlayFirstConfig.MAX_CANDIDATES
+        PlayFirstMetrics.countHttp = true
+        try {
+            val cap = PlayFirstConfig.MAX_CANDIDATES
 
-        // Zero-request local candidates: persisted title directs and cached
-        // verified winners. Instant on revisit, no network needed.
-        val local = ArrayList<Stream>()
-        library.linkedDirectSources(identity).forEach { d ->
-            if (local.size >= cap) return@forEach
-            val s = directStream(d, request)
-            if (s.url != null) local += s
-        }
-        if (local.size < cap) {
-            orchestrator?.titleCache?.getValidStreams(identity.canonicalKey)
-                ?.filter { it.url != null }
-                ?.let { local.addAll(it.take(cap - local.size)) }
-        }
-
-        // Health-ranked native providers fill the remaining slots.
-        val tmdb = identity.tmdbId
-        val rankedProviders = if (tmdb != null && serverEngine != null && local.size < cap) {
-            val dead = library.deadNativeIds()
-            val eligible = library.nativeSweepTargets()
-                .filter { it.id !in dead }
-                .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
-            val ranked = orchestrator?.rankSeeded(
-                providers = eligible,
-                skipOpen = true,
-                titleKey = identity.canonicalKey
-            ) ?: eligible.sortedByDescending { orchestrator?.health?.score(it.id) ?: 0 }
-            ranked.take(cap - local.size)
-        } else emptyList()
-        lastPlayFirstProviderIds = rankedProviders.mapTo(HashSet()) { it.id }
-        val nativeEntries = if (tmdb != null) {
-            rankedProviders.map { nativeServerEntry(it, request, tmdb) }
-        } else emptyList()
-
-        if (local.isNotEmpty()) {
-            state.addCapped(local, cap)
-            publishPlayFirst(state)
-        }
-        if (nativeEntries.isNotEmpty()) {
-            val semaphore = Semaphore(PlayFirstConfig.CONCURRENCY)
-            coroutineScope {
-                nativeEntries.map { entry ->
-                    launch(io) {
-                        semaphore.withPermit {
-                            PlayFirstMetrics.addRequests()
-                            // resolveRaw extracts only — no StreamValidatorEngine
-                            // HLS/segment check, no StreamProbe.
-                            val resolved = try {
-                                serverEngine?.resolveRaw(entry)
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (_: Exception) {
-                                null
-                            }
-                            if (resolved?.url != null && state.streamCount() < cap) {
-                                state.addCapped(listOf(resolved), cap)
-                                publishPlayFirst(state)
-                            }
-                        }
-                    }
-                }.joinAll()
+            // Zero-request local candidates: persisted title directs and cached
+            // verified winners. addCapped dedupes by URL BEFORE slot counting,
+            // so duplicates never shrink the provider list.
+            val local = ArrayList<Stream>()
+            library.linkedDirectSources(identity).forEach { d ->
+                val s = directStream(d, request)
+                if (s.url != null) local += s
             }
+            state.addCapped(local, cap)
+            val cached = orchestrator?.titleCache?.getValidStreams(titleKey).orEmpty()
+                .filter { it.url != null }
+            state.addCapped(cached, cap)
+            if (state.streamCount() > 0) publishPlayFirst(state)
+
+            // Health-ranked native providers refill in bounded waves until the
+            // queue is full: a failed extraction does not shrink the lane.
+            val tmdb = identity.tmdbId
+            val resolver = serverEngine
+            if (tmdb != null && resolver != null) {
+                val dead = library.deadNativeIds()
+                val eligible = library.nativeSweepTargets()
+                    .filter { it.id !in dead }
+                    .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
+                val ranked = orchestrator?.rankSeeded(
+                    providers = eligible,
+                    skipOpen = true,
+                    titleKey = titleKey
+                ) ?: eligible.sortedByDescending { orchestrator?.health?.score(it.id) ?: 0 }
+                val semaphore = Semaphore(PlayFirstConfig.CONCURRENCY)
+                val attempted = java.util.concurrent.atomic.AtomicInteger(0)
+                val attemptedIds = HashSet<String>()
+                var cursor = 0
+                while (cursor < ranked.size &&
+                    attempted.get() < PlayFirstConfig.MAX_LANE_ATTEMPTS &&
+                    state.streamCount() < cap
+                ) {
+                    val wave = ranked.subList(cursor, minOf(ranked.size, cursor + PlayFirstConfig.CONCURRENCY))
+                    cursor += wave.size
+                    attemptedIds.addAll(wave.map { it.id })
+                    coroutineScope {
+                        wave.map { provider ->
+                            async(io) {
+                                semaphore.withPermit {
+                                    val entry = nativeServerEntry(provider, request, tmdb)
+                                    // resolveRaw extracts only — no StreamValidatorEngine
+                                    // HLS/segment check, no StreamProbe.
+                                    val resolved = try {
+                                        resolver.resolveRaw(entry)
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (_: Exception) {
+                                        null
+                                    }
+                                    attempted.incrementAndGet()
+                                    if (resolved?.url != null && state.streamCount() < cap) {
+                                        state.addCapped(listOf(resolved), cap)
+                                        publishPlayFirst(state)
+                                    }
+                                }
+                            }
+                        }.awaitAll()
+                    }
+                }
+                playFirstAttemptedProviders[titleKey] = attemptedIds
+            }
+            DiagTrace.log(
+                "PLAYFIRST",
+                "resolve done streams=" + state.streamCount() +
+                    " requests=" + PlayFirstMetrics.snapshot().requests +
+                    " elapsedMs=" + (System.currentTimeMillis() - started) +
+                    " title=" + titleKey
+            )
+            send(state.snapshot(done = true, maxShown = cap))
+        } finally {
+            PlayFirstMetrics.countHttp = false
         }
-        DiagTrace.log(
-            "PLAYFIRST",
-            "resolve done streams=" + state.streamCount() +
-                " requests=" + PlayFirstMetrics.snapshot().requests +
-                " elapsedMs=" + (System.currentTimeMillis() - started) +
-                " title=" + identity.canonicalKey
-        )
-        send(state.snapshot(done = true))
     }
 
     private suspend fun ProducerScope<SourceSnapshot>.publishPlayFirst(state: EngineState) {
-        send(state.snapshot(done = false))
+        send(state.snapshot(done = false, maxShown = PlayFirstConfig.MAX_CANDIDATES))
         PlayFirstMetrics.onFirstCandidate(state.streamCount().coerceAtMost(PlayFirstConfig.MAX_CANDIDATES))
     }
 
     /**
      * Quiet, capped background fill: ONLY called after the first rendered
-     * frame. Continues down the health-ranked provider list at low concurrency
-     * and never probes, validates, or resets playback.
+     * frame. [limit] is the exact number of free slots in the 6-candidate
+     * queue, [titleKey] scopes the attempted-provider set to this episode,
+     * and no probing or validation ever runs.
      */
     suspend fun playFirstFill(
         request: TitleRequest,
         excludeUrls: Set<String>,
-        limit: Int = PlayFirstConfig.MAX_BACKGROUND_FILL
+        limit: Int,
+        titleKey: String = request.identity.canonicalKey
     ): List<Stream> {
         val tmdb = request.identity.tmdbId ?: return emptyList()
         val resolver = serverEngine ?: return emptyList()
         if (limit <= 0) return emptyList()
+        val attemptedBefore = playFirstAttemptedProviders[titleKey].orEmpty()
         val dead = library.deadNativeIds()
         val eligible = library.nativeSweepTargets()
             .filter { it.id !in dead }
-            .filter { it.id !in lastPlayFirstProviderIds }
+            .filter { it.id !in attemptedBefore }
             .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
         val ranked = orchestrator?.rankSeeded(
             providers = eligible,
             skipOpen = true,
-            titleKey = request.identity.canonicalKey
+            titleKey = titleKey
         ) ?: eligible.sortedByDescending { orchestrator?.health?.score(it.id) ?: 0 }
-        val entries = ranked.take(limit * 2).map { nativeServerEntry(it, request, tmdb) }
-            .filter { it.url !in excludeUrls }
-        if (entries.isEmpty()) return emptyList()
-        val semaphore = Semaphore(PlayFirstConfig.BACKGROUND_CONCURRENCY)
-        val found = coroutineScope {
-            entries.map { entry ->
-                async(io) {
-                    semaphore.withPermit {
-                        PlayFirstMetrics.addRequests()
-                        try {
-                            resolver.resolveRaw(entry)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            null
+        val pairs = ranked.take(limit).map { it to nativeServerEntry(it, request, tmdb) }
+            .filter { (_, entry) -> entry.url !in excludeUrls }
+        if (pairs.isEmpty()) return emptyList()
+        PlayFirstMetrics.countHttp = true
+        try {
+            val semaphore = Semaphore(PlayFirstConfig.BACKGROUND_CONCURRENCY)
+            val found = coroutineScope {
+                pairs.map { (_, entry) ->
+                    async(io) {
+                        semaphore.withPermit {
+                            try {
+                                resolver.resolveRaw(entry)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                null
+                            }
                         }
                     }
-                }
-            }.awaitAll()
+                }.awaitAll()
+            }
+            playFirstAttemptedProviders[titleKey] = attemptedBefore + pairs.map { (provider, _) -> provider.id }
+            val fresh = found.filterNotNull()
+                .filter { it.url != null && it.url !in excludeUrls }
+                .distinctBy { it.url }
+                .take(limit)
+            DiagTrace.log("PLAYFIRST", "background fill added=" + fresh.size + " title=" + titleKey)
+            return fresh
+        } finally {
+            PlayFirstMetrics.countHttp = false
         }
-        val fresh = found.filterNotNull()
-            .filter { it.url != null && it.url !in excludeUrls }
-            .distinctBy { it.url }
-            .take(limit)
-        DiagTrace.log("PLAYFIRST", "background fill added=" + fresh.size + " title=" + request.identity.canonicalKey)
-        return fresh
     }
 
     private suspend fun ProducerScope<SourceSnapshot>.publish(state: EngineState) {
@@ -1734,7 +1761,7 @@ class SourceEngine(
             synchronized(lock) { probes.putAll(results) }
         }
 
-        fun snapshot(done: Boolean): SourceSnapshot = synchronized(lock) {
+        fun snapshot(done: Boolean, maxShown: Int = MAX_SHOWN): SourceSnapshot = synchronized(lock) {
             val p = probes.toMap()
             val ranked = StreamRanker.rank(streams.values.toList(), ctx.copy(probes = p))
             // The race engine dedupes its own winners, but cached/Plane-B and
@@ -1758,7 +1785,7 @@ class SourceEngine(
             // Tier order is preserved, so if every server failed its probe
             // but an addon passes, only secondaries remain — the fallback.
             val working = tieredNow.filter { val u = it.url; u != null && (p[u]?.ok == true || u in everShown) }
-            val shown = shownStreams(tieredNow, working, p)
+            val shown = shownStreams(tieredNow, working, p, maxShown)
             // Latch shown membership: an addon vanishing merely because its
             // probe landed badly made the counts jump around mid-resolve.
             // Once listed, a source stays listed for this resolve; the
@@ -1838,7 +1865,8 @@ class SourceEngine(
         internal fun shownStreams(
             tiered: List<Stream>,
             working: List<Stream>,
-            probes: Map<String, ProbeResult> = emptyMap()
+            probes: Map<String, ProbeResult> = emptyMap(),
+            cap: Int = MAX_SHOWN
         ): List<Stream> {
             val workingUrls = working.mapNotNull { it.url }.toSet()
             // §52 probe demotion: probing ranks, it never hides. Servers
@@ -1856,8 +1884,11 @@ class SourceEngine(
                 it.url !in workingUrls && it.url != null && it.url in probes
             }
             val ordered = servers + workingAddons + unprobedAddons + failedAddons
-            val shown = ordered.take(MAX_SHOWN).toMutableList()
-            if (shown.size >= MAX_SHOWN) {
+            val limit = cap.coerceAtLeast(0)
+            val shown = ordered.take(limit).toMutableList()
+            // The fallback tail is a legacy-sweep feature only; play-first
+            // keeps [cap] as a strict invariant at every boundary.
+            if (cap == MAX_SHOWN && shown.size >= MAX_SHOWN) {
                 val known = shown.mapNotNull { it.url }.toSet()
                 // Keep the best remaining secondaries reachable behind
                 // a full server tier: working addons first. (The tail

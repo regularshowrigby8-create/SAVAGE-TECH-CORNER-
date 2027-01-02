@@ -18,6 +18,7 @@ import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
+import dev.nova.tv.player.PlayFirstMetrics
 
 /**
  * Hybrid CookieJar mirroring Streamflix Reborn (`git.gay/streamflix-reborn2/streamflix`
@@ -162,6 +163,18 @@ class HttpClient internal constructor(
         .dns(dns)
         .retryOnConnectionFailure(true)
         .addInterceptor(noCacheErrorsInterceptor)
+        // Play-first harness metric: count actual HTTP requests (including
+        // retries and redirect hops) made by the scraper lane, never ExoPlayer
+        // playback traffic (playbackHttp inherits this interceptor but its
+        // requests do not carry HTTP_TAG).
+        .addNetworkInterceptor { chain ->
+            if (PlayFirstMetrics.countHttp &&
+                chain.request().tag(String::class.java) == PlayFirstMetrics.HTTP_TAG
+            ) {
+                PlayFirstMetrics.addHttpRequest()
+            }
+            chain.proceed(chain.request())
+        }
         // Streamflix Reborn (git.gay NetworkClient.kt) browser-parity headers:
         // fill Accept / Accept-Language / Sec-Fetch-* ONLY when unset, and never
         // force document/navigate headers onto CORS calls or media segments.
@@ -464,6 +477,7 @@ class HttpClient internal constructor(
         requestBody: okhttp3.RequestBody? = null
     ): String {
         val builder = Request.Builder().url(url).header("User-Agent", userAgent)
+            .tag(String::class.java, PlayFirstMetrics.HTTP_TAG)
             .method(if (requestBody == null) "GET" else "POST", requestBody)
         headers.forEach { (key, value) -> builder.header(key, value) }
         client.newCall(builder.build()).execute().use { response ->

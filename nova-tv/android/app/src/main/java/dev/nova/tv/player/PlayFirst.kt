@@ -17,12 +17,14 @@ import java.util.concurrent.atomic.AtomicLong
  * cancels resolve as soon as playback starts.
  */
 object PlayFirstConfig {
-    /** Maximum candidates handed to the player, best past health first. */
+    /** Invariant: hard cap on the candidate queue (seed, lane, player, fill). */
     const val MAX_CANDIDATES = 6
     /** Concurrent extractions in the single lane (harness: 6..8). */
     const val CONCURRENCY = 6
-    /** Quiet, post-first-frame background fill, capped to the same depth. */
-    const val MAX_BACKGROUND_FILL = 6
+    /** Upper bound on extraction attempts across refill waves in the lane. */
+    const val MAX_LANE_ATTEMPTS = 18
+    /** Quiet, post-first-frame background fill (never exceeds MAX_CANDIDATES total). */
+    const val MAX_BACKGROUND_FILL = MAX_CANDIDATES
     const val BACKGROUND_CONCURRENCY = 3
     /**
      * Safety net only: if the single lane has produced NOTHING at all after
@@ -32,14 +34,41 @@ object PlayFirstConfig {
      * overlaps an in-flight play-first attempt.
      */
     const val FALLBACK_AFTER_MS = 12_000L
+
+    /** Take at most [cap] items — used at every queue boundary. */
+    fun <T> capQueue(items: List<T>, cap: Int = MAX_CANDIDATES): List<T> =
+        if (cap >= items.size) items else items.take(cap.coerceAtLeast(0))
+
+    /**
+     * Append distinct new items without letting the queue exceed [cap].
+     * Keying by [key] (URL for streams) also prevents duplicates from eating
+     * slots before dedupe.
+     */
+    fun <T> appendCapped(
+        current: List<T>,
+        incoming: List<T>,
+        key: (T) -> String?,
+        cap: Int = MAX_CANDIDATES
+    ): List<T> {
+        val out = current.toMutableList()
+        val known = current.mapNotNull(key).toHashSet()
+        for (item in incoming) {
+            if (out.size >= cap) break
+            val k = key(item) ?: continue
+            if (known.add(k)) out += item
+        }
+        return out
+    }
 }
 
 /**
  * Four-timestamp + request-count instrumentation from the stripped harness:
  * `open`, `candidate`, `tap`, `firstFrame`, plus `requests` per resolve.
  *
- * Logged to [DiagTrace] under the PLAYFIRST tag and exposed on screen for A/B
- * comparison against the legacy full sweep on the same title and network.
+ * [countHttp] is toggled only while the play-first lane is running and
+ * [addHttpRequest] is called by the tagged scraper interceptor in [dev.nova.tv.data.remote.HttpClient],
+ * so the number is actual HTTP requests (including retries/redirects), not
+ * extraction attempts and not ExoPlayer media segment traffic.
  */
 object PlayFirstMetrics {
 
@@ -75,6 +104,12 @@ object PlayFirstMetrics {
             if (ms >= 1_000L) "${ms / 1_000}.${(ms % 1_000) / 100}s" else "${ms}ms"
     }
 
+    /** Request tag attached to scraper calls so playback traffic is never counted. */
+    const val HTTP_TAG = "nova-play-first-count"
+
+    /** True only while a play-first resolve or fill is in flight. */
+    @Volatile var countHttp: Boolean = false
+
     private val openedAt = AtomicLong(-1L)
     private val candidateAt = AtomicLong(-1L)
     private val tapAt = AtomicLong(-1L)
@@ -89,7 +124,10 @@ object PlayFirstMetrics {
 
     private fun now(): Long = System.nanoTime() / 1_000_000L
 
-    /** Detail screen opened (or episode changed): resets all four timestamps. */
+    /**
+     * Detail screen opened OR episode changed: resets all four timestamps and
+     * counters via CAS so a new episode never inherits the previous one's.
+     */
     fun onDetailOpen(playFirst: Boolean) {
         openedAt.set(now())
         candidateAt.set(-1L)
@@ -98,26 +136,24 @@ object PlayFirstMetrics {
         requests.set(0)
         candidates.set(0)
         failovers.set(0)
+        countHttp = false
         mode = if (playFirst) "play-first" else "legacy"
         publish("open")
     }
 
     /**
-     * A resolve leg started. In play-first mode the request counter resets so
-     * the number reported is for the resolve that actually fed this playback.
+     * A resolve leg started. Never resets counters — a metadata re-resolve or
+     * legacy fallback must keep the original open timestamp and request total
+     * so the on-screen numbers stay comparable to the harness.
      */
     fun onResolveStart(playFirst: Boolean, backgroundFill: Boolean = false) {
         mode = if (playFirst) "play-first" else "legacy"
-        if (!backgroundFill) {
-            requests.set(0)
-            candidates.set(0)
-        }
-        publish("resolve start")
+        publish("resolve start${if (backgroundFill) " (background fill)" else ""}")
     }
 
-    /** Called once per network extraction attempt in the play-first lane. */
-    fun addRequests(count: Int = 1) {
-        if (count > 0) requests.addAndGet(count)
+    /** Called by the tagged scraper interceptor for every actual HTTP request. */
+    fun addHttpRequest() {
+        requests.incrementAndGet()
     }
 
     /** First candidate became available to the UI / player. */
@@ -164,6 +200,7 @@ object PlayFirstMetrics {
 
     fun clear() {
         openedAt.set(-1L)
+        countHttp = false
         _line.value = ""
     }
 

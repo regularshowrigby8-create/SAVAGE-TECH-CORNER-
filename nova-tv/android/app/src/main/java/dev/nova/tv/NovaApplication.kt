@@ -307,48 +307,49 @@ class NovaApplication : Application(), ImageLoaderFactory {
         // the ones that stay dead (see NativeServerHealth).
         appScope.launch { runCatching { NativeServerHealth.sweepIfDue(http, library, this@NovaApplication) } }
         } // end legacy boot-time background machinery
-        // Seed the 15,000-entry pool from bundled JSON pack (local assets, zero
-        // network). HTTPS registry refresh only runs on the legacy path above.
-        appScope.launch(Dispatchers.IO) {
-            runCatching {
-                assets.open("nova_recipe_pack.json").bufferedReader().use { it.readText() }
-                    .let { sourceOrchestrator.registries.ingestBundledPack(it, "bundled") }
-            }
-            runCatching {
-                assets.open("nova_verified_100.json").bufferedReader().use { it.readText() }
-                    .let { raw ->
-                        val added = sourceOrchestrator.dynamicPool.ingestFeedJson(raw)
-                        DiagTrace.log("DYNAMIC_POOL", "loaded bundled verified_100 asset added=$added ${sourceOrchestrator.dynamicPool.statusSummary()}")
-                    }
-            }
-            runCatching {
-                assets.open("nova_mega_servers.json").bufferedReader().use { it.readText() }
-                    .let { raw ->
-                        val added = sourceOrchestrator.dynamicPool.ingestFeedJson(raw)
-                        DiagTrace.log("DYNAMIC_POOL", "loaded bundled mega_servers asset added=$added ${sourceOrchestrator.dynamicPool.statusSummary()}")
-                    }
-            }
-            if (!playFirstBoot) {
+        // Boot must be quiet on the play-first path: no pack/feed ingest,
+        // gateway metadata refresh, registry sync, or automatic download
+        // resume competing with the first frame.
+        if (!playFirstBoot) {
+            appScope.launch(Dispatchers.IO) {
+                runCatching {
+                    assets.open("nova_recipe_pack.json").bufferedReader().use { it.readText() }
+                        .let { sourceOrchestrator.registries.ingestBundledPack(it, "bundled") }
+                }
+                runCatching {
+                    assets.open("nova_verified_100.json").bufferedReader().use { it.readText() }
+                        .let { raw ->
+                            val added = sourceOrchestrator.dynamicPool.ingestFeedJson(raw)
+                            DiagTrace.log("DYNAMIC_POOL", "loaded bundled verified_100 asset added=$added ${sourceOrchestrator.dynamicPool.statusSummary()}")
+                        }
+                }
+                runCatching {
+                    assets.open("nova_mega_servers.json").bufferedReader().use { it.readText() }
+                        .let { raw ->
+                            val added = sourceOrchestrator.dynamicPool.ingestFeedJson(raw)
+                            DiagTrace.log("DYNAMIC_POOL", "loaded bundled mega_servers asset added=$added ${sourceOrchestrator.dynamicPool.statusSummary()}")
+                        }
+                }
                 runCatching {
                     sourceOrchestrator.registries.syncAll(SourceRegistryEngine.DEFAULT_REFRESH_INTERVAL_MS)
                 }
             }
+            appScope.launch(Dispatchers.IO) {
+                runCatching { mrNovaOrchestrator.refreshGatewayMetadata() }
+            }
+            // Mobile-data download pauses resume by themselves back on
+            // unmetered Wi-Fi (and once at launch if already on it).
+            runCatching {
+                val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE)
+                    as android.net.ConnectivityManager
+                cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+                    override fun onAvailable(network: android.net.Network) {
+                        if (!isNetworkMetered()) downloads.resumeMeteredPaused()
+                    }
+                })
+            }
+            if (!isNetworkMetered()) downloads.resumeMeteredPaused()
         }
-        appScope.launch(Dispatchers.IO) {
-            runCatching { mrNovaOrchestrator.refreshGatewayMetadata() }
-        }
-        // Mobile-data download pauses resume by themselves back on
-        // unmetered Wi-Fi (and once at launch if already on it).
-        runCatching {
-            val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE)
-                as android.net.ConnectivityManager
-            cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: android.net.Network) {
-                    if (!isNetworkMetered()) downloads.resumeMeteredPaused()
-                }
-            })
-        }
-        if (!isNetworkMetered()) downloads.resumeMeteredPaused()
     }
 
     companion object {

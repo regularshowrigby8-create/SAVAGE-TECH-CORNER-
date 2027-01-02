@@ -767,7 +767,10 @@ class NovaViewModel : ViewModel() {
                     // saved pages) — visible on the first frame, before
                     // any network producer answers.
                     sources = engine.seedSnapshot(
-                        TitleRequest(title, season, episode, autoImportNative = true)
+                        TitleRequest(
+                            title, season, episode, autoImportNative = true,
+                            playFirst = settings.settings.value.playFirst
+                        )
                     ),
                     inList = library.inList(title.id),
                     fromDualAudio = it.route == Route.DUAL_AUDIO,
@@ -863,6 +866,14 @@ class NovaViewModel : ViewModel() {
         val d = _state.value.detail ?: return
         if (!d.isSeries || (d.season == season && d.episode == episode)) return
         val resume = library.progressFor(d.meta.id, season, episode)?.takeIf { !it.finished }
+        // New episode = fresh metrics via CAS and a fresh legacy-fallback
+        // budget; never inherit episode 1's timestamps or exhausted fallback.
+        resolveJob?.cancel()
+        fallbackJob?.cancel()
+        backgroundFillJob?.cancel()
+        playFirstResolveActive = false
+        legacyFallbackUsed = false
+        PlayFirstMetrics.onDetailOpen(settings.settings.value.playFirst)
         _state.update { it.copy(detail = d.copy(season = season, episode = episode, resume = resume, sources = SourceSnapshot(), resolving = true)) }
         resolve()
     }
@@ -1903,6 +1914,7 @@ class NovaViewModel : ViewModel() {
     fun openWebPlayerIfWeb(stream: Stream): Boolean {
         if (stream.behaviorHints?.bingeGroup?.startsWith("webpage:") != true) return false
         val url = stream.url?.takeIf { it.isNotBlank() } ?: return false
+        DiagTrace.log("PLAYFIRST", "web player path — resolve cancelled on tap")
         val intent = android.content.Intent(app, dev.nova.tv.ui.player.WebPlayerActivity::class.java).apply {
             putExtra("url", url)
             putExtra("referer", stream.requestHeaders["Referer"])
@@ -1913,20 +1925,25 @@ class NovaViewModel : ViewModel() {
     }
 
     fun play(index: Int = 0, fromStart: Boolean = false) {
-        // Intact web pages play in the in-app WebView, never ExoPlayer.
-        _state.value.detail?.sources?.streams?.getOrNull(index)?.let { if (openWebPlayerIfWeb(it)) return }
         val s = _state.value
         val d = s.detail ?: return
-        val streams = d.sources.streams
+        // Cap invariant: the player never receives more than MAX_CANDIDATES
+        // in play-first mode, regardless of what was seeded or cached.
+        val streams = if (s.playFirst) {
+            PlayFirstConfig.capQueue(d.sources.streams)
+        } else d.sources.streams
         if (streams.isEmpty()) return
         PlayFirstMetrics.onPlayTap()
-        // Prototype rule: nothing keeps scanning while ExoPlayer buffers.
+        // Prototype rule: nothing keeps scanning during playback — including
+        // the WebView path, which previously returned before cancellation.
         if (playFirstResolveActive) {
             resolveJob?.cancel()
             fallbackJob?.cancel()
             playFirstResolveActive = false
             DiagTrace.log("PLAYFIRST", "resolve cancelled on play tap")
         }
+        // Intact web pages play in the in-app WebView, never ExoPlayer.
+        streams.getOrNull(index)?.let { if (openWebPlayerIfWeb(it)) return }
         val label = if (d.isSeries) "${d.title.name}  ·  S${d.season} E${d.episode}" else d.title.name
         AssistantMemory.record("PLAY", "Playing $label from source ${index + 1} of ${streams.size}.")
         streams.getOrNull(index)?.let { picked ->
@@ -1972,8 +1989,7 @@ class NovaViewModel : ViewModel() {
      */
     fun startPlayFirstBackgroundFill(playback: PlaybackRequest) {
         if (!settings.settings.value.playFirst) return
-        val cap = PlayFirstConfig.MAX_CANDIDATES + PlayFirstConfig.MAX_BACKGROUND_FILL
-        if (playback.streams.size >= cap) return
+        if (playback.streams.size >= PlayFirstConfig.MAX_CANDIDATES) return
         backgroundFillJob?.cancel()
         val session = titleSessionId.get()
         backgroundFillJob = viewModelScope.launch {
@@ -1981,26 +1997,48 @@ class NovaViewModel : ViewModel() {
             // bandwidth on extra candidates.
             delay(2_000L)
             if (titleSessionId.get() != session || _state.value.playback?.token != playback.token) return@launch
-            val exclude = playback.streams.mapNotNull { it.url }.toSet()
+            val existing = _state.value.detail?.takeIf {
+                it.meta.id == playback.meta.id && it.season == playback.season && it.episode == playback.episode
+            }?.sources?.streams ?: playback.streams
+            val slots = PlayFirstConfig.MAX_CANDIDATES - existing.size
+            if (slots <= 0) return@launch
+            val exclude = existing.mapNotNull { it.url }.toSet()
             val request = TitleRequest(
                 playback.meta, playback.season, playback.episode,
                 preferDualAudio = settings.settings.value.preferEnglishAudio,
                 preferredQuality = settings.settings.value.preferredQuality,
                 autoImportNative = true
             )
-            val fresh = engine.playFirstFill(request, excludeUrls = exclude)
+            val fresh = engine.playFirstFill(
+                request,
+                excludeUrls = exclude,
+                limit = slots.coerceAtMost(PlayFirstConfig.MAX_BACKGROUND_FILL),
+                titleKey = _state.value.detail?.streamId.orEmpty()
+            )
             if (fresh.isEmpty() || titleSessionId.get() != session) return@launch
             _state.update { s ->
                 val d = s.detail
                 if (d == null || d.meta.id != playback.meta.id || d.season != playback.season || d.episode != playback.episode) {
                     s
                 } else {
-                    val known = d.sources.streams.mapNotNull { it.url }.toSet()
-                    val merged = (d.sources.streams + fresh.filter { it.url !in known }).take(cap)
+                    val merged = PlayFirstConfig.appendCapped(
+                        d.sources.streams, fresh, { it.url }, PlayFirstConfig.MAX_CANDIDATES
+                    )
                     s.copy(detail = d.copy(sources = d.sources.copy(streams = merged)))
                 }
             }
         }
+    }
+
+    /** Player exhausted every play-first candidate: invoke the legacy sweep once. */
+    fun onPlayFirstQueueExhausted(playback: PlaybackRequest) {
+        if (!settings.settings.value.playFirst || legacyFallbackUsed) return
+        val cur = _state.value.detail ?: return
+        if (cur.meta.id != playback.meta.id || cur.season != playback.season || cur.episode != playback.episode) return
+        legacyFallbackUsed = true
+        playFirstResolveActive = false
+        DiagTrace.log("PLAYFIRST", "player queue exhausted — falling back to legacy sweep title=" + cur.streamId)
+        resolve(playFirstOverride = false)
     }
 
     /**
@@ -2618,7 +2656,13 @@ class NovaViewModel : ViewModel() {
         val next = !_state.value.playFirst
         settings.setPlayFirst(next)
         _state.update { it.copy(playFirst = next) }
-        toast(if (next) "Play-first: instant start" else "Legacy full sweep (fallback)")
+        if (next) {
+            app.serverHarvester.stop()
+            dev.nova.addon.AddonContinuousHarvester.shared(app.addonManagerStore).stop()
+            toast("Play-first: instant start")
+        } else {
+            toast("Legacy full sweep — restart for background boot engines")
+        }
     }
 
     fun clearHistory() {
@@ -2646,7 +2690,7 @@ class NovaViewModel : ViewModel() {
         const val MORE_SHELVES = 4
         const val HERO_COUNT = 6
         const val NEXT_WAIT_MS = 20_000L
-        const val PLAY_FIRST_AUTOPLAY_WAIT_MS = 4_000L
+        const val PLAY_FIRST_AUTOPLAY_WAIT_MS = PlayFirstConfig.FALLBACK_AFTER_MS
         const val KEY_CONTINUE = "continue"
         const val KEY_MY_LIST = "mylist"
         const val KEY_MORE = "more-shelves"
