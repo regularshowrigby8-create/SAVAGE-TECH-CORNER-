@@ -22,7 +22,7 @@ on:
       - 'nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/FmhyEmbedSniffExtractor.kt'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   fmhy-check:
@@ -158,5 +158,6 @@ jobs:
             exit 0
           fi
           git commit -m "chore(fmhy-check): live server update report (run ${{ github.run_id }})"
-          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}" || true
           git push origin "HEAD:${GITHUB_REF_NAME}"
