@@ -48,6 +48,20 @@ class SourceEngineOrchestrator(
     val dynamicPool: DynamicServerPoolEngine = DynamicServerPoolEngine(minActive = 120),
     private val tier1DirectIds: Set<String> = DEFAULT_TIER1_DIRECT_IDS
 ) {
+    /**
+     * Playback -> server-catalog feedback. Wired at boot to
+     * [FmhyServerOrchestrator] so a host that dies or 404s is quarantined and
+     * replaced from the repo catalog, and a host that plays is un-quarantined.
+     */
+    interface ServerCatalogFeedback {
+        fun onSuccess(providerId: String, latencyMs: Long)
+        fun onDeath(providerId: String, status: Int, reason: String)
+        fun onTitleMissing(providerId: String, reason: String)
+    }
+
+    @Volatile
+    var serverCatalogFeedback: ServerCatalogFeedback? = null
+
     init {
         dynamicPool.seedFromRoster(
             activeProviders = dev.nova.tv.finder.website.NativeServers.ALL,

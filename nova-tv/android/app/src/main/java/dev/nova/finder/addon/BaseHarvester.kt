@@ -10,6 +10,8 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorCompletionService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.channels.SendChannel
+import kotlinx.coroutines.runBlocking
 
 /**
  * Restored multi-source harvester for the purple-app addon lane:
@@ -72,6 +74,54 @@ class BaseHarvester(private val ctx: Context, private val pool: AddonPool) {
         harvested.forEach(add)
         pool.top(200).forEach { add(it.base) }
         return out.toList()
+    }
+
+    /**
+     * Streaming variant: each harvest source pushes its candidates into [sink]
+     * the moment it returns, so validation workers start immediately instead of
+     * waiting for the slowest directory/GitHub/CT leg. [skip] removes stale pool
+     * duplicates before they consume a candidate slot.
+     */
+    fun collectInto(
+        sink: SendChannel<String>,
+        deadline: Long,
+        maxCandidates: Int,
+        skip: (String) -> Boolean = { false }
+    ) = runBlocking {
+        if (maxCandidates <= 0) return@runBlocking
+        val sources = listOf<() -> List<String>>(
+            { crossLane() },
+            { stremioDirectories(maxCandidates, deadline) },
+            { github(maxCandidates, deadline) },
+            { ctManifests(deadline) },
+            { urlscanManifests(deadline) }
+        )
+        val executor = Executors.newFixedThreadPool(sources.size)
+        val completion = ExecutorCompletionService<List<String>>(executor)
+        sources.forEach { source -> completion.submit(Callable { source() }) }
+        var completed = 0
+        var sent = 0
+        while (completed < sources.size && sent < maxCandidates) {
+            val waitMs = deadline - System.currentTimeMillis()
+            if (waitMs <= 0L) break
+            val future = completion.poll(waitMs, TimeUnit.MILLISECONDS) ?: break
+            completed++
+            val rows = runCatching { future.get() }.getOrDefault(emptyList())
+            for (raw in rows) {
+                if (sent >= maxCandidates || System.currentTimeMillis() >= deadline) break
+                val cleaned = raw.trim()
+                    .replaceFirst(Regex("^stremio://", RegexOption.IGNORE_CASE), "https://")
+                    .substringBefore('?')
+                    .removeSuffix("/manifest.json")
+                    .removeSuffix("/")
+                    .plus("/")
+                if (!cleaned.startsWith("https://") || !seen.add(cleaned) || skip(cleaned)) continue
+                val sentOk = runCatching { sink.send(cleaned) }.isSuccess
+                if (!sentOk) break
+                sent++
+            }
+        }
+        executor.shutdownNow()
     }
 
     private fun crossLane(): List<String> = runCatching {

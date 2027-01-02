@@ -19,6 +19,7 @@ on:
     paths:
       - '.github/workflows/fmhy-server-check.yml'
       - 'nova-tv/android/app/src/main/assets/nova_mega_servers.json'
+      - 'nova-tv/android/app/src/main/assets/fmhy_server_catalog.json'
       - 'nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/FmhyEmbedSniffExtractor.kt'
 
 permissions:
@@ -134,6 +135,43 @@ jobs:
           print('\n'.join(out))
           PY
 
+      - name: Refresh in-app FMHY server catalog
+        run: |
+          python3 - <<'PY'
+          import datetime, json
+          from pathlib import Path
+
+          root = Path.cwd()
+          asset = root / 'nova-tv/android/app/src/main/assets/fmhy_server_catalog.json'
+          candidates = json.loads((root / 'artifacts/fmhy-server-check/candidates.json').read_text())
+          catalog = json.loads(asset.read_text())
+
+          hosts = set(catalog.get('hosts') or [])
+          before = len(hosts)
+          added = []
+          for c in candidates:
+              host = (c.get('host') or '').strip().lower()
+              status = c.get('status')
+              # Only hosts that actually answered 200 without a bot wall.
+              if not host or status != 200 or c.get('cloudflare'):
+                  continue
+              if host in hosts:
+                  continue
+              hosts.add(host)
+              added.append(host)
+
+          catalog['hosts'] = sorted(hosts)
+          catalog['version'] = int(catalog.get('version') or 1)
+          catalog['generated_at'] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
+          catalog['count'] = len(catalog.get('servers') or [])
+          asset.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + '\n')
+')
+
+          print(f'catalog hosts {before} -> {len(hosts)} (+{len(added)})')
+          for h in added[:60]:
+              print(f'  + {h}')
+          PY
+
       - name: Publish summary
         if: always()
         run: |
@@ -152,7 +190,8 @@ jobs:
         run: |
           git config user.name "nova-fmhy-check[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add artifacts/fmhy-server-check/report.md artifacts/fmhy-server-check/candidates.json
+          git add artifacts/fmhy-server-check/report.md artifacts/fmhy-server-check/candidates.json \
+                  nova-tv/android/app/src/main/assets/fmhy_server_catalog.json
           if git diff --cached --quiet; then
             echo "No FMHY report changes to commit."
             exit 0

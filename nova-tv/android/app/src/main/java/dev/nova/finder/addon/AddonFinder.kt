@@ -1,15 +1,31 @@
 package dev.nova.finder.addon
 
 import android.content.Context
+import dev.nova.addon.StremioAddonDirectory
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
+/**
+ * Validator half of the three-engine addon pipeline:
+ *  - [StremioAddonDirectory] is the discovery engine (structured directory data,
+ *    hosted instances, no code-search noise).
+ *  - [BaseHarvester] is a bounded top-up source that streams candidates as each
+ *    leg returns (harvest capped at ~25% of the run budget).
+ *  - [AddonFinder] fetches manifests, keeps configurable stubs instead of
+ *    rejecting them, and sample-probes only the top-ranked candidates.
+ *  - [dev.nova.addon.AddonContinuousHarvester] stays off except idle top-up.
+ */
 class AddonFinder(
     private val ctx: Context,
     private val logger: (String) -> Unit = {},
-    private val onFlush: (() -> Unit)? = null
+    private val onFlush: (() -> Unit)? = null,
+    private val directory: StremioAddonDirectory? = StremioAddonDirectory()
 ) {
 
     private val funnel = Funnel("add-" + System.currentTimeMillis())
@@ -19,196 +35,253 @@ class AddonFinder(
     private val client = ManifestClient()
     private val probe = AddonProbe()
     private val serverPool = ServerPoolBridge(ctx)
-    private val frames_ = FrameProbe(ctx)
+    private val frameProbe = FrameProbe(ctx)
     private val blocked = CountryGate()
 
-    data class RunReport(val addons: Int, val streamUrls: Int, val entered: Int, val auditOk: Boolean, val poolSize: Int = 0)
+    data class RunReport(
+        val addons: Int, val streamUrls: Int, val entered: Int,
+        val auditOk: Boolean, val poolSize: Int = 0,
+        val needsConfig: Int = 0, val tally: Map<String, Int> = emptyMap()
+    )
 
     fun run(
         budgetMs: Long = 240_000,
         workers: Int = DEFAULT_WORKERS,
-        targetPool: Int = TARGET_POOL_SIZE
-    ): RunReport {
+        targetPool: Int = TARGET_POOL_SIZE,
+        harvestFraction: Double = HARVEST_BUDGET_FRACTION
+    ): RunReport = runBlocking(Dispatchers.IO) {
+
         val goal = targetPool.coerceAtLeast(1)
         if (pool.capacity < goal) pool.capacity = goal
         val existing = pool.size()
         if (existing >= goal) {
             logger("pool already full size=$existing target=$goal")
             onFlush?.invoke()
-            return RunReport(0, 0, 0, true, existing)
+            return@runBlocking RunReport(0, 0, 0, true, existing)
         }
-        logger("start existing=$existing target=$goal budgetMs=$budgetMs workers=$workers")
-        val deadline = System.currentTimeMillis() + budgetMs
+        val started = System.currentTimeMillis()
+        val deadline = started + budgetMs
+        // Collect-then-probe was the core starvation flaw: harvest now gets at
+        // most a quarter of the budget and streams into the probe queue live.
+        val harvestBudget = (budgetMs * harvestFraction).toLong().coerceIn(2_000L, 25_000L)
+        val harvestDeadline = started + harvestBudget
+        val wanted = (goal - existing).coerceAtLeast(1)
+        // Slack covers directory duplicates and stale pool re-entries without
+        // shrinking the probe queue as the pool grows.
+        val freshCap = (wanted * 3).coerceIn(12, 600)
+        logger("start existing=$existing target=$goal budgetMs=$budgetMs harvestBudgetMs=$harvestBudget workers=$workers")
         ColdSpare.install(ctx, pool)
 
-        // Do not launch a large directory crawl for a nearly full pool. The
-        // previous minimum of 500 candidates caused needless requests even
-        // when only one or two slots remained.
-        val bases = harvest.collect(deadline, maxCandidates = (goal - pool.size()).coerceAtLeast(0))
-        val work = bases.take((goal - pool.size()).coerceAtLeast(0)).toMutableList()
-        logger("harvested=${bases.size} queued=${work.size} poolAfterColdSpare=${pool.size()}")
-        work.forEach { funnel.admit() }
-
+        val channel = Channel<String>(capacity = 256)
         val accepted = AtomicInteger(0)
         val streams = AtomicInteger(0)
-        val exec = Executors.newFixedThreadPool(workers.coerceIn(1, 64))
+        val configuredStubs = AtomicInteger(0)
+        val sampleProbeBudget = AtomicInteger(MAX_SAMPLE_PROBES_PER_RUN)
         val flushLock = Any()
 
-        work.forEach { base ->
-            exec.execute {
-                // A malformed addon page or one broken upstream must not abort
-                // this worker's remaining queued sources. Other reference
-                // scrapers isolate failures per addon and still merge good rows.
-                try {
-                if (System.currentTimeMillis() > deadline || pool.size() >= goal) {
-                    funnel.record("budget", "budget.exhausted"); return@execute
-                }
-                val y = funnel
-                val verdict = gate.check(base)
-                if (!verdict.pass) { y.record("gate", "gate.rejected:${verdict.reason}"); return@execute }
-                if (pool.contains(base)) { y.record("pool", "pool.dup"); return@execute }
-
-                val stub = client.manifest(base) ?: run { y.record("probe", "manifest.bad"); return@execute }
-                if (Manifest.validate(stub) != null) { y.record("probe", "manifest.bad"); return@execute }
-                val m = client.configured(base, stub) ?: run { y.record("probe", "manifest.bad"); return@execute }
-                if (Manifest.validate(m) != null) { y.record("probe", "manifest.bad"); return@execute }
-                y.record("probe", "manifest.ok")
-
-                val score = Manifest.score(m, configured = m !== stub)
-                if (score < 15) { y.record("probe", "manifest.bad"); return@execute }
-
-                // catalogue first when the addon has one, known id otherwise
-                val items = m.catalogs.firstOrNull()?.let { c ->
-                    val t = c.type ?: m.types.first()
-                    val cid = c.id ?: return@let null
-                    client.catalog(base, t, cid, 0)
-                } ?: 0
-
-                val samples = if (m.resources.any { it.name.equals("stream", ignoreCase = true) }) {
-                    client.sampleIds(m)
-                } else {
-                    // Catalog/meta-only addons are useful pool entries but have
-                    // no stream endpoint to probe. Do not spend three requests
-                    // on a known-unsupported endpoint.
-                    emptyList()
-                }
-                if (samples.isEmpty()) {
-                    // Still admit catalog/metadata addons to the pool if they pass validation.
-                    val addedMeta = pool.add(
-                        AddonPool.Entry(
-                            base, m.id.orEmpty(), m.name.orEmpty(), m.resourceNames, m.types,
-                            m.catalogs.size, items, 0, score, 0,
-                            needsConfig = stub.configurable == true,
-                        )
-                    )
-                    if (addedMeta) {
-                        val total = accepted.incrementAndGet()
-                        funnel.record("pool", "pool.add")
-                        if (total == 1 || total % FLUSH_EVERY == 0) {
-                            synchronized(flushLock) { pool.flush() }
-                            runCatching { onFlush?.invoke() }
-                            logger("progress accepted=$total pool=${pool.size()}/$goal streams=${streams.get()}")
-                        }
-                    } else {
-                        funnel.record("pool", "pool.dup")
-                    }
-                    return@execute
-                }
-                // Try every declared sample type, not just the first movie id.
-                // Series-only addons were previously probed with a movie id and
-                // then discarded before their streams could be inspected.
-                var live = emptyList<ManifestClient.Stream>()
-                for ((type, meta) in samples) {
-                    if (System.currentTimeMillis() > deadline) break
-                    val probeId = client.videoId(base, type, meta)
-                    val found = client.streams(base, type, probeId) ?: continue
-                    // A non-empty response can contain only torrents, external
-                    // links, or metadata. Keep trying the other declared media
-                    // type instead of letting that response hide live streams.
-                    if (hasPlayableSample(found)) {
-                        live = found
-                        break
-                    }
-                }
-
-                var liveUrls = 0
-                var torrents = 0
-                var frames = 0
-                var externals = 0
-                live.forEach { s ->
-                    when (s.source) {
-                        ManifestClient.Source.URL -> {
-                            val url = s.url ?: return@forEach
-                            val c = RawCandidate(url, RawCandidate.Kind.HLS, s.headers, base)
-                            if (blocked.country(s.countries)) { y.record("probe", "stream.country"); return@forEach }
-                            val v = probe.run(c)
-                            if (v is AddonProbe.Verdict.Ok) {
-                                serverPool.put(c, v.kind, s.bingeGroup ?: m.name.orEmpty())
-                                liveUrls++
-                                streams.incrementAndGet()
+        coroutineScope {
+            // Producer: structured directory first, streaming top-up second.
+            // Both feed the same channel so workers start probing immediately.
+            launch(Dispatchers.IO) {
+                val dir = directory
+                if (dir != null) {
+                    val left = harvestDeadline - System.currentTimeMillis()
+                    if (left > 0) {
+                        withTimeoutOrNull(left) {
+                            val result = dir.fetchCatalog(includeGithub = false)
+                            logger("directory discovered=${result.addons.size} source=${result.sourceLabel}")
+                            var sent = 0
+                            for (addon in result.addons) {
+                                if (sent >= freshCap || System.currentTimeMillis() >= harvestDeadline) break
+                                val base = addon.manifestUrl
+                                    .substringBefore('?')
+                                    .removeSuffix("/manifest.json")
+                                    .removeSuffix("/")
+                                    .plus("/")
+                                if (!base.startsWith("https://") || pool.contains(base)) continue
+                                if (!gate.check(base).pass) {
+                                    funnel.admit()
+                                    funnel.record("gate", "gate.rejected:directory")
+                                    continue
+                                }
+                                val queued = runCatching { channel.send(base) }.isSuccess
+                                if (!queued) break
+                                funnel.admit()
+                                sent++
                             }
                         }
-                        ManifestClient.Source.FRAME -> {
-                            val url = s.url ?: return@forEach
-                            val c = frames_.open(url, s.headers) ?: return@forEach
-                            serverPool.put(c, RawCandidate.Kind.HLS, m.name.orEmpty())
-                            frames++
-                            streams.incrementAndGet()
-                        }
-                        ManifestClient.Source.EXTERNAL -> externals++
-                        ManifestClient.Source.TORRENT -> torrents++
-                        ManifestClient.Source.YT -> Unit
                     }
                 }
-
-                val added = pool.add(
-                    AddonPool.Entry(
-                        base, m.id.orEmpty(), m.name.orEmpty(), m.resourceNames, m.types,
-                        m.catalogs.size, items, liveUrls, score, torrents,
-                        needsConfig = stub.configurable == true,
+                val left = harvestDeadline - System.currentTimeMillis()
+                if (left > 0) {
+                    harvest.collectInto(
+                        sink = channel,
+                        deadline = harvestDeadline,
+                        maxCandidates = freshCap,
+                        skip = { pool.contains(it) }
                     )
-                )
-                if (added) {
-                    val total = accepted.incrementAndGet()
-                    funnel.record("pool", "pool.add")
-                    if (total == 1 || total % FLUSH_EVERY == 0) {
-                        synchronized(flushLock) { pool.flush() }
-                        runCatching { onFlush?.invoke() }
-                        logger("progress accepted=$total pool=${pool.size()}/$goal streams=${streams.get()}")
+                }
+                channel.close()
+            }
+
+            // Validation workers consume candidates as they arrive.
+            repeat(workers.coerceIn(1, 64)) {
+                launch(Dispatchers.IO) {
+                    for (base in channel) {
+                        if (System.currentTimeMillis() > deadline || pool.size() >= goal) {
+                            funnel.record("budget", "budget.exhausted")
+                            // Keep draining the channel so the producer never deadlocks.
+                            continue
+                        }
+                        val y = funnel
+                        val verdict = gate.check(base)
+                        if (!verdict.pass) {
+                            y.record("gate", "gate.rejected:${verdict.reason}")
+                            continue
+                        }
+                        if (pool.contains(base)) {
+                            y.record("pool", "pool.dup")
+                            continue
+                        }
+                        try {
+                            validateAndAdmit(base, deadline, y, accepted, streams,
+                                configuredStubs, sampleProbeBudget, flushLock)
+                        } catch (t: kotlinx.coroutines.CancellationException) {
+                            throw t
+                        } catch (t: Exception) {
+                            funnel.record("probe", "worker.exception:${t.javaClass.simpleName}")
+                            logger("addon probe isolated failure host=${runCatching { java.net.URL(base).host }.getOrDefault("unknown")} error=${t.javaClass.simpleName}")
+                        }
                     }
-                } else funnel.record("pool", "pool.dup")
-                } catch (t: Exception) {
-                    funnel.record("probe", "worker.exception:${t.javaClass.simpleName}")
-                    logger("addon probe isolated failure host=${runCatching { java.net.URL(base).host }.getOrDefault("unknown")} error=${t.javaClass.simpleName}")
                 }
             }
         }
-
-        exec.shutdown()
-        runCatching { exec.awaitTermination((deadline - System.currentTimeMillis()).coerceAtLeast(5_000), TimeUnit.MILLISECONDS) }
 
         synchronized(flushLock) { pool.flush() }
         handoff()
         onFlush?.invoke()
         val audit = funnel.estimateFunnel()
-        logger("done accepted=${accepted.get()} streams=${streams.get()} pool=${pool.size()}/$goal entered=${audit.entered} ok=${audit.ok}")
-        return RunReport(accepted.get(), streams.get(), audit.entered, audit.ok, pool.size())
+        val tally = funnel.tally()
+        logger("done accepted=${accepted.get()} streams=${streams.get()} needsConfig=${configuredStubs.get()} " +
+            "pool=${pool.size()}/$goal entered=${audit.entered} ok=${audit.ok} tally=$tally")
+        return@runBlocking RunReport(accepted.get(), streams.get(), audit.entered, audit.ok, pool.size(),
+            configuredStubs.get(), tally)
+    }
+
+    private fun validateAndAdmit(
+        base: String,
+        deadline: Long,
+        y: Funnel,
+        accepted: AtomicInteger,
+        streams: AtomicInteger,
+        configuredStubs: AtomicInteger,
+        sampleProbeBudget: AtomicInteger,
+        flushLock: Any
+    ) {
+        val stub = client.manifest(base) ?: run { y.record("probe", "manifest.bad"); return }
+        if (Manifest.validate(stub) != null) { y.record("probe", "manifest.bad"); return }
+        // A configurable addon's /configure is usually an HTML page. Keep the
+        // stub with needsConfig=true and let the stream probe decide.
+        val m = client.configured(base, stub)
+        if (Manifest.validate(m) != null) { y.record("probe", "manifest.bad"); return }
+        y.record("probe", "manifest.ok")
+        if (m.needsConfig) y.record("probe", "manifest.needsConfig")
+
+        val score = Manifest.score(m, configured = !m.needsConfig && m !== stub)
+        if (score < 15) { y.record("probe", "manifest.bad"); return }
+
+        val items = m.catalogs.firstOrNull()?.let { c ->
+            val t = c.type ?: m.types.first()
+            val cid = c.id ?: return@let null
+            client.catalog(base, t, cid, 0)
+        } ?: 0
+
+        // Only top-ranked addons pay for sample-stream probing. The rest are
+        // admitted from their manifest (or flagged needsConfig) immediately.
+        val mayProbe = score >= 40 && sampleProbeBudget.getAndUpdate { (it - 1).coerceAtLeast(0) } > 0 &&
+            m.resources.any { it.name.equals("stream", ignoreCase = true) }
+        var liveUrls = 0
+        var torrents = 0
+        var frames = 0
+        if (mayProbe) {
+            val samples = client.sampleIds(m)
+            val found = samples.firstNotNullOfOrNull { (type, meta) ->
+                if (System.currentTimeMillis() > deadline) return@firstNotNullOfOrNull null
+                val probeId = client.videoId(base, type, meta)
+                val candidate = client.streams(base, type, probeId) ?: return@firstNotNullOfOrNull null
+                if (hasPlayableSample(candidate)) candidate else null
+            }.orEmpty()
+            found.forEach { s ->
+                when (s.source) {
+                    ManifestClient.Source.URL -> {
+                        val url = s.url ?: return@forEach
+                        // Regional editions are skipped silently: a per-stream
+                        // skip is not a per-candidate funnel outcome.
+                        if (blocked.country(s.countries)) return@forEach
+                        val c = RawCandidate(url, RawCandidate.Kind.HLS, s.headers, base)
+                        val v = probe.run(c)
+                        if (v is AddonProbe.Verdict.Ok) {
+                            serverPool.put(c, v.kind, s.bingeGroup ?: m.name.orEmpty())
+                            liveUrls++
+                            streams.incrementAndGet()
+                        }
+                    }
+                    ManifestClient.Source.FRAME -> {
+                        val url = s.url ?: return@forEach
+                        val c = frameProbe.open(url, s.headers) ?: return@forEach
+                        serverPool.put(c, RawCandidate.Kind.HLS, m.name.orEmpty())
+                        frames++
+                        streams.incrementAndGet()
+                    }
+                    // External/YouTube cards are not playable URLs of our own.
+                    ManifestClient.Source.TORRENT -> torrents++
+                    else -> Unit
+                }
+            }
+        }
+
+        val entry = AddonPool.Entry(
+            base, m.id.orEmpty(), m.name.orEmpty(), m.resourceNames, m.types,
+            m.catalogs.size, items, liveUrls, score, torrents,
+            needsConfig = m.needsConfig || stub.configurable == true
+        )
+        if (pool.add(entry)) {
+            val total = accepted.incrementAndGet()
+            val outcome = when {
+                entry.needsConfig -> "pool.add_needs_config"
+                liveUrls > 0 || frames > 0 -> "pool.add_streams"
+                else -> "pool.add_meta"
+            }
+            funnel.record("pool", outcome)
+            if (entry.needsConfig) configuredStubs.incrementAndGet()
+            if (total == 1 || total % FLUSH_EVERY == 0) {
+                synchronized(flushLock) { pool.flush() }
+                runCatching { onFlush?.invoke() }
+                logger("progress accepted=$total pool=${pool.size()}/$goal streams=${streams.get()} needsConfig=${configuredStubs.get()}")
+            }
+        } else funnel.record("pool", "pool.dup")
     }
 
     private fun handoff() {
         runCatching {
             val dir = File(ctx.filesDir, "handoff").apply { mkdirs() }
             File(dir, "hosts.txt").writeText(pool.top(500).joinToString("\n") { it.base })
+            // Persist the funnel ledger so "check your funnel log" is possible
+            // on-device and from diagnostics, not just in transient logcat.
+            File(dir, "funnel-last.json").writeText(funnel.toJson().toString(2))
         }
     }
 
     companion object {
         /** Startup target for the expanded addon pool. */
         const val TARGET_POOL_SIZE = 10_000
-        /** Keep boot and manual discovery on the same bounded parallel budget. */
+        /** Quiet boot uses a smaller worker count so playback is never starved. */
         const val DEFAULT_WORKERS = 64
-        // Publish the first result immediately, then batch persistence for a
-        // 10,000-entry pool instead of rewriting the whole file every five rows.
+        const val QUIET_WORKERS = 12
+        /** Harvest streams into the probe queue for at most 25% of the budget. */
+        const val HARVEST_BUDGET_FRACTION = 0.25
+        /** Manifest-ranking gate on expensive sample-stream probing. */
+        const val MAX_SAMPLE_PROBES_PER_RUN = 48
         private const val FLUSH_EVERY = 250
     }
 }

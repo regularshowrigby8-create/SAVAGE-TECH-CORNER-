@@ -98,7 +98,10 @@ class AddonContinuousHarvester(
     @Volatile private var lastAddedName: String = ""
     @Volatile private var lastError: String = ""
 
-    fun start() {
+    /** Idle-time top-up only: no boot fan-out, 2 workers, quiet pause between waves. */
+    fun startIdleTopUp() = start(idleTopUp = true)
+
+    fun start(idleTopUp: Boolean = false) {
         if (job?.isActive == true) return
         // Preserve cumulative progress across stop/start & navigation so nothing resets!
         if (startedAtMs.get() == 0L) startedAtMs.set(System.currentTimeMillis())
@@ -106,12 +109,13 @@ class AddonContinuousHarvester(
         // Merge any newly known URLs without clearing previously seen items.
         store.allBundledAndCustom().forEach { seenUrls.add(canonicalKey(it.manifestUrl)) }
 
-        _state.value = _state.value.copy(running = true, activeFeed = "Starting mirror fan-out…")
+        _state.value = _state.value.copy(running = true, activeFeed = if (idleTopUp) "Idle addon top-up…" else "Starting mirror fan-out…")
 
         job = scope.launch {
-            val sem = Semaphore(concurrency)
+            val sem = Semaphore(if (idleTopUp) 2 else concurrency)
             var cycle = 0
             try {
+                if (idleTopUp) delay(45_000L)
                 while (isActive) {
                     cycle++
                     val page = cycle.coerceAtMost(50)
@@ -137,8 +141,9 @@ class AddonContinuousHarvester(
                             }
                         }.awaitAll()
                     }
-                    // Yield briefly between deep pagination waves so UI stays buttery smooth.
-                    delay(250L)
+                    // Yield briefly between deep pagination waves so UI stays
+                    // buttery smooth; idle top-up stays quiet between waves.
+                    delay(if (idleTopUp) 30_000L else 250L)
                 }
             } finally {
                 updateState(running = false, cycle = cycle, activeFeed = "Stopped")

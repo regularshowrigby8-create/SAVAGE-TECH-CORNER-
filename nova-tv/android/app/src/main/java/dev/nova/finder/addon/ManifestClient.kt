@@ -74,13 +74,17 @@ class ManifestClient {
             .takeIf { it.trimStart().startsWith("{") }
             ?.let { Manifest.parse(it) }
 
-    /** Uses the configured manifest when the addon is configurable; null means unusable. */
-    fun configured(base: String, m: Manifest): Manifest? {
+    /**
+     * Configurable addons normally serve an HTML `/configure` page, not JSON.
+     * Never reject the addon for that: keep the stub manifest, flag
+     * [Manifest.needsConfig], and let the sample-stream probe decide.
+     */
+    fun configured(base: String, m: Manifest): Manifest {
         if (m.configurable != true) return m
         val raw = Http.get("${root(base)}/configure", emptyMap(), 1_500_000, rateLimitKey = root(base)).body
-        if (!raw.trimStart().startsWith("{")) return null
-        val real = Manifest.parse(raw) ?: return null
-        return if (real.resourceNames.isEmpty()) null else real
+        if (!raw.trimStart().startsWith("{")) return m.copy(needsConfig = true)
+        val real = Manifest.parse(raw)
+        return if (real != null && real.resourceNames.isNotEmpty()) real else m.copy(needsConfig = true)
     }
 
     /**

@@ -4,19 +4,20 @@ import android.content.Context
 import dev.nova.tv.player.HostHealth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicInteger
 
-class ServerFinder(ctx: Context) {
+class ServerFinder(private val ctx: Context) {
 
     private val dir = File(ctx.filesDir, "finder").apply { mkdirs() }
     private val verifier = Verifier(blocklist = Blocklist.load(dir))
@@ -26,8 +27,7 @@ class ServerFinder(ctx: Context) {
     private val expansion = Semaphore(32)
     private val fresh = Semaphore(24)
     private val roundId = UUID.randomUUID().toString().take(8)
-    private val booted = AtomicBoolean(false)
-    private val bootAttempts = AtomicInteger(0)
+    @Volatile private var lastBootstrapMs = 0L
 
     data class Report(
         val roundId: String,
@@ -39,9 +39,14 @@ class ServerFinder(ctx: Context) {
         val ms: Long
     )
 
-    /** Cold start with no seed domains: listicles, subreddits and awesome-lists only. */
+    /**
+     * Idle-time enrichment only. Bootstrap is rate-limited by a cooldown
+     * instead of "4 attempts ever, and any non-empty noise locks it out".
+     */
     suspend fun bootstrap() {
-        if (booted.get() || bootAttempts.getAndIncrement() >= 4) return
+        val now = System.currentTimeMillis()
+        if (now - lastBootstrapMs < BOOTSTRAP_COOLDOWN_MS) return
+        lastBootstrapMs = now
         val seeded = coroutineScope {
             val legs = listOf(
                 async { FreshSearch.listicles() to Source.LISTICLE },
@@ -50,8 +55,14 @@ class ServerFinder(ctx: Context) {
             )
             legs.awaitAll().flatMap { (urls, src) -> urls.map { it to src } }
         }
-        seeded.forEach { (url, src) -> discovery.offer(url, src) }
-        if (seeded.isNotEmpty()) booted.set(true)
+        var plausible = 0
+        seeded.forEach { (url, src) ->
+            if (Admission.key(url) != null && Admission.classify(url) == null) {
+                if (discovery.offer(url, src)) plausible++
+            }
+        }
+        // Nothing plausible this time is not a life sentence: retry in 5 min.
+        if (plausible == 0) lastBootstrapMs = now - BOOTSTRAP_COOLDOWN_MS + RETRY_AFTER_EMPTY_MS
     }
 
     suspend fun runRound(budgetMs: Long = 240_000, cap: Int = 10_000): Report {
@@ -62,19 +73,27 @@ class ServerFinder(ctx: Context) {
         var entered = 0
 
         try {
-            coroutineScope {
-                loop@ for (i in 0 until cap) {
-                    if (now() - started > budgetMs) break@loop
-                    if (pool.full()) break@loop
+            supervisorScope {
+                val inFlight = ArrayList<Job>()
+                var drainPasses = 0
+                loop@ while (entered < cap) {
+                    if (now() - started > budgetMs || pool.full()) break@loop
                     var next = discovery.poll()
                     if (next == null) {
+                        // Expansion candidates from in-flight workers arrive
+                        // AFTER they finish — wait for them before ending the
+                        // round instead of dropping them to the next manual run.
+                        inFlight.joinAll()
+                        inFlight.clear()
+                        if (now() - started > budgetMs || pool.full()) break@loop
                         refill()
                         next = discovery.poll()
+                        if (next == null && drainPasses++ >= 2) break@loop
                     }
-                    val c = next ?: break@loop
+                    val c = next ?: continue@loop
                     entered++
 
-                    launch(Dispatchers.IO) {
+                    inFlight += launch(Dispatchers.IO) {
                         val gate = if (c.source.expansion) expansion else fresh
                         gate.withPermit {
                             try {
@@ -86,7 +105,9 @@ class ServerFinder(ctx: Context) {
                     }
                     // Keep the strike loop from outrunning the workers.
                     while (gateFree() == 0) kotlinx.coroutines.yield()
+                    inFlight.removeAll { !it.isActive }
                 }
+                inFlight.joinAll()
             }
         } finally {
             log.audit()
@@ -155,8 +176,30 @@ class ServerFinder(ctx: Context) {
     }
 
     private suspend fun refill() {
-        val alive = pool.all().mapNotNull { (it as? SiteRecord)?.host ?: (it as? AddonRecord)?.host }
-        val stems = FreshSearch.stems(alive)
+        // Seed expansion from KNOWN hosts (native registry + bundled FMHY
+        // catalog + accepted pool), not only accepted ones: zero accepts must
+        // never mean zero refill and zero expansion.
+        val known = LinkedHashSet<String>()
+        known += pool.all().mapNotNull { (it as? SiteRecord)?.host ?: (it as? AddonRecord)?.host }
+        runCatching {
+            dev.nova.tv.finder.website.NativeServers.ALL.forEach { p ->
+                runCatching { java.net.URI(p.homeUrl).host } .getOrNull()?.let { known += it }
+            }
+        }
+        runCatching {
+            val catalog = File(ctx.filesDir, "fmhy-server-catalog.json").takeIf { it.exists() }?.readText()
+            if (catalog != null) {
+                val arr = org.json.JSONObject(catalog).optJSONArray("servers") ?: org.json.JSONArray(catalog)
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    val home = o.optString("home", "")
+                    if (home.startsWith("https://")) {
+                        runCatching { java.net.URI(home).host }.getOrNull()?.let { known += it }
+                    }
+                }
+            }
+        }
+        val stems = FreshSearch.stems(known.toList())
         if (stems.isEmpty()) return
         FreshSearch.sweep(stems).forEach { discovery.offer("https://$it/", Source.STEM_TLD) }
         FreshSearch.cdxyRecent(stems).forEach { discovery.offer("https://$it/", Source.CDX_RECENT) }
@@ -164,6 +207,11 @@ class ServerFinder(ctx: Context) {
 
     private fun token(): String? =
         System.getenv("GH_TOKEN") ?: File(dir, "gh_token").takeIf { it.exists() }?.readText()?.trim()
+
+    private companion object {
+        const val BOOTSTRAP_COOLDOWN_MS = 6L * 60 * 60 * 1_000
+        const val RETRY_AFTER_EMPTY_MS = 5L * 60 * 1_000
+    }
 }
 
 object Blocklist {

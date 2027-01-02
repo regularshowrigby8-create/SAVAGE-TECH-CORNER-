@@ -225,6 +225,8 @@ class ServerPlaybackEngine(
             if (orchestrator?.validator == null) {
                 orchestrator?.health?.recordSuccess(pid, 200L)
             }
+            // A host that played is never left quarantined.
+            runCatching { orchestrator?.serverCatalogFeedback?.onSuccess(pid, 200L) }
         }
         DiagTrace.log("CHECK", "resolve OK entry=" + (entry.name ?: "-") + " -> " + DiagTrace.urlPreview(video.source) + " verdict=" + verdict)
         return shaped
@@ -246,6 +248,20 @@ class ServerPlaybackEngine(
             val isCancelled = "cancel" in info.message.lowercase()
             if (!isCancelled) {
                 orchestrator?.health?.recordFailure(pid, mapped, info.message)
+                // Server-catalog feedback: hard transport death (DNS/5xx) is a
+                // dead host -> quarantine + refresh. A per-title 404 is not a
+                // dead host; it only nudges a cooldown-gated catalog refresh.
+                runCatching {
+                    val fb = orchestrator?.serverCatalogFeedback
+                    when (info.kind) {
+                        FailureKind.TRANSPORT ->
+                            if (info.httpStatus == null || info.httpStatus !in 400..499) {
+                                fb?.onDeath(pid, info.httpStatus ?: 0, info.message)
+                            }
+                        FailureKind.TITLE_ABSENT -> fb?.onTitleMissing(pid, info.message)
+                        else -> Unit
+                    }
+                }
             }
         }
         val label = entry.name?.takeIf { it.isNotBlank() } ?: hostOf(embed)

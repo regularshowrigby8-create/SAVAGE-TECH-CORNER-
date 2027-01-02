@@ -162,6 +162,9 @@ class AddonManagerStore(
             } else emptyList()
             val torrents = o.optInt("torrents", 0)
             val liveStreams = o.optInt("streams", 0)
+            // Configurable addons keep their stub manifest and are installed
+            // instead of being discarded when /configure serves an HTML page.
+            val needsConfig = o.optBoolean("needsConfig", false)
             // Keep the existing torrent-only rejection, but do not require a
             // stream resource: catalog, metadata and subtitle addons are useful
             // installations too and must not be silently discarded.
@@ -188,10 +191,10 @@ class AddonManagerStore(
                 category = category,
                 manifestUrl = manifestUrl,
                 base = base,
-                description = if (providesStreams && liveStreams > 0) {
-                    "Verified by AddonFinder ($liveStreams live streams)"
-                } else {
-                    "Discovered by AddonFinder"
+                description = when {
+                    providesStreams && liveStreams > 0 -> "Verified by AddonFinder ($liveStreams live streams)"
+                    needsConfig -> "Configurable addon — configure inside the addon to unlock streams"
+                    else -> "Discovered by AddonFinder"
                 },
                 providesStreams = providesStreams,
                 source = "addon-pool",
@@ -201,7 +204,22 @@ class AddonManagerStore(
                 isCustom = true
             )
         }
-        installBatch(candidates)
+        val installed = installBatch(candidates)
+        val syncAudit = org.json.JSONObject().apply {
+            put("pool", arr.length())
+            put("eligible", candidates.size)
+            put("installed", installed)
+            put("at", System.currentTimeMillis())
+        }
+        runCatching {
+            val dir = java.io.File(context.filesDir, "handoff").apply { mkdirs() }
+            java.io.File(dir, "funnel-sync.json").writeText(syncAudit.toString(2))
+        }
+        dev.nova.tv.data.repo.DiagTrace.log(
+            "ADDON_FINDER",
+            "sync pool=${arr.length()} eligible=${candidates.size} installed=$installed"
+        )
+        installed
     }.getOrDefault(0)
 
     fun removeAll(ids: Set<String>) {

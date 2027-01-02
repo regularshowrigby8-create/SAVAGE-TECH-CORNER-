@@ -39,6 +39,11 @@ class Funnel(val runId: String) {
         return Audit(inCount, termSum, missing == 0 && termSum == inCount, survival, missing)
     }
 
+    /** Flat tally of every recorded outcome, for the persisted funnel log. */
+    fun tally(): Map<String, Int> = outcomes.flatMap { (stage, map) ->
+        map.map { (outcome, count) -> "$stage.$outcome" to count.get() }
+    }.toMap()
+
     fun toJson(): JSONObject = JSONObject().apply {
         put("runId", runId); put("entered", entered.get())
         put("stages", JSONObject().apply {
@@ -59,6 +64,9 @@ class Funnel(val runId: String) {
 
     private companion object {
         val STAGES = listOf("harvest", "gate", "probe", "pool")
-        val TERMINAL = setOf("manifest.bad", "stream.dead", "pool.add", "pool.dup", "budget.exhausted")
+        val TERMINAL = setOf(
+            "manifest.bad", "stream.dead", "pool.add", "pool.add_streams",
+            "pool.add_meta", "pool.add_needs_config", "pool.dup", "budget.exhausted"
+        )
     }
 }

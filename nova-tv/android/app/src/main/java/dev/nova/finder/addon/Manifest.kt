@@ -15,6 +15,8 @@ data class Manifest(
     val idPrefixes: List<String>,
     val catalogs: List<Catalog>,
     val configurable: Boolean?,
+    /** True when /configure returned an HTML config page: keep the stub manifest. */
+    val needsConfig: Boolean = false,
 ) {
     data class Catalog(val type: String?, val id: String?, val name: String?, val extra: Set<String>)
 

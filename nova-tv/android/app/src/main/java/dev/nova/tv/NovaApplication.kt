@@ -20,6 +20,7 @@ import dev.nova.tv.data.repo.LibraryStore
 import dev.nova.tv.data.repo.SettingsStore
 import dev.nova.tv.finder.SourceEngine
 import dev.nova.tv.finder.engines.DynamicServerPoolEngine
+import dev.nova.tv.finder.engines.FmhyServerOrchestrator
 import dev.nova.tv.finder.engines.ProviderHealthEngine
 import dev.nova.tv.finder.engines.ServerPoolEngine
 import dev.nova.tv.finder.engines.SourceEngineOrchestrator
@@ -167,6 +168,18 @@ class NovaApplication : Application(), ImageLoaderFactory {
         )
     }
 
+    /**
+     * Repo-backed FMHY server-catalog coordinator: instant bundled seed (zero
+     * network), then conditional raw-GitHub refresh (ETag, 6h min interval,
+     * exponential backoff) and death/404 self-healing on top of
+     * [DynamicServerPoolEngine] quarantine + standby promotion.
+     */
+    val fmhyServerOrchestrator: FmhyServerOrchestrator by lazy {
+        FmhyServerOrchestrator(this, http, sourceOrchestrator.dynamicPool).also { orch ->
+            sourceOrchestrator.serverCatalogFeedback = orch
+        }
+    }
+
     /** Auto-generated per-device token store for Mr. Nova (zero manual key creation for 1,000+ users). */
     val mrNovaDeviceAuth: MrNovaDeviceAuth by lazy {
         MrNovaDeviceAuth(getSharedPreferences("mr_nova_device", MODE_PRIVATE))
@@ -256,8 +269,52 @@ class NovaApplication : Application(), ImageLoaderFactory {
         if (playFirstBoot) {
             dev.nova.tv.data.repo.DiagTrace.log(
                 "PLAYFIRST",
-                "boot main path: plane/harvesters/addon-finder/registry-sync disabled"
+                "boot main path: plane/harvesters/registry-sync disabled; deferred addon discovery enabled"
             )
+            // Addons must still arrive on play-first. Quiet, deferred discovery
+            // uses StremioAddonDirectory -> AddonFinder validator (25% harvest
+            // budget, streaming into the probe queue, 12 workers) so source
+            // counts grow without competing with the first frame.
+            appScope.launch(Dispatchers.IO) {
+                kotlinx.coroutines.delay(8_000L)
+                runCatching {
+                    val synced = addonManagerStore.syncFromFinderPool(this@NovaApplication)
+                    DiagTrace.log("ADDON_FINDER", "play-first boot synced existing pool addons=$synced")
+                    addonLaneEngine.prewarm(limit = 12)
+                    val report = dev.nova.finder.addon.AddonFinder(
+                        ctx = this@NovaApplication,
+                        logger = { msg -> DiagTrace.log("ADDON_FINDER", msg) },
+                        onFlush = { runCatching { addonManagerStore.syncFromFinderPool(this@NovaApplication) } },
+                        directory = dev.nova.addon.StremioAddonDirectory()
+                    ).run(
+                        budgetMs = 30_000L,
+                        workers = dev.nova.finder.addon.AddonFinder.QUIET_WORKERS,
+                        targetPool = dev.nova.finder.addon.AddonFinder.TARGET_POOL_SIZE
+                    )
+                    DiagTrace.log(
+                        "ADDON_FINDER",
+                        "play-first quiet discovery accepted=${report.addons} needsConfig=${report.needsConfig} " +
+                            "entered=${report.entered} pool=${report.poolSize} tally=${report.tally}"
+                    )
+                }
+                // Idle-time top-up only — never a boot-time code-search fan-out.
+                runCatching { dev.nova.addon.AddonContinuousHarvester.shared(addonManagerStore).startIdleTopUp() }
+            }
+            // Servers must never wait for addons. Bundled FMHY catalog is a
+            // local asset (zero network), so play-first can see the full roster
+            // before the first frame; the repo refresh is conditional and
+            // rate-limit safe downstream of it.
+            appScope.launch(Dispatchers.IO) {
+                runCatching {
+                    val seeded = fmhyServerOrchestrator.seedBundled()
+                    DiagTrace.log("FMHY_ORCHESTRATOR", "play-first boot seeded +$seeded ${fmhyServerOrchestrator.status()}")
+                }
+                kotlinx.coroutines.delay(20_000L)
+                runCatching {
+                    val r = fmhyServerOrchestrator.refreshIfDue()
+                    DiagTrace.log("FMHY_ORCHESTRATOR", "play-first boot refresh added=${r.added} notModified=${r.notModified} error=${r.error}")
+                }
+            }
         }
         if (!playFirstBoot) {
         // System B (nova-source-plane.md): zero-network-bytes cold boot mmap of
@@ -333,6 +390,21 @@ class NovaApplication : Application(), ImageLoaderFactory {
                 runCatching {
                     sourceOrchestrator.registries.syncAll(SourceRegistryEngine.DEFAULT_REFRESH_INTERVAL_MS)
                 }
+                // FMHY repo catalog: bundled seed first (offline-safe), then a
+                // single conditional raw fetch guarded by ETag + backoff.
+                runCatching {
+                    val seeded = fmhyServerOrchestrator.seedBundled()
+                    DiagTrace.log("FMHY_ORCHESTRATOR", "boot seeded +$seeded ${fmhyServerOrchestrator.status()}")
+                    val r = fmhyServerOrchestrator.refreshIfDue()
+                    DiagTrace.log("FMHY_ORCHESTRATOR", "boot refresh added=${r.added} notModified=${r.notModified} error=${r.error}")
+                }
+            }
+            // Dead/404 hosts are re-probed slowly on the legacy path; survivors
+            // return to ACTIVE, the rest stay quarantined until the catalog
+            // supplies replacements. Never runs inside the play-first lane.
+            appScope.launch(Dispatchers.IO) {
+                kotlinx.coroutines.delay(60_000L)
+                runCatching { fmhyServerOrchestrator.reprobeQuarantined(limit = 3) }
             }
             appScope.launch(Dispatchers.IO) {
                 runCatching { mrNovaOrchestrator.refreshGatewayMetadata() }

@@ -46,3 +46,24 @@ are registered.
   Offline CI check only — play-first never probes before first play at runtime.
 - `.github/workflows/nova-build.yml` — compiles both flavours (`tv` + `mobile`),
   runs `:app:testTvDebugUnitTest`, and uploads debug/release APK artifacts.
+
+## In-app self-updating catalog (orchestrator)
+
+The roster is now **live inside the app**, not just a frozen asset:
+
+- `assets/fmhy_server_catalog.json` — 322 server templates + 193 verified
+  hostnames (`hosts` array used for embed sniffing and stem expansion, never
+  bulk-added as fake servers). Read locally at boot with **zero network**.
+- `FmhyServerOrchestrator` — conditional refresh of that asset over
+  `raw.githubusercontent.com` (not `api.github.com`, so the 60 req/h API quota
+  is never touched): `If-None-Match` ETag, 6 h minimum interval, single-flight,
+  no retries, exponential backoff 15 m → 2 h (capped 6 h), 15 min cooldown
+  after a death event. Typical cost: **0–4 requests/day**.
+- Self-healing: playback transport death / 404 / 410 → `DynamicServerPoolEngine`
+  quarantine + standby swap, then a gated catalog refresh. A successful play
+  calls `recordSuccess` and restores the host.
+- The CI workflow now also commits refreshed live-verified hosts (HTTP 200, no
+  Cloudflare) into the catalog asset, so repo pushes flow to devices without
+  touching the GitHub API.
+
+See `SOURCE_SUPPLY_ORCHESTRATION.md` for the full addon + server wiring.
