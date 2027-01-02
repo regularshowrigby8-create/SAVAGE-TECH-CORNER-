@@ -32,9 +32,20 @@ object PlayFirstConfig {
      * can never occupy a fast slot.
      */
     const val FAST_WORKERS = 4
+    /**
+     * Diverse candidates that end the *foreground* resolve. The lane keeps
+     * filling afterwards (bench work), but the detail screen stops waiting on
+     * the slowest WebView the moment a playable queue exists.
+     */
+    const val FOREGROUND_TARGET = 3
     const val SLOW_WORKERS = 2
     /** Per-attempt wall clock, so one hung extraction cannot block its lane. */
-    const val FAST_ATTEMPT_MS = 6_000L
+    /**
+     * 6 s cut VidLink off mid-fallback (its JSON API answers 4 bytes, then the
+     * extractor needs a WebView hop) while it later resolved in 3.07 s on a
+     * clean run; 9 s still fits two full waves inside the 12 s fallback.
+     */
+    const val FAST_ATTEMPT_MS = 9_000L
     const val SLOW_ATTEMPT_MS = 12_000L
     /** Quiet, post-first-frame background fill (never exceeds MAX_CANDIDATES total). */
     const val MAX_BACKGROUND_FILL = MAX_CANDIDATES

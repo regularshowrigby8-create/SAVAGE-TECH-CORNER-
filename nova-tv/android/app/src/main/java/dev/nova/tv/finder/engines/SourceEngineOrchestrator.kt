@@ -127,7 +127,14 @@ class SourceEngineOrchestrator(
         val liveByCanonical = ConcurrentHashMap<String, StreamDedupeRankEngine.RankedStream>()
         // Separate concurrency lane for heavy WebView-sniff / challenge providers so slow
         // WebViews never starve fast direct HTTP/API extractors (CloudStream / Nuvio pattern).
-        val webViewLane = kotlinx.coroutines.sync.Semaphore(4)
+        //
+        // Two, not four, and waits are bounded: 98 of the trace's 120 race
+        // tasks were SPA embeds, and each one's *item* timeout started before
+        // it had a WebView slot — so `RACE timeout id=… after 6000ms` fired for
+        // tasks that never ran a single request, while every slot-holder fought
+        // the same sockets (VidRock 1611 ms under the flood, 451 ms in the
+        // clean run).
+        val webViewLane = kotlinx.coroutines.sync.Semaphore(WEBVIEW_LANE_PERMITS)
 
         val protocolCounts = LinkedHashMap<AccessProtocol, Int>()
         val tasks = entries.mapNotNull { entry ->
@@ -160,8 +167,15 @@ class SourceEngineOrchestrator(
                 isTier1Direct = isFastTier,
                 hostKey = hostKey,
                 run = runLabel@{
+                    // A WebView slot that is not free within the wait budget is
+                    // a SKIP, not a timeout: without this the task sat on the
+                    // semaphore while its own clock ran out.
                     val resolved = if (needsWebViewLane) {
-                        webViewLane.acquire()
+                        val permit = kotlinx.coroutines.withTimeoutOrNull(WEBVIEW_WAIT_MS) { webViewLane.acquire(); true } ?: false
+                        if (!permit) {
+                            DiagTrace.log("ENGINE", "skip $pid reason=no-webview-slot")
+                            return@runLabel null
+                        }
                         try {
                             resolveOne(entry)
                         } finally {
@@ -170,13 +184,24 @@ class SourceEngineOrchestrator(
                     } else {
                         resolveOne(entry)
                     } ?: return@runLabel null
+                    // A resolved URL is a fact; validation may only refine it.
+                    // Before this the whole task (resolve + an unbounded deep
+                    // validate) sat inside one item timeout, so a source that
+                    // answered in 1.3 s was thrown away because its segment
+                    // check had not finished by 6 s — the trace's Vidzee V4 /
+                    // Vidzee DCloud / VidRock wins, logged as
+                    // `RACE timeout id=vidzee after 6002ms` and ending in
+                    // `race done valid=0 unique=0`.
+                    publishProvisional(resolved, pid, isFastTier, liveByCanonical, onValid, titleKey)
                     val tx = validator?.let { v ->
-                        AccessTransactionEngine.transactValidate(
-                            stream = resolved,
-                            validator = v,
-                            providerId = pid,
-                            refererFallback = entry.requestHeaders["Referer"].orEmpty()
-                        )
+                        kotlinx.coroutines.withTimeoutOrNull(VALIDATE_BUDGET_MS) {
+                            AccessTransactionEngine.transactValidate(
+                                stream = resolved,
+                                validator = v,
+                                providerId = pid,
+                                refererFallback = entry.requestHeaders["Referer"].orEmpty()
+                            )
+                        }
                     }
                     val winningStream = tx?.stream ?: resolved
                     val check = tx?.result
@@ -290,6 +315,38 @@ class SourceEngineOrchestrator(
         val protoSummary = protocolCounts.entries.joinToString(",") { "${it.key.name.lowercase()}=${it.value}" }
         DiagTrace.log("ENGINE", "race done tasks=${tasks.size} valid=${valid.size} unique=${ranked.size} title=$titleKey continuous=$continuousMode pool=${pool.size} protocols=[$protoSummary]")
         return ranked
+    }
+
+    /**
+     * Publish a resolved stream the moment its URL exists, before any
+     * validation. Completeness work (segment check, quality tagging) refines
+     * the row afterwards; it must never decide whether a real answer counts.
+     *
+     * Duplicate URLs are still deduped here, so this cannot queue the same
+     * media twice.
+     */
+    private suspend fun publishProvisional(
+        resolved: dev.nova.tv.data.model.Stream,
+        pid: String,
+        isFastTier: Boolean,
+        liveByCanonical: ConcurrentHashMap<String, StreamDedupeRankEngine.RankedStream>,
+        onValid: suspend (StreamDedupeRankEngine.RankedStream) -> Unit,
+        titleKey: String
+    ) {
+        val kind = (FinderRules.classifyStream(resolved) as? FinderRules.Verdict.Playable)?.kind ?: return
+        val canon = StreamDedupeRankEngine.identityKey(resolved.url.orEmpty(), pid, resolved)
+        val prov = StreamDedupeRankEngine.RankedStream(
+            providerId = pid,
+            stream = resolved,
+            kind = kind,
+            score = if (isFastTier) 60 else 40,
+            latencyMs = 0L,
+            resolutionHint = 0,
+            canonicalKey = canon
+        )
+        if (liveByCanonical.putIfAbsent(canon, prov) != null) return
+        DiagTrace.log("ENGINE", "publish provisional $pid kind=$kind title=$titleKey url=" + DiagTrace.urlPreview(resolved.url))
+        onValid(prov)
     }
 
     /**
@@ -477,6 +534,12 @@ class SourceEngineOrchestrator(
         const val MAX_POOL_BATCH_PER_TITLE = 10_000
         const val MAX_JS_PLUGINS_PER_TITLE = 10_000
         const val DEFAULT_FAMILY_CAP = 10
+        /** Concurrent WebView embeds in the legacy race: two, never ninety-eight. */
+        const val WEBVIEW_LANE_PERMITS = 2
+        /** How long a SPA task may wait for a WebView slot before it is skipped. */
+        const val WEBVIEW_WAIT_MS = 1_500L
+        /** Deep validation is refinement, so it gets a slice, not the item budget. */
+        const val VALIDATE_BUDGET_MS = 2_500L
         const val TARGET_MIN_WORKING = 24
 
         /**

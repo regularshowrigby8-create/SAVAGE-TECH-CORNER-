@@ -27,9 +27,26 @@ object PlaybackGate {
     /** When the current playback session started (0 when idle). */
     val since: Long get() = sinceMs
 
+    /**
+     * Work that must *stop*, not merely pause, when playback starts. A paused
+     * producer that is already 8 s into a 30 s budget would otherwise keep
+     * spending it through the first frame (the trace's discovery ran from
+     * +8.0 s to +131.1 s, 93 s of it during playback).
+     */
+    private val stopHooks = java.util.concurrent.CopyOnWriteArrayList<Pair<String, () -> Unit>>()
+
+    fun registerStopHook(tag: String, hook: () -> Unit) {
+        stopHooks.removeAll { it.first == tag }
+        stopHooks += tag to hook
+    }
+
     fun enter() {
         active = true
         sinceMs = System.currentTimeMillis()
+        for ((tag, hook) in stopHooks) {
+            val stopped = runCatching { hook() }.isSuccess
+            if (stopped) DiagTrace.log("PLAYBACK_GATE", "stopped $tag for playback")
+        }
     }
 
     fun exit() {

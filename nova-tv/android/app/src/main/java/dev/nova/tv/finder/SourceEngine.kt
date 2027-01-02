@@ -1094,8 +1094,26 @@ class SourceEngine(
                 )
                 // The built-in lane gets priority, while the combined title
                 // candidate ceiling remains bounded at the requested 10,000.
+                // Continuation, not restart: a family the play-first lane
+                // already proved dead for this title is not re-bought by the
+                // fallback sweep. The trace's fallback re-checked 78 native
+                // entries of the same 46 targets and produced `streams=0`.
+                val failedFamilies = playFirstFailedFamilies[identity.canonicalKey].orEmpty()
                 val nativeCandidates = (builtInCandidates + poolExtras)
+                    .filter { entry ->
+                        failedFamilies.isEmpty() ||
+                            SourceEngineOrchestrator.providerIdOf(entry)?.let { pid ->
+                                failedFamilies.none { fam -> pid == fam || pid.startsWith(fam) }
+                            } ?: true
+                    }
                     .take(SourceEngineOrchestrator.MAX_POOL_BATCH_PER_TITLE)
+                if (failedFamilies.isNotEmpty()) {
+                    DiagTrace.log(
+                        "RESOLVE",
+                        "continuation excluding families=" + failedFamilies.joinToString(",") +
+                            " kept=" + nativeCandidates.size
+                    )
+                }
                 val poolTotal = orchestrator.pool.size
                 if (nativeCandidates.isNotEmpty()) {
                     launch(io) {
@@ -1536,7 +1554,33 @@ class SourceEngine(
                 val slowGate = Semaphore(PlayFirstConfig.SLOW_WORKERS)
                 val attempted = java.util.concurrent.atomic.AtomicInteger(0)
                 val attemptedIds = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-                val cursor = java.util.concurrent.atomic.AtomicInteger(0)
+                // Two ordered queues, not one shared cursor. With a single
+                // cursor the fast workers walked the whole ranked list in one
+                // millisecond skipping EMBED_ONLY rows and exited: the trace's
+                // first wave was WolfTV + VidNest + VidLink + VixSrc, while
+                // VidRock and Vidzee — the two providers that answer in 451 ms
+                // and 316 ms — never got a slot in twelve seconds. Fast
+                // providers are now forced to the front of the wave.
+                val failedFamiliesNow = playFirstFailedFamilies[titleKey].orEmpty()
+                val alreadyTried = playFirstAttemptedProviders[titleKey].orEmpty()
+                val isSlowProvider = { p: NativeProvider ->
+                    p.delivery == dev.nova.tv.finder.website.SourceDelivery.EMBED_ONLY
+                }
+                val rankedFresh = ranked
+                    .filter { it.id !in alreadyTried }
+                    .filter { it.family !in failedFamiliesNow }
+                val fastQueue = rankedFresh.filter { !isSlowProvider(it) }
+                val slowQueue = rankedFresh.filter { isSlowProvider(it) }
+                val fastCursor = java.util.concurrent.atomic.AtomicInteger(0)
+                val slowCursor = java.util.concurrent.atomic.AtomicInteger(0)
+                val foregroundSatisfied = java.util.concurrent.atomic.AtomicBoolean(false)
+                DiagTrace.log(
+                    "PLAYFIRST",
+                    "wave1 fast=" + fastQueue.take(PlayFirstConfig.FAST_WORKERS).joinToString(",") { it.id } +
+                        " slow=" + slowQueue.take(PlayFirstConfig.SLOW_WORKERS).joinToString(",") { it.id } +
+                        " (fastPool=" + fastQueue.size + " slowPool=" + slowQueue.size +
+                        " excludedTried=" + alreadyTried.size + " excludedFamilies=" + failedFamiliesNow.size + ")"
+                )
 
                 /**
                  * One worker pulls the next provider off the shared cursor and
@@ -1546,15 +1590,19 @@ class SourceEngine(
                  * queue for the entire wave.
                  */
                 suspend fun drain(slowLane: Boolean) {
+                    val queue = if (slowLane) slowQueue else fastQueue
+                    val cursor = if (slowLane) slowCursor else fastCursor
                     while (true) {
                         val i = cursor.getAndIncrement()
-                        if (i >= ranked.size) return
+                        if (i >= queue.size) return
                         if (attempted.get() >= PlayFirstConfig.MAX_LANE_ATTEMPTS) return
                         if (state.streamCount() >= cap) return
-                        val provider = ranked[i]
-                        val isSlow = provider.delivery == dev.nova.tv.finder.website.SourceDelivery.EMBED_ONLY
-                        // Not this lane's work: the other pool owns this index.
-                        if (isSlow != slowLane) continue
+                        // Foreground is satisfied: stop taking new work, let the
+                        // background fill grow the queue instead of holding the
+                        // detail screen for the slowest sniff.
+                        if (foregroundSatisfied.get()) return
+                        val provider = queue[i]
+                        val isSlow = slowLane
                         val budget = if (isSlow) PlayFirstConfig.SLOW_ATTEMPT_MS else PlayFirstConfig.FAST_ATTEMPT_MS
                         (if (isSlow) slowGate else fastGate).withPermit {
                             val entry = nativeServerEntry(provider, request, tmdb)
@@ -1581,6 +1629,23 @@ class SourceEngine(
                             if (resolved?.url != null && state.streamCount() < cap) {
                                 state.addCapped(listOf(resolved), cap)
                                 publishPlayFirst(state)
+                                // Three diverse candidates is a playable queue.
+                                // Waiting for the fourth is what kept the trace's
+                                // detail screen spinning for 12 s after its third
+                                // candidate landed at 3.1 s.
+                                if (
+                                    !foregroundSatisfied.get() &&
+                                    state.streamCount() >= PlayFirstConfig.FOREGROUND_TARGET &&
+                                    foregroundSatisfied.compareAndSet(false, true)
+                                ) {
+                                    DiagTrace.log(
+                                        "PLAYFIRST",
+                                        "foreground satisfied streams=" + state.streamCount() +
+                                            " elapsedMs=" + (System.currentTimeMillis() - started) +
+                                            " — remaining wave continues as bench"
+                                    )
+                                    send(state.snapshot(done = true, maxShown = cap))
+                                }
                             }
                         }
                     }

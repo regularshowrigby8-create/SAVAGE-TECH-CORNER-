@@ -190,6 +190,19 @@ class NovaPlayer(
     private val downshifted = mutableSetOf<String>()
     private val stalls = StallTracker()
     private var firstFrameReported = false
+    /**
+     * Source indices that already reached a terminal state in this session.
+     *
+     * The trace shows index 2 failing three times (`probe-dead`, then two more
+     * player errors with header retries) *after* the queue was exhausted, and
+     * the failover counter climbing to 5 on a three-source queue. Stale
+     * callbacks from a dead attempt must never mutate the next one.
+     */
+    private val terminalIndices = mutableSetOf<Int>()
+    /** One header-mode retry per source index (hdr-add and hdr-strip are the same retry). */
+    private val retriedIndices = mutableSetOf<Int>()
+    /** True once the queue is exhausted for this session (late errors ignored). */
+    private var queueExhausted = false
     /** A subtitle list arrived before the first frame; apply it after start. */
     private var subtitlesPendingApply = false
     /** Sources that already paid the one post-start subtitle re-prepare. */
@@ -338,6 +351,9 @@ class NovaPlayer(
         firstFrameReported = false
         subtitlesPendingApply = false
         subtitlesReapplied.clear()
+        terminalIndices.clear()
+        retriedIndices.clear()
+        queueExhausted = false
         exhaustionNotified = false
         embedLaunched = false
         stalls.reset()
@@ -481,6 +497,9 @@ class NovaPlayer(
     private fun selectSourceInternal(index: Int, recovery: Boolean) {
         val current = _session.value
         if (index !in current.sources.indices) return
+        // A fresh attempt clears the terminal bookkeeping: the guard exists to
+        // stop a *previous* attempt's callbacks, not to mute the new one.
+        queueExhausted = false
         val resumeAt = if (current.started) exo.currentPosition.coerceAtLeast(0L) else 0L
         // §50: an unchecked native-server entry is checked first — the
         // title check (does this server carry it?) runs now, on click.
@@ -1146,7 +1165,8 @@ class NovaPlayer(
         //     with those stripped (CDNs like hakunaymatata.com 403 on foreign
         //     Referer or spoofed browser User-Agent);
         //   - otherwise, retry with browser UA and matching origin Referer.
-        if (problem.reason == "bad-http" && !curUrl.isNullOrBlank()) {
+        val headerRetryAllowed = current.index >= 0 && retriedIndices.add(current.index)
+        if (problem.reason == "bad-http" && !curUrl.isNullOrBlank() && headerRetryAllowed) {
             val currentHeaders = curStream.requestHeaders.safePlaybackHeaders()
             val hasRefOrOrigin = currentHeaders.keys.any {
                 it.equals("Referer", ignoreCase = true) || it.equals("Origin", ignoreCase = true)
@@ -1210,6 +1230,18 @@ class NovaPlayer(
         // player moves on by itself — up to MAX_AUTO_FAILOVER_OPTIONS
         // automatic servers or MAX_AUTO_FAILOVER_TIME_MS elapsed, each
         // announced, resuming at the same spot.
+        // One terminal decision per source index. The retry ladder above may
+        // re-prepare the same index once; after that, a repeat failure for an
+        // index that already moved on (or a queue that is already exhausted) is
+        // a stale callback and must not touch the new attempt.
+        if (current.index >= 0 && !terminalIndices.add(current.index)) {
+            DiagTrace.log("PLAY", "failover ignored (index " + current.index + " already terminal) reason=" + problem.reason)
+            return
+        }
+        if (queueExhausted) {
+            DiagTrace.log("PLAY", "failover ignored (queue already exhausted) reason=" + problem.reason)
+            return
+        }
         val locked = serverEngine.isLocked(curStream)
         val next = if (locked) -1
             else nextFailoverIndex(current.sources, current.index, current.tried)
@@ -1230,7 +1262,12 @@ class NovaPlayer(
             // rule, not permission to keep extracting behind the failure screen.
             val kind = classifyExhaustion(locked, next)
             val producer = producerEligible(kind, firstFrameReported, exhaustionNotified, onQueueExhausted != null)
-            if (producer) exhaustionNotified = true
+            if (producer) {
+                exhaustionNotified = true
+                // Nothing else may mutate this session's queue from a stale
+                // callback once recovery owns it.
+                queueExhausted = true
+            }
             // Publication order is load-bearing:
             //   1. session — appendSources sees failure != null and auto-selects
             //      whatever the producer delivers;

@@ -275,7 +275,8 @@ class NovaApplication : Application(), ImageLoaderFactory {
             // uses StremioAddonDirectory -> AddonFinder validator (25% harvest
             // budget, streaming into the probe queue, 12 workers) so source
             // counts grow without competing with the first frame.
-            appScope.launch(Dispatchers.IO) {
+            var lastFinderFlushMs = 0L
+            val addonDiscoveryJob = appScope.launch(Dispatchers.IO) {
                 kotlinx.coroutines.delay(8_000L)
                 runCatching {
                     val synced = addonManagerStore.syncFromFinderPool(this@NovaApplication)
@@ -284,7 +285,16 @@ class NovaApplication : Application(), ImageLoaderFactory {
                     val report = dev.nova.finder.addon.AddonFinder(
                         ctx = this@NovaApplication,
                         logger = { msg -> DiagTrace.log("ADDON_FINDER", msg) },
-                        onFlush = { runCatching { addonManagerStore.syncFromFinderPool(this@NovaApplication) } },
+                        // Flush at most once every 3 s: the trace logged 20+
+                        // identical `sync pool=25 ... installed=0` lines from
+                        // per-batch flushes, each rewriting the pool file.
+                        onFlush = {
+                            val now = System.currentTimeMillis()
+                            if (now - lastFinderFlushMs >= 3_000L) {
+                                lastFinderFlushMs = now
+                                runCatching { addonManagerStore.syncFromFinderPool(this@NovaApplication) }
+                            }
+                        },
                         directory = dev.nova.addon.StremioAddonDirectory()
                     ).run(
                         budgetMs = 30_000L,
@@ -300,6 +310,9 @@ class NovaApplication : Application(), ImageLoaderFactory {
                 // Idle-time top-up only — never a boot-time code-search fan-out.
                 runCatching { dev.nova.addon.AddonContinuousHarvester.shared(addonManagerStore).startIdleTopUp() }
             }
+            // Playback stop rule: discovery pauses for the first frame, and a
+            // run already in flight is cancelled rather than left to finish.
+            dev.nova.tv.player.PlaybackGate.registerStopHook("addon-discovery") { addonDiscoveryJob.cancel() }
             // Idle-time enrichment only: one bounded ServerFinder round every
             // 12h, well after the first frame and never inside the detail or
             // playback lane. Verified sites install as normal catalog entries.
