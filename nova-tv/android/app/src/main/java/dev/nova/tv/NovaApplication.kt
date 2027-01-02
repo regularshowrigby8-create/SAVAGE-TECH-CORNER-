@@ -53,12 +53,21 @@ class NovaApplication : Application(), ImageLoaderFactory {
     val addonClient: AddonClient by lazy { AddonClient(http) }
 
     /**
+     * Cross-launch addon health. One shared instance so the boot probe and the
+     * Settings restore row read exactly the same strikes.
+     */
+    val addonHealth: dev.nova.tv.data.repo.AddonHealthLedger by lazy {
+        dev.nova.tv.data.repo.AddonHealthLedger.create(this)
+    }
+
+    /**
      * Completely isolated non-torrent Addon Lane (`dev.nova.addon` + restored
      * purple-version `dev.nova.finder.addon`). Zero shared wiring or player
      * with `engine`, `serverPlaybackEngine`, or `sourceOrchestrator`.
      */
+    /** The addon lane store; see [dev.nova.addon.AddonManagerStore.shared]. */
     val addonManagerStore: dev.nova.addon.AddonManagerStore by lazy {
-        dev.nova.addon.AddonManagerStore.create(this)
+        dev.nova.addon.AddonManagerStore.shared(this)
     }
     val addonLaneEngine: dev.nova.addon.AddonLaneEngine by lazy {
         dev.nova.addon.AddonLaneEngine(addonManagerStore, this)

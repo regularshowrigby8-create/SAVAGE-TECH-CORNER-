@@ -497,3 +497,73 @@ under *Settings → Source engines*, persisted one switch per key:
 Each switch can only make a run cheaper; none can replace a lane, and turning
 all five off still leaves the play-first lane, the addon lane, the mesh and the
 fountain intact.
+
+---
+
+## §15 · Addons never leave: the durability contract (2027-01-02)
+
+### 15.1 What was actually deleting them
+
+`NovaViewModel.refresh()` ran a prune on every home refresh:
+
+```kotlin
+val dead = repository.deadAddons()          // one 6 s manifest fetch each
+val enabled = repository.addons.value.count { it.enabled }
+if (dead.isNotEmpty() && dead.size < enabled) {
+    dead.forEach { repository.remove(it.baseUrl) }   // permanent
+    toast("Removed ${dead.size} unavailable addons")
+}
+```
+
+The `dead.size < enabled` guard was meant to catch "everything is down, that's
+an outage", but it only needs *one* survivor. So on a phone — cold radio, app
+paused 700 ms in, nine manifests landing 3.5 s late — the addon that missed its
+deadline was deleted, on every launch. That is the "they keep vanishing, almost
+like they are being rechecked" report: they were being re-checked, and the check
+was a coin toss that uninstalled them.
+
+It also defeated the earlier `installDefaults` fix: the placeholder written for
+an unanswered manifest survived install, then the prune ran and removed it.
+
+### 15.2 The rule now
+
+1. **A miss is a strike, not a deletion.** `dev.nova.tv.data.repo.AddonHealthLedger`
+   counts manifest misses per base URL, persisted in `nova_addon_health`.
+2. **Three strikes and six quiet hours** (`MIN_FAILURES = 3`, `QUIET_MS = 6 h`) before
+   anything changes at all. One bad launch can never reach it, and an addon that
+   answers once clears its record.
+3. **Even then it is paused, never removed.** `CatalogRepository.pause(url)` flips
+   `enabled = false` and records the URL in `Settings.pausedAddonUrls`; the row
+   stays in the list and the URL stays saved, so a restore does not need the
+   viewer to type anything.
+4. **A starved boot is not evidence.** If any installed addon is still a
+   `installDefaults` placeholder ("Waiting for this addon to answer"), the whole
+   probe round is skipped — the network, not the addon, is the suspect.
+5. **Restore is one row.** *Settings → Restore paused addons* (row 11, "N paused")
+   clears the ledger, resumes every paused URL and re-enables the rows in place.
+6. **The hardcoded primaries cannot be removed at all** — `CatalogRepository.remove`
+   refuses a URL that `PrimaryAddons.isPinned` recognises, and the lane store's
+   `Create` path subtracts `pinnedIds` from the persisted removed-set.
+
+### 15.3 The lane store keeps two copies
+
+`AddonManagerStore` writes the installed (non-seed) list to preferences **and** to
+`filesDir/finder-addon/custom-addons.json`. `loadCustom()` decodes preferences
+first, falls back to the file, and only overwrites the file from a list it
+actually loaded. A single bad decode used to empty the list silently; now it
+recovers and logs `ADDONS custom addons recovered=N from file copy`, or
+`ADDONS lane store: bundled=… custom=… source=… pinned=…` on a healthy boot.
+
+`AddonManagerStore.shared(context)` is now the only constructor callers use (app,
+Manage Addons, the lane card, the mobile player). Four independent instances over
+one preference file could overwrite each other's fresh state — another silent
+"they vanished".
+
+### 15.4 UI wiring checked, not assumed
+
+| Surface | Wiring | Verified |
+|---|---|---|
+| Settings row 11 "Restore paused addons" | `NovaViewModel.restorePausedAddons()` → `resumePaused` + `settings.resumeAllAddons()` + `addonHealth.forgetAll()` | row indices 0–16, `SETTINGS_ROWS = 12 + 5` |
+| Manage Addons header | `"N installed · M pinned"` from `activeInstalled`, not the per-tick *new* count | `ADDON_FINDER sync installed=0` was accounting, not loss |
+| Manage Addons rows | pinned rows show a disabled **Pinned** pill; `store.remove` is not called | a click that does nothing reads as a bug |
+| Settings → 5 research switches | `ResearchFlags.set` on load and on toggle; gates read `isOn` in `SourceEngineOrchestrator` | unchanged by this arc |

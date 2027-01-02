@@ -665,7 +665,7 @@ private fun Panel(
 
     // Lazily load grouped non-torrent Addon sources inside the Server Player so
     // BOTH tabs (`Servers | Addons`) are ALWAYS available in-player!
-    val addonStore = remember(context) { dev.nova.addon.AddonManagerStore.create(context.applicationContext) }
+    val addonStore = remember(context) { dev.nova.addon.AddonManagerStore.shared(context.applicationContext) }
     val addonEngine = remember(context, addonStore) { dev.nova.addon.AddonLaneEngine(addonStore, context.applicationContext) }
     var addonStreams by remember(imdbId, season, episode) { mutableStateOf<List<dev.nova.addon.AddonStream>>(emptyList()) }
     var addonLoading by remember(imdbId, season, episode) { mutableStateOf(false) }

@@ -99,7 +99,7 @@ class AddonManagerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val store = AddonManagerStore.create(applicationContext)
+        val store = AddonManagerStore.shared(applicationContext)
         val lane = AddonLaneEngine(store, applicationContext)
         val directory = StremioAddonDirectory()
         val harvester = dev.nova.addon.AddonContinuousHarvester.shared(store)
@@ -240,7 +240,7 @@ private fun SimpleAddonStoreScreen(
                     maxLines = 1
                 )
                 Text(
-                    "${activeInstalled.count { it.providesStreams }} active",
+                    "${activeInstalled.count { it.providesStreams }} installed · ${activeInstalled.count { store.isPinned(it) }} pinned",
                     color = TextMuted,
                     fontSize = 12.sp,
                     maxLines = 1
@@ -463,13 +463,19 @@ private fun SimpleAddonStoreScreen(
                         }
                     }
                     items(filteredInstalled, key = { it.id }) { addon ->
+                        // The hardcoded primaries answer for the whole app: they are
+                        // listed, but they have no Remove button. A button that
+                        // silently does nothing reads like a bug ("I removed it and
+                        // it is still here"), so the row says Pinned instead.
+                        val pinned = store.isPinned(addon)
                         SimpleAddonRow(
                             name = addon.name,
                             badge = categoryLabel(addon.category),
                             description = addon.description,
-                            actionLabel = "Remove",
+                            actionLabel = if (pinned) "Pinned" else "Remove",
+                            enabled = !pinned,
                             primary = false,
-                            onAction = { store.remove(addon.id) }
+                            onAction = { if (!pinned) store.remove(addon.id) }
                         )
                         HorizontalDivider(color = Color.White.copy(alpha = 0.05f))
                     }

@@ -257,6 +257,8 @@ data class NovaState(
     val playFirst: Boolean = true,
     /** The five research integrations from SOURCE_ENGINE_RESEARCH.md, as switches. */
     val researchOptions: Set<String> = dev.nova.tv.finder.ResearchOption.defaults,
+    /** Installed-but-paused addon URLs. Paused, never deleted. */
+    val pausedAddons: Set<String> = emptySet(),
     /** On-screen four-timestamp + request-count line for play-first A/B tests. */
     val playFirstMetrics: String = "",
     /**
@@ -377,6 +379,7 @@ class NovaViewModel : ViewModel() {
             preferEnglishAudio = saved.preferEnglishAudio,
             playFirst = saved.playFirst,
             researchOptions = saved.researchOptions,
+            pausedAddons = saved.pausedAddonUrls,
             subtitleStyle = saved.subtitleStyle,
             preferredQuality = saved.preferredQuality,
             qualityCeiling = saved.qualityCeiling,
@@ -477,15 +480,37 @@ class NovaViewModel : ViewModel() {
         _state.update { it.copy(homeLoading = true, homeError = null) }
         viewModelScope.launch {
             runCatching { repository.installDefaults() }
-            // Dead-addon prune: drop addons whose manifest stopped answering,
-            // unless everything is unreachable (that is an outage, not rot).
+            // Addon health: probe, record a strike, and only *pause* an addon the
+            // ledger is sure about. Nothing is ever deleted here.
+            //
+            // The old code removed every addon that missed one 6 s manifest fetch
+            // on boot, so a cold radio deleted the viewer's addons every launch —
+            // "they keep vanishing, almost like they are being rechecked". A miss
+            // now means a strike; three strikes over six hours mean paused; and a
+            // paused addon keeps its row and restores in one tap.
             viewModelScope.launch {
-                val dead = runCatching { repository.deadAddons() }.getOrDefault(emptyList())
-                val enabled = repository.addons.value.count { it.enabled }
-                if (dead.isNotEmpty() && dead.size < enabled) {
-                    dead.forEach { repository.remove(it.baseUrl) }
-                    _state.update { it.copy(addons = repository.addons.value) }
-                    toast(if (dead.size == 1) "Removed 1 unavailable addon" else "Removed ${dead.size} unavailable addons")
+                val enabled = repository.addons.value.filter { it.enabled }
+                // A launch where a manifest already missed the install deadline is
+                // a network problem, not addon rot: never judge on a starved boot.
+                val starved = repository.addons.value.any { addon ->
+                    addon.manifest.description.contains("Waiting for this addon to answer")
+                }
+                if (starved || enabled.isEmpty()) return@launch
+                val ledger = app.addonHealth
+                val results = runCatching { repository.probeAddons() }.getOrDefault(emptyMap())
+                val toPause = mutableSetOf<String>()
+                for ((url, alive) in results) {
+                    ledger.record(url, alive)
+                    if (!alive && ledger.shouldPause(url)) toPause += url
+                }
+                if (toPause.isNotEmpty()) {
+                    toPause.forEach { repository.pause(it) }
+                    _state.update { it.copy(addons = repository.addons.value, pausedAddons = repository.pausedUrls()) }
+                    toast(
+                        if (toPause.size == 1) "1 addon paused (not answering) — Restore in Settings"
+                        else "${toPause.size} addons paused (not answering) — Restore in Settings"
+                    )
+                    narrate(ledger.summary())
                 }
             }
             shelfPlan = planShelves()
@@ -3093,7 +3118,21 @@ class NovaViewModel : ViewModel() {
         _state.update { it.copy(preferEnglishAudio = next) }
     }
 
-    /** Switch between the play-first main lane and the legacy sweep fallback. */
+    /** Bring every paused addon back, with its strikes cleared. */
+    fun restorePausedAddons() {
+        val paused = _state.value.pausedAddons
+        if (paused.isEmpty()) {
+            toast("No paused addons")
+            return
+        }
+        runCatching { app.addonHealth.forgetAll() }
+        repository.resumePaused(paused)
+        settings.resumeAllAddons()
+        _state.update { it.copy(pausedAddons = emptySet(), addons = repository.addons.value) }
+        toast(if (paused.size == 1) "1 addon restored" else "${paused.size} addons restored")
+        narrate("restored " + paused.size + " paused addon(s)")
+    }
+
     /**
      * One research integration on or off. Each switch is its own decision —
      * nothing here replaces a lane, so flipping one never leaves a title
@@ -3107,6 +3146,7 @@ class NovaViewModel : ViewModel() {
         narrate(option.label + if (next) " -> on" else " -> off")
     }
 
+    /** Switch between the play-first main lane and the legacy sweep fallback. */
     fun togglePlayFirst() {
         val next = !_state.value.playFirst
         settings.setPlayFirst(next)

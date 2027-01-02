@@ -17,7 +17,14 @@ import kotlinx.serialization.json.Json
  */
 class AddonManagerStore(
     private val prefs: SharedPreferences,
-    seedJson: String
+    seedJson: String,
+    /**
+     * Second copy of the installed (non-seed) addons. SharedPreferences alone
+     * lost the whole list when one decode failed, which read as "my addons
+     * vanished after closing the tab". The file is the recovery path, and it is
+     * only ever written from a list we successfully loaded or added to.
+     */
+    private val backupFile: java.io.File? = null
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -30,6 +37,14 @@ class AddonManagerStore(
         val primaryUrls = PrimaryAddons.pinned.map { it.manifestUrl.lowercase() }.toSet()
         PrimaryAddons.pinned + seeds.filterNot { it.manifestUrl.lowercase() in primaryUrls }
     }.getOrDefault(PrimaryAddons.pinned)
+
+    /**
+     * Where the installed list was loaded from ("prefs", "file", "none").
+     * Declared before the flow below: property initialisers run in order, and
+     * loadCustom() sets this.
+     */
+    @Volatile
+    private var customSource: String = "none"
 
     private val _removedIds = MutableStateFlow(loadRemoved())
     val removedIds: StateFlow<Set<String>> = _removedIds.asStateFlow()
@@ -115,9 +130,7 @@ class AddonManagerStore(
             torrentFree = true,
             removable = true
         )
-        val next = listOf(clean) + _customAddons.value
-        _customAddons.value = next
-        prefs.edit().putString(KEY_CUSTOM, json.encodeToString(next)).apply()
+        persistCustom(listOf(clean) + _customAddons.value)
         return Result.success(clean)
     }
 
@@ -142,11 +155,7 @@ class AddonManagerStore(
                 removable = true
             )
         }
-        if (additions.isNotEmpty()) {
-            val next = additions + current
-            _customAddons.value = next
-            prefs.edit().putString(KEY_CUSTOM, json.encodeToString(next)).apply()
-        }
+        if (additions.isNotEmpty()) persistCustom(additions + current)
         return additions.size
     }
 
@@ -305,9 +314,7 @@ class AddonManagerStore(
             removable = true,
             isCustom = true
         )
-        val next = listOf(entry) + _customAddons.value
-        _customAddons.value = next
-        prefs.edit().putString(KEY_CUSTOM, json.encodeToString(next)).apply()
+        persistCustom(listOf(entry) + _customAddons.value)
         return Result.success(entry)
     }
 
@@ -323,22 +330,105 @@ class AddonManagerStore(
         prefs.getStringSet(KEY_REMOVED, emptySet())?.toSet().orEmpty()
 
     private fun loadCustom(): List<BundledAddon> {
-        val raw = prefs.getString(KEY_CUSTOM, null) ?: return emptyList()
-        return runCatching { json.decodeFromString<List<BundledAddon>>(raw) }.getOrDefault(emptyList())
+        val fromPrefs = prefs.getString(KEY_CUSTOM, null)
+        if (fromPrefs != null) {
+            val decoded = runCatching { json.decodeFromString<List<BundledAddon>>(fromPrefs) }.getOrNull()
+            if (decoded != null) {
+                customSource = "prefs"
+                // Keep the file copy in sync so a wiped preference file is recoverable.
+                if (decoded.isNotEmpty()) writeBackup(decoded)
+                return decoded
+            }
+            dev.nova.tv.data.repo.DiagTrace.log(
+                "ADDONS",
+                "custom addon list in preferences did not decode; recovering from file copy"
+            )
+        }
+        val recovered = readBackup()
+        if (recovered.isNotEmpty()) {
+            customSource = "file"
+            prefs.edit().putString(KEY_CUSTOM, json.encodeToString(recovered)).apply()
+            dev.nova.tv.data.repo.DiagTrace.log(
+                "ADDONS",
+                "custom addons recovered=" + recovered.size + " from file copy"
+            )
+        }
+        return recovered
     }
+
+    private fun writeBackup(list: List<BundledAddon>) {
+        val file = backupFile ?: return
+        runCatching {
+            file.parentFile?.mkdirs()
+            val tmp = java.io.File(file.parentFile, file.name + ".tmp")
+            tmp.writeText(json.encodeToString(list))
+            if (!tmp.renameTo(file)) {
+                file.writeText(json.encodeToString(list))
+                tmp.delete()
+            }
+        }
+    }
+
+    private fun readBackup(): List<BundledAddon> {
+        val file = backupFile ?: return emptyList()
+        if (!file.exists()) return emptyList()
+        return runCatching {
+            json.decodeFromString<List<BundledAddon>>(file.readText())
+        }.getOrDefault(emptyList())
+    }
+
+    /** Single writer for the installed list: preferences *and* the file copy. */
+    private fun persistCustom(list: List<BundledAddon>) {
+        _customAddons.value = list
+        prefs.edit().putString(KEY_CUSTOM, json.encodeToString(list)).apply()
+        if (list.isNotEmpty() || customSource == "prefs") writeBackup(list)
+    }
+
+    /** True for rows the app installs itself and the viewer may not delete. */
+    fun isPinned(addon: BundledAddon): Boolean = PrimaryAddons.isPinned(addon.id, addon.manifestUrl)
 
     companion object {
         private const val PREFS_NAME = "nova_addons_lane"
         private const val KEY_REMOVED = "removed_ids"
         private const val KEY_CUSTOM = "custom_addons"
 
+        @Volatile
+        private var instance: AddonManagerStore? = null
+
+        /**
+         * The process-wide store. Four screens and the app used to build their own
+         * copy over the same preferences, so a write from one could overwrite a
+         * list another had just loaded — one more way installed addons "vanished".
+         * Everyone now reads and writes a single instance.
+         */
+        fun shared(context: Context): AddonManagerStore =
+            instance ?: synchronized(this) {
+                instance ?: create(context.applicationContext).also { instance = it }
+            }
+
+        /** Test/QA hook: forget the singleton (the next [shared] rebuilds it). */
+        fun resetShared() {
+            synchronized(this) { instance = null }
+        }
+
         fun create(context: Context): AddonManagerStore {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val seedJson = runCatching {
                 context.assets.open("nova/seed-addons.json").bufferedReader().use { it.readText() }
             }.getOrDefault("""{"schema":3,"torrentFree":true,"count":0,"entries":[]}""")
-            return AddonManagerStore(prefs, seedJson).apply {
+            return AddonManagerStore(
+                prefs = prefs,
+                seedJson = seedJson,
+                backupFile = java.io.File(context.filesDir, "finder-addon/custom-addons.json")
+            ).apply {
+                // Never drop the primaries, no matter what an older build wrote.
+                _removedIds.value = loadRemoved() - PrimaryAddons.pinnedIds
                 syncFromFinderPool(context)
+                dev.nova.tv.data.repo.DiagTrace.log(
+                    "ADDONS",
+                    "lane store: bundled=" + bundled.size + " custom=" + _customAddons.value.size +
+                        " source=" + customSource + " pinned=" + PrimaryAddons.pinnedIds.size
+                )
             }
         }
     }

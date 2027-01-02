@@ -77,7 +77,7 @@ fun AddonLaneSourcesPanel(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val store = remember(context) { AddonManagerStore.create(context.applicationContext) }
+    val store = remember(context) { AddonManagerStore.shared(context.applicationContext) }
     val engine = remember(context, store) { AddonLaneEngine(store, context.applicationContext) }
 
     var loading by remember(imdbId, season, episode) { mutableStateOf(false) }

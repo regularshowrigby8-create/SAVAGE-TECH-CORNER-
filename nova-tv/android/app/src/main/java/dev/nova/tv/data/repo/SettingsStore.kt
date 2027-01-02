@@ -46,7 +46,12 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
          */
         val playFirst: Boolean = true,
         /** Research integrations currently on; see [dev.nova.tv.finder.ResearchOption]. */
-        val researchOptions: Set<String> = dev.nova.tv.finder.ResearchOption.defaults
+        val researchOptions: Set<String> = dev.nova.tv.finder.ResearchOption.defaults,
+        /**
+         * Addons that failed repeatedly and were *paused*, not removed. They keep
+         * their slot in [addonUrls] so a restore is one tap and no URL is lost.
+         */
+        val pausedAddonUrls: Set<String> = emptySet()
     ) {
         val subtitleStyle: SubtitleStyle
             get() = SubtitleStyle.from(
@@ -84,7 +89,8 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
         researchOptions = dev.nova.tv.finder.ResearchOption.entries
             .filter { prefs.getBoolean(KEY_RESEARCH + it.id, it.defaultOn) }
             .map { it.id }
-            .toSet()
+            .toSet(),
+        pausedAddonUrls = prefs.getStringSet(KEY_PAUSED_ADDONS, emptySet())?.toSet().orEmpty()
     ).also { saved -> dev.nova.tv.finder.ResearchFlags.set(saved.researchOptions) }
 
     override fun savedAddonUrls(): List<String> = _settings.value.addonUrls
@@ -189,6 +195,32 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
         _settings.value = _settings.value.copy(researchOptions = next)
     }
 
+    /**
+     * A paused addon keeps its URL: it is only switched off. Removing it stays an
+     * explicit choice, so a bad network can never delete what the viewer added.
+     */
+    override fun pausedAddonUrls(): Set<String> = _settings.value.pausedAddonUrls
+
+    override fun pauseAddon(baseUrl: String) {
+        val url = baseUrl.trim()
+        if (url.isEmpty()) return
+        val next = _settings.value.pausedAddonUrls + url
+        prefs.edit().putStringSet(KEY_PAUSED_ADDONS, next).apply()
+        _settings.value = _settings.value.copy(pausedAddonUrls = next)
+    }
+
+    override fun resumeAddons(urls: Collection<String>) {
+        if (urls.isEmpty()) return
+        val next = _settings.value.pausedAddonUrls - urls.map { it.trim() }.toSet()
+        prefs.edit().putStringSet(KEY_PAUSED_ADDONS, next).apply()
+        _settings.value = _settings.value.copy(pausedAddonUrls = next)
+    }
+
+    fun resumeAllAddons() {
+        prefs.edit().remove(KEY_PAUSED_ADDONS).apply()
+        _settings.value = _settings.value.copy(pausedAddonUrls = emptySet())
+    }
+
     fun setPlayFirst(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_PLAY_FIRST, enabled).apply()
         _settings.value = _settings.value.copy(playFirst = enabled)
@@ -220,5 +252,6 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
         private const val KEY_ENGLISH = "prefer_english_audio"
         private const val KEY_PLAY_FIRST = "play_first_mode"
         private const val KEY_RESEARCH = "research_"
+        private const val KEY_PAUSED_ADDONS = "paused_addon_urls"
     }
 }

@@ -43,6 +43,10 @@ class CatalogRepository(
     interface AddonUrlStore {
         fun savedAddonUrls(): List<String>
         fun saveAddonUrls(urls: List<String>)
+        /** Installed but switched off after repeated failures; kept, not deleted. */
+        fun pausedAddonUrls(): Set<String> = emptySet()
+        fun pauseAddon(url: String) {}
+        fun resumeAddons(urls: Collection<String>) {}
     }
 
     private val _addons = MutableStateFlow<List<NovaAddon>>(emptyList())
@@ -59,15 +63,23 @@ class CatalogRepository(
         coroutineScope {
             val builtIns = FinderRules.DEFAULT_SOURCES
             val saved = store?.savedAddonUrls().orEmpty()
+            // A paused addon comes back paused. It is installed, it keeps its URL
+            // and its row; only its streams are switched off until restored.
+            val paused = store?.pausedAddonUrls().orEmpty().map { it.lowercase().trimEnd('/') }
+            fun isPaused(url: String) = url.trim().lowercase().trimEnd('/') in paused
             val loaded = (builtIns.map { it to true } + saved.map { it to false }).map { (url, builtIn) ->
                 async {
                     val cacheKey = url.trim().lowercase()
-                    manifestCache[cacheKey]?.let { return@async it.copy(isBuiltIn = builtIn) }
+                    manifestCache[cacheKey]?.let {
+                        return@async it.copy(isBuiltIn = builtIn, enabled = !isPaused(url))
+                    }
                     // One saved server that no longer answers must not hold the
                     // shelf hostage: each manifest gets its own fast deadline.
                     withTimeoutOrNull(INSTALL_TIMEOUT_MS) {
                         runCatching {
-                            client.loadAddon(url).also { manifestCache[cacheKey] = it }.copy(isBuiltIn = builtIn)
+                            client.loadAddon(url)
+                                .also { manifestCache[cacheKey] = it }
+                                .copy(isBuiltIn = builtIn, enabled = !isPaused(url))
                         }.getOrNull()
                     }
                 }
@@ -96,7 +108,7 @@ class CatalogRepository(
                             name = url.trim().removePrefix("https://").removePrefix("http://").substringBefore('/'),
                             description = "Waiting for this addon to answer; it stays installed."
                         ),
-                        enabled = true,
+                        enabled = !isPaused(url),
                         isBuiltIn = builtIn
                     )
                 }
@@ -125,9 +137,38 @@ class CatalogRepository(
     }
 
     fun remove(baseUrl: String) {
+        // The hardcoded primaries (Eclipsia, the auto-scraper) are sources, not
+        // preferences: removing them leaves the app with nothing that answers.
+        if (dev.nova.addon.PrimaryAddons.isPinned("", baseUrl)) return
         _addons.value = _addons.value.filterNot { same(it.baseUrl, baseUrl) && !it.isBuiltIn }
         persist()
     }
+
+    /**
+     * Pause, never delete. The row stays installed and enabled=false, and
+     * [resumePaused] brings it back without the viewer re-typing a URL.
+     */
+    fun pause(baseUrl: String) {
+        val target = baseUrl.trim()
+        if (dev.nova.addon.PrimaryAddons.isPinned("", target)) return
+        _addons.value = _addons.value.map {
+            if (same(it.baseUrl, target)) it.copy(enabled = false) else it
+        }
+        store?.pauseAddon(target)
+        persist()
+    }
+
+    fun resumePaused(urls: Collection<String> = store?.pausedAddonUrls().orEmpty()) {
+        val wanted = urls.map { it.trim().lowercase().trimEnd('/') }.toSet()
+        if (wanted.isEmpty()) return
+        _addons.value = _addons.value.map {
+            if (it.baseUrl.trim().lowercase().trimEnd('/') in wanted) it.copy(enabled = true) else it
+        }
+        store?.resumeAddons(urls)
+        persist()
+    }
+
+    fun pausedUrls(): Set<String> = store?.pausedAddonUrls().orEmpty()
 
     fun isInstalled(baseUrl: String): Boolean = _addons.value.any { same(it.baseUrl, baseUrl) }
 
@@ -313,15 +354,26 @@ class CatalogRepository(
      * Callers must not prune when every addon is dead — that means the
      * network is down, not that the addons are.
      */
-    suspend fun deadAddons(): List<NovaAddon> = coroutineScope {
+    /**
+     * One manifest probe per enabled addon, reported as a map. It changes no
+     * state: deciding what a miss means belongs to [dev.nova.tv.data.repo.AddonHealthLedger],
+     * and a miss is never a deletion.
+     */
+    suspend fun probeAddons(): Map<String, Boolean> = coroutineScope {
         _addons.value.filter { it.enabled }.map { addon ->
             async {
                 val alive = withTimeoutOrNull(ADDON_CHECK_TIMEOUT_MS) {
                     runCatching { client.fetchText(addon.baseUrl.trimEnd('/') + "/manifest.json") }.isSuccess
                 } ?: false
-                if (alive) null else addon
+                addon.baseUrl to alive
             }
-        }.awaitAll().filterNotNull()
+        }.awaitAll().toMap()
+    }
+
+    /** Kept for callers that only want the list; still non-destructive. */
+    suspend fun deadAddons(): List<NovaAddon> {
+        val results = probeAddons()
+        return _addons.value.filter { results[it.baseUrl] == false }
     }
 
     suspend fun loadStreams(type: String, id: String): List<Stream> = coroutineScope {
