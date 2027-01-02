@@ -4,6 +4,7 @@ import dev.nova.finder.addon.AddonFinder
 import dev.nova.finder.addon.BaseGate
 import dev.nova.finder.addon.Funnel
 import dev.nova.finder.addon.Manifest
+import dev.nova.finder.addon.Resource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
