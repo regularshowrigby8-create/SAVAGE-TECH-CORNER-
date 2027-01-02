@@ -1087,7 +1087,9 @@ class NovaViewModel : ViewModel() {
             _state.update { s ->
                 val cur = s.detail ?: return@update s
                 if (titleSessionId.get() != session || cur.streamId != streamId) return@update s
-                if (s.playback != null) return@update s
+                // Appending is safe during playback: rows go to the END of the
+                // list, so no index the player holds moves. A mesh find while
+                // the viewer watches is exactly what failover depth needs.
                 val existing = cur.sources.streams.mapNotNull { it.url }.toSet()
                 val seen = HashSet<String>()
                 val titleName = cur.title.name
@@ -2238,8 +2240,9 @@ class NovaViewModel : ViewModel() {
         preverifyJob?.cancel()
         preverifySession = -1L
         preverifyRuns = 0
-        meshJob?.cancel()
-        // The fountain is the one producer the tap does NOT kill: it drops to
+        // The fountain and the mesh are the producers the tap does NOT kill:
+        // they keep pouring so failover depth grows while the viewer watches.
+        // The fountain drops to
         // the buffering phase and keeps pouring, because failover depth is
         // exactly what the next ten seconds will need.
         setFountainPhase(dev.nova.tv.finder.fountain.FountainPhase.BUFFERING)
