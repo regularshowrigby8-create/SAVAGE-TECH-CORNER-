@@ -429,3 +429,71 @@ what is stored — only an explicit removal shrinks the list.
 The play tap no longer kills the mesh (only the fountain's phase changes), and
 the mesh merge works during playback again; both append at the end of the list,
 where no index the player holds can move.
+
+## §12 — The fleet is now ordered by what played (`finder/SourceDoctrine.kt`)
+
+A real 21-minute playback trace, four titles, replaced the mirror-count
+hypothesis behind §11. `SourceDoctrine` records the verdict and the fleet reads
+it instead of a guess:
+
+* **Proven** (`provenFamilies`): `vidrock` (466–1255 ms, answered every title),
+  `vidzee` (457–3119 ms), `vidlink` (answers, 12–16 s, CDN 403s).
+* **Refuted** (`deadFamilies`): `vixsrc` (403 bot wall), `vidsrc` (18 mirrors, all
+  `Can't retrieve rcp` / 404 / 30 s), `aether` and `rivestream` (sniff found no
+  stream), `vidcore` (`manifest.vfm`), `flixer`/`2embed` (WebView-only, starved).
+
+`AnchorFleet.FAMILIES` is still exactly ten entries and still a priority list —
+the proven three lead, the refuted seven follow. Nothing is deleted; a family
+that recovers climbs back on the next health cycle.
+
+**`.vfm` is banned at admission** (`SourceDoctrine.isBannedContainer`): it is an
+obfuscated wrapper, not HLS, and three such rows reached the player in the trace
+and failed the `#EXTM3U` check. `SourceEngine` now refuses them before emission.
+
+**WebView starvation fixed without a global cap.** The orchestrator had one
+2-permit lane, so the trace printed `skip … reason=no-webview-slot` for 100+ rows
+while two slot-holders fought every socket. Each anchor family now owns its own
+lane (1 permit, 2 for proven families) and only non-family SPA rows share the old
+one. `EmbedWebProtocols.sniffGate` still bounds live WebViews underneath, so this
+re-orders the queue without raising the ceiling.
+
+**Mesh candidates must share the title** (`mesh/systems/TitleMatch.kt`): the trace
+merged a Vietnamese awards recording and a trailer under one title because
+nothing compared the label to the query. Two shared content words are the floor.
+
+## §13 — The addon lane is the main source, and it has two hardcoded primaries
+
+Every first frame in the trace came from an addon row, not from a native family.
+So addons are no longer a discovery pool that occasionally produces; they lead.
+
+* **Eclipsia** — `https://plugin.eclipsia.dpdns.org/manifest.json`, a *Nuvio
+  plugin repository* (52 providers: Vidrock, VidBolt, VidLink, VidFast, VidNest,
+  VixSrc, KissKH, AnimeWorld …). Registered as a plugin registry
+  (`PrimaryAddons.registries`, registered during warm-up, synced 20 s after first
+  frame) because that is what it actually publishes. Loading a plugin repo as a
+  Stremio addon is precisely the "wired incorrectly" class of bug.
+* **Auto-scraper** — `https://nuvio-stremio-addon-nine.vercel.app/manifest.json`,
+  a Stremio-format addon that runs Eclipsia's scraper bundle server-side, so it
+  answers in addon shape even when the device cannot run JS plugins. A mirror
+  deployment sits next to it.
+* Both are in `PrimaryAddons.pinned`, prepended to the seeded bundle, sorted ahead
+  of every other addon (`SourceDoctrine.addonPriority`), and **not removable** —
+  a reset that deletes the only sources that work is the bug, not the fix. They
+  are added, never substituted: the 100 seeded rows keep their ids.
+
+## §14 — The five researched engines are options, not a silent path
+
+`ResearchOption` + `ResearchFlags` + `SettingsStore.researchOptions`, five rows
+under *Settings → Source engines*, persisted one switch per key:
+
+| Option | Default | What the switch actually does |
+|---|---|---|
+| `vidsrc_decoders` | on | Off: the vidsrc family is skipped, saving its 30 s rcp chain. |
+| `addon_list_seed` | on | Curated live addon manifests installed 20 s after first frame. |
+| `cloudstream_extractors` | off | Off: dood/streamwish/filecdn family skipped. |
+| `rank_presets` | off | On: proven families join the tier-1 fast lane (AIOStreams criteria). |
+| `tunnel_spout` | off | On: obfuscated/CF-walled containers are attempted; off: skipped. |
+
+Each switch can only make a run cheaper; none can replace a lane, and turning
+all five off still leaves the play-first lane, the addon lane, the mesh and the
+fountain intact.

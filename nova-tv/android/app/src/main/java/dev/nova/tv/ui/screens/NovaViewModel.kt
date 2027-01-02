@@ -255,6 +255,8 @@ data class NovaState(
     val preferEnglishAudio: Boolean = true,
     /** Play-first main path (on by default); legacy sweep available as fallback. */
     val playFirst: Boolean = true,
+    /** The five research integrations from SOURCE_ENGINE_RESEARCH.md, as switches. */
+    val researchOptions: Set<String> = dev.nova.tv.finder.ResearchOption.defaults,
     /** On-screen four-timestamp + request-count line for play-first A/B tests. */
     val playFirstMetrics: String = "",
     /**
@@ -374,6 +376,7 @@ class NovaViewModel : ViewModel() {
             dns = saved.dns,
             preferEnglishAudio = saved.preferEnglishAudio,
             playFirst = saved.playFirst,
+            researchOptions = saved.researchOptions,
             subtitleStyle = saved.subtitleStyle,
             preferredQuality = saved.preferredQuality,
             qualityCeiling = saved.qualityCeiling,
@@ -3091,6 +3094,19 @@ class NovaViewModel : ViewModel() {
     }
 
     /** Switch between the play-first main lane and the legacy sweep fallback. */
+    /**
+     * One research integration on or off. Each switch is its own decision —
+     * nothing here replaces a lane, so flipping one never leaves a title
+     * without producers.
+     */
+    fun toggleResearchOption(option: dev.nova.tv.finder.ResearchOption) {
+        val next = option.id !in _state.value.researchOptions
+        settings.setResearchOption(option.id, next)
+        _state.update { it.copy(researchOptions = settings.settings.value.researchOptions) }
+        toast(option.label + if (next) " on" else " off")
+        narrate(option.label + if (next) " -> on" else " -> off")
+    }
+
     fun togglePlayFirst() {
         val next = !_state.value.playFirst
         settings.setPlayFirst(next)

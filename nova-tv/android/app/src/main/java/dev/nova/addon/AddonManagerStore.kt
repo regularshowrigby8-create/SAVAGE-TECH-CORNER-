@@ -22,9 +22,14 @@ class AddonManagerStore(
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     private val bundled: List<BundledAddon> = runCatching {
-        json.decodeFromString<SeedAddonsEnvelope>(seedJson).entries
+        val seeds = json.decodeFromString<SeedAddonsEnvelope>(seedJson).entries
             .filter { AddonTorrentGuard.isSafeManifestUrl(it.manifestUrl) }
-    }.getOrDefault(emptyList())
+        // The two hardcoded primaries lead the list: Eclipsia's own endpoint and
+        // the auto-scraper that runs Eclipsia's bundle server-side. They are
+        // prepended, never substituted, so the 100 seeded rows keep their ids.
+        val primaryUrls = PrimaryAddons.pinned.map { it.manifestUrl.lowercase() }.toSet()
+        PrimaryAddons.pinned + seeds.filterNot { it.manifestUrl.lowercase() in primaryUrls }
+    }.getOrDefault(PrimaryAddons.pinned)
 
     private val _removedIds = MutableStateFlow(loadRemoved())
     val removedIds: StateFlow<Set<String>> = _removedIds.asStateFlow()
@@ -38,7 +43,10 @@ class AddonManagerStore(
 
     fun activeAddons(): List<BundledAddon> {
         val removed = _removedIds.value
-        return allBundledAndCustom().filter { it.id !in removed }
+        // A stored removal of a pin (an older build could write one) is ignored:
+        // primaries are always active.
+        return allBundledAndCustom()
+            .filter { it.id !in removed || PrimaryAddons.isPinned(it.id, it.manifestUrl) }
     }
 
     fun removedAddons(): List<BundledAddon> {
@@ -52,6 +60,10 @@ class AddonManagerStore(
     fun isRemoved(id: String): Boolean = id in _removedIds.value
 
     fun remove(id: String) {
+        // A primary source cannot be removed: Eclipsia and the auto-scraper are
+        // the only two rows that produced first frames without a native
+        // extractor in the 21:15 trace, so a reset must not take them away.
+        if (id in PrimaryAddons.pinnedIds) return
         // Keep custom rows in the persisted list as tombstones. Besides making
         // removal immediately effective, this prevents the continuous harvester
         // from discovering and reinstalling the same addon on its next cycle.
@@ -67,6 +79,7 @@ class AddonManagerStore(
     }
 
     fun restoreAll() {
+        // Pinned primaries are restored even when a previous build removed them.
         _removedIds.value = emptySet()
         prefs.edit().remove(KEY_REMOVED).apply()
     }

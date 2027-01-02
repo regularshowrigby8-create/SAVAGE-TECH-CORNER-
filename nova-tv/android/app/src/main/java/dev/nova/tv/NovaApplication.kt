@@ -272,6 +272,23 @@ class NovaApplication : Application(), ImageLoaderFactory {
                 val addons = runCatching { addonManagerStore.activeAddons() }.getOrDefault(emptyList())
                 dev.nova.tv.ui.components.WarmUp.noteSources(roster.size + addons.size)
                 warmUpStep(WARMUP_ADDONS)
+                // Hardcoded primaries, registered before the animation ends:
+                // Eclipsia publishes a plugin repository (52 real scrapers), not
+                // an addon manifest, so it belongs in the registry lane and is
+                // registered here, offline. The auto-scraper is already an addon
+                // row from PrimaryAddons.pinned inside the store's bundle.
+                val primary = runCatching {
+                    dev.nova.addon.PrimaryAddons.registries.forEach { (url, label) ->
+                        sourceOrchestrator.registries.addRegistry(url, label)
+                    }
+                    addonManagerStore.activeAddons().count {
+                        dev.nova.addon.PrimaryAddons.isPinned(it.id, it.manifestUrl)
+                    }
+                }.getOrDefault(0)
+                dev.nova.tv.data.repo.DiagTrace.log(
+                    "PRIMARY",
+                    "pinned addons=" + primary + " registries=" + dev.nova.addon.PrimaryAddons.registries.size
+                )
                 // Anchors may already be in the pool from the last run; promoting
                 // again is idempotent and lets the animation finish even before
                 // the FMHY seed job reaches its turn.
@@ -401,6 +418,38 @@ class NovaApplication : Application(), ImageLoaderFactory {
                     warmUpStep(WARMUP_ANCHORS)
                 }
                 kotlinx.coroutines.delay(20_000L)
+                // Primary sources sync themselves once the first frame is safe:
+                // Eclipsia's 52 providers land in the pool through the plugin
+                // lane, and the curated seed (option) adds known-live addon rows.
+                runCatching {
+                    val outcomes = dev.nova.addon.PrimaryAddons.registries.mapNotNull { (url, label) ->
+                        sourceOrchestrator.registries.addRegistry(url, label)
+                            ?.let { sourceOrchestrator.registries.syncOne(it.id) }
+                    }
+                    DiagTrace.log(
+                        "PRIMARY",
+                        "eclipsia sync " + outcomes.joinToString(", ") {
+                            it.registryId + " parsed=" + it.parsedCount + " added=" + it.addedCount +
+                                " err=" + it.error.ifBlank { "none" }
+                        } + " pool=" + sourceOrchestrator.pool.size
+                    )
+                    if (dev.nova.tv.finder.ResearchFlags.isOn(dev.nova.tv.finder.ResearchOption.ADDON_LIST_SEED)) {
+                        val installed = dev.nova.addon.PrimaryAddons.curated.count { url ->
+                            runCatching {
+                                addonManagerStore.installFromDirectory(
+                                    dev.nova.addon.BundledAddon(
+                                        id = url,
+                                        name = url.removePrefix("https://").substringBefore('/'),
+                                        manifestUrl = url,
+                                        base = url.removeSuffix("/manifest.json"),
+                                        source = "curated-seed"
+                                    )
+                                ).isSuccess
+                            }.getOrDefault(false)
+                        }
+                        DiagTrace.log("PRIMARY", "curated addon seed installed=$installed")
+                    }
+                }
                 runCatching {
                     val r = fmhyServerOrchestrator.refreshIfDue()
                     DiagTrace.log("FMHY_ORCHESTRATOR", "play-first boot refresh added=${r.added} notModified=${r.notModified} error=${r.error}")

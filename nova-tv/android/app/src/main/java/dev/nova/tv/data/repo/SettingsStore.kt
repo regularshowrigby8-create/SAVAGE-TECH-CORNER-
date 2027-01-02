@@ -44,7 +44,9 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
          * When off (or on an explicit deep sweep), the legacy multi-engine
          * sweep acts as the fallback.
          */
-        val playFirst: Boolean = true
+        val playFirst: Boolean = true,
+        /** Research integrations currently on; see [dev.nova.tv.finder.ResearchOption]. */
+        val researchOptions: Set<String> = dev.nova.tv.finder.ResearchOption.defaults
     ) {
         val subtitleStyle: SubtitleStyle
             get() = SubtitleStyle.from(
@@ -78,8 +80,12 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
         preload = PreloadMode.entries.firstOrNull { it.name == prefs.getString(KEY_PRELOAD, null) } ?: PreloadMode.ON,
         dns = DnsProvider.entries.firstOrNull { it.name == prefs.getString(KEY_DNS, null) } ?: DnsProvider.AUTO,
         preferEnglishAudio = prefs.getBoolean(KEY_ENGLISH, true),
-        playFirst = prefs.getBoolean(KEY_PLAY_FIRST, true)
-    )
+        playFirst = prefs.getBoolean(KEY_PLAY_FIRST, true),
+        researchOptions = dev.nova.tv.finder.ResearchOption.entries
+            .filter { prefs.getBoolean(KEY_RESEARCH + it.id, it.defaultOn) }
+            .map { it.id }
+            .toSet()
+    ).also { saved -> dev.nova.tv.finder.ResearchFlags.set(saved.researchOptions) }
 
     override fun savedAddonUrls(): List<String> = _settings.value.addonUrls
 
@@ -171,6 +177,19 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
         _settings.value = _settings.value.copy(preferEnglishAudio = enabled)
     }
 
+    /** One research integration on or off; persisted and pushed to the finder. */
+    fun setResearchOption(id: String, enabled: Boolean) {
+        val option = dev.nova.tv.finder.ResearchOption.of(id) ?: return
+        prefs.edit().putBoolean(KEY_RESEARCH + option.id, enabled).apply()
+        // Every entry is always written, so a later default change cannot
+        // silently re-enable something the viewer turned off.
+        val next = _settings.value.researchOptions
+            .filterNot { it == option.id }
+            .let { if (enabled) it + option.id else it }
+        dev.nova.tv.finder.ResearchFlags.set(next)
+        _settings.value = _settings.value.copy(researchOptions = next)
+    }
+
     fun setPlayFirst(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_PLAY_FIRST, enabled).apply()
         _settings.value = _settings.value.copy(playFirst = enabled)
@@ -201,5 +220,6 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
         private const val KEY_DNS = "dns_provider"
         private const val KEY_ENGLISH = "prefer_english_audio"
         private const val KEY_PLAY_FIRST = "play_first_mode"
+        private const val KEY_RESEARCH = "research_"
     }
 }

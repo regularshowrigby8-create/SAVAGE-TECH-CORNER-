@@ -3,46 +3,46 @@ package dev.nova.tv.finder.website
 import dev.nova.tv.data.repo.DiagTrace
 
 /**
- * The ten anchor sources, tried **first** by every producer.
+ * The ten anchor sources, tried **first** by every producer — ordered by what a
+ * real 21-minute playback trace proved, not by how many mirrors the FMHY
+ * catalogue lists.
  *
- * Why a hardcoded fleet is not the same as hardcoding the answer: these ten are
- * the families that carry the widest catalogues (the FMHY catalogue's own mirror
- * counts put `vidsrc` at 18 mirrors, `aether` at 7, `rivestream`/`vidcore` at 6,
- * `arrowtv`/`flixer`/`spacedom` at 5, `vidzee`/`vidnest`/`vidbox` at 4), and
- * within each family the mirrors are the same backend. Trying them first means
- * wave one answers with a *family verdict* in a second or two instead of
- * spending that second on 98 EMBED_ONLY rows that share one absence.
+ * The previous order was a hypothesis built from mirror counts, and the trace
+ * refuted it: `vixsrc` led the fleet and answered 403 on every title, `vidsrc`
+ * followed and spent 30 s per title on a `rcp` chain that never resolved, while
+ * `vidrock` — which answered in 466–1255 ms on every single title — sat third.
+ * Wave one was being spent on the mirrors that do not answer.
  *
- * The order is deliberate:
- *   1. `vixsrc`     — VixCloud, direct JSON, fastest in the 14:41 trace.
- *   2. `vidlink`    — Orion/Luna, direct HLS.
- *   3. `vidrock`    — plaintext path + AES, direct JSON.
- *   4. `vidzee`     — four EN backends (dcloud/tik/v4:English/v6:English), the
- *                     one family that produced a `REG … OK` verdict early.
- *   5. `vidsrc`     — the 18-mirror family; one mirror per wave, never two.
- *   6. `aether`     — FMHY multi-server family (7 mirrors).
- *   7. `rivestream` — 6 mirrors, own extractor.
- *   8. `vidcore`    — 6 mirrors (org/net/nest), own extractor.
- *   9. `flixer`     — 5 mirrors, EN-only catalogue.
- *  10. `2embed`+`multiembed` — JSON `srcUrl` shells, single request each.
+ * The order now:
+ *   1. `vidrock`  — direct JSON, answered on every title in the session.
+ *   2. `vidzee`   — dcloud/tik backends, 457–3119 ms.
+ *   3. `vidlink`  — answers, but 12–16 s and its CDN 403s.
+ *   4. `vixsrc`   — 403 bot wall; kept, one attempt, never a wave.
+ *   5. `vidsrc`   — 18 mirrors, all `Can't retrieve rcp` / 404 / timeout.
+ *   6. `aether`   — every variant: sniff found no stream.
+ *   7. `vidcore`  — yields `manifest.vfm`, a wrapper the player cannot open.
+ *   8. `flixer`   — WebView-only, was starved by the shared slot lane.
+ *   9. `2embed`   — WebView-only, same.
+ *  10. `rivestream` — sniff found no stream at 12–30 s.
  *
- * Anything outside the fleet keeps its existing health ordering behind these,
- * so this is a priority list, not a replacement.
+ * Nothing is deleted: the fleet is still ten families and still a priority list,
+ * not a replacement. A family that starts answering climbs again on the next
+ * health cycle, which is exactly what the trace-driven order is for.
  */
 object AnchorFleet {
 
-    /** Family keys in the order they are tried. */
+    /** The ten families, trace order: what played leads, what never answered follows. */
     val FAMILIES: List<String> = listOf(
-        "vixsrc",
-        "vidlink",
-        "vidrock",
-        "vidzee",
-        "vidsrc",
-        "aether",
-        "rivestream",
-        "vidcore",
-        "flixer",
-        "2embed"
+        "vidrock",    // 466–1255 ms, every title, never failed
+        "vidzee",     // 457–3119 ms via dcloud/tik
+        "vidlink",    // answers, but 12–16 s and the CDN 403s
+        "vixsrc",     // 403 bot wall on every title
+        "vidsrc",     // 18 mirrors, all rcp-fail / 404 / 30 s timeout
+        "aether",     // every variant: sniff found no stream
+        "vidcore",    // yields manifest.vfm, which the player cannot open
+        "flixer",     // WebView-only, starved by the slot cap
+        "2embed",     // WebView-only, starved by the slot cap
+        "rivestream"  // sniff found no stream at 12–30 s
     )
 
     /** Families that are also recorded under an alias by the FMHY catalogue. */

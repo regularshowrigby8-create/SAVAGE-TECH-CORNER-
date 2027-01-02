@@ -148,8 +148,14 @@ class AddonLaneEngine(
         val eligible = allActive
             .filter { forceRefresh || (failureCooldown[it.id] ?: 0L) <= now }
             // Known-fast addons launch first so streams appear in ~200–600ms.
+            // Eclipsia / Abyssus / the auto-scraper family are pinned ahead of
+            // latency: in the 21:15 session they were the only sources that
+            // reached a frame without a native extractor.
             .sortedWith(
-                compareBy<BundledAddon> { addonLatencyMs[it.id] ?: 1_500L }
+                compareBy<BundledAddon> {
+                    dev.nova.tv.finder.SourceDoctrine.addonPriority(it.id, it.base)
+                }
+                    .thenBy { addonLatencyMs[it.id] ?: 1_500L }
                     .thenByDescending { it.score }
             )
             .take(maxAddons)

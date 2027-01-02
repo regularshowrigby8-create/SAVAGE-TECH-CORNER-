@@ -139,6 +139,26 @@ Small, MIT, and its scoring/filtering choices are a sanity check for ours (it is
 | 5 | **CNCVerse tunnel (#1)** | large | Only route to Cloudflare-walled hosts; needs a native lib + licence review |
 | — | **git.gay StreamFlix Reborn** | blocked here | Needs a human with network access to vendor it; the rest of this list is the bridge until then |
 
+### Status — 2027-01-02
+
+All five are now **switches** (`tv/finder/ResearchOptions.kt`, Settings → Source
+engines), not a single integration path. Item 1–2 ship on, 3–5 ship off:
+
+| # | Option id | State |
+|---|---|---|
+| 1 | `vidsrc_decoders` | wired: orchestrator skips the family when off |
+| 2 | `addon_list_seed` | wired: curated live manifests installed post-first-frame |
+| 3 | `cloudstream_extractors` | wired: dood/streamwish/filecdn family gated |
+| 4 | `rank_presets` | wired: proven families join the tier-1 lane |
+| 5 | `tunnel_spout` | wired: obfuscated/CF containers attempted only when on |
+
+The two sources the trace actually played now lead everything, hardcoded in
+`addon/PrimaryAddons.kt`: **Eclipsia** as a Nuvio plugin repository
+(`plugin.eclipsia.dpdns.org`, 52 providers) and the **auto-scraper**
+(`nuvio-stremio-addon-nine.vercel.app`, Eclipsia's bundle run server-side in
+addon shape). The anchor fleet order in §11/§12 of `PLAYFIRST_LANE_SEAMS.md` was
+rewritten from the playback trace that refuted the mirror-count hypothesis.
+
 Deliberately not recommended: `flixclusiveorg/flx-providers` (metadata-only, no licence),
 `streamflix-one/providers` as *code* (unlicensed, stale — checklist only), any repo whose
 mechanic duplicates a producer we already have (more races over the same six families is

@@ -142,6 +142,15 @@ class SourceEngineOrchestrator(
         // the same sockets (VidRock 1611 ms under the flood, 451 ms in the
         // clean run).
         val webViewLane = kotlinx.coroutines.sync.Semaphore(WEBVIEW_LANE_PERMITS)
+        // Per-family WebView lanes. The single 2-permit lane is why the trace
+        // printed `skip … reason=no-webview-slot` for 100+ rows while the same
+        // two slot-holders fought every socket: the anchors were queued behind
+        // the rest of the catalogue. A family now gets its own lane, so a SPA
+        // flood can never take a proven family's turn, and a family can never
+        // hold more than its own permits. `EmbedWebProtocols` still caps the
+        // number of live WebViews underneath (sniffGate), so this re-orders the
+        // queue without raising the ceiling.
+        val familyLanes = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.sync.Semaphore>()
 
         val protocolCounts = LinkedHashMap<AccessProtocol, Int>()
         val tasks = entries.mapNotNull { entry ->
@@ -158,15 +167,36 @@ class SourceEngineOrchestrator(
                 DiagTrace.logStage("ENGINE", pid, "SKIP_CACHED_404", "previously absent for $titleKey", "SKIP")
                 return@mapNotNull null
             }
+            // The five researched integrations, as switches. Each one can only
+            // make this pass cheaper; none of them can replace a family.
+            val familyKey = familyOf(pid)
+            if (familyKey == "vidsrc" && !dev.nova.tv.finder.ResearchFlags.isOn(dev.nova.tv.finder.ResearchOption.VIDSRC_DECODERS)) {
+                DiagTrace.logStage("ENGINE", pid, "SKIP_OPTION", "vidsrc decoders off (rcp chain skipped)", "SKIP")
+                return@mapNotNull null
+            }
+            if (familyKey in CLOUDSTREAM_FAMILY && !dev.nova.tv.finder.ResearchFlags.isOn(dev.nova.tv.finder.ResearchOption.CLOUDSTREAM_EXTRACTORS)) {
+                DiagTrace.logStage("ENGINE", pid, "SKIP_OPTION", "CloudStream extractor option off", "SKIP")
+                return@mapNotNull null
+            }
             val accessProfile = SourceAccessClassifierEngine.classify(
                 providerId = pid,
                 url = entry.url.orEmpty(),
                 homeUrl = entry.requestHeaders["Referer"].orEmpty()
             )
             protocolCounts[accessProfile.protocol] = (protocolCounts[accessProfile.protocol] ?: 0) + 1
-            val isFastTier = accessProfile.isTier1Fast || pid in tier1DirectIds
+            val isFastTier = accessProfile.isTier1Fast || pid in tier1DirectIds ||
+                (dev.nova.tv.finder.ResearchFlags.isOn(dev.nova.tv.finder.ResearchOption.RANK_PRESETS) &&
+                    familyKey in dev.nova.tv.finder.SourceDoctrine.provenFamilies)
+            val obfuscated = accessProfile.protocol == AccessProtocol.OBFUSCATED_CONTAINER
+            // `.vfm` manifests are wrappers, not HLS: three reached the player in
+            // the trace and every one failed on the #EXTM3U check. The tunnel
+            // option is what decides whether they are still attempted.
+            if (obfuscated && !dev.nova.tv.finder.ResearchFlags.isOn(dev.nova.tv.finder.ResearchOption.TUNNEL_SPOUT)) {
+                DiagTrace.logStage("ENGINE", pid, "SKIP_OPTION", "obfuscated container, tunnel spout off", "SKIP")
+                return@mapNotNull null
+            }
             val needsWebViewLane = accessProfile.protocol == AccessProtocol.SPA_WEBVIEW_EMBED ||
-                accessProfile.protocol == AccessProtocol.OBFUSCATED_CONTAINER ||
+                obfuscated ||
                 accessProfile.protocol == AccessProtocol.JS_PLUGIN_MANIFEST
             val hostKey = runCatching { java.net.URI(entry.url.orEmpty()).host.orEmpty() }.getOrDefault("")
             ParallelRaceEngine.Task(
@@ -178,15 +208,26 @@ class SourceEngineOrchestrator(
                     // a SKIP, not a timeout: without this the task sat on the
                     // semaphore while its own clock ran out.
                     val resolved = if (needsWebViewLane) {
-                        val permit = kotlinx.coroutines.withTimeoutOrNull(WEBVIEW_WAIT_MS) { webViewLane.acquire(); true } ?: false
+                        // An anchor family takes its own lane; everything else
+                        // shares the small one. The wait is bounded either way,
+                        // so a family that never answers cannot hold the race.
+                        val anchorFamily = familyKey.takeIf { it.isNotBlank() && it in ANCHOR_FAMILY_KEYS }
+                        val lane = if (anchorFamily != null) {
+                            familyLanes.getOrPut(anchorFamily) {
+                                kotlinx.coroutines.sync.Semaphore(if (anchorFamily in PROVEN_FAMILY_KEYS) 2 else 1)
+                            }
+                        } else {
+                            webViewLane
+                        }
+                        val permit = kotlinx.coroutines.withTimeoutOrNull(WEBVIEW_WAIT_MS) { lane.acquire(); true } ?: false
                         if (!permit) {
-                            DiagTrace.log("ENGINE", "skip $pid reason=no-webview-slot")
+                            DiagTrace.log("ENGINE", "skip $pid reason=no-webview-slot family=${anchorFamily ?: "shared"}")
                             return@runLabel null
                         }
                         try {
                             resolveOne(entry)
                         } finally {
-                            webViewLane.release()
+                            lane.release()
                         }
                     } else {
                         resolveOne(entry)
@@ -543,6 +584,16 @@ class SourceEngineOrchestrator(
         const val DEFAULT_FAMILY_CAP = 10
         /** Concurrent WebView embeds in the legacy race: two, never ninety-eight. */
         const val WEBVIEW_LANE_PERMITS = 2
+
+        /** Extractor family gated by the CloudStream option. */
+        val CLOUDSTREAM_FAMILY = setOf("dood", "streamwish", "filecdn", "dreamfilm", "showflix", "meinecloud", "streamium")
+
+        /** Families that own a private WebView lane instead of the shared one. */
+        val ANCHOR_FAMILY_KEYS: Set<String> =
+            dev.nova.tv.finder.website.AnchorFleet.FAMILIES.toSet()
+
+        /** Confirmed playable in the trace: two permits, so a second mirror can run. */
+        val PROVEN_FAMILY_KEYS: Set<String> = dev.nova.tv.finder.SourceDoctrine.provenFamilies.toSet()
         /** How long a SPA task may wait for a WebView slot before it is skipped. */
         const val WEBVIEW_WAIT_MS = 1_500L
         /** Deep validation is refinement, so it gets a slice, not the item budget. */
@@ -581,6 +632,10 @@ class SourceEngineOrchestrator(
             "vidnest-fun", "flixer", "vidsrc-su", "anyembed", "pressplayz", "mapple", "vidsrc-pm",
             "wolftv", "arrowtv", "reelix"
         )
+
+        /** `vidrock`, `vidzee` … for a provider id, tolerant of mirror suffixes. */
+        fun familyOf(pid: String): String =
+            dev.nova.tv.finder.website.AnchorFleet.normalize(pid.lowercase().removePrefix("native:"))
 
         fun providerIdOf(entry: Stream): String? =
             entry.behaviorHints?.bingeGroup

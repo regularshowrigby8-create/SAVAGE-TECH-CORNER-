@@ -39,9 +39,12 @@ class AnchorAndLanguageTest {
             provider("unknown-b")
         )
         val ordered = AnchorFleet.order(roster)
-        // First two slots are two different anchor families, never two vidsrc mirrors.
-        assertEquals("vixsrc", ordered[0].family)
-        assertTrue(ordered[1].family == "vidsrc" || ordered[1].family == "vidzee")
+        // First two slots are two different anchor families, never two vidsrc
+        // mirrors, and they follow the 21:15 trace order: vidzee outranks vixsrc,
+        // which outranks vidsrc, because that is the order they answered in.
+        assertEquals("vidzee", ordered[0].family)
+        assertEquals("vixsrc", ordered[1].family)
+        assertEquals("vidsrc", ordered[2].family)
         assertEquals(roster.size, ordered.size)
         // Nothing is dropped: the non-anchors are still behind the fleet.
         assertTrue(ordered.takeLast(2).all { it.id.startsWith("unknown") })

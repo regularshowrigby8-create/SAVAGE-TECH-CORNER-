@@ -1999,6 +1999,10 @@ class SourceEngine(
             for (s in found) {
                 val url = s.url?.trim() ?: continue
                 if (!s.isPlayable) continue
+                // `.vfm` is an obfuscated wrapper, not HLS: three such rows reached
+                // the player in the 21:15 trace and all failed with
+                // "Input does not start with the #EXTM3U header".
+                if (SourceDoctrine.isBannedContainer(url)) continue
                 if (!acceptsLanguage(s)) {
                     languageDropped++
                     continue
@@ -2013,6 +2017,10 @@ class SourceEngine(
                 if (streams.size >= cap) break
                 val url = s.url?.trim() ?: continue
                 if (!s.isPlayable) continue
+                // `.vfm` is an obfuscated wrapper, not HLS: three such rows reached
+                // the player in the 21:15 trace and all failed with
+                // "Input does not start with the #EXTM3U header".
+                if (SourceDoctrine.isBannedContainer(url)) continue
                 if (!acceptsLanguage(s)) {
                     languageDropped++
                     continue

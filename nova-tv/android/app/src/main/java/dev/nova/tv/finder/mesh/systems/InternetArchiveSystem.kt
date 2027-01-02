@@ -57,6 +57,10 @@ class InternetArchiveSystem : SourceSystem {
                     continue
                 }
                 if (f.optString("private").equals("true", true)) continue
+                // Title check: the 21:15 trace merged a Vietnamese Emmy-awards
+                // recording and a trailer into "A Knight of the Seven Kingdoms"
+                // because nothing compared the label to the query.
+                if (!TitleMatch.shares(request.meta.name, ident + " " + name)) continue
                 val url = "https://archive.org/download/$ident/" +
                     name.split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8") }
                 out += MeshCandidate(

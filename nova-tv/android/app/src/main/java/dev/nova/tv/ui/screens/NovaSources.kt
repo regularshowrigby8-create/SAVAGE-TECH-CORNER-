@@ -584,10 +584,22 @@ fun SettingsScreen(state: NovaState, viewModel: NovaViewModel) {
             modifier = Modifier.focusColumnRow(10, rows),
             trailing = { Toggle(state.playFirst) }
         ) { Text("Play-first (fast start)", style = NovaType.body) }
+        SectionLabel("Source engines")
+        // The five researched integrations, each one a switch the viewer owns.
+        dev.nova.tv.finder.ResearchOption.entries.forEachIndexed { index, option ->
+            val on = option.id in state.researchOptions
+            FocusableRow(
+                onClick = { viewModel.toggleResearchOption(option) },
+                modifier = Modifier.focusColumnRow(11 + index, rows),
+                trailing = { Toggle(on) }
+            ) {
+                Text(option.label + if (on) "" else " \u00b7 off", style = NovaType.body)
+            }
+        }
     }
 }
 
-private const val SETTINGS_ROWS = 11
+private const val SETTINGS_ROWS = 11 + 5
 
 @Composable
 private fun SectionHeader(title: String, count: Int? = null, open: Boolean, onToggle: () -> Unit) {
