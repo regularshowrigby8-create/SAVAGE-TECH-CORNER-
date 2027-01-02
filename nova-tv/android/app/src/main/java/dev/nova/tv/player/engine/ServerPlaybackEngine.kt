@@ -25,6 +25,7 @@ import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Server playback engine (§58): the resolver behind the native-server
@@ -70,6 +71,10 @@ class ServerPlaybackEngine(
      * in-flight work instead of racing two extractions.
      */
     private val inFlight = ConcurrentHashMap<String, Deferred<Stream?>>()
+    /** Which provider/embed host minted a resolved media URL (family key). */
+    private val providerByUrl = ConcurrentHashMap<String, String>()
+    /** Bumped by [cancelInflight]; stale resolutions cancel themselves. */
+    private val playTapGeneration = AtomicLong(0L)
     private val failures = ConcurrentHashMap<String, FailureInfo>()
     private val botWallHosts = ConcurrentHashMap.newKeySet<String>()
     private val successCount = AtomicInteger(0)
@@ -132,6 +137,7 @@ class ServerPlaybackEngine(
      */
     suspend fun resolveRaw(entry: Stream): Stream? {
         val embed = entry.url?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val generation = playTapGeneration.get()
         val mine = scope.async { resolveNow(entry) }
         val prior = inFlight.putIfAbsent(embed, mine)
         if (prior != null) {
@@ -141,9 +147,51 @@ class ServerPlaybackEngine(
         }
         return try {
             mine.await()
+        } catch (e: CancellationException) {
+            // The caller went away (play tapped, screen closed, lane cancelled):
+            // its extraction must go with it. Before this only the awaiter was
+            // cancelled and the WebView kept connecting for its full 12-30 s
+            // budget during playback (trace: 18.9 s and 29.9 s sniff connects
+            // landed AFTER the first frame was due).
+            mine.cancel()
+            throw e
         } finally {
             inFlight.remove(embed, mine)
+            if (playTapGeneration.get() != generation && mine.isActive) mine.cancel()
         }
+    }
+
+    /**
+     * Playback started, or the viewer picked a source: every non-essential
+     * resolution dies now. The tapped resolution is handed to the player as a
+     * plain URL, so nothing is lost — only the speculation is dropped.
+     *
+     * @return how many in-flight resolutions were cancelled (diagnostics).
+     */
+    fun cancelInflight(reason: String = "play tap"): Int {
+        playTapGeneration.incrementAndGet()
+        var cancelled = 0
+        inFlight.values.toList().forEach { job ->
+            if (job.isActive) {
+                job.cancel()
+                cancelled++
+            }
+        }
+        inFlight.clear()
+        if (cancelled > 0) DiagTrace.log("CHECK", "cancel inflight=$cancelled reason=$reason")
+        return cancelled
+    }
+
+    /**
+     * The provider (or embed host) whose extraction produced [url], so a
+     * playback failure can exclude a whole family instead of one URL. Vidzee's
+     * DCloud/Tik/V4/V6 mirrors mint different URLs from the same provider, and
+     * the failure fill re-served exactly those after they had already failed.
+     */
+    fun providerFamilyOf(url: String?): String? {
+        val u = url?.trim().takeUnless { it.isNullOrEmpty() } ?: return null
+        providerByUrl[u]?.let { return it }
+        return runCatching { java.net.URI(u).host?.lowercase() }.getOrNull()
     }
 
     private suspend fun resolveNow(entry: Stream): Stream? {
@@ -228,6 +276,9 @@ class ServerPlaybackEngine(
             // A host that played is never left quarantined.
             runCatching { orchestrator?.serverCatalogFeedback?.onSuccess(pid, 200L) }
         }
+        // Remember who minted this URL: the failure fill excludes by family,
+        // and one provider's DCloud/Tik/V4/V6 mirrors are one family.
+        providerByUrl[video.source] = SourceEngineOrchestrator.providerIdOf(entry) ?: hostOf(embed)
         DiagTrace.log("CHECK", "resolve OK entry=" + (entry.name ?: "-") + " -> " + DiagTrace.urlPreview(video.source) + " verdict=" + verdict)
         return shaped
     }

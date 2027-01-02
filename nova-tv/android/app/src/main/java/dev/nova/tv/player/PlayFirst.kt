@@ -23,6 +23,19 @@ object PlayFirstConfig {
     const val CONCURRENCY = 6
     /** Upper bound on extraction attempts across refill waves in the lane. */
     const val MAX_LANE_ATTEMPTS = 18
+    /**
+     * Fast/slow lane split. A direct/JSON/API extraction answers in
+     * milliseconds; a WebView sniff needs its own browser, its own 12 s
+     * timeout and often 30 s of blocked navigations. Sharing one gate meant a
+     * single sniff starved five API slots and the queue advanced a wave every
+     * ~5.4 s. Fast workers only ever take fast providers, so a slow resolver
+     * can never occupy a fast slot.
+     */
+    const val FAST_WORKERS = 4
+    const val SLOW_WORKERS = 2
+    /** Per-attempt wall clock, so one hung extraction cannot block its lane. */
+    const val FAST_ATTEMPT_MS = 6_000L
+    const val SLOW_ATTEMPT_MS = 12_000L
     /** Quiet, post-first-frame background fill (never exceeds MAX_CANDIDATES total). */
     const val MAX_BACKGROUND_FILL = MAX_CANDIDATES
     const val BACKGROUND_CONCURRENCY = 3
@@ -42,6 +55,27 @@ object PlayFirstConfig {
      * §49 45 s budget, never added after it.
      */
     const val FAILURE_FILL_JOIN_MS = 20_000L
+
+    /**
+     * Failure-fill ordering for one provider family.
+     *
+     * [failed] is the session's whole-family exclusion list: a family that
+     * produced no frame is not bought again, no matter which mirror mints the
+     * URL (Vidzee's DCloud/Tik/V4/V6 are one family in the registry). [queued]
+     * families are not removed — mirrors stay in the pool — they are only
+     * scheduled behind families the queue has not represented yet, so a slot is
+     * never left empty while a distinct provider is still available.
+     */
+    fun <T> familyOrdered(
+        items: List<T>,
+        family: (T) -> String,
+        queued: Set<String>,
+        failed: Set<String>
+    ): List<T> {
+        val kept = if (failed.isEmpty()) items else items.filter { family(it) !in failed }
+        if (queued.isEmpty()) return kept
+        return kept.filter { family(it) !in queued } + kept.filter { family(it) in queued }
+    }
 
     /** Take at most [cap] items — used at every queue boundary. */
     fun <T> capQueue(items: List<T>, cap: Int = MAX_CANDIDATES): List<T> =
@@ -196,6 +230,18 @@ object PlayFirstMetrics {
         publish("failover")
     }
 
+    /**
+     * A source was dropped on the shared probe verdict instead of waiting out
+     * [NovaPlayer.STARTUP_TIMEOUT_MS]. Counted as a failover because that is
+     * what it saves: the trace that motivated this spent 46.3 s and 4 failovers
+     * on sources whose probe had already answered `ok=false` in under a second.
+     */
+    fun onProbeDead() {
+        failovers.incrementAndGet()
+        DiagTrace.log("PLAYFIRST", "probe-dead failover " + snapshot().logLine())
+        publish("probe-dead")
+    }
+
     fun snapshot(): Snapshot = Snapshot(
         mode = mode,
         candidateMs = candidateAt.get().takeIf { it >= 0L },
@@ -290,3 +336,30 @@ internal fun embedCandidate(
     }
     return untried ?: eligible.first()
 }
+
+/**
+ * The probe's verdict, made useful to the player.
+ *
+ * The From trace proved the two halves disagreed: every source logged
+ * `PROBE ... -> ok=false status=0` within a second, and playback still sat on
+ * the 8 s startup timeout and then reported `timeout` — five sources, 46.3 s,
+ * zero first frames. A definitive answer means the host said no (4xx/5xx), or
+ * answered 200 with something that is not media, or refused/could-not-resolve
+ * so fast that no timeout was involved. Everything else (a slow read, a 4 s
+ * probe timeout, a redirect chain still working) stays inconclusive: only the
+ * player may judge those, because the provider minted the URL for this title.
+ */
+internal fun definitivelyDead(result: ProbeResult, probeTookMs: Long): Boolean = when {
+    result.ok -> false
+    result.status in 400..599 -> true
+    // Answered 2xx but the body was an HTML page / JSON blob, not a manifest.
+    result.status in 200..299 -> true
+    // status == 0: no HTTP answer at all. A connect/DNS/refused failure
+    // returns in milliseconds; a read timeout burns the whole probe budget, so
+    // only the fast case is definitive.
+    result.status == 0 -> probeTookMs < CONNECT_DEATH_MS
+    else -> false
+}
+
+/** A `status = 0` probe faster than this never waited on a socket read. */
+internal const val CONNECT_DEATH_MS = 1_500L

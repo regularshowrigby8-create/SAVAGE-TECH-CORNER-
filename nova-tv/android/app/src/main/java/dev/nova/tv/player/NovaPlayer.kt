@@ -94,7 +94,13 @@ class NovaPlayer(
      * then legacy escalation). Locked sources and a spent §49 budget never
      * fire it.
      */
-    private val onQueueExhausted: ((PlaybackFailure) -> Unit)? = null
+    private val onQueueExhausted: ((PlaybackFailure) -> Unit)? = null,
+    /**
+     * Fired with every source the player abandons (error, timeout, probe
+     * verdict), so the failure fill can exclude a whole provider family
+     * instead of re-serving the same dead mirrors.
+     */
+    private val onSourceFailed: ((Stream) -> Unit)? = null
 ) {
     private val appContext: Context = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -184,6 +190,10 @@ class NovaPlayer(
     private val downshifted = mutableSetOf<String>()
     private val stalls = StallTracker()
     private var firstFrameReported = false
+    /** A subtitle list arrived before the first frame; apply it after start. */
+    private var subtitlesPendingApply = false
+    /** Sources that already paid the one post-start subtitle re-prepare. */
+    private val subtitlesReapplied = mutableSetOf<String>()
     /** One recovery producer per session (see [classifyExhaustion]). */
     private var exhaustionNotified = false
     /** Set when the host launched the WebView embed; late appends never auto-select behind it. */
@@ -221,6 +231,7 @@ class NovaPlayer(
                         if (firstStart) {
                             HostHealth.noteSuccess(_session.value.current?.url)
                             serverEngine.noteSuccess(_session.value.current)
+                            applyPendingSubtitlesIfAny()
                             prewarmNext()
                         }
                         if (preloadPausedByBuffer) {
@@ -320,8 +331,13 @@ class NovaPlayer(
             fail(PlaybackFailure("no-source", "None of these sources can be played here.", retryable = false))
             return
         }
+        // One viewer is watching: discovery may fill the queue, but no sync
+        // poll, catalog refresh or addon lane may run until release().
+        PlaybackGate.enter()
         val start = index.coerceIn(0, playable.lastIndex)
         firstFrameReported = false
+        subtitlesPendingApply = false
+        subtitlesReapplied.clear()
         exhaustionNotified = false
         embedLaunched = false
         stalls.reset()
@@ -859,13 +875,44 @@ class NovaPlayer(
         val merged = dev.nova.tv.finder.rankSubtitles(_session.value.subtitles + subtitles)
         if (merged == _session.value.subtitles) return
         _session.update { it.copy(subtitles = merged) }
-        // Sideloaded files are part of the MediaItem, so re-prepare in place
-        // even if the first frame hasn't rendered yet (avoids dropping addon
-        // subtitles that arrive while buffering). Keep the preloader running.
+        // Sideloaded files are part of the MediaItem, so new subtitles only
+        // appear after a prepare -- but that prepare must never be paid for
+        // with the first frame. Before this, an addon subtitle list arriving
+        // 1.6 s after prepare rebuilt the media source and discarded the
+        // buffer that was about to render (trace: same source prepared twice,
+        // opensubtitles fetched three times, 0 first frames).
         val current = _session.value.current ?: return
-        if (!current.isNativeServerEntry) {
-            val pos = if (_session.value.started) exo.currentPosition.coerceAtLeast(0L) else 0L
-            prepareCurrent(pos, keepPlaying = exo.playWhenReady, restartPreload = false)
+        if (current.isNativeServerEntry) return
+        val key = current.url.orEmpty()
+        if (!_session.value.started) {
+            subtitlesPendingApply = true
+            DiagTrace.log("PLAY", "subtitles stored for post-start apply count=" + merged.size)
+            return
+        }
+        if (!subtitlesReapplied.add(key)) {
+            DiagTrace.log("PLAY", "subtitles already re-applied for this source count=" + merged.size)
+            return
+        }
+        prepareCurrent(exo.currentPosition.coerceAtLeast(0L), keepPlaying = exo.playWhenReady, restartPreload = false)
+    }
+
+    /**
+     * Picture first, subtitles second: apply a subtitle list that arrived
+     * before the first frame once playback is actually up, and never more than
+     * once per source.
+     */
+    private fun applyPendingSubtitlesIfAny() {
+        if (!subtitlesPendingApply) return
+        subtitlesPendingApply = false
+        val url = _session.value.current?.url ?: return
+        if (!subtitlesReapplied.add(url)) return
+        scope.launch {
+            delay(SUBTITLE_APPLY_DELAY_MS)
+            val live = _session.value
+            if (live.current?.url == url && live.started && live.failure == null) {
+                DiagTrace.log("PLAY", "post-start subtitle apply url=" + DiagTrace.urlPreview(url))
+                prepareCurrent(exo.currentPosition.coerceAtLeast(0L), keepPlaying = exo.playWhenReady, restartPreload = false)
+            }
         }
     }
 
@@ -949,11 +996,38 @@ class NovaPlayer(
             if (kind == FinderRules.StreamKind.HLS || kind == FinderRules.StreamKind.DASH || isInlineHls) {
                 lastMasterStreamKey = rawUrl
                 variantProbeJob = scope.launch {
-                    val variants = runCatching { probe.probeVariants(stream) }.getOrDefault(emptyList())
-                    DiagTrace.log("QUALITY_PROBE", "kind=$kind variants=${variants.size} url=${rawUrl.take(80)}")
-                    if (_session.value.current?.url == rawUrl && variants.isNotEmpty()) {
-                        _probedVariants.value = variants
-                    }
+                    val startedAt = System.currentTimeMillis()
+                    val result = runCatching { probe.probe(stream) }.getOrNull()
+                    val tookMs = System.currentTimeMillis() - startedAt
+                    DiagTrace.log(
+                        "QUALITY_PROBE",
+                        "kind=$kind ok=" + (result?.ok) + " status=" + (result?.status ?: 0) +
+                            " variants=" + (result?.variants?.size ?: 0) + " took=" + tookMs + "ms url=" + rawUrl.take(80)
+                    )
+                    if (_session.value.current?.url != rawUrl) return@launch
+                    val variants = result?.variants.orEmpty()
+                    if (variants.isNotEmpty()) _probedVariants.value = variants
+                    // One verdict, not two. The probe already fetched this
+                    // manifest; when it comes back definitively dead the player
+                    // must abandon the source now instead of waiting out the
+                    // 8 s startup timeout and rediscovering the same failure
+                    // (trace: 5 sources / 46.3 s / 0 first frames, every probe
+                    // said ok=false status=0 while playback sat on the timeout).
+                    if (result == null || result.ok) return@launch
+                    if (_session.value.started || _session.value.failure != null) return@launch
+                    if (!definitivelyDead(result, tookMs)) return@launch
+                    DiagTrace.log(
+                        "PLAY",
+                        "probe-dead abandon status=" + result.status + " took=" + tookMs + "ms url=" + DiagTrace.urlPreview(rawUrl)
+                    )
+                    PlayFirstMetrics.onProbeDead()
+                    fail(
+                        PlaybackFailure(
+                            "probe-dead",
+                            "The source did not serve media (HTTP " + result.status + ").",
+                            retryable = false
+                        )
+                    )
                 }
             }
         }
@@ -1062,6 +1136,9 @@ class NovaPlayer(
         val current = _session.value
         val curStream = current.current
         val curUrl = curStream?.url
+        // Tell the producer which family just failed. The queue the viewer can
+        // pick from is untouched; only the recovery fill stops re-buying it.
+        runCatching { curStream?.let { failed -> onSourceFailed?.invoke(failed) } }
         val resumeAt = if (current.started) exo.currentPosition.coerceAtLeast(0L) else 0L
         // One-shot retry for header-caused 403/bad-http before blaming the
         // host or burning an automatic failover:
@@ -1389,6 +1466,8 @@ class NovaPlayer(
     fun release() {
         if (released) return
         released = true
+        // Playback is over: deferred discovery/sync work may resume.
+        PlaybackGate.exit()
         DiagTrace.log("PLAY", "release() stop+clear+release url=${DiagTrace.urlPreview(_session.value.current?.url)}")
         preloadTicker?.cancel()
         variantProbeJob?.cancel()
@@ -1419,6 +1498,11 @@ class NovaPlayer(
          * the screen never looks frozen.
          */
         const val STARTUP_TIMEOUT_MS = 8_000L
+        /**
+         * How long playback gets with picture before a subtitle list that
+         * arrived mid-buffer is applied (one re-prepare per source).
+         */
+        private const val SUBTITLE_APPLY_DELAY_MS = 2_500L
         const val MAX_AUTO_FAILOVER_TIME_MS = 45_000L
         private const val AUTO_4K_MIN_BPS = 25_000_000L
         private const val FF_CHECK_MS = 250L

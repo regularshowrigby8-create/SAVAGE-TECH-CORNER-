@@ -1959,6 +1959,14 @@ class NovaViewModel : ViewModel() {
             playFirstResolveActive = false
             DiagTrace.log("PLAYFIRST", "resolve cancelled on play tap")
         }
+        // Cancelling the coroutine was only half the rule: the per-server
+        // extractions run in their own IO scope, so they kept connecting
+        // through the WebView for their full budget while the viewer watched a
+        // spinner (trace: 18.9 s / 29.9 s sniff connects during playback, and
+        // two more sniffs that failed at 12.07 s after the tap). Playback owns
+        // the socket now; every speculation dies here.
+        val killed = runCatching { app.serverPlaybackEngine.cancelInflight("play tap") }.getOrDefault(0)
+        if (killed > 0) DiagTrace.log("PLAYFIRST", "play tap cancelled $killed in-flight resolutions")
         // A new Play press is a new token: no recovery producer from the old
         // playback may keep extracting or merge into this one.
         failureFillJob?.cancel()
@@ -2016,6 +2024,18 @@ class NovaViewModel : ViewModel() {
      * producer was doing, playback works now and play-first bandwidth rules
      * apply again.
      */
+    /**
+     * A source the player abandoned (error, timeout, or a probe verdict that
+     * said the host serves nothing). Family-keyed so the failure fill stops
+     * buying the same provider's other mirrors.
+     */
+    fun noteSourceFailure(stream: dev.nova.tv.data.model.Stream) {
+        val playback = _state.value.playback ?: return
+        if (!settings.settings.value.playFirst) return
+        val identity = playbackRequest(playback).identity
+        engine.notePlaybackFailure(identity, stream.url)
+    }
+
     fun startPlayFirstBackgroundFill(playback: PlaybackRequest) {
         if (!settings.settings.value.playFirst) return
         firstFrameToken = playback.token

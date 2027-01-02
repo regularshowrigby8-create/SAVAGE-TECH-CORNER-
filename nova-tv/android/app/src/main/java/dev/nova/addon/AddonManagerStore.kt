@@ -204,11 +204,16 @@ class AddonManagerStore(
                 isCustom = true
             )
         }
+        // `installed` is what this sync ADDED. Reporting it alone made every
+        // later sync look like a regression ("installed=0" during playback
+        // right after "installed=27"), so the total is reported beside it.
         val installed = installBatch(candidates)
+        val installedTotal = runCatching { activeAddons().size }.getOrDefault(installed)
         val syncAudit = org.json.JSONObject().apply {
             put("pool", arr.length())
             put("eligible", candidates.size)
             put("installed", installed)
+            put("installedTotal", installedTotal)
             put("at", System.currentTimeMillis())
         }
         runCatching {
@@ -217,7 +222,7 @@ class AddonManagerStore(
         }
         dev.nova.tv.data.repo.DiagTrace.log(
             "ADDON_FINDER",
-            "sync pool=${arr.length()} eligible=${candidates.size} installed=$installed"
+            "sync pool=${arr.length()} eligible=${candidates.size} installed=$installed total=$installedTotal"
         )
         installed
     }.getOrDefault(0)

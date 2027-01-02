@@ -79,6 +79,12 @@ class AddonFinder(
         val sampleProbeBudget = AtomicInteger(MAX_SAMPLE_PROBES_PER_RUN)
         val flushLock = Any()
 
+        // budgetMs is wall-clock, not per-item: the trace ran 8.0 s -> 52.4 s
+        // against `budgetMs=30000` because in-flight HTTP probes each got their
+        // own timeout on top of the deadline. The scope is bounded here, so the
+        // run returns when it promised to and the funnel reports what it
+        // actually finished.
+        withTimeoutOrNull(budgetMs.coerceAtLeast(1_000L) + BUDGET_GRACE_MS) {
         coroutineScope {
             // Producer: structured directory first, streaming top-up second.
             // Both feed the same channel so workers start probing immediately.
@@ -156,14 +162,17 @@ class AddonFinder(
                 }
             }
         }
+        }
 
         synchronized(flushLock) { pool.flush() }
         handoff()
         onFlush?.invoke()
         val audit = funnel.estimateFunnel()
         val tally = funnel.tally()
+        val elapsed = System.currentTimeMillis() - started
         logger("done accepted=${accepted.get()} streams=${streams.get()} needsConfig=${configuredStubs.get()} " +
-            "pool=${pool.size()}/$goal entered=${audit.entered} ok=${audit.ok} tally=$tally")
+            "pool=${pool.size()}/$goal entered=${audit.entered} ok=${audit.ok} elapsedMs=$elapsed " +
+            "overBudget=${elapsed > budgetMs} tally=$tally")
         return@runBlocking RunReport(accepted.get(), streams.get(), audit.entered, audit.ok, pool.size(),
             configuredStubs.get(), tally)
     }
@@ -282,6 +291,12 @@ class AddonFinder(
         const val HARVEST_BUDGET_FRACTION = 0.25
         /** Manifest-ranking gate on expensive sample-stream probing. */
         const val MAX_SAMPLE_PROBES_PER_RUN = 48
+        /**
+         * Grace on top of [run]'s budget before the whole scope is cancelled:
+         * enough for one in-flight manifest probe to unwind, never the 14 s the
+         * trace spent past a 30 s budget.
+         */
+        const val BUDGET_GRACE_MS = 2_000L
         private const val FLUSH_EVERY = 250
     }
 }

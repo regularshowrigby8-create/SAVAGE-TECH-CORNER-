@@ -32,6 +32,7 @@ import dev.nova.tv.player.HostHealth
 import dev.nova.tv.player.ProbeResult
 import dev.nova.tv.player.StreamProbe
 import dev.nova.tv.player.StreamRanker
+import dev.nova.tv.finder.engines.StreamValidatorEngine
 import dev.nova.tv.player.PlayFirstConfig
 import dev.nova.tv.player.PlayFirstMetrics
 import kotlinx.coroutines.CancellationException
@@ -208,6 +209,19 @@ class SourceEngine(
     private val background = CoroutineScope(SupervisorJob() + io)
     /** Providers attempted per title/episode key, so fill never mixes visits. */
     private val playFirstAttemptedProviders = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
+    /** Families that reached the queue for this title/episode key. */
+    private val playFirstQueuedFamilies = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
+    /**
+     * Families whose media actually failed to play for this title/episode.
+     *
+     * Session-scoped and family-keyed on purpose: the trace's failure fill
+     * handed back the four URLs that had just failed, because exclusion was a
+     * URL set and Vidzee's DCloud/V4/V6/Tik mirrors mint different URLs from
+     * one provider. One family, one strike, whole family out — for the fill
+     * only; the mirrors stay in the pool and the queue the viewer can pick
+     * from.
+     */
+    private val playFirstFailedFamilies = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
 
     /** Plugin engine (§48): runs the whole installed plugin fleet —
      *  site projects, direct links and native servers — in parallel,
@@ -1518,42 +1532,65 @@ class SourceEngine(
                     skipOpen = true,
                     titleKey = titleKey
                 ) ?: eligible.sortedByDescending { orchestrator?.health?.score(it.id) ?: 0 }
-                val semaphore = Semaphore(PlayFirstConfig.CONCURRENCY)
+                val fastGate = Semaphore(PlayFirstConfig.FAST_WORKERS)
+                val slowGate = Semaphore(PlayFirstConfig.SLOW_WORKERS)
                 val attempted = java.util.concurrent.atomic.AtomicInteger(0)
-                val attemptedIds = HashSet<String>()
-                var cursor = 0
-                while (cursor < ranked.size &&
-                    attempted.get() < PlayFirstConfig.MAX_LANE_ATTEMPTS &&
-                    state.streamCount() < cap
-                ) {
-                    val wave = ranked.subList(cursor, minOf(ranked.size, cursor + PlayFirstConfig.CONCURRENCY))
-                    cursor += wave.size
-                    attemptedIds.addAll(wave.map { it.id })
-                    coroutineScope {
-                        wave.map { provider ->
-                            async(io) {
-                                semaphore.withPermit {
-                                    val entry = nativeServerEntry(provider, request, tmdb)
-                                    // resolveRaw extracts only — no StreamValidatorEngine
-                                    // HLS/segment check, no StreamProbe.
-                                    val resolved = try {
-                                        resolver.resolveRaw(entry)
-                                    } catch (e: CancellationException) {
-                                        throw e
-                                    } catch (_: Exception) {
-                                        null
-                                    }
-                                    attempted.incrementAndGet()
-                                    if (resolved?.url != null && state.streamCount() < cap) {
-                                        state.addCapped(listOf(resolved), cap)
-                                        publishPlayFirst(state)
-                                    }
-                                }
+                val attemptedIds = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+                val cursor = java.util.concurrent.atomic.AtomicInteger(0)
+
+                /**
+                 * One worker pulls the next provider off the shared cursor and
+                 * extracts it. Fast workers never take a WebView provider, so a
+                 * slow resolver can only ever cost a slow slot — before this the
+                 * lane awaited a whole wave of six, and one 12 s sniff held the
+                 * queue for the entire wave.
+                 */
+                suspend fun drain(slowLane: Boolean) {
+                    while (true) {
+                        val i = cursor.getAndIncrement()
+                        if (i >= ranked.size) return
+                        if (attempted.get() >= PlayFirstConfig.MAX_LANE_ATTEMPTS) return
+                        if (state.streamCount() >= cap) return
+                        val provider = ranked[i]
+                        val isSlow = provider.delivery == dev.nova.tv.finder.website.SourceDelivery.EMBED_ONLY
+                        // Not this lane's work: the other pool owns this index.
+                        if (isSlow != slowLane) continue
+                        val budget = if (isSlow) PlayFirstConfig.SLOW_ATTEMPT_MS else PlayFirstConfig.FAST_ATTEMPT_MS
+                        (if (isSlow) slowGate else fastGate).withPermit {
+                            val entry = nativeServerEntry(provider, request, tmdb)
+                            // Player-first: resolveRaw extracts only — no
+                            // StreamValidatorEngine HLS/segment check, no
+                            // StreamProbe. The player and the probe share one
+                            // verdict instead.
+                            val resolved = try {
+                                withTimeoutOrNull(budget) { resolver.resolveRaw(entry) }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                null
                             }
-                        }.awaitAll()
+                            attempted.incrementAndGet()
+                            // Record knowledge as it is earned, not at the end:
+                            // a play tap cancels this lane, and the fill must
+                            // still know which providers were already tried.
+                            attemptedIds.add(provider.id)
+                            playFirstAttemptedProviders[titleKey] = attemptedIds.toSet()
+                            playFirstQueuedFamilies
+                                .getOrPut(titleKey) { java.util.concurrent.ConcurrentHashMap.newKeySet() }
+                                .add(provider.family)
+                            if (resolved?.url != null && state.streamCount() < cap) {
+                                state.addCapped(listOf(resolved), cap)
+                                publishPlayFirst(state)
+                            }
+                        }
                     }
                 }
-                playFirstAttemptedProviders[titleKey] = attemptedIds
+
+                coroutineScope {
+                    (0 until PlayFirstConfig.FAST_WORKERS).map { async(io) { drain(slowLane = false) } } +
+                        (0 until PlayFirstConfig.SLOW_WORKERS).map { async(io) { drain(slowLane = true) } }
+                }.awaitAll()
+                playFirstAttemptedProviders[titleKey] = attemptedIds.toSet()
             }
             DiagTrace.log(
                 "PLAYFIRST",
@@ -1574,6 +1611,71 @@ class SourceEngine(
     }
 
     /**
+     * Segment-level admission for recovery candidates.
+     *
+     * The first candidate is never gated — ExoPlayer is its test. A candidate
+     * that only *said* playable, though, then cost 8 s of the 45 s budget in
+     * the From trace, five times: every one of them was `verdict=Playable` from
+     * its manifest alone. Recovery slots are worth one real read each, so a
+     * candidate enters the failover queue only after [StreamValidatorEngine]
+     * has seen bytes (playlist, first variant, first segment). A verdict of
+     * Invalid drops it; an inconclusive one (our own timeout) keeps it, because
+     * a slow answer is not a dead host and the queue being empty is worse.
+     */
+    private suspend fun benchVerify(streams: List<Stream>): List<Stream> {
+        if (streams.isEmpty()) return streams
+        val validator = orchestrator?.validator ?: return streams
+        val verified = java.util.concurrent.atomic.AtomicInteger(0)
+        val rejected = java.util.concurrent.atomic.AtomicInteger(0)
+        val kept = coroutineScope {
+            streams.map { stream ->
+                async(io) {
+                    val verdict = runCatching {
+                        withTimeoutOrNull(FILL_VERIFY_MS) { validator.validate(stream) }
+                    }.getOrNull()
+                    when (verdict) {
+                        is StreamValidatorEngine.Result.Valid -> {
+                            verified.incrementAndGet()
+                            stream
+                        }
+                        is StreamValidatorEngine.Result.Invalid -> {
+                            rejected.incrementAndGet()
+                            DiagTrace.log(
+                                "PLAYFIRST",
+                                "bench rejected url=" + DiagTrace.urlPreview(stream.url) + " reason=" + verdict.reason
+                            )
+                            null
+                        }
+                        // Our own timeout: the bench could not finish, so the
+                        // candidate stays (unproven, not disproven).
+                        else -> stream
+                    }
+                }
+            }.awaitAll().filterNotNull()
+        }
+        DiagTrace.log(
+            "PLAYFIRST",
+            "bench verified=" + verified.get() + " rejected=" + rejected.get() + " kept=" + kept.size
+        )
+        return kept
+    }
+
+    /**
+     * The player said this source produced no frame. Learn the family behind
+     * the URL so the recovery fill never spends a slot on it again this
+     * session — the mirrors of one provider still share one backend, one
+     * outage and one failure.
+     */
+    fun notePlaybackFailure(identity: CatalogueIdentity, url: String?) {
+        val family = serverEngine?.providerFamilyOf(url)?.takeIf { it.isNotBlank() } ?: return
+        val key = identity.canonicalKey
+        val set = playFirstFailedFamilies.getOrPut(key) { java.util.concurrent.ConcurrentHashMap.newKeySet() }
+        if (set.add(family)) {
+            DiagTrace.log("PLAYFIRST", "family failed key=$key family=$family url=" + DiagTrace.urlPreview(url))
+        }
+    }
+
+    /**
      * Quiet, capped background fill: ONLY called after the first rendered
      * frame. [limit] is the exact number of free slots in the 6-candidate
      * queue, [titleKey] scopes the attempted-provider set to this episode,
@@ -1589,19 +1691,38 @@ class SourceEngine(
         val resolver = serverEngine ?: return emptyList()
         if (limit <= 0) return emptyList()
         val attemptedBefore = playFirstAttemptedProviders[titleKey].orEmpty()
+        val failedFamilies = playFirstFailedFamilies[titleKey].orEmpty()
+        val queuedFamilies = playFirstQueuedFamilies[titleKey].orEmpty()
         val dead = library.deadNativeIds()
         val eligible = library.nativeSweepTargets()
             .filter { it.id !in dead }
             .filter { it.id !in attemptedBefore }
+            // Family exclusion, not URL exclusion: what failed is the provider,
+            // and its mirrors mint different URLs. Vidzee DCloud/Tik/V4/V6 are
+            // one family, so the fill can no longer hand back the four links
+            // that had just failed (the trace's `failure fill start exclude=5`
+            // returned exactly those URLs).
+            .filter { it.family !in failedFamilies }
             .filter { !library.isPluginDisabled(PluginRegistry.nativePluginId(it.id)) }
         val ranked = orchestrator?.rankSeeded(
             providers = eligible,
             skipOpen = true,
             titleKey = titleKey
         ) ?: eligible.sortedByDescending { orchestrator?.health?.score(it.id) ?: 0 }
-        val pairs = ranked.take(limit).map { it to nativeServerEntry(it, request, tmdb) }
+        // Mirrors stay in the pool -- scheduling is what gets deduped: a family
+        // already represented in the queue is used only to fill slots the
+        // unrepresented families could not use.
+        val ordered = PlayFirstConfig.familyOrdered(ranked, { it.family }, queuedFamilies, failedFamilies)
+        val pairs = ordered.map { it to nativeServerEntry(it, request, tmdb) }
             .filter { (_, entry) -> entry.url !in excludeUrls }
+            .take(limit)
         if (pairs.isEmpty()) return emptyList()
+        if (failedFamilies.isNotEmpty()) {
+            DiagTrace.log(
+                "PLAYFIRST",
+                "fill excluding families=" + failedFamilies.joinToString(",") + " queuedFamilies=" + queuedFamilies.size
+            )
+        }
         PlayFirstMetrics.countHttp = true
         try {
             val semaphore = Semaphore(PlayFirstConfig.BACKGROUND_CONCURRENCY)
@@ -1624,6 +1745,7 @@ class SourceEngine(
             val fresh = found.filterNotNull()
                 .filter { it.url != null && it.url !in excludeUrls }
                 .distinctBy { it.url }
+                .let { benchVerify(it) }
                 .take(limit)
             DiagTrace.log("PLAYFIRST", "background fill added=" + fresh.size + " title=" + titleKey)
             return fresh
@@ -1940,5 +2062,7 @@ class SourceEngine(
         private const val SHORT_TTL_MS = 6 * 60 * 60_000L
         // §52 native negative cache.
         private const val NATIVE_NEGATIVE_TTL_MS = 10 * 60_000L
+        /** One segment-level read per recovery candidate; never the first one. */
+        private const val FILL_VERIFY_MS = 6_000L
     }
 }

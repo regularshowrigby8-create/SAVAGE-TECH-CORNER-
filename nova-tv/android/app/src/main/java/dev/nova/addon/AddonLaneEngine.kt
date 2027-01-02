@@ -470,8 +470,12 @@ class AddonLaneEngine(
         onPartial: ((AddonResolveResult) -> Unit)? = null
     ): AddonResolveResult {
         val ctx = appContext
+        // Pool sync is bookkeeping, never a reason to touch the network while a
+        // viewer waits for a first frame; it re-runs on the next resolve.
         if (ctx != null) {
-            runCatching { store.syncFromFinderPool(ctx) }
+            dev.nova.tv.player.PlaybackGate.whenIdle("addon pool sync (resolve)") {
+                runCatching { store.syncFromFinderPool(ctx) }
+            }
         }
         val first = resolveStreams(
             imdbId = imdbId,
@@ -503,6 +507,13 @@ class AddonLaneEngine(
      */
     suspend fun runSeedlessDiscovery(budgetMs: Long = 60_000L): AddonFinder.RunReport? {
         val ctx = appContext ?: return null
+        // Never run a 30-60 s discovery budget while a viewer is playing: the
+        // trace's play-first boot run overlapped playback and burned its whole
+        // 30 s budget finding seven streams nobody could see.
+        if (dev.nova.tv.player.PlaybackGate.playing) {
+            dev.nova.tv.data.repo.DiagTrace.log("PLAYBACK_GATE", "deferred addon discovery (playback active)")
+            return null
+        }
         return withContext(Dispatchers.IO) {
             val report = runCatching {
                 AddonFinder(ctx).run(budgetMs = budgetMs, workers = AddonFinder.DEFAULT_WORKERS)

@@ -81,6 +81,10 @@ fun NovaPlayerHost(
                 // stale closure can never start a producer for the wrong title.
                 if (state.playFirst) viewModel.startPlayFirstFailureFill(request)
             },
+            // Every abandoned source teaches the fill one family to skip. The
+            // queue stays intact — this only stops recovery from re-serving the
+            // mirrors that just failed.
+            onSourceFailed = { failed -> viewModel.noteSourceFailure(failed) },
             onServerResolved = { resolved ->
                 val url = resolved.url
                 if (!url.isNullOrBlank()) {
