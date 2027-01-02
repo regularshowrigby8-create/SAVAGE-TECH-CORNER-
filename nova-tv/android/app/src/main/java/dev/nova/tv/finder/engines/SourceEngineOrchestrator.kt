@@ -104,7 +104,14 @@ class SourceEngineOrchestrator(
             }
             h + tierBonus + deliveryBonus + relBonus + speedBonus
         }
-        return interleaveByFamily(scored, familyCap = DEFAULT_FAMILY_CAP)
+        // Anchor-first: the ten families with the widest catalogues are offered
+        // before anything else, one mirror per family ahead of any second
+        // mirror. Health ranking still decides inside the fleet and among the
+        // rest, so a dead anchor costs one slot, never the ordering.
+        val anchored = dev.nova.tv.finder.website.AnchorFleet.order(
+            interleaveByFamily(scored, familyCap = DEFAULT_FAMILY_CAP)
+        )
+        return anchored
     }
 
     /**

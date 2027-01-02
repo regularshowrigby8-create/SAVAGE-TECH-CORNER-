@@ -536,9 +536,58 @@ class LibraryStore(private val prefs: SharedPreferences) {
     /** Alias-aware linked directs (§51): migrates legacy keys on read. */
     fun linkedDirectSources(identity: CatalogueIdentity): List<DirectSource> {
         migrateDirectSources(identity)
-        return _directSources.value
-            .filter { it.titleKey == identity.canonicalKey }
+        val exact = identity.canonicalKey
+        val accepted = directKeyAliases(identity)
+        // "Most of the sources stored are never installed" in the trace was one
+        // line: `RESOLVE step0 linked directs=0 []` on a title that had stored
+        // rows. The old filter was one exact string, so a row written under any
+        // earlier id form (bare `tt…`, `tmdb:123`, an addon-style id, or a
+        // series key without the episode suffix) was invisible forever. Match on
+        // the alias set instead, and prefer the canonical rows first.
+        val matched = _directSources.value.filter { it.titleKey in accepted }
+        if (matched.isEmpty()) return emptyList()
+        return matched
+            .sortedByDescending { it.titleKey == exact }
             .distinctBy { it.url }
+    }
+
+    /**
+     * Every id form a stored row may have been written under for this title:
+     * the canonical key, the identity's own legacy keys, and the bare ids with
+     * and without the `tmdb:`/`imdb:`/`raw:` prefixes and the episode suffix.
+     */
+    private fun directKeyAliases(identity: CatalogueIdentity): Set<String> = buildSet {
+        add(identity.canonicalKey)
+        addAll(identity.legacyKeys)
+        val bare = listOfNotNull(
+            identity.tmdbId?.toString(),
+            identity.imdbId,
+            identity.rawId,
+            identity.rawId.removePrefix("tmdb:"),
+            identity.rawId.removePrefix("imdb:"),
+            identity.rawId.removePrefix("raw:")
+        )
+        for (id in bare) {
+            if (id.isBlank()) continue
+            add(id)
+            add("tmdb:$id")
+            add("imdb:$id")
+            add("raw:$id")
+            for (type in listOf("movie", "series", "tv")) {
+                add("$type:$id")
+                add("raw:$type:$id")
+                add("tmdb:$type:$id")
+            }
+            if (identity.isSeries) {
+                for (s in 1..identity.season.coerceAtLeast(1)) {
+                    for (e in 1..identity.episode.coerceAtLeast(1)) {
+                        add(id + ":s${s}e$e")
+                        add("tmdb:$id:s${s}e$e")
+                    }
+                }
+            }
+        }
+        add(identity.canonicalKey.substringBefore(":s"))
     }
 
     fun addDirectSources(

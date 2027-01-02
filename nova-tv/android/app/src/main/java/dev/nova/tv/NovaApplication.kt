@@ -351,6 +351,11 @@ class NovaApplication : Application(), ImageLoaderFactory {
                 runCatching {
                     val seeded = fmhyServerOrchestrator.seedBundled()
                     DiagTrace.log("FMHY_ORCHESTRATOR", "play-first boot seeded +$seeded ${fmhyServerOrchestrator.status()}")
+                    // The ten anchor families are resident before the first
+                    // title opens, not discovered on it.
+                    sourceOrchestrator.dynamicPool.promoteAnchorFamilies(
+                        dev.nova.tv.finder.website.AnchorFleet.FAMILIES
+                    )
                 }
                 kotlinx.coroutines.delay(20_000L)
                 runCatching {
@@ -438,6 +443,9 @@ class NovaApplication : Application(), ImageLoaderFactory {
                 runCatching {
                     val seeded = fmhyServerOrchestrator.seedBundled()
                     DiagTrace.log("FMHY_ORCHESTRATOR", "boot seeded +$seeded ${fmhyServerOrchestrator.status()}")
+                    sourceOrchestrator.dynamicPool.promoteAnchorFamilies(
+                        dev.nova.tv.finder.website.AnchorFleet.FAMILIES
+                    )
                     val r = fmhyServerOrchestrator.refreshIfDue()
                     DiagTrace.log("FMHY_ORCHESTRATOR", "boot refresh added=${r.added} notModified=${r.notModified} error=${r.error}")
                 }

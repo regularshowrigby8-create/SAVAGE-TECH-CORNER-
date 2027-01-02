@@ -534,6 +534,55 @@ class DynamicServerPoolEngine(
     }
 
     /** Installs or promotes a live backup server without reviving a user removal. */
+    /**
+     * Anchor promotion: one row per anchor family is lifted to ACTIVE at boot,
+     * so the ten wide-catalogue families are resident before the first title is
+     * opened rather than waiting for a health cycle to notice them.
+     *
+     * Two rows per family at most: the mirrors of one family are one backend, and
+     * promoting eighteen `vidsrc` mirrors would recreate exactly the crowding the
+     * ceiling exists to prevent.
+     */
+    fun promoteAnchorFamilies(families: List<String>, perFamily: Int = 2): Int {
+        if (families.isEmpty()) return 0
+        var promoted = 0
+        synchronized(records) {
+            for (family in families) {
+                val wanted = families.indexOf(family)
+                val members = records.values
+                    .filter { r ->
+                        !removedIds.contains(r.id) &&
+                            r.parsedState() != State.ACTIVE &&
+                            dev.nova.tv.finder.website.AnchorFleet.normalize(r.family.ifBlank { r.id }) == family
+                    }
+                    .sortedWith(
+                        compareBy<DynamicServerRecord> { tierRank(it.tier) }
+                            .thenByDescending { it.totalSuccesses }
+                            .thenBy { it.totalFailures }
+                    )
+                    .take(perFamily)
+                for (r in members) {
+                    records[r.id] = r.copy(
+                        state = State.ACTIVE.name,
+                        lastReason = "anchor#${wanted + 1} $family",
+                        quarantineUntilMs = 0L
+                    )
+                    promoted++
+                }
+            }
+        }
+        if (promoted > 0) {
+            // The anchor gives a family a slot; the ceiling still decides how
+            // many slots exist in total.
+            demoteSurplusLocked(reason = "anchor_promote")
+            DiagTrace.log(
+                "DYNAMIC_POOL",
+                "anchor promotion families=" + families.size + " rows=" + promoted + " " + statusSummary()
+            )
+        }
+        return promoted
+    }
+
     fun installActive(record: DynamicServerRecord) {
         if (installActiveBatch(listOf(record)) > 0) {
             DiagTrace.log("DYNAMIC_POOL", "installed active=${record.id} (${record.name}) reason=${record.lastReason}")

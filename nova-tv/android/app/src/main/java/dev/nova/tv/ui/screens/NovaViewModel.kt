@@ -269,6 +269,12 @@ data class NovaState(
      * started and every other lane behaves exactly as before.
      */
     val fountainEnabled: Boolean = true,
+    /**
+     * English-only findings. On by default: the 14:41 trace showed `[Multi-Lang]`,
+     * `VidRock RU`, `VOSTFR`, `LAT` and `Hindi` rows mixed into one list. A
+     * title whose own name is not Latin-script keeps every row.
+     */
+    val englishOnly: Boolean = true,
     /** Caption size, box and tone; applied live by both player surfaces. */
     val subtitleStyle: SubtitleStyle = SubtitleStyle(),
     /** Standard play target; best available unless the viewer chooses otherwise. */
@@ -959,7 +965,8 @@ class NovaViewModel : ViewModel() {
             autoImportNative = true, refreshNative = refreshNative,
             serverDepth = serverDepth,
             forceServerRetry = refreshNative || serverDepth == ServerDepth.DEEP,
-            playFirst = usePlayFirst
+            playFirst = usePlayFirst,
+            englishOnly = st.englishOnly
         )
         val id = d.streamId
         AssistantMemory.record("RESOLVE", "Source sweep started for ${d.title.name}.")
@@ -1081,7 +1088,15 @@ class NovaViewModel : ViewModel() {
                 if (s.playback != null) return@update s
                 val existing = cur.sources.streams.mapNotNull { it.url }.toSet()
                 val seen = HashSet<String>()
+                val titleName = cur.title.name
+                val englishOnly = s.englishOnly
                 val additions = candidates
+                    .filter {
+                        dev.nova.tv.finder.LanguageFilter.accepts(
+                            name = it.label, title = it.qualityHint, description = null,
+                            titleName = titleName, englishOnly = englishOnly
+                        )
+                    }
                     .filter { it.url !in existing && seen.add(dev.nova.tv.finder.mesh.Reservoir.canonical(it.url)) }
                     .take(MESH_MAX_ROWS)
                     .map { c ->
@@ -1170,7 +1185,15 @@ class NovaViewModel : ViewModel() {
             val cur = s.detail ?: return@update s
             if (cur.streamId != streamId) return@update s
             val existing = cur.sources.streams.mapNotNull { it.url }.toHashSet()
+            val englishOnly = _state.value.englishOnly
+            val titleName = cur.title.name
             val fresh = batch.streams.filter { it.url != null && existing.add(it.url) }
+                .filter {
+                    dev.nova.tv.finder.LanguageFilter.accepts(
+                        name = it.name, title = it.title, description = it.description,
+                        titleName = titleName, englishOnly = englishOnly
+                    )
+                }
             if (fresh.isEmpty()) return@update s
             added = fresh.size
             s.copy(detail = cur.copy(sources = cur.sources.copy(streams = cur.sources.streams + fresh)))

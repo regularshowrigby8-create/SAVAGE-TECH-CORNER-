@@ -95,7 +95,14 @@ data class TitleRequest(
      * Play-first main lane (default off for legacy callers/tests): one lane,
      * max 6 health-ranked candidates, no pre-play probing or deep validation.
      */
-    val playFirst: Boolean = false
+    val playFirst: Boolean = false,
+    /**
+     * Drop candidates that announce a language other than English. On by
+     * default; a title whose own name is not Latin-script turns it off
+     * internally (see [LanguageFilter]), so a Hindi film is not filtered for
+     * being Hindi.
+     */
+    val englishOnly: Boolean = true
 ) {
     val type: String get() = if (meta.isSeries) "series" else "movie"
     val streamId: String get() = FinderRules.catalogueId(meta.id, meta.isSeries, season, episode)
@@ -1970,10 +1977,32 @@ class SourceEngine(
         @Volatile var ctx = StreamRanker.Context()
         @Volatile var diagnosticsProvider: () -> ServerDiagnostics = { ServerDiagnostics() }
 
+        /**
+         * Language gate: a row that prints another language is refused here, so
+         * every downstream consumer (sheet, player queue, failover, fountain
+         * merge) sees one list with one language rule.
+         */
+        fun acceptsLanguage(stream: Stream): Boolean = LanguageFilter.accepts(
+            name = stream.name,
+            title = stream.title,
+            description = stream.description,
+            titleName = request.meta.name,
+            englishOnly = request.englishOnly
+        )
+
+        private var languageDropped = 0
+
+        /** Rows refused by the language gate this resolve (for the metrics line). */
+        fun languageDroppedCount(): Int = synchronized(lock) { languageDropped }
+
         fun add(found: List<Stream>) = synchronized(lock) {
             for (s in found) {
                 val url = s.url?.trim() ?: continue
                 if (!s.isPlayable) continue
+                if (!acceptsLanguage(s)) {
+                    languageDropped++
+                    continue
+                }
                 streams.putIfAbsent(url + "|" + s.requestHeaders.hashCode(), s)
             }
         }
@@ -1984,6 +2013,10 @@ class SourceEngine(
                 if (streams.size >= cap) break
                 val url = s.url?.trim() ?: continue
                 if (!s.isPlayable) continue
+                if (!acceptsLanguage(s)) {
+                    languageDropped++
+                    continue
+                }
                 streams.putIfAbsent(url + "|" + s.requestHeaders.hashCode(), s)
             }
         }
@@ -2222,7 +2255,7 @@ class SourceEngine(
         private const val MAX_SHOWN = 250
         private const val MAX_PROBE_ROUNDS = 10
         /** Secondaries kept reachable behind a full server tier; see shownStreams. */
-        private const val MAX_FALLBACK_TAIL = 12
+        private const val MAX_FALLBACK_TAIL = 40
         private const val MAX_AUTO_INSTALL = 3
         private const val DISCOVERY_TTL_MS = 30 * 60_000L
         private const val DISCOVERY_BUDGET_MS = 30_000L
