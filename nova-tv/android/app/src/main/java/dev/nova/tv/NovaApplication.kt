@@ -249,6 +249,46 @@ class NovaApplication : Application(), ImageLoaderFactory {
         .respectCacheHeaders(false)
         .build()
 
+    /**
+     * Local warm-up: the steps the launch animation waits for.
+     *
+     * All four are offline — the roster is already in preferences, the addon
+     * roster is a bundled seed plus the installed list, the anchors are promoted
+     * from the FMHY catalogue that ships in assets — so the animation's window is
+     * never spent on a network round trip it cannot control.
+     */
+    private fun warmUpStep(step: String) {
+        dev.nova.tv.ui.components.WarmUp.mark(step)
+    }
+
+    private fun beginWarmUp() {
+        appScope.launch(Dispatchers.IO) {
+            runCatching {
+                val roster = library.nativeSweepTargets()
+                if (roster.isNotEmpty()) {
+                    dev.nova.tv.ui.components.WarmUp.noteSources(roster.size)
+                    warmUpStep(WARMUP_ROSTER)
+                }
+                val addons = runCatching { addonManagerStore.activeAddons() }.getOrDefault(emptyList())
+                dev.nova.tv.ui.components.WarmUp.noteSources(roster.size + addons.size)
+                warmUpStep(WARMUP_ADDONS)
+                // Anchors may already be in the pool from the last run; promoting
+                // again is idempotent and lets the animation finish even before
+                // the FMHY seed job reaches its turn.
+                val promoted = runCatching {
+                    sourceOrchestrator.dynamicPool.promoteAnchorFamilies(
+                        dev.nova.tv.finder.website.AnchorFleet.FAMILIES
+                    )
+                }.getOrDefault(0)
+                if (promoted > 0) warmUpStep(WARMUP_ANCHORS)
+                dev.nova.tv.data.repo.DiagTrace.log(
+                    "WARMUP",
+                    "begin roster=" + roster.size + " addons=" + addons.size + " anchorsPromoted=" + promoted
+                )
+            }
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         // Install Conscrypt (BoringSSL TLS 1.3) at provider slot 1 before any
@@ -269,6 +309,7 @@ class NovaApplication : Application(), ImageLoaderFactory {
                 .joinToString("\n") { "${it.tag}: ${it.message}" }
         }
         instance = this
+        runCatching { beginWarmUp() }
         NovaDns.provider = settings.settings.value.dns
         // Play-first main path: do not start System B, background harvesters,
         // AddonFinder or registry syncs during detail/playback. Those are the
@@ -356,6 +397,8 @@ class NovaApplication : Application(), ImageLoaderFactory {
                     sourceOrchestrator.dynamicPool.promoteAnchorFamilies(
                         dev.nova.tv.finder.website.AnchorFleet.FAMILIES
                     )
+                    warmUpStep(WARMUP_FMHY)
+                    warmUpStep(WARMUP_ANCHORS)
                 }
                 kotlinx.coroutines.delay(20_000L)
                 runCatching {
@@ -446,6 +489,8 @@ class NovaApplication : Application(), ImageLoaderFactory {
                     sourceOrchestrator.dynamicPool.promoteAnchorFamilies(
                         dev.nova.tv.finder.website.AnchorFleet.FAMILIES
                     )
+                    warmUpStep(WARMUP_FMHY)
+                    warmUpStep(WARMUP_ANCHORS)
                     val r = fmhyServerOrchestrator.refreshIfDue()
                     DiagTrace.log("FMHY_ORCHESTRATOR", "boot refresh added=${r.added} notModified=${r.notModified} error=${r.error}")
                 }
@@ -476,6 +521,12 @@ class NovaApplication : Application(), ImageLoaderFactory {
     }
 
     companion object {
+        // Warm-up step names, mirrored from WarmUp so the application can mark
+        // them without importing the UI package at every call site.
+        private const val WARMUP_ROSTER = "roster"
+        private const val WARMUP_ADDONS = "addons"
+        private const val WARMUP_ANCHORS = "anchors"
+        private const val WARMUP_FMHY = "fmhy"
         lateinit var instance: NovaApplication
             private set
     }

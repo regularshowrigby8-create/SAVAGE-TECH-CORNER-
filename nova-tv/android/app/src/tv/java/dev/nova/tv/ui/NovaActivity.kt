@@ -3,6 +3,7 @@ package dev.nova.tv.ui
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import dev.nova.tv.ui.components.NovaLaunchGate
 import dev.nova.tv.ui.screens.NovaApp
 
 /**
@@ -18,7 +19,12 @@ class NovaActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            NovaApp()
+            // The launch animation is the warm-up window: the anchor fleet,
+            // FMHY seed, addon roster and native fleet are already running
+            // underneath it, so the first title opened has sources waiting.
+            NovaLaunchGate {
+                NovaApp()
+            }
         }
     }
 }

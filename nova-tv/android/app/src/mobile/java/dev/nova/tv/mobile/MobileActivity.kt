@@ -37,7 +37,11 @@ class MobileActivity : ComponentActivity() {
         requestStorageAndNotificationPermissions()
         setContent {
             CompositionLocalProvider(LocalPip provides PipState(inPip, ::enterPip)) {
-                MobileApp()
+                // Same warm-up window as the TV shell: sources exist before the
+                // first title is opened, and the animation is the cover for it.
+                dev.nova.tv.ui.components.NovaLaunchGate {
+                    MobileApp()
+                }
             }
         }
     }

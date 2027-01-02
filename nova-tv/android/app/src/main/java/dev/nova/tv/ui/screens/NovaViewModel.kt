@@ -507,6 +507,8 @@ class NovaViewModel : ViewModel() {
                     genres = mapOf("movie" to repository.genres("movie"), "series" to repository.genres("series"))
                 )
             }
+            // The catalogue answered: the launch animation may hand over.
+            dev.nova.tv.ui.components.WarmUp.catalogueLoaded()
         }
     }
 
