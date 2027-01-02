@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "generated_at": "2026-12-28T21:52:10Z",
+  "generated_at": "2027-01-02T02:05:45Z",
   "source": "build_mega_servers.py",
-  "count": 208,
+  "count": 282,
   "servers": [
     {
       "id": "vixsrc",
@@ -1722,6 +1722,672 @@
       "tv": "https://vidnest.pro/tv/{tmdb}/{s}/{e}",
       "tier": "C",
       "family": "vidnest"
+    },
+    {
+      "id": "fmhy-7movies-la",
+      "name": "7Movies (7movies.la)",
+      "home": "https://7movies.la",
+      "movie": "https://7movies.la/embed/movie/{tmdb}",
+      "tv": "https://7movies.la/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "7movies"
+    },
+    {
+      "id": "fmhy-alt-7movies-la",
+      "name": "7Movies Alt (7movies.la)",
+      "home": "https://7movies.la",
+      "movie": "https://7movies.la/movie/{tmdb}",
+      "tv": "https://7movies.la/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "7movies"
+    },
+    {
+      "id": "fmhy-7shows-st",
+      "name": "7Shows (7shows.st)",
+      "home": "https://7shows.st",
+      "movie": "https://7shows.st/embed/movie/{tmdb}",
+      "tv": "https://7shows.st/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "7shows"
+    },
+    {
+      "id": "fmhy-alt-7shows-st",
+      "name": "7Shows Alt (7shows.st)",
+      "home": "https://7shows.st",
+      "movie": "https://7shows.st/movie/{tmdb}",
+      "tv": "https://7shows.st/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "7shows"
+    },
+    {
+      "id": "fmhy-7movies-mn",
+      "name": "7Movies (7movies.mn)",
+      "home": "https://7movies.mn",
+      "movie": "https://7movies.mn/embed/movie/{tmdb}",
+      "tv": "https://7movies.mn/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "7movies"
+    },
+    {
+      "id": "fmhy-alt-7movies-mn",
+      "name": "7Movies Alt (7movies.mn)",
+      "home": "https://7movies.mn",
+      "movie": "https://7movies.mn/movie/{tmdb}",
+      "tv": "https://7movies.mn/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "7movies"
+    },
+    {
+      "id": "fmhy-arrowtv-st",
+      "name": "Arrowtv (arrowtv.st)",
+      "home": "https://arrowtv.st",
+      "movie": "https://arrowtv.st/embed/movie/{tmdb}",
+      "tv": "https://arrowtv.st/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "arrowtv"
+    },
+    {
+      "id": "fmhy-alt-arrowtv-st",
+      "name": "Arrowtv Alt (arrowtv.st)",
+      "home": "https://arrowtv.st",
+      "movie": "https://arrowtv.st/movie/{tmdb}",
+      "tv": "https://arrowtv.st/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "arrowtv"
+    },
+    {
+      "id": "fmhy-cinezo-st",
+      "name": "Cinezo (cinezo.st)",
+      "home": "https://cinezo.st",
+      "movie": "https://cinezo.st/embed/movie/{tmdb}",
+      "tv": "https://cinezo.st/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "cinezo"
+    },
+    {
+      "id": "fmhy-alt-cinezo-st",
+      "name": "Cinezo Alt (cinezo.st)",
+      "home": "https://cinezo.st",
+      "movie": "https://cinezo.st/movie/{tmdb}",
+      "tv": "https://cinezo.st/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "cinezo"
+    },
+    {
+      "id": "fmhy-flikhub-net",
+      "name": "Flikhub (flikhub.net)",
+      "home": "https://flikhub.net",
+      "movie": "https://flikhub.net/embed/movie/{tmdb}",
+      "tv": "https://flikhub.net/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "flikhub"
+    },
+    {
+      "id": "fmhy-alt-flikhub-net",
+      "name": "Flikhub Alt (flikhub.net)",
+      "home": "https://flikhub.net",
+      "movie": "https://flikhub.net/movie/{tmdb}",
+      "tv": "https://flikhub.net/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "flikhub"
+    },
+    {
+      "id": "fmhy-movy-sc",
+      "name": "Movy (movy.sc)",
+      "home": "https://movy.sc",
+      "movie": "https://movy.sc/embed/movie/{tmdb}",
+      "tv": "https://movy.sc/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "movy"
+    },
+    {
+      "id": "fmhy-alt-movy-sc",
+      "name": "Movy Alt (movy.sc)",
+      "home": "https://movy.sc",
+      "movie": "https://movy.sc/movie/{tmdb}",
+      "tv": "https://movy.sc/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "movy"
+    },
+    {
+      "id": "fmhy-racz-to",
+      "name": "Racz (racz.to)",
+      "home": "https://racz.to",
+      "movie": "https://racz.to/embed/movie/{tmdb}",
+      "tv": "https://racz.to/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "racz"
+    },
+    {
+      "id": "fmhy-alt-racz-to",
+      "name": "Racz Alt (racz.to)",
+      "home": "https://racz.to",
+      "movie": "https://racz.to/movie/{tmdb}",
+      "tv": "https://racz.to/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "racz"
+    },
+    {
+      "id": "fmhy-vumeto-live",
+      "name": "Vumeto (vumeto.live)",
+      "home": "https://vumeto.live",
+      "movie": "https://vumeto.live/embed/movie/{tmdb}",
+      "tv": "https://vumeto.live/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "vumeto"
+    },
+    {
+      "id": "fmhy-alt-vumeto-live",
+      "name": "Vumeto Alt (vumeto.live)",
+      "home": "https://vumeto.live",
+      "movie": "https://vumeto.live/movie/{tmdb}",
+      "tv": "https://vumeto.live/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "vumeto"
+    },
+    {
+      "id": "fmhy-popcornmovies-st",
+      "name": "Popcornmovies (popcornmovies.st)",
+      "home": "https://popcornmovies.st",
+      "movie": "https://popcornmovies.st/embed/movie/{tmdb}",
+      "tv": "https://popcornmovies.st/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "popcornmovies"
+    },
+    {
+      "id": "fmhy-alt-popcornmovies-st",
+      "name": "Popcornmovies Alt (popcornmovies.st)",
+      "home": "https://popcornmovies.st",
+      "movie": "https://popcornmovies.st/movie/{tmdb}",
+      "tv": "https://popcornmovies.st/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "popcornmovies"
+    },
+    {
+      "id": "fmhy-bingebox-st",
+      "name": "Bingebox (bingebox.st)",
+      "home": "https://bingebox.st",
+      "movie": "https://bingebox.st/embed/movie/{tmdb}",
+      "tv": "https://bingebox.st/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "bingebox"
+    },
+    {
+      "id": "fmhy-alt-bingebox-st",
+      "name": "Bingebox Alt (bingebox.st)",
+      "home": "https://bingebox.st",
+      "movie": "https://bingebox.st/movie/{tmdb}",
+      "tv": "https://bingebox.st/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "bingebox"
+    },
+    {
+      "id": "fmhy-ghostflix-st",
+      "name": "Ghostflix (ghostflix.st)",
+      "home": "https://ghostflix.st",
+      "movie": "https://ghostflix.st/embed/movie/{tmdb}",
+      "tv": "https://ghostflix.st/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "ghostflix"
+    },
+    {
+      "id": "fmhy-alt-ghostflix-st",
+      "name": "Ghostflix Alt (ghostflix.st)",
+      "home": "https://ghostflix.st",
+      "movie": "https://ghostflix.st/movie/{tmdb}",
+      "tv": "https://ghostflix.st/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "ghostflix"
+    },
+    {
+      "id": "fmhy-redflix-ac",
+      "name": "Redflix (redflix.ac)",
+      "home": "https://redflix.ac",
+      "movie": "https://redflix.ac/embed/movie/{tmdb}",
+      "tv": "https://redflix.ac/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "redflix"
+    },
+    {
+      "id": "fmhy-alt-redflix-ac",
+      "name": "Redflix Alt (redflix.ac)",
+      "home": "https://redflix.ac",
+      "movie": "https://redflix.ac/movie/{tmdb}",
+      "tv": "https://redflix.ac/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "redflix"
+    },
+    {
+      "id": "fmhy-shuttletv-pk",
+      "name": "Shuttletv (shuttletv.pk)",
+      "home": "https://shuttletv.pk",
+      "movie": "https://shuttletv.pk/embed/movie/{tmdb}",
+      "tv": "https://shuttletv.pk/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "shuttletv"
+    },
+    {
+      "id": "fmhy-alt-shuttletv-pk",
+      "name": "Shuttletv Alt (shuttletv.pk)",
+      "home": "https://shuttletv.pk",
+      "movie": "https://shuttletv.pk/movie/{tmdb}",
+      "tv": "https://shuttletv.pk/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "shuttletv"
+    },
+    {
+      "id": "fmhy-way2movies-vip",
+      "name": "Way2Movies (way2movies.vip)",
+      "home": "https://way2movies.vip",
+      "movie": "https://way2movies.vip/embed/movie/{tmdb}",
+      "tv": "https://way2movies.vip/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "way2movies"
+    },
+    {
+      "id": "fmhy-alt-way2movies-vip",
+      "name": "Way2Movies Alt (way2movies.vip)",
+      "home": "https://way2movies.vip",
+      "movie": "https://way2movies.vip/movie/{tmdb}",
+      "tv": "https://way2movies.vip/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "way2movies"
+    },
+    {
+      "id": "fmhy-moana-st",
+      "name": "Moana (moana.st)",
+      "home": "https://moana.st",
+      "movie": "https://moana.st/embed/movie/{tmdb}",
+      "tv": "https://moana.st/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "moana"
+    },
+    {
+      "id": "fmhy-alt-moana-st",
+      "name": "Moana Alt (moana.st)",
+      "home": "https://moana.st",
+      "movie": "https://moana.st/movie/{tmdb}",
+      "tv": "https://moana.st/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "moana"
+    },
+    {
+      "id": "fmhy-moanatv-live",
+      "name": "Moanatv (moanatv.live)",
+      "home": "https://moanatv.live",
+      "movie": "https://moanatv.live/embed/movie/{tmdb}",
+      "tv": "https://moanatv.live/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "moanatv"
+    },
+    {
+      "id": "fmhy-alt-moanatv-live",
+      "name": "Moanatv Alt (moanatv.live)",
+      "home": "https://moanatv.live",
+      "movie": "https://moanatv.live/movie/{tmdb}",
+      "tv": "https://moanatv.live/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "moanatv"
+    },
+    {
+      "id": "fmhy-coreflix-tv",
+      "name": "Coreflix (coreflix.tv)",
+      "home": "https://coreflix.tv",
+      "movie": "https://coreflix.tv/embed/movie/{tmdb}",
+      "tv": "https://coreflix.tv/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "coreflix"
+    },
+    {
+      "id": "fmhy-alt-coreflix-tv",
+      "name": "Coreflix Alt (coreflix.tv)",
+      "home": "https://coreflix.tv",
+      "movie": "https://coreflix.tv/movie/{tmdb}",
+      "tv": "https://coreflix.tv/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "coreflix"
+    },
+    {
+      "id": "fmhy-rivestream-st",
+      "name": "Rivestream (rivestream.st)",
+      "home": "https://rivestream.st",
+      "movie": "https://rivestream.st/embed/movie/{tmdb}",
+      "tv": "https://rivestream.st/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "rivestream"
+    },
+    {
+      "id": "fmhy-alt-rivestream-st",
+      "name": "Rivestream Alt (rivestream.st)",
+      "home": "https://rivestream.st",
+      "movie": "https://rivestream.st/movie/{tmdb}",
+      "tv": "https://rivestream.st/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "rivestream"
+    },
+    {
+      "id": "fmhy-rivestream-pro",
+      "name": "Rivestream (rivestream.pro)",
+      "home": "https://rivestream.pro",
+      "movie": "https://rivestream.pro/embed/movie/{tmdb}",
+      "tv": "https://rivestream.pro/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "rivestream"
+    },
+    {
+      "id": "fmhy-alt-rivestream-pro",
+      "name": "Rivestream Alt (rivestream.pro)",
+      "home": "https://rivestream.pro",
+      "movie": "https://rivestream.pro/movie/{tmdb}",
+      "tv": "https://rivestream.pro/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "rivestream"
+    },
+    {
+      "id": "fmhy-bingr-st",
+      "name": "Bingr (bingr.st)",
+      "home": "https://bingr.st",
+      "movie": "https://bingr.st/embed/movie/{tmdb}",
+      "tv": "https://bingr.st/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "bingr"
+    },
+    {
+      "id": "fmhy-alt-bingr-st",
+      "name": "Bingr Alt (bingr.st)",
+      "home": "https://bingr.st",
+      "movie": "https://bingr.st/movie/{tmdb}",
+      "tv": "https://bingr.st/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "bingr"
+    },
+    {
+      "id": "fmhy-4movie-sbs",
+      "name": "4Movie (4movie.sbs)",
+      "home": "https://4movie.sbs",
+      "movie": "https://4movie.sbs/embed/movie/{tmdb}",
+      "tv": "https://4movie.sbs/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "4movie"
+    },
+    {
+      "id": "fmhy-alt-4movie-sbs",
+      "name": "4Movie Alt (4movie.sbs)",
+      "home": "https://4movie.sbs",
+      "movie": "https://4movie.sbs/movie/{tmdb}",
+      "tv": "https://4movie.sbs/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "4movie"
+    },
+    {
+      "id": "fmhy-daoban-lol",
+      "name": "Daoban (daoban.lol)",
+      "home": "https://daoban.lol",
+      "movie": "https://daoban.lol/embed/movie/{tmdb}",
+      "tv": "https://daoban.lol/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "daoban"
+    },
+    {
+      "id": "fmhy-alt-daoban-lol",
+      "name": "Daoban Alt (daoban.lol)",
+      "home": "https://daoban.lol",
+      "movie": "https://daoban.lol/movie/{tmdb}",
+      "tv": "https://daoban.lol/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "daoban"
+    },
+    {
+      "id": "fmhy-nexa-mov",
+      "name": "Nexa (nexa.mov)",
+      "home": "https://nexa.mov",
+      "movie": "https://nexa.mov/embed/movie/{tmdb}",
+      "tv": "https://nexa.mov/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "nexa"
+    },
+    {
+      "id": "fmhy-alt-nexa-mov",
+      "name": "Nexa Alt (nexa.mov)",
+      "home": "https://nexa.mov",
+      "movie": "https://nexa.mov/movie/{tmdb}",
+      "tv": "https://nexa.mov/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "nexa"
+    },
+    {
+      "id": "fmhy-aether-cx",
+      "name": "Aether (aether.cx)",
+      "home": "https://aether.cx",
+      "movie": "https://aether.cx/embed/movie/{tmdb}",
+      "tv": "https://aether.cx/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "aether"
+    },
+    {
+      "id": "fmhy-alt-aether-cx",
+      "name": "Aether Alt (aether.cx)",
+      "home": "https://aether.cx",
+      "movie": "https://aether.cx/movie/{tmdb}",
+      "tv": "https://aether.cx/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "aether"
+    },
+    {
+      "id": "fmhy-vivarium-cx",
+      "name": "Vivarium (vivarium.cx)",
+      "home": "https://vivarium.cx",
+      "movie": "https://vivarium.cx/embed/movie/{tmdb}",
+      "tv": "https://vivarium.cx/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "vivarium"
+    },
+    {
+      "id": "fmhy-alt-vivarium-cx",
+      "name": "Vivarium Alt (vivarium.cx)",
+      "home": "https://vivarium.cx",
+      "movie": "https://vivarium.cx/movie/{tmdb}",
+      "tv": "https://vivarium.cx/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "vivarium"
+    },
+    {
+      "id": "fmhy-cno-to",
+      "name": "Cno (cno.to)",
+      "home": "https://cno.to",
+      "movie": "https://cno.to/embed/movie/{tmdb}",
+      "tv": "https://cno.to/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "cno"
+    },
+    {
+      "id": "fmhy-alt-cno-to",
+      "name": "Cno Alt (cno.to)",
+      "home": "https://cno.to",
+      "movie": "https://cno.to/movie/{tmdb}",
+      "tv": "https://cno.to/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "cno"
+    },
+    {
+      "id": "fmhy-fli-cx",
+      "name": "Fli (fli.cx)",
+      "home": "https://fli.cx",
+      "movie": "https://fli.cx/embed/movie/{tmdb}",
+      "tv": "https://fli.cx/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "fli"
+    },
+    {
+      "id": "fmhy-alt-fli-cx",
+      "name": "Fli Alt (fli.cx)",
+      "home": "https://fli.cx",
+      "movie": "https://fli.cx/movie/{tmdb}",
+      "tv": "https://fli.cx/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "fli"
+    },
+    {
+      "id": "fmhy-moovie-fun",
+      "name": "Moovie (moovie.fun)",
+      "home": "https://moovie.fun",
+      "movie": "https://moovie.fun/embed/movie/{tmdb}",
+      "tv": "https://moovie.fun/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "moovie"
+    },
+    {
+      "id": "fmhy-alt-moovie-fun",
+      "name": "Moovie Alt (moovie.fun)",
+      "home": "https://moovie.fun",
+      "movie": "https://moovie.fun/movie/{tmdb}",
+      "tv": "https://moovie.fun/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "moovie"
+    },
+    {
+      "id": "fmhy-nepu-io",
+      "name": "Nepu (nepu.io)",
+      "home": "https://nepu.io",
+      "movie": "https://nepu.io/embed/movie/{tmdb}",
+      "tv": "https://nepu.io/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "nepu"
+    },
+    {
+      "id": "fmhy-alt-nepu-io",
+      "name": "Nepu Alt (nepu.io)",
+      "home": "https://nepu.io",
+      "movie": "https://nepu.io/movie/{tmdb}",
+      "tv": "https://nepu.io/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "nepu"
+    },
+    {
+      "id": "fmhy-media-tung-download",
+      "name": "Tung (media.tung.download)",
+      "home": "https://media.tung.download",
+      "movie": "https://media.tung.download/embed/movie/{tmdb}",
+      "tv": "https://media.tung.download/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "tung"
+    },
+    {
+      "id": "fmhy-alt-media-tung-download",
+      "name": "Tung Alt (media.tung.download)",
+      "home": "https://media.tung.download",
+      "movie": "https://media.tung.download/movie/{tmdb}",
+      "tv": "https://media.tung.download/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "tung"
+    },
+    {
+      "id": "fmhy-lemovie-site",
+      "name": "Lemovie (lemovie.site)",
+      "home": "https://lemovie.site",
+      "movie": "https://lemovie.site/embed/movie/{tmdb}",
+      "tv": "https://lemovie.site/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "lemovie"
+    },
+    {
+      "id": "fmhy-alt-lemovie-site",
+      "name": "Lemovie Alt (lemovie.site)",
+      "home": "https://lemovie.site",
+      "movie": "https://lemovie.site/movie/{tmdb}",
+      "tv": "https://lemovie.site/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "lemovie"
+    },
+    {
+      "id": "fmhy-arc018-stream",
+      "name": "Arc018 (arc018.stream)",
+      "home": "https://arc018.stream",
+      "movie": "https://arc018.stream/embed/movie/{tmdb}",
+      "tv": "https://arc018.stream/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "arc018"
+    },
+    {
+      "id": "fmhy-alt-arc018-stream",
+      "name": "Arc018 Alt (arc018.stream)",
+      "home": "https://arc018.stream",
+      "movie": "https://arc018.stream/movie/{tmdb}",
+      "tv": "https://arc018.stream/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "arc018"
+    },
+    {
+      "id": "fmhy-zetmoon-live",
+      "name": "Zetmoon (zetmoon.live)",
+      "home": "https://zetmoon.live",
+      "movie": "https://zetmoon.live/embed/movie/{tmdb}",
+      "tv": "https://zetmoon.live/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "zetmoon"
+    },
+    {
+      "id": "fmhy-alt-zetmoon-live",
+      "name": "Zetmoon Alt (zetmoon.live)",
+      "home": "https://zetmoon.live",
+      "movie": "https://zetmoon.live/movie/{tmdb}",
+      "tv": "https://zetmoon.live/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "zetmoon"
+    },
+    {
+      "id": "fmhy-histream-dpdns-org",
+      "name": "Dpdns (histream.dpdns.org)",
+      "home": "https://histream.dpdns.org",
+      "movie": "https://histream.dpdns.org/embed/movie/{tmdb}",
+      "tv": "https://histream.dpdns.org/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "dpdns"
+    },
+    {
+      "id": "fmhy-alt-histream-dpdns-org",
+      "name": "Dpdns Alt (histream.dpdns.org)",
+      "home": "https://histream.dpdns.org",
+      "movie": "https://histream.dpdns.org/movie/{tmdb}",
+      "tv": "https://histream.dpdns.org/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "dpdns"
+    },
+    {
+      "id": "fmhy-aurorascreen-mov",
+      "name": "Aurorascreen (aurorascreen.mov)",
+      "home": "https://aurorascreen.mov",
+      "movie": "https://aurorascreen.mov/embed/movie/{tmdb}",
+      "tv": "https://aurorascreen.mov/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "aurorascreen"
+    },
+    {
+      "id": "fmhy-alt-aurorascreen-mov",
+      "name": "Aurorascreen Alt (aurorascreen.mov)",
+      "home": "https://aurorascreen.mov",
+      "movie": "https://aurorascreen.mov/movie/{tmdb}",
+      "tv": "https://aurorascreen.mov/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "aurorascreen"
+    },
+    {
+      "id": "fmhy-netshows-xyz",
+      "name": "Netshows (netshows.xyz)",
+      "home": "https://netshows.xyz",
+      "movie": "https://netshows.xyz/embed/movie/{tmdb}",
+      "tv": "https://netshows.xyz/embed/tv/{tmdb}/{s}/{e}",
+      "tier": "B",
+      "family": "netshows"
+    },
+    {
+      "id": "fmhy-alt-netshows-xyz",
+      "name": "Netshows Alt (netshows.xyz)",
+      "home": "https://netshows.xyz",
+      "movie": "https://netshows.xyz/movie/{tmdb}",
+      "tv": "https://netshows.xyz/tv/{tmdb}/{s}/{e}",
+      "tier": "C",
+      "family": "netshows"
     },
     {
       "id": "fmhy-vidspark-to",

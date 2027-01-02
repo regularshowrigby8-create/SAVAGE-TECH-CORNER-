@@ -1,0 +1,167 @@
+name: Nova Android Build (TV + Mobile)
+
+# Compiles both flavours of nova-tv (tv + mobile) and runs the shared unit
+# tests. Release builds sign with the auto-generated development keystore
+# (see app/build.gradle.kts ensureNovaKeystore); set NOVA_KEYSTORE_PASSWORD /
+# NOVA_KEY_ALIAS secrets to sign with a real key.
+
+permissions:
+  contents: write
+
+# Serialize publications for a branch so two runs cannot read the same file SHA
+# and race to update it. A newer source push supersedes the older build.
+concurrency:
+  group: nova-build-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+    paths:
+      - 'nova-tv/**'
+      - '.github/workflows/nova-build.yml'
+  pull_request:
+    paths:
+      - 'nova-tv/**'
+      - '.github/workflows/nova-build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build & test both flavours
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: nova-tv/android
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: nova-tv/android/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 platform-tools'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          ./gradlew :app:testTvDebugUnitTest --no-daemon 2>&1 | tee "$GITHUB_WORKSPACE/nova-tests.txt"
+
+      - name: Assemble debug APKs (TV + Mobile)
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleTvDebug :app:assembleMobileDebug --no-daemon 2>&1 | tee "$GITHUB_WORKSPACE/nova-assemble-debug.txt"
+
+      - name: Assemble release APKs (TV + Mobile)
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleTvRelease :app:assembleMobileRelease --no-daemon 2>&1 | tee "$GITHUB_WORKSPACE/nova-assemble-release.txt"
+
+      - name: Inspect APK contents
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          mkdir -p artifacts/nova-build
+          {
+            for a in nova-tv/android/app/build/outputs/apk/tv/release/*.apk nova-tv/android/app/build/outputs/apk/mobile/release/*.apk nova-tv/android/app/build/outputs/apk/tv/debug/*.apk nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk; do
+              echo "== $a =="
+              unzip -l "$a" 2>&1 | tail -25
+            done
+          } > artifacts/nova-build/apk-contents.txt 2>&1 || true
+
+      # Publish the text build logs through the Contents API. Each update reads
+      # the latest branch SHA immediately before writing. R8 mappings stay in
+      # the dedicated artifact uploads below; they are too large for this API.
+      - name: Publish build log to branch
+        if: always() && github.event_name == 'push'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const branch = context.ref.replace('refs/heads/', '');
+            const directory = 'artifacts/nova-build';
+            const base = { owner: context.repo.owner, repo: context.repo.repo };
+            const sources = [
+              'nova-tests.txt',
+              'nova-assemble-debug.txt',
+              'nova-assemble-release.txt',
+            ];
+            const files = new Map();
+            for (const source of sources) {
+              if (fs.existsSync(source)) files.set(`${directory}/${source}`, fs.readFileSync(source));
+            }
+            if (files.size === 0) {
+              core.info('No Nova build outputs available to publish');
+              return;
+            }
+            for (const [path, body] of files) {
+              const baseFile = { ...base, path };
+              const content = body.toString('base64');
+              let sha;
+              try {
+                const current = await github.rest.repos.getContent({ ...baseFile, ref: branch });
+                sha = current.data.sha;
+              } catch (e) {
+                if (e.status !== 404) throw e;
+              }
+              await github.rest.repos.createOrUpdateFileContents({
+                ...baseFile, branch, sha, content,
+                message: `CI build log (auto) - nova-build run ${context.runId}`
+              });
+            }
+
+      - name: Upload TV debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-tv-debug
+          path: nova-tv/android/app/build/outputs/apk/tv/debug/*.apk
+          if-no-files-found: warn
+
+      - name: Upload mobile debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-mobile-debug
+          path: nova-tv/android/app/build/outputs/apk/mobile/debug/*.apk
+          if-no-files-found: warn
+
+      - name: Upload TV release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-tv-release
+          path: nova-tv/android/app/build/outputs/apk/tv/release/*.apk
+          if-no-files-found: warn
+
+      - name: Upload mobile release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-mobile-release
+          path: nova-tv/android/app/build/outputs/apk/mobile/release/*.apk
+          if-no-files-found: warn
+
+      - name: Upload TV release mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-tv-release-mapping
+          path: nova-tv/android/app/build/outputs/mapping/tvRelease/mapping.txt
+          if-no-files-found: warn
+
+      - name: Upload mobile release mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-mobile-release-mapping
+          path: nova-tv/android/app/build/outputs/mapping/mobileRelease/mapping.txt
+          if-no-files-found: warn

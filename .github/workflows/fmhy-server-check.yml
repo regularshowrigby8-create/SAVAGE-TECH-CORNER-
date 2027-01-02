@@ -1,0 +1,148 @@
+name: FMHY Server Update Check
+
+# Reads FMHY's live video site roster (fmhy/edit docs/video.md and the FMHY
+# wiki Streaming.md), diffs it against Nova's embedded server roster, and
+# probes newly listed English movie/TV hosts. Report goes to the job summary
+# and an artifact — no automatic source edits (play-first never probes before
+# first play at runtime; this is an offline CI catalog check only).
+
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "Probe new candidate hosts for reachability"
+        required: false
+        default: "true"
+  schedule:
+    - cron: '17 6 * * 1'
+  push:
+    paths:
+      - '.github/workflows/fmhy-server-check.yml'
+      - 'nova-tv/android/app/src/main/assets/nova_mega_servers.json'
+      - 'nova-tv/android/app/src/main/java/dev/nova/tv/finder/streamflix/extractors/FmhyEmbedSniffExtractor.kt'
+
+permissions:
+  contents: read
+
+jobs:
+  fmhy-check:
+    name: Diff FMHY roster vs Nova servers
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch FMHY live roster
+        run: |
+          git clone --depth 1 https://github.com/fmhy/edit.git /tmp/fmhy-edit
+          git clone --depth 1 https://github.com/fmhy/FMHY.wiki.git /tmp/fmhy-wiki
+
+      - name: Diff, classify and probe new hosts
+        env:
+          PROBE: ${{ github.event.inputs.probe || 'true' }}
+        run: |
+          mkdir -p artifacts/fmhy-server-check
+          python3 - <<'PY' | tee artifacts/fmhy-server-check/report.md
+          import concurrent.futures, datetime, json, os, re, ssl
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from urllib.request import Request, urlopen
+
+          root = Path.cwd()
+          app_dir = root / 'nova-tv/android/app/src/main'
+          sniff = (app_dir / 'java/dev/nova/tv/finder/streamflix/extractors/FmhyEmbedSniffExtractor.kt').read_text()
+          natives = (app_dir / 'java/dev/nova/tv/finder/website/NativeServers.kt').read_text()
+          mega = json.loads((app_dir / 'assets/nova_mega_servers.json').read_text())
+          verified = json.loads((app_dir / 'assets/nova_verified_100.json').read_text())
+
+          known = set(re.findall(r'"([a-z0-9.-]+\.[a-z]{2,})"', sniff + '\n' + natives))
+          for feed in (mega.get('servers', []), verified.get('servers', [])):
+              for s in feed:
+                  for key in ('home', 'movie', 'tv'):
+                      u = s.get(key, '')
+                      if '://' in u:
+                          h = (urlparse(u).hostname or '').lower().removeprefix('www.')
+                          if h: known.add(h)
+
+          # Only English movie/TV sections of FMHY video.md (skip anime, sports,
+          # live TV, downloading, legal free, stream lounges, IPTV).
+          text = Path('/tmp/fmhy-edit/docs/video.md').read_text()
+          sections = text.split('# ► Specialty Streaming')[0]
+          skip_hosts = ('reddit.com', 'discord', 't.me', 'telegram', 'github.com',
+                        'rentry.co', 'fmhy', 'youtube', 'twitch', 'pluto.tv',
+                        'tubitv.com', 'plex.tv', 'bilibili', 'dailymotion',
+                        'nicovideo', 'vkvideo', 'ok.ru', 'cse.google')
+          candidates = {}
+          for line in sections.splitlines():
+              line = line.strip()
+              if not line.startswith('* '):
+                  continue
+              star = '🌟' if line.startswith('* 🌟') else ('⭐' if line.startswith('* ⭐') else '')
+              label = ''
+              m = re.search(r'\*\*\[([^\]]+)\]', line)
+              if m:
+                  label = m.group(1)
+              for url in re.findall(r'https?://[^\s\)\]"<>,]+', line):
+                  host = (urlparse(url).hostname or '').lower().removeprefix('www.')
+                  if not host or '.' not in host or host in known:
+                      continue
+                  if any(s in host for s in skip_hosts):
+                      continue
+                  prev = candidates.get(host)
+                  if star and (prev is None or not prev['star']):
+                      candidates[host] = {'host': host, 'name': label, 'star': bool(star), 'url': url}
+                  elif prev is None:
+                      candidates[host] = {'host': host, 'name': label, 'star': False, 'url': url}
+
+          def probe(item):
+              if os.environ.get('PROBE', 'true') != 'true':
+                  return dict(item, status='not-probed')
+              req = Request(item['url'], headers={'User-Agent': 'Mozilla/5.0'})
+              try:
+                  with urlopen(req, timeout=6) as r:
+                      body = r.read(8192).decode('utf-8', 'replace').lower()
+                      cf = 'just a moment' in body or 'cf-browser-verification' in body or 'turnstile' in body
+                      return dict(item, status=r.status, cloudflare=cf)
+              except Exception as e:
+                  return dict(item, status=type(e).__name__)
+
+          with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+              results = sorted(pool.map(probe, candidates.values()), key=lambda x: (not x['star'], x['host']))
+
+          out = [
+              '# FMHY Server Update Check',
+              '',
+              f'- Generated: {datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}',
+              '- FMHY source: `fmhy/edit` docs/video.md + `fmhy/FMHY.wiki` Streaming.md',
+              f'- Nova roster hosts: {len(known)}',
+              f'- New FMHY English movie/TV hosts not in Nova: {len(results)}',
+              f'- Starred (🌟/⭐) new hosts: {sum(1 for r in results if r["star"])}',
+              '',
+              'Play-first runtime never probes before first play; these results are',
+              'offline CI candidates for manual review only.',
+              '',
+              '| Host | FMHY Name | Star | HTTP | CF |',
+              '|---|---|---|---:|---|',
+          ]
+          for r in results:
+              out.append(f'| `{r["host"]}` | {r["name"]} | {"yes" if r["star"] else ""} | {r.get("status","-")} | {"yes" if r.get("cloudflare") else ""} |')
+          (Path('artifacts/fmhy-server-check') / 'candidates.json').write_text(json.dumps(results, indent=2))
+          print('\n'.join(out))
+          PY
+
+      - name: Publish summary
+        if: always()
+        run: |
+          head -n 120 artifacts/fmhy-server-check/report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload FMHY check artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmhy-server-check
+          path: artifacts/fmhy-server-check/
+          if-no-files-found: warn

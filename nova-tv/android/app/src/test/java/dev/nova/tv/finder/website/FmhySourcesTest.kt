@@ -80,6 +80,20 @@ class FmhySourcesTest {
     }
 
     @Test
+    fun `fmhy 2027 01 02 server updates registered as sniff hosts`() {
+        // Current FMHY 7Movies mirrors (7movies.ws is no longer listed upstream)
+        // plus top-graded starred English hosts from the FMHY update check.
+        for (host in listOf(
+            "7movies.la", "7shows.st", "7movies.mn", "arrowtv.st",
+            "cinezo.st", "cno.to", "fli.cx", "moovie.fun", "nepu.io",
+            "zetmoon.live", "histream.dpdns.org", "netshows.xyz"
+        )) {
+            assertTrue("FMHY update host missing from FmhySniffHosts: $host",
+                dev.nova.tv.finder.streamflix.extractors.FmhySniffHosts.supportsHost(host))
+        }
+    }
+
+    @Test
     fun `fmhy sniff hosts match domains and subdomains safely`() {
         assertTrue(FmhySniffHosts.supportsHost("www.vidking.net"))
         assertTrue(FmhySniffHosts.supportsHost("cinemaos.live"))

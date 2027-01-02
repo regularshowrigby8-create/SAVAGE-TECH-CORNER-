@@ -71,7 +71,47 @@ object FmhySniffHosts {
         "ntwwju5fb.org",
         "stellarconductornexus.com",
         "vidcore.to",
-        "vidnest.pro"
+        "vidnest.pro",
+        // FMHY 2027-01-02 server update (fmhy/edit docs/video.md + FMHY wiki
+        // Streaming.md / Stream-Site-Grading): starred English movie/TV hosts
+        // and current 7Movies mirrors (7movies.ws is no longer listed upstream).
+        "7movies.la",
+        "7shows.st",
+        "7movies.mn",
+        "arrowtv.st",
+        "cinezo.st",
+        "flikhub.net",
+        "movy.sc",
+        "racz.to",
+        "vumeto.live",
+        "popcornmovies.st",
+        "bingebox.st",
+        "ghostflix.st",
+        "redflix.ac",
+        "shuttletv.pk",
+        "way2movies.vip",
+        "moana.st",
+        "moanatv.live",
+        "coreflix.tv",
+        "rivestream.st",
+        "rivestream.pro",
+        "bingr.st",
+        "4movie.sbs",
+        "daoban.lol",
+        "nexa.mov",
+        "aether.cx",
+        "vivarium.cx",
+        "cno.to",
+        "fli.cx",
+        "moovie.fun",
+        "nepu.io",
+        "media.tung.download",
+        "lemovie.site",
+        "arc018.stream",
+        "zetmoon.live",
+        "histream.dpdns.org",
+        "aurorascreen.mov",
+        "netshows.xyz"
     )
 
     /** Additional hosts whose primary HTTP extractors fall back to WebView sniff. */
