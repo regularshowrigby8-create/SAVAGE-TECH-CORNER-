@@ -259,6 +259,20 @@ class StreamValidatorEngine(
         })
     }
 
+    private fun readUpTo(source: okio.BufferedSource?, maxBytes: Int): ByteArray {
+        if (source == null || maxBytes <= 0) return ByteArray(0)
+        val out = java.io.ByteArrayOutputStream(minOf(maxBytes, 4096))
+        val chunk = ByteArray(4096)
+        var total = 0
+        while (total < maxBytes) {
+            val n = runCatching { source.read(chunk, 0, minOf(chunk.size, maxBytes - total)) }.getOrDefault(-1)
+            if (n <= 0) break
+            out.write(chunk, 0, n)
+            total += n
+        }
+        return out.toByteArray()
+    }
+
     private suspend fun verifyFirstHlsTarget(
         targetUrl: String,
         headers: Map<String, String>,
