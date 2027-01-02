@@ -48,33 +48,7 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compileTvDebugUnitTestKotlin
 > Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processTvDebugUnitTestJavaRes
-
 > Task :app:testTvDebugUnitTest
 
-ContinuousHarvestersTest > addonStore_removedCustomAddonDoesNotReturnOnRediscoveryOrRestart FAILED
-    java.lang.AssertionError
-        at org.junit.Assert.fail(Assert.java:87)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at org.junit.Assert.assertTrue(Assert.java:53)
-        at dev.nova.tv.ContinuousHarvestersTest.addonStore_removedCustomAddonDoesNotReturnOnRediscoveryOrRestart(ContinuousHarvestersTest.kt:141)
-
-SourceEnginesTest > orchestrator ranks healthy providers first and skips open circuit hosts FAILED
-    org.junit.ComparisonFailure: anchors lead, so vixsrc (fleet #1) is first expected:<vi[xsrc]> but was:<vi[drock]>
-        at org.junit.Assert.assertEquals(Assert.java:117)
-        at dev.nova.tv.finder.engines.SourceEnginesTest.orchestrator ranks healthy providers first and skips open circuit hosts(SourceEnginesTest.kt:257)
-
-459 tests completed, 2 failed
-
-> Task :app:testTvDebugUnitTest FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:testTvDebugUnitTest'.
-> There were failing tests. See the report at: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build/reports/tests/testTvDebugUnitTest/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 1m 48s
+BUILD SUCCESSFUL in 1m 28s
 26 actionable tasks: 11 executed, 15 from cache
