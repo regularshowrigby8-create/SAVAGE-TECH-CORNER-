@@ -45,23 +45,30 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:bundleTvDebugClassesToRuntimeJar
 > Task :app:bundleTvDebugClassesToCompileJar
 > Task :app:processTvDebugJavaRes
+> Task :app:compileTvDebugUnitTestKotlin
+> Task :app:compileTvDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processTvDebugUnitTestJavaRes
 
-> Task :app:compileTvDebugUnitTestKotlin FAILED
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/finder/servers/AddonFunnelAndOrchestratorTest.kt:42:32 Unresolved reference 'Resource'.
-e: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/src/test/java/dev/nova/tv/finder/servers/AddonFunnelAndOrchestratorTest.kt:42:78 Cannot infer type for this parameter. Please specify it explicitly.
+> Task :app:testTvDebugUnitTest
+
+AddonFunnelAndOrchestratorTest > funnel tally accounts for configurable admissions as terminal FAILED
+    java.lang.AssertionError: entered=3 sum=2
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at dev.nova.tv.finder.servers.AddonFunnelAndOrchestratorTest.funnel tally accounts for configurable admissions as terminal(AddonFunnelAndOrchestratorTest.kt:66)
+
+405 tests completed, 1 failed
+
+> Task :app:testTvDebugUnitTest FAILED
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:compileTvDebugUnitTestKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
+Execution failed for task ':app:testTvDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/android/app/build/reports/tests/testTvDebugUnitTest/index.html
 
 * Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
 > Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
 
-BUILD FAILED in 1m 12s
-24 actionable tasks: 9 executed, 15 from cache
+BUILD FAILED in 1m 34s
+26 actionable tasks: 11 executed, 15 from cache
