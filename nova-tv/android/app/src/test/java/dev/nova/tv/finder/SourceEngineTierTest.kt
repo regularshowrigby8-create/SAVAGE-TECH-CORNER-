@@ -41,15 +41,16 @@ class SourceEngineTierTest {
 
     @Test
     fun `shownStreams caps a long server tier but keeps secondaries reachable`() {
-        // Cap is 250 (raised from 144 in 3.29.0): 300 servers fill it, and
-        // the best 12 secondaries stay reachable behind it.
+        // Cap is 250 (raised from 144 in 3.29.0): 300 servers fill it. The tail
+        // was 12; it is 40 now, because a stored secondary that never reaches
+        // the sheet is a source the viewer already has and cannot see.
         val servers = (0 until 300).map { stream("https://cdn$it.example/master.m3u8", "website:site.com") }
-        val addons = (0 until 15).map { stream("https://addon$it.example/movie.mp4", "addon-$it") }
+        val addons = (0 until 45).map { stream("https://addon$it.example/movie.mp4", "addon-$it") }
         val tiered = servers + addons
         val shown = SourceEngine.shownStreams(tiered, tiered)
-        assertEquals(262, shown.size)
+        assertEquals(290, shown.size)
         assertEquals(servers.take(250), shown.take(250))
-        assertEquals(addons.take(12), shown.drop(250))
+        assertEquals(addons.take(40), shown.drop(250))
     }
 
     @Test

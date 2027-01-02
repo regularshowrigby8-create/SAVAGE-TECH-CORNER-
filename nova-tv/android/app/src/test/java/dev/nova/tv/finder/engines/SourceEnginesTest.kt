@@ -246,7 +246,29 @@ class SourceEnginesTest {
         health.recordSuccess("vidzee-v6-en", 250L)
         val orchestrator = SourceEngineOrchestrator(health = health)
         val ranked = orchestrator.rankSeeded(NativeServers.ALL, skipOpen = true)
-        assertEquals("vidzee-v6-en", ranked.first().id)
+        // Anchor-first is deliberate: the ten widest-catalogue families are
+        // offered before anything else, one mirror per family ahead of any
+        // second mirror. Health still decides inside the fleet and among the
+        // rest, so a dead anchor can never come first.
+        assertTrue(
+            "first must be an anchor, was ${ranked.first().id}",
+            dev.nova.tv.finder.website.AnchorFleet.isAnchor(ranked.first())
+        )
+        assertEquals(
+            "anchors lead, so vixsrc (fleet #1) is first",
+            "vixsrc",
+            ranked.first().family
+        )
+        val firstFamilies = ranked.take(4).map { dev.nova.tv.finder.website.AnchorFleet.normalize(it.family) }
+        assertEquals(
+            "no family may take two of the first four slots: $firstFamilies",
+            firstFamilies.size,
+            firstFamilies.distinct().size
+        )
+        assertTrue(
+            "a healthy non-anchor must still be ranked, not dropped",
+            ranked.any { it.id == "vidzee-v6-en" }
+        )
         assertFalse("DNS-dead vidspark must be skipped", ranked.any { it.id == "vidspark" })
     }
 

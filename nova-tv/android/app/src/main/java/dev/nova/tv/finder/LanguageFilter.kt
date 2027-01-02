@@ -28,7 +28,7 @@ object LanguageFilter {
         "hindi", "tamil", "telugu", "malayalam", "kannada", "bengali", "urdu",
         "punjabi", "marathi", "indonesia", "indonesian", "sub indo", "filipino",
         "tagalog", "thai", "viet", "vietsub", "thuyết minh", "russian", "русский",
-        "rus", "ukrainian", "polish", "polski", "czech", "hungarian", "magyar",
+        "ru", "rus", "ukrainian", "polish", "polski", "czech", "hungarian", "magyar",
         "romanian", "bulgarian", "greek", "greek subs", "hebrew", "עברית",
         "dutch", "nederlands", "swedish", "svenska", "norwegian", "danish",
         "finnish", "korean", "한국어", "japanese", "日本語", "chinese", "中文",
