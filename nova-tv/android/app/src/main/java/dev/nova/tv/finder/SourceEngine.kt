@@ -1726,6 +1726,73 @@ class SourceEngine(
     }
 
     /**
+     * One idle verification verdict: the URL as the queue holds it, whether a
+     * media segment actually came back, and why not when it didn't.
+     */
+    data class PreverifyVerdict(
+        val url: String,
+        val verified: Boolean,
+        val reason: String = ""
+    )
+
+    /**
+     * Idle verifier — its own producer, not a stage of the lane.
+     *
+     * The 14:41 trace left three candidates sitting on the detail screen for
+     * 18 s and then discovered, after the tap, that one served a container
+     * ExoPlayer could not parse, one answered 403 and one was fine. This reads
+     * the top few candidates down to their first media segment *while the
+     * viewer is still reading the title*, using exactly the headers the player
+     * will use, with its own budget and its own coroutine.
+     *
+     * It is deliberately independent: it never blocks the lane, never mutates
+     * the queue, and never waits for another system's answer. It returns
+     * verdicts; the caller decides what to do with them. Cancelled by the play
+     * tap like everything else.
+     */
+    suspend fun preverifyTopCandidates(
+        identity: CatalogueIdentity,
+        streams: List<Stream>,
+        limit: Int = PlayFirstConfig.PREVERIFY_LIMIT
+    ): List<PreverifyVerdict> {
+        val validator = orchestrator?.validator ?: return emptyList()
+        val candidates = streams
+            .filter { it.isPlayable && !it.url.isNullOrBlank() }
+            .distinctBy { it.url }
+            .take(limit)
+        if (candidates.isEmpty()) return emptyList()
+        val started = System.currentTimeMillis()
+        val verdicts = coroutineScope {
+            candidates.map { stream ->
+                async(io) {
+                    val verdict = runCatching {
+                        withTimeoutOrNull(PlayFirstConfig.PREVERIFY_BUDGET_MS) { validator.validate(stream) }
+                    }.getOrNull()
+                    when (verdict) {
+                        is StreamValidatorEngine.Result.Valid -> PreverifyVerdict(stream.url.orEmpty(), true)
+                        is StreamValidatorEngine.Result.Invalid -> {
+                            // A proven-bad candidate is a failed family for the
+                            // recovery fill; the queue itself is the caller's.
+                            notePlaybackFailure(identity, stream.url)
+                            PreverifyVerdict(stream.url.orEmpty(), false, verdict.reason)
+                        }
+                        else -> PreverifyVerdict(stream.url.orEmpty(), false, "inconclusive")
+                    }
+                }
+            }.awaitAll()
+        }
+        DiagTrace.log(
+            "PLAYFIRST",
+            "idle preverify title=" + identity.canonicalKey +
+                " checked=" + verdicts.size +
+                " ok=" + verdicts.count { it.verified } +
+                " dead=" + verdicts.count { !it.verified } +
+                " elapsedMs=" + (System.currentTimeMillis() - started)
+        )
+        return verdicts
+    }
+
+    /**
      * The player said this source produced no frame. Learn the family behind
      * the URL so the recovery fill never spends a slot on it again this
      * session — the mirrors of one provider still share one backend, one

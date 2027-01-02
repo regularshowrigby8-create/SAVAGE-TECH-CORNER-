@@ -299,7 +299,14 @@ class NovaApplication : Application(), ImageLoaderFactory {
                     ).run(
                         budgetMs = 30_000L,
                         workers = dev.nova.finder.addon.AddonFinder.QUIET_WORKERS,
-                        targetPool = dev.nova.finder.addon.AddonFinder.TARGET_POOL_SIZE
+                        targetPool = dev.nova.finder.addon.AddonFinder.TARGET_POOL_SIZE,
+                        // Installed addons are already proven; re-validating
+                        // them is what re-downloaded seven manifests 12 s after
+                        // boot. The finder keeps its own pool file — this is a
+                        // one-way hint, not a dependency on the addon store.
+                        alreadyInstalled = addonManagerStore.activeAddons()
+                            .map { it.base.trim().trimEnd('/') + "/" }
+                            .toSet()
                     )
                     DiagTrace.log(
                         "ADDON_FINDER",

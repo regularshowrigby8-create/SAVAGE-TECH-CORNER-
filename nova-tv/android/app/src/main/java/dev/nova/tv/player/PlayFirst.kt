@@ -38,6 +38,13 @@ object PlayFirstConfig {
      * the slowest WebView the moment a playable queue exists.
      */
     const val FOREGROUND_TARGET = 3
+    /**
+     * Idle verifier bounds (separate producer, separate budget): how many
+     * candidates are proven down to a media segment while the detail screen is
+     * open, and how long each may take before it is left unproven.
+     */
+    const val PREVERIFY_LIMIT = 3
+    const val PREVERIFY_BUDGET_MS = 8_000L
     const val SLOW_WORKERS = 2
     /** Per-attempt wall clock, so one hung extraction cannot block its lane. */
     /**

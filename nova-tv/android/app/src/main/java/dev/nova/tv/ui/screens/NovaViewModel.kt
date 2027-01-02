@@ -294,6 +294,12 @@ class NovaViewModel : ViewModel() {
     private var menuHold: (() -> Unit)? = null
 
     private var resolveJob: Job? = null
+    /** Idle verifier (own producer): cancelled by the play tap, one per detail session. */
+    private var preverifyJob: Job? = null
+    private var preverifySession: Long = -1L
+    private var preverifyRuns: Int = 0
+    /** Per-title AI server ids already suggested this session (see triggerAiZeroSourceFallback). */
+    private val aiSuggestedIds = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
     private var fallbackJob: Job? = null
     private var backgroundFillJob: Job? = null
     /**
@@ -954,6 +960,11 @@ class NovaViewModel : ViewModel() {
                 if (usePlayFirst && snap.streams.isNotEmpty()) {
                     fallbackJob?.cancel()
                     PlayFirstMetrics.onFirstCandidate(snap.streams.size.coerceAtMost(PlayFirstConfig.MAX_CANDIDATES))
+                    // Idle time is free verification time: prove the top
+                    // candidates down to a media segment while the viewer is
+                    // still on the detail screen, instead of discovering a
+                    // malformed container after the tap.
+                    startIdlePreverify(id, mySession, request, snap.streams)
                 }
                 _state.update { s ->
                     val cur = s.detail ?: return@update s
@@ -983,6 +994,70 @@ class NovaViewModel : ViewModel() {
                 if (detail.streamId != id || detail.sources.streams.isNotEmpty()) return@launch
                 triggerLegacyFallback(id, mySession)
             }
+        }
+    }
+
+    /**
+     * Idle verifier launcher. Independent of every other producer: it does not
+     * touch the lane, the fill or the player, it only reports what it saw, and
+     * the play tap cancels it along with the rest of the speculation.
+     */
+    private fun startIdlePreverify(
+        streamId: String,
+        session: Long,
+        request: TitleRequest,
+        streams: List<dev.nova.tv.data.model.Stream>
+    ) {
+        if (!settings.settings.value.playFirst) return
+        if (_state.value.playback != null) return
+        // Once per candidate growth, at most twice per detail session: the
+        // verifier is a producer, not a poller.
+        if (preverifySession == session && preverifyRuns >= 2) return
+        if (streams.isEmpty()) return
+        if (_state.value.playback != null) return
+        if (preverifyJob?.isActive == true) return
+        preverifySession = session
+        preverifyRuns += 1
+        val identity = request.identity
+        preverifyJob?.cancel()
+        preverifyJob = viewModelScope.launch(Dispatchers.IO) {
+            val verdicts = runCatching { engine.preverifyTopCandidates(identity, streams) }
+                .getOrDefault(emptyList())
+            if (verdicts.isEmpty()) return@launch
+            if (titleSessionId.get() != session) return@launch
+            if (_state.value.playback != null) return@launch
+            withContext(Dispatchers.Main) { applyPreverifyVerdicts(streamId, verdicts) }
+        }
+    }
+
+    /**
+     * Order the detail rows by what the idle verifier actually saw: proven
+     * candidates first (stable), unproven middle, disproven last. Rows are never
+     * dropped — the viewer may still pick one — and this only runs while there
+     * is no playback, so no index the player holds can shift under it.
+     */
+    private fun applyPreverifyVerdicts(
+        streamId: String,
+        verdicts: List<dev.nova.tv.finder.SourceEngine.PreverifyVerdict>
+    ) {
+        val verified = verdicts.filter { it.verified }.map { it.url }.toSet()
+        val dead = verdicts.filter { !it.verified && it.reason.isNotEmpty() && it.reason != "inconclusive" }
+            .map { it.url }.toSet()
+        if (verified.isEmpty() && dead.isEmpty()) return
+        _state.update { s ->
+            val cur = s.detail ?: return@update s
+            if (cur.streamId != streamId) return@update s
+            val rows = cur.sources.streams
+            val head = rows.filter { it.url in verified }
+            val middle = rows.filter { it.url !in verified && it.url !in dead }
+            val tail = rows.filter { it.url in dead }
+            if (head.size + middle.size + tail.size != rows.size) return@update s
+            if (rows == head + middle + tail) return@update s
+            DiagTrace.log(
+                "PLAYFIRST",
+                "idle preverify reorder verified=" + head.size + " unproven=" + middle.size + " dead=" + tail.size
+            )
+            s.copy(detail = cur.copy(sources = cur.sources.copy(streams = head + middle + tail)))
         }
     }
 
@@ -1037,8 +1112,21 @@ class NovaViewModel : ViewModel() {
                     triedServerIds = triedIds
                 )
             )
-            val suggestions = res.found.mapNotNull { srv ->
-                resolveAiSuggestion(srv, reqIdentity, mediaType)?.let { srv to it }
+            // Session dedupe: the backend suggested VidSrc.me three times in
+            // one run (once with a WCO search page that has no extractor at
+            // all). One suggestion per title + server id per session, and only
+            // for servers that actually produced a playable route.
+            val seenSuggestionIds = aiSuggestedIds.getOrPut(id) { java.util.concurrent.ConcurrentHashMap.newKeySet() }
+            val suggestions = res.found
+                .filter { srv -> seenSuggestionIds.add(srv.id) }
+                .mapNotNull { srv ->
+                    resolveAiSuggestion(srv, reqIdentity, mediaType)?.let { srv to it }
+                }
+            if (res.found.size > suggestions.size) {
+                DiagTrace.log(
+                    "SUPABASE_AI",
+                    "dedupe found=${res.found.size} kept=${suggestions.size} sessionSeen=${seenSuggestionIds.size}"
+                )
             }
             suggestions.forEach { (_, playback) ->
                 playback.dynamicRecord?.let { app.sourceOrchestrator.dynamicPool.installActive(it) }
@@ -1965,6 +2053,10 @@ class NovaViewModel : ViewModel() {
         // spinner (trace: 18.9 s / 29.9 s sniff connects during playback, and
         // two more sniffs that failed at 12.07 s after the tap). Playback owns
         // the socket now; every speculation dies here.
+        // The idle verifier is speculation too: it stops at the tap.
+        preverifyJob?.cancel()
+        preverifySession = -1L
+        preverifyRuns = 0
         val killed = runCatching { app.serverPlaybackEngine.cancelInflight("play tap") }.getOrDefault(0)
         if (killed > 0) DiagTrace.log("PLAYFIRST", "play tap cancelled $killed in-flight resolutions")
         // A new Play press is a new token: no recovery producer from the old

@@ -48,7 +48,14 @@ class AddonFinder(
         budgetMs: Long = 240_000,
         workers: Int = DEFAULT_WORKERS,
         targetPool: Int = TARGET_POOL_SIZE,
-        harvestFraction: Double = HARVEST_BUDGET_FRACTION
+        harvestFraction: Double = HARVEST_BUDGET_FRACTION,
+        /**
+         * Bases the app already has installed. They are known-good manifests,
+         * so this run must not spend its budget re-fetching them: the trace's
+         * seven manifests were fetched at +2.8 s and again at +15.1 s because
+         * the finder's pool started empty while 22 addons were installed.
+         */
+        alreadyInstalled: Set<String> = emptySet()
     ): RunReport = runBlocking(Dispatchers.IO) {
 
         val goal = targetPool.coerceAtLeast(1)
@@ -105,6 +112,10 @@ class AddonFinder(
                                     .removeSuffix("/")
                                     .plus("/")
                                 if (!base.startsWith("https://") || pool.contains(base)) continue
+                                if (base in alreadyInstalled) {
+                                    funnel.record("gate", "gate.skipped:installed")
+                                    continue
+                                }
                                 if (!gate.check(base).pass) {
                                     funnel.admit()
                                     funnel.record("gate", "gate.rejected:directory")
@@ -124,7 +135,11 @@ class AddonFinder(
                         sink = channel,
                         deadline = harvestDeadline,
                         maxCandidates = freshCap,
-                        skip = { pool.contains(it) }
+                        skip = { base ->
+                        pool.contains(base) ||
+                            base in alreadyInstalled ||
+                            (base.trimEnd('/') + "/") in alreadyInstalled
+                    }
                     )
                 }
                 channel.close()
@@ -199,11 +214,12 @@ class AddonFinder(
         val score = Manifest.score(m, configured = !m.needsConfig && m !== stub)
         if (score < 15) { y.record("probe", "manifest.bad"); return }
 
-        val items = m.catalogs.firstOrNull()?.let { c ->
-            val t = c.type ?: m.types.first()
-            val cid = c.id ?: return@let null
-            client.catalog(base, t, cid, 0)
-        } ?: 0
+        // NOT fetched. The item count only fed the score, and it cost a full
+        // catalogue download per addon: the trace's 555 KB `series/top` and
+        // 628 KB `imdbRating` fetches at +15.9 s were this line, not
+        // navigation. Manifest shape is enough to rank an addon; catalogues
+        // belong to the catalogue loader, which has its own cache.
+        val catalogCount = m.catalogs.size
 
         // Only top-ranked addons pay for sample-stream probing. The rest are
         // admitted from their manifest (or flagged needsConfig) immediately.
@@ -251,7 +267,7 @@ class AddonFinder(
 
         val entry = AddonPool.Entry(
             base, m.id.orEmpty(), m.name.orEmpty(), m.resourceNames, m.types,
-            m.catalogs.size, items, liveUrls, score, torrents,
+            m.catalogs.size, catalogCount, liveUrls, score, torrents,
             needsConfig = m.needsConfig || stub.configurable == true
         )
         if (pool.add(entry)) {

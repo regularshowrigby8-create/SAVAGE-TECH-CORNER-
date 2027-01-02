@@ -29,6 +29,13 @@ import java.util.concurrent.ConcurrentHashMap
 class DynamicServerPoolEngine(
     private val store: DynamicStore = InMemoryDynamicStore(),
     private val minActive: Int = 120,
+    /**
+     * Hard ceiling on ACTIVE+DEGRADED. Growth is what made ranking worse: the
+     * trace reached `active=136` (plus degraded) mid-resolve, and 136 slots of
+     * mostly-mirror sniff hosts crowd out the four fast API families. The floor
+     * stays [minActive]; the ceiling keeps the pool from becoming a directory.
+     */
+    private val maxActive: Int = 140,
     private val dnsQuarantineThreshold: Int = 2,
     private val hardFailQuarantineThreshold: Int = 3,
     private val dnsCooldownMs: Long = 6L * 60 * 60 * 1000L,
@@ -234,6 +241,7 @@ class DynamicServerPoolEngine(
         if (added > 0) {
             DiagTrace.log("DYNAMIC_POOL", "ingested +$added dynamic server candidate(s) from feed")
             autoReplenishLocked(reason = "feed_ingest")
+            demoteSurplusLocked(reason = "feed_ingest")
             persist()
         }
         return added
@@ -311,7 +319,13 @@ class DynamicServerPoolEngine(
                 target = id,
                 status = "QUARANTINED",
                 why = "$reason (fails=$fails/$threshold cooldown=${cooldown / 60_000L}m)",
-                action = if (promoted != null) "SWAP->${promoted.id}" else "NO_STANDBY_LEFT",
+                // "NO_STANDBY_LEFT" was printed while standby=218: say what
+                // actually happened.
+                action = when {
+                    promoted != null -> "SWAP->${promoted.id}"
+                    status().standby == 0 -> "NO_STANDBY_LEFT"
+                    else -> "NO_ELIGIBLE_STANDBY"
+                },
                 extra = statusSummary()
             )
         } else {
@@ -355,6 +369,58 @@ class DynamicServerPoolEngine(
             .filter { !removedIds.contains(it.id) && it.parsedState() == State.QUARANTINED && it.isCooldownExpired(now) }
             .sortedBy { it.quarantineUntilMs }
             .take(limit)
+    }
+
+    /**
+     * Keeps the active burst at [maxActive] by sending the worst surplus back to
+     * standby — lowest tier first, then most failures, then lowest successes.
+     * Mirrors of one family are demoted before a second family is touched, so
+     * ten VidSrc mirrors can never occupy ten slots.
+     */
+    private fun demoteSurplusLocked(reason: String) {
+        fun liveActive(): List<DynamicServerRecord> = records.values.filter {
+            !removedIds.contains(it.id) &&
+                (it.parsedState() == State.ACTIVE || it.parsedState() == State.DEGRADED)
+        }
+        var live = liveActive()
+        if (live.size <= maxActive) return
+        val byFamily = live.groupBy { it.family.ifBlank { it.id.substringBefore('-') } }
+        val demoted = ArrayList<String>()
+        // First pass: families that hold more than [FAMILY_ACTIVE_CAP] actives.
+        for ((family, members) in byFamily) {
+            if (live.size <= maxActive) break
+            if (members.size <= FAMILY_ACTIVE_CAP) continue
+            val surplus = members
+                .sortedWith(
+                    compareBy<DynamicServerRecord> { tierRank(it.tier) }
+                        .thenByDescending { it.totalFailures }
+                        .thenBy { it.totalSuccesses }
+                )
+                .take(members.size - FAMILY_ACTIVE_CAP)
+            for (r in surplus) {
+                if (live.size <= maxActive) break
+                records[r.id] = r.copy(state = State.STANDBY.name, lastReason = "demoted surplus ($reason)")
+                live = liveActive()
+                demoted += "${r.id}($family)"
+            }
+        }
+        // Second pass: still over the ceiling — demote the worst rows overall.
+        while (live.size > maxActive) {
+            val worst = live.minWithOrNull(
+                compareBy<DynamicServerRecord> { tierRank(it.tier) }
+                    .thenByDescending { it.totalFailures }
+                    .thenBy { it.totalSuccesses }
+            ) ?: break
+            records[worst.id] = worst.copy(state = State.STANDBY.name, lastReason = "demoted surplus ($reason)")
+            demoted += worst.id
+            live = liveActive()
+        }
+        if (demoted.isNotEmpty()) {
+            DiagTrace.log(
+                "DYNAMIC_POOL",
+                "ceiling maxActive=$maxActive demoted=" + demoted.size + " (" + reason + ") kept=" + live.size
+            )
+        }
     }
 
     fun status(): PoolStatus {
@@ -471,6 +537,9 @@ class DynamicServerPoolEngine(
     fun installActive(record: DynamicServerRecord) {
         if (installActiveBatch(listOf(record)) > 0) {
             DiagTrace.log("DYNAMIC_POOL", "installed active=${record.id} (${record.name}) reason=${record.lastReason}")
+        // AI installs were the growth path (120 -> 136 mid-resolve): every
+        // install now pays the ceiling and the per-family cap.
+        demoteSurplusLocked(reason = "install:${record.id}")
         }
     }
 
@@ -504,5 +573,7 @@ class DynamicServerPoolEngine(
 
     companion object {
         const val DEFAULT_CAPACITY = 10_000
+        /** Max simultaneously active rows from one family (mirrors are one backend). */
+        const val FAMILY_ACTIVE_CAP = 4
     }
 }
