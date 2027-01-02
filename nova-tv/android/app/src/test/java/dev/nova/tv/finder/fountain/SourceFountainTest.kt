@@ -42,7 +42,7 @@ class SourceFountainTest {
                 if (pid in exclude) continue
                 out += FountainOffer(pid, familyOf(n), pid) {
                     delay(2)
-                    if (hitEvery > 0 && n % hitEvery == 0) stream("https://cdn$n.example/x.m3u8", familyOf(n)) else null
+                    if (hitEvery > 0 && n % hitEvery == 0) fountainStream("https://cdn$n.example/x.m3u8", familyOf(n)) else null
                 }
             }
             return out
@@ -154,7 +154,7 @@ class SourceFountainTest {
                 (0 until size).map { i ->
                     FountainOffer("dupes:$wave:$i", "fam", "dupes") {
                         // Same URL every time: the reservoir must hold one row.
-                        stream("https://same.example/x.m3u8", "fam")
+                        fountainStream("https://same.example/x.m3u8", "fam")
                     }
                 }
         }
@@ -163,3 +163,10 @@ class SourceFountainTest {
         assertEquals(1, result.streams.size)
     }
 }
+
+/** Top-level so the nested spout classes can build fixtures too. */
+private fun fountainStream(url: String, family: String): Stream = Stream(
+    url = url,
+    name = family,
+    behaviorHints = StreamHints(bingeGroup = family)
+)
