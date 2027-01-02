@@ -28,11 +28,11 @@ Daemon will be stopped at the end of the build
 > Task :app:generateTvDebugAssets UP-TO-DATE
 > Task :app:mergeTvDebugAssets
 > Task :app:compressTvDebugAssets
-> Task :app:checkTvDebugDuplicateClasses
 > Task :app:desugarTvDebugFileDependencies FROM-CACHE
+> Task :app:checkTvDebugDuplicateClasses
+> Task :app:dexBuilderTvDebug
 > Task :app:mergeExtDexTvDebug FROM-CACHE
 > Task :app:mergeLibDexTvDebug FROM-CACHE
-> Task :app:dexBuilderTvDebug
 > Task :app:mergeTvDebugGlobalSynthetics FROM-CACHE
 > Task :app:processTvDebugJavaRes UP-TO-DATE
 > Task :app:mergeProjectDexTvDebug
@@ -106,5 +106,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileDebugApkListingFileRedirect
 > Task :app:assembleMobileDebug
 
-BUILD SUCCESSFUL in 1m 41s
+BUILD SUCCESSFUL in 2m 29s
 78 actionable tasks: 35 executed, 23 from cache, 20 up-to-date
