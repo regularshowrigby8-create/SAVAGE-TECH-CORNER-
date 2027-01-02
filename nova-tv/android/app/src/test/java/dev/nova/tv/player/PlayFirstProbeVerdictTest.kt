@@ -141,7 +141,16 @@ class PlayFirstLaneSplitTest {
     @Test
     fun `a slow attempt gets a longer wall clock than a fast one`() {
         assertTrue(PlayFirstConfig.SLOW_ATTEMPT_MS > PlayFirstConfig.FAST_ATTEMPT_MS)
-        assertTrue(PlayFirstConfig.FAST_ATTEMPT_MS < NovaPlayer.STARTUP_TIMEOUT_MS)
+    }
+
+    @Test
+    fun `a fast attempt is long enough for a JSON-to-WebView hop and fits the fallback window`() {
+        // VidLink answers its JSON API with 4 bytes and then needs a WebView
+        // hop; a 6 s cap cut it off mid-fallback in the 14:41 trace while the
+        // same entry resolved in 3.07 s on a clean run.
+        assertTrue(PlayFirstConfig.FAST_ATTEMPT_MS >= 6_000L)
+        // Two full waves must still fit before the legacy fallback timer.
+        assertTrue(PlayFirstConfig.FAST_ATTEMPT_MS <= PlayFirstConfig.FALLBACK_AFTER_MS)
     }
 }
 
