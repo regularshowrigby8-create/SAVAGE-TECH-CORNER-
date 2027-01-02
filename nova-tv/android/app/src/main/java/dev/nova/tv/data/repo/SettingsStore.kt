@@ -183,9 +183,8 @@ class SettingsStore(private val prefs: SharedPreferences) : CatalogRepository.Ad
         prefs.edit().putBoolean(KEY_RESEARCH + option.id, enabled).apply()
         // Every entry is always written, so a later default change cannot
         // silently re-enable something the viewer turned off.
-        val next = _settings.value.researchOptions
-            .filterNot { it == option.id }
-            .let { if (enabled) it + option.id else it }
+        val current = _settings.value.researchOptions
+        val next: Set<String> = if (enabled) current + option.id else current - option.id
         dev.nova.tv.finder.ResearchFlags.set(next)
         _settings.value = _settings.value.copy(researchOptions = next)
     }
