@@ -236,3 +236,64 @@ manifests refetched ~12 s after boot; 555 KB series catalog twice), `open=0ms`
 metric never updating, `RESOLVE seeded=0`, and the 74 dynamic-pool swaps before
 first open. Next up per the user: the `nova-source-fountain.md` introduction,
 then `nova-source-mesh-52-systems.md`.
+
+## 8. 14:41 batch — patches 6, 9, 10 (commit `0bde98e`)
+
+The user's scope correction for this batch: the producers are **multiple and
+independent**. Each change below adds a producer or removes waste *inside* one
+producer; none introduces a shared ledger, and none makes one lane wait on
+another. Run `53305032092` green, 421 tests.
+
+### 6 — idle segment verifier (`SourceEngine.preverifyTopCandidates`)
+* Own `coroutineScope`, own `async(io)` per stream, own
+  `PREVERIFY_BUDGET_MS = 8_000` inside `withTimeoutOrNull`, own
+  `PLAYFIRST idle preverify` log line. It reads the candidate down to its first
+  media segment with the player's headers (`validator.validate`) and returns
+  `PreverifyVerdict(stream, verified, reason)`. It mutates **nothing**.
+* `NovaViewModel.startIdlePreverify` launches it when the first candidate lands,
+  at most twice per detail session, only when `playback == null`, and is
+  cancelled by the play tap *before* `cancelInflight`. `applyPreverifyVerdicts`
+  reorders (verified → unproven → dead), never drops a row, and refuses to run
+  if `titleSessionId` moved or the player started — so no index the player holds
+  can shift under it. Disproven rows are additionally reported as failed
+  families, which the recovery fill already honours.
+* Why it matters in the trace: the top three candidates sat unresolved from
+  ~18 s until the tap at 92 s. When they were finally probed, one had a
+  malformed container, one 403'd twice, one worked. Verification had 74 s of
+  idle time available and used none of it.
+
+### 9 — addon bandwidth
+* `AddonFinder` scoring no longer calls `client.catalog(...)`. The 555 KB
+  `series/top` and 628 KB `imdbRating` fetches at +15.9 s were that call, spent
+  to compute a score for a decision the health probe already makes. Scored now
+  by `catalogCount = m.catalogs.size`, which is free.
+* `run(..., alreadyInstalled: Set<String>)`: bases the app already has are
+  skipped at the https gate (and in the host pool), so a run stops re-validating
+  the 22 installed addons. `NovaApplication` passes the installed bases as a
+  **one-way hint**; the finder keeps its own pool file and still works with an
+  empty set, so nothing depends on the addon store.
+* Result in the trace this targets: `AddonFinder elapsedMs=123049
+  overBudget=true accepted=25 streams=13` — 2 minutes of work for 25 accepts,
+  overlapping both resolve and playback.
+
+### 10 — pool ceiling + session dedupe
+* `maxActive = 140`, `FAMILY_ACTIVE_CAP = 4`, enforced on feed ingest and on
+  every AI install (`installActive`). Surplus is demoted to standby worst tier
+  first; family mirrors are demoted before a second family is touched, so ten
+  VidSrc mirrors cannot hold ten slots.
+* The ceiling exists because pool growth is what degraded ranking: 120 → 136
+  actives mid-resolve, `swaps=74`, with four fast API families competing against
+  130 sniff hosts.
+* `action=NO_STANDBY_LEFT` is now emitted only when `standby == 0`; the
+  misleading case (`standby=218`) prints `NO_ELIGIBLE_STANDBY`.
+* AI suggestions are deduped per title per session. The trace had VidSrc.me
+  suggested three times in one run, one of them a WCO search page with
+  `NO_EXTRACTOR`. One suggestion per server id per title, and only servers that
+  produced a playable route are installed.
+
+### Still open
+`ManifestClient.catalog(...)` has no TTL cache (only `manifest(base)` has, 300 s
++ single-flight). `open=0ms` in `PlayFirstMetrics.Snapshot.logLine` is a literal.
+`RESOLVE step0 linked directs=0 []` — the zero-request anchor is empty.
+MD-drive producers (`nova-source-fountain.md`, `nova-source-mesh-52-systems.md`)
+are next, each as its own independent producer.
