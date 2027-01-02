@@ -5,15 +5,15 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeTvReleaseJniLibFolders
 > Task :app:buildKotlinToolingMetadata
 > Task :app:mergeTvReleaseNativeLibs
-> Task :app:checkTvReleaseDuplicateClasses
-> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 
 > Task :app:stripTvReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libconscrypt_jni.so. Run with --info option to learn more.
 
-> Task :app:generateTvReleaseBuildConfig FROM-CACHE
+> Task :app:checkTvReleaseDuplicateClasses
 > Task :app:extractTvReleaseNativeSymbolTables FROM-CACHE
 > Task :app:mergeTvReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateTvReleaseBuildConfig FROM-CACHE
 > Task :app:checkTvReleaseAarMetadata
 > Task :app:processTvReleaseNavigationResources FROM-CACHE
 > Task :app:compileTvReleaseNavigationResources FROM-CACHE
@@ -121,13 +121,14 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:compressMobileReleaseAssets FROM-CACHE
 > Task :app:extractMobileReleaseVersionControlInfo
 > Task :app:generateMobileReleaseLintVitalReportModel
-> Task :app:lintVitalAnalyzeMobileRelease
 > Task :app:compileTvReleaseArtProfile
 > Task :app:convertShrunkResourcesToBinaryTvRelease FROM-CACHE
 > Task :app:optimizeTvReleaseResources FROM-CACHE
 > Task :app:packageTvRelease
 > Task :app:createTvReleaseApkListingFileRedirect
 > Task :app:assembleTvRelease
+> Task :app:lintVitalAnalyzeMobileRelease
+> Task :app:minifyMobileReleaseWithR8
 > Task :app:lintVitalReportMobileRelease
 > Task :app:lintVitalMobileRelease
 > Task :app:collectMobileReleaseDependencies
@@ -135,7 +136,6 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:validateSigningMobileRelease
 > Task :app:writeMobileReleaseAppMetadata
 > Task :app:writeMobileReleaseSigningConfigVersions
-> Task :app:minifyMobileReleaseWithR8
 > Task :app:convertShrunkResourcesToBinaryMobileRelease FROM-CACHE
 > Task :app:optimizeMobileReleaseResources FROM-CACHE
 > Task :app:compileMobileReleaseArtProfile
@@ -143,5 +143,5 @@ w: file:///home/runner/work/SAVAGE-TECH-CORNER-/SAVAGE-TECH-CORNER-/nova-tv/andr
 > Task :app:createMobileReleaseApkListingFileRedirect
 > Task :app:assembleMobileRelease
 
-BUILD SUCCESSFUL in 5m 33s
+BUILD SUCCESSFUL in 5m 45s
 101 actionable tasks: 66 executed, 35 from cache
