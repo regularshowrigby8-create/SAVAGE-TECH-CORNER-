@@ -146,6 +146,22 @@ jobs:
           candidates = json.loads((root / 'artifacts/fmhy-server-check/candidates.json').read_text())
           catalog = json.loads(asset.read_text())
 
+          # Legal portals, catalog/ratings sites, link shorteners and VPN
+          # marketing are not embed hosts: sniffing them only adds noise.
+          SKIP = (
+              'amazon.', 'netflix.', 'disneyplus.', 'max.com', 'hulu.', 'peacocktv.',
+              'paramountplus.', 'primevideo.', 'apple.com', 'itunes.', 'youtube.',
+              'justwatch.', 'letterboxd.', 'imdb.', 'tmdb.', 'trakt.',
+              'bbc.', 'itv.', 'abc.net.au', '7plus.', 'byutv.', 'pluto.tv',
+              'tubitv.', 'plex.tv', 'kanopy.', 'hoopladigital.', 'fandango.',
+              'fawesome.', 'filmzie.', 'freetvz.', 'channelsurfer.', 'cytu.be',
+              'joinpeertube.', 'darkroom.film', 'kofi.', 'linktr.ee', 'patreon.',
+              'reddit.', 'discord.', 't.me', 'telegram.', 'github.', 'rentry.',
+              'fmhy', 'youtube.', 'twitch.', 'bilibili.', 'dailymotion.',
+              'vkvideo.', 'vk.com', 'ok.ru', 'nicovideo.', 'cse.google.',
+          )
+          MAX_PER_RUN = 25
+
           hosts = set(catalog.get('hosts') or [])
           before = len(hosts)
           added = []
@@ -155,8 +171,12 @@ jobs:
               # Only hosts that actually answered 200 without a bot wall.
               if not host or status != 200 or c.get('cloudflare'):
                   continue
+              if any(s in host for s in SKIP):
+                  continue
               if host in hosts:
                   continue
+              if len(added) >= MAX_PER_RUN:
+                  break
               hosts.add(host)
               added.append(host)
 
@@ -165,7 +185,6 @@ jobs:
           catalog['generated_at'] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
           catalog['count'] = len(catalog.get('servers') or [])
           asset.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + '\n')
-')
 
           print(f'catalog hosts {before} -> {len(hosts)} (+{len(added)})')
           for h in added[:60]:
