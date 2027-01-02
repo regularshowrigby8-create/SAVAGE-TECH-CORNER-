@@ -255,8 +255,8 @@ class SourceEnginesTest {
             dev.nova.tv.finder.website.AnchorFleet.isAnchor(ranked.first())
         )
         assertEquals(
-            "anchors lead, so vixsrc (fleet #1) is first",
-            "vixsrc",
+            "anchors lead in trace order, so vidrock (fleet #1) is first",
+            "vidrock",
             ranked.first().family
         )
         val firstFamilies = ranked.take(4).map { dev.nova.tv.finder.website.AnchorFleet.normalize(it.family) }

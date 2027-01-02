@@ -138,14 +138,16 @@ class ContinuousHarvestersTest {
         )
         assertEquals(1, store.installBatch(listOf(addon)))
         store.remove(addon.id)
-        assertTrue(store.activeAddons().isEmpty())
+        // The hardcoded primaries (Eclipsia, the auto-scraper) are always active,
+        // so the assertion is about this addon, not about the list being empty.
+        assertTrue(store.activeAddons().none { it.id == addon.id })
         assertEquals(0, store.installBatch(listOf(addon)))
 
         val reloaded = AddonManagerStore(prefs, seed)
         assertTrue(reloaded.isRemoved(addon.id))
-        assertTrue(reloaded.activeAddons().isEmpty())
+        assertTrue(reloaded.activeAddons().none { it.id == addon.id })
         reloaded.restore(addon.id)
-        assertEquals(1, reloaded.activeAddons().size)
+        assertTrue(reloaded.activeAddons().any { it.id == addon.id })
     }
 
     @Test
