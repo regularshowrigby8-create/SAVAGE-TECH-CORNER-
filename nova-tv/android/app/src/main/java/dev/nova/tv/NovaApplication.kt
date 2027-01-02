@@ -86,6 +86,15 @@ class NovaApplication : Application(), ImageLoaderFactory {
     }
 
     val settings: SettingsStore by lazy { SettingsStore(getSharedPreferences("nova_settings", MODE_PRIVATE)) }
+    /**
+     * Source mesh (52-system contract). A producer of its own: it has its own
+     * supervisor, its own per-session budget and its own results. Nothing else
+     * in the app waits for it, and it waits for nothing.
+     */
+    val mesh: dev.nova.tv.finder.mesh.MeshSupervisor by lazy {
+        dev.nova.tv.finder.mesh.MeshSupervisor(dev.nova.tv.finder.mesh.MeshRegistry.default())
+    }
+
     val library: LibraryStore by lazy { LibraryStore(getSharedPreferences("nova_library", MODE_PRIVATE)) }
     val repository: CatalogRepository by lazy { CatalogRepository(addonClient, settings) }
     val zeroPlayFinder: SourceFinder by lazy { SourceFinder(http, addonClient) }

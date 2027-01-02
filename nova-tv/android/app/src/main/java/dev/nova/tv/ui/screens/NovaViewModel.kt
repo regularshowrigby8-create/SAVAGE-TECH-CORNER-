@@ -257,6 +257,12 @@ data class NovaState(
     val playFirst: Boolean = true,
     /** On-screen four-timestamp + request-count line for play-first A/B tests. */
     val playFirstMetrics: String = "",
+    /**
+     * Source mesh (its own producer: public-domain / open catalogues, no
+     * credentials). On by default; off means the mesh is simply not started,
+     * and no other lane changes behaviour.
+     */
+    val meshEnabled: Boolean = true,
     /** Caption size, box and tone; applied live by both player surfaces. */
     val subtitleStyle: SubtitleStyle = SubtitleStyle(),
     /** Standard play target; best available unless the viewer chooses otherwise. */
@@ -298,6 +304,7 @@ class NovaViewModel : ViewModel() {
     private var preverifyJob: Job? = null
     private var preverifySession: Long = -1L
     private var preverifyRuns: Int = 0
+    private var meshJob: kotlinx.coroutines.Job? = null
     /** Per-title AI server ids already suggested this session (see triggerAiZeroSourceFallback). */
     private val aiSuggestedIds = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
     private var fallbackJob: Job? = null
@@ -736,6 +743,7 @@ class NovaViewModel : ViewModel() {
         resolveJob?.cancel()
         fallbackJob?.cancel()
         backgroundFillJob?.cancel()
+        meshJob?.cancel()
         autoPlayJob?.cancel()
         metaJob?.cancel()
         subtitlePreloadJob?.cancel()
@@ -889,6 +897,7 @@ class NovaViewModel : ViewModel() {
         resolveJob?.cancel()
         fallbackJob?.cancel()
         backgroundFillJob?.cancel()
+        meshJob?.cancel()
         failureFillJob?.cancel()
         failureFillToken = null
         legacyEscalationJob = null
@@ -925,6 +934,7 @@ class NovaViewModel : ViewModel() {
         resolveJob?.cancel()
         fallbackJob?.cancel()
         backgroundFillJob?.cancel()
+        meshJob?.cancel()
         val st = _state.value
         val usePlayFirst = playFirstOverride ?: (
             st.playFirst && !forceTitle && !refreshNative && serverDepth != ServerDepth.DEEP
@@ -985,6 +995,11 @@ class NovaViewModel : ViewModel() {
                 }
             }
         }
+        // Source mesh: its own producer, own budget, own result. It runs even
+        // when play-first is off, and play-first never reads it — the only
+        // thing that happens is that its finds appear as extra rows if the
+        // viewer is still on the detail screen when they land.
+        startMeshProducer(id, mySession, request)
         if (usePlayFirst && !legacyFallbackUsed) {
             fallbackJob = viewModelScope.launch {
                 delay(PlayFirstConfig.FALLBACK_AFTER_MS)
@@ -1027,6 +1042,55 @@ class NovaViewModel : ViewModel() {
             if (titleSessionId.get() != session) return@launch
             if (_state.value.playback != null) return@launch
             withContext(Dispatchers.Main) { applyPreverifyVerdicts(streamId, verdicts) }
+        }
+    }
+
+    /**
+     * Runs the mesh for this title and appends whatever it found as additional
+     * rows. It is deliberately the least privileged producer in the file: no
+     * other job waits on it, it cannot clear or reorder a row, it stops the
+     * moment playback starts, and a title session change cancels it outright.
+     */
+    private fun startMeshProducer(streamId: String, session: Long, request: dev.nova.tv.finder.TitleRequest) {
+        meshJob?.cancel()
+        if (!_state.value.meshEnabled) return
+        meshJob = viewModelScope.launch {
+            val started = System.currentTimeMillis()
+            val reservoir = runCatching { app.mesh.run(request) }.getOrNull() ?: return@launch
+            val candidates = reservoir.snapshot()
+            if (candidates.isEmpty()) {
+                DiagTrace.log("MESH", "no candidates title=" + request.meta.name + " explain=" + app.mesh.explain())
+                return@launch
+            }
+            var appended = 0
+            _state.update { s ->
+                val cur = s.detail ?: return@update s
+                if (titleSessionId.get() != session || cur.streamId != streamId) return@update s
+                if (s.playback != null) return@update s
+                val existing = cur.sources.streams.mapNotNull { it.url }.toSet()
+                val seen = HashSet<String>()
+                val additions = candidates
+                    .filter { it.url !in existing && seen.add(dev.nova.tv.finder.mesh.Reservoir.canonical(it.url)) }
+                    .take(MESH_MAX_ROWS)
+                    .map { c ->
+                        dev.nova.tv.data.model.Stream(
+                            url = c.url,
+                            name = c.label,
+                            title = c.label + if (c.qualityHint.isBlank()) "" else " · " + c.qualityHint,
+                            description = "mesh " + c.system.slug,
+                            sourceName = "mesh:" + c.system.slug
+                        )
+                    }
+                if (additions.isEmpty()) return@update s
+                appended = additions.size
+                s.copy(detail = cur.copy(sources = cur.sources.copy(streams = cur.sources.streams + additions)))
+            }
+            DiagTrace.log(
+                "MESH",
+                "merged rows=" + appended + " families=" + reservoir.familyCount() +
+                    " elapsedMs=" + (System.currentTimeMillis() - started) +
+                    " explain=" + app.mesh.explain()
+            )
         }
     }
 
@@ -2002,6 +2066,7 @@ class NovaViewModel : ViewModel() {
         resolveJob?.cancel()
         fallbackJob?.cancel()
         backgroundFillJob?.cancel()
+        meshJob?.cancel()
         autoPlayJob?.cancel()
         metaJob?.cancel()
         subtitlePreloadJob?.cancel()
@@ -2057,6 +2122,7 @@ class NovaViewModel : ViewModel() {
         preverifyJob?.cancel()
         preverifySession = -1L
         preverifyRuns = 0
+        meshJob?.cancel()
         val killed = runCatching { app.serverPlaybackEngine.cancelInflight("play tap") }.getOrDefault(0)
         if (killed > 0) DiagTrace.log("PLAYFIRST", "play tap cancelled $killed in-flight resolutions")
         // A new Play press is a new token: no recovery producer from the old
@@ -2929,6 +2995,8 @@ class NovaViewModel : ViewModel() {
 
     companion object {
         const val SEARCH_DEBOUNCE_MS = 400L
+        /** Extra rows the mesh may append; it never reorders or removes rows. */
+        const val MESH_MAX_ROWS = 8
         const val ASSISTANT_VISIBLE_MS = 6_500L
         const val TOAST_MS = 2_600L
         const val INITIAL_SHELVES = 6
