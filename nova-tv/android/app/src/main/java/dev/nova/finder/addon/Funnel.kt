@@ -64,8 +64,15 @@ class Funnel(val runId: String) {
 
     private companion object {
         val STAGES = listOf("harvest", "gate", "probe", "pool")
+
+        /**
+         * `manifest.needsConfig` is terminal: a configurable addon whose
+         * `/configure` served an HTML page stops at the probe stage by design,
+         * is admitted as a stub, and is not extracted from until the viewer
+         * configures it. Counting it as a leak hid real accounting.
+         */
         val TERMINAL = setOf(
-            "manifest.bad", "stream.dead", "pool.add", "pool.add_streams",
+            "manifest.bad", "manifest.needsConfig", "stream.dead", "pool.add", "pool.add_streams",
             "pool.add_meta", "pool.add_needs_config", "pool.dup", "budget.exhausted"
         )
     }
