@@ -88,7 +88,8 @@ object AnchorFleet {
         val firstMirror = ArrayList<NativeProvider>(FAMILIES.size)
         val laterMirrors = ArrayList<NativeProvider>()
         val seenFamilies = HashSet<String>()
-        for (p in anchors.sortedBy { rank(p) }) {
+        val rankedAnchors = anchors.sortedBy { rank(it) }
+        for (p in rankedAnchors) {
             val family = normalize(p.family.ifBlank { p.id })
             if (seenFamilies.add(family)) firstMirror += p else laterMirrors += p
         }
