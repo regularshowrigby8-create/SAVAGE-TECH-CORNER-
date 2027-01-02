@@ -12,9 +12,11 @@ longer lists `7movies.ws`. Current starred mirrors:
 
 ## Applied to Nova
 Added 37 new FMHY-starred / 18/18-graded English movie & TV hosts to
-`FmhySniffHosts.DOMAINS` (`FmhyEmbedSniffExtractor.kt`) and regenerated
+`FmhySniffHosts.DOMAINS` (`FmhyEmbedSniffExtractor.kt`), then a second batch of
+20 hosts that the live GitHub Actions probe confirmed HTTP 200 with no bot wall
+(`artifacts/fmhy-server-check/report.md`, run `53234811323`). Regenerated
 `nova_mega_servers.json` via `scripts/build_mega_servers.py`:
-**208 → 282 unique non-torrent server/mirror templates** (+74).
+**208 → 322 unique non-torrent server/mirror templates** (+114).
 
 New hosts: `7movies.la`, `7shows.st`, `7movies.mn`, `arrowtv.st`, `cinezo.st`,
 `flikhub.net`, `movy.sc`, `racz.to`, `vumeto.live`, `popcornmovies.st`,
@@ -24,6 +26,12 @@ New hosts: `7movies.la`, `7shows.st`, `7movies.mn`, `arrowtv.st`, `cinezo.st`,
 `cno.to`, `fli.cx`, `moovie.fun`, `nepu.io`, `media.tung.download`,
 `lemovie.site`, `arc018.stream`, `zetmoon.live`, `histream.dpdns.org`,
 `aurorascreen.mov`, `netshows.xyz`.
+
+Live-probed second batch (all HTTP 200, no Cloudflare wall): `1flow.st`,
+`1waves.gd`, `aether.bar`, `aether.ist`, `aurorascreen.org`, `beta.cno.to`,
+`bingebang.club`, `bingr.ac`, `daoban.live`, `ee3.me`, `fireflix4.pages.dev`,
+`ghostflix.top`, `grand.spacedom.vip`, `imovies.st`, `rar.to`, `redflix.fans`,
+`rips.cc`, `spacedom.vip`, `thugtv.cc`, `watch.corsflix.dpdns.org`.
 
 These expand the **fallback / background-fill** candidate pool. Play-first's
 top-6 seed is unchanged (`NativeServers.ALL`), so time-to-first-frame is not

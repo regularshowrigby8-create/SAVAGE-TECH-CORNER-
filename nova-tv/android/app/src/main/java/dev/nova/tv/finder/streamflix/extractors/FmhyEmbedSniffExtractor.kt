@@ -111,7 +111,29 @@ object FmhySniffHosts {
         "zetmoon.live",
         "histream.dpdns.org",
         "aurorascreen.mov",
-        "netshows.xyz"
+        "netshows.xyz",
+        // Live-probed by .github/workflows/fmhy-server-check.yml (run 53234811323):
+        // starred FMHY English movie/TV hosts answering HTTP 200 with no bot wall.
+        "1flow.st",
+        "1waves.gd",
+        "aether.bar",
+        "aether.ist",
+        "aurorascreen.org",
+        "beta.cno.to",
+        "bingebang.club",
+        "bingr.ac",
+        "daoban.live",
+        "ee3.me",
+        "fireflix4.pages.dev",
+        "ghostflix.top",
+        "grand.spacedom.vip",
+        "imovies.st",
+        "rar.to",
+        "redflix.fans",
+        "rips.cc",
+        "spacedom.vip",
+        "thugtv.cc",
+        "watch.corsflix.dpdns.org"
     )
 
     /** Additional hosts whose primary HTTP extractors fall back to WebView sniff. */
