@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Playback needs the network; offline downloads & local media need storage access. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+
+    <!--
+      Shared by both builds. The launcher activity lives in the flavour
+      manifests: src/tv (leanback, D-pad shell) and src/mobile (touch shell).
+    -->
+    <application
+        android:name=".NovaApplication"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@style/Theme.Nova">
+
+        <!-- Completely isolated non-torrent Addon Lane player & manager -->
+        <activity
+            android:name="dev.nova.addon.player.AddonPlayerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.Nova" />
+        <activity
+            android:name="dev.nova.addon.ui.AddonManagerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.Nova" />
+        <activity
+            android:name="dev.nova.tv.ui.screens.ServersStoreActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.Nova" />
+
+        <!-- Hardened HTTPS-only WebView embed fallback (separate from Addon Lane) -->
+        <activity
+            android:name="dev.nova.tv.player.embed.EmbedFallbackActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.Nova" />
+    </application>
+</manifest>
