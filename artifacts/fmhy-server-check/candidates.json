@@ -1,41 +1,9 @@
 [
   {
-    "host": "1flow.st",
-    "name": "1Waves",
-    "star": true,
-    "url": "http://1flow.st",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "1waves.gd",
-    "name": "1Waves",
-    "star": true,
-    "url": "http://1waves.gd/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
     "host": "7movies.fyi",
     "name": "7Movies",
     "star": true,
     "url": "https://7movies.fyi/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "aether.bar",
-    "name": "Aether",
-    "star": true,
-    "url": "https://aether.bar/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "aether.ist",
-    "name": "Aether",
-    "star": true,
-    "url": "https://aether.ist/",
     "status": 200,
     "cloudflare": false
   },
@@ -47,35 +15,11 @@
     "status": "HTTPError"
   },
   {
-    "host": "aurorascreen.org",
-    "name": "AuroraScreen",
-    "star": true,
-    "url": "https://www.aurorascreen.org/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "beta.cno.to",
-    "name": "Cno",
-    "star": true,
-    "url": "https://beta.cno.to/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
     "host": "beta.way2movies.live",
     "name": "Way2Movies",
     "star": true,
     "url": "https://beta.way2movies.live/",
     "status": "HTTPError"
-  },
-  {
-    "host": "bingebang.club",
-    "name": "BingeBang",
-    "star": true,
-    "url": "https://bingebang.club/",
-    "status": 200,
-    "cloudflare": false
   },
   {
     "host": "bingebang.sx",
@@ -85,67 +29,11 @@
     "status": "HTTPError"
   },
   {
-    "host": "bingr.ac",
-    "name": "Bingr",
-    "star": true,
-    "url": "https://bingr.ac/home",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "daoban.live",
-    "name": "Daoban",
-    "star": true,
-    "url": "https://daoban.live/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
     "host": "daoban.mom",
     "name": "Daoban",
     "star": true,
     "url": "https://daoban.mom/",
     "status": "HTTPError"
-  },
-  {
-    "host": "ee3.me",
-    "name": "EE3",
-    "star": true,
-    "url": "https://ee3.me/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "fireflix4.pages.dev",
-    "name": "Fireflix",
-    "star": true,
-    "url": "https://fireflix4.pages.dev/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "ghostflix.top",
-    "name": "Ghostflix",
-    "star": true,
-    "url": "https://ghostflix.top/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "grand.spacedom.vip",
-    "name": "Spacedom",
-    "star": true,
-    "url": "https://grand.spacedom.vip/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "imovies.st",
-    "name": "ThugTV",
-    "star": true,
-    "url": "https://imovies.st",
-    "status": 200,
-    "cloudflare": false
   },
   {
     "host": "mikuinv.apicalshark.dedyn.io",
@@ -192,30 +80,6 @@
     "cloudflare": false
   },
   {
-    "host": "rar.to",
-    "name": "NEPU",
-    "star": true,
-    "url": "https://rar.to/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "redflix.fans",
-    "name": "Ghostflix",
-    "star": true,
-    "url": "https://redflix.fans/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "rips.cc",
-    "name": "EE3",
-    "star": true,
-    "url": "https://rips.cc/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
     "host": "rivestream.cz",
     "name": "Rive",
     "star": true,
@@ -230,22 +94,6 @@
     "status": "HTTPError"
   },
   {
-    "host": "spacedom.vip",
-    "name": "Spacedom",
-    "star": true,
-    "url": "https://spacedom.vip/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "thugtv.cc",
-    "name": "ThugTV",
-    "star": true,
-    "url": "https://thugtv.cc",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
     "host": "typetype.video",
     "name": "BiliBili",
     "star": true,
@@ -258,14 +106,6 @@
     "name": "VK",
     "star": true,
     "url": "https://vknext.net/",
-    "status": 200,
-    "cloudflare": false
-  },
-  {
-    "host": "watch.corsflix.dpdns.org",
-    "name": "Rive",
-    "star": true,
-    "url": "https://watch.corsflix.dpdns.org",
     "status": 200,
     "cloudflare": false
   },

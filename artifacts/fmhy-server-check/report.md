@@ -1,51 +1,31 @@
 # FMHY Server Update Check
 
-- Generated: 2027-01-02T02:18:28+00:00
+- Generated: 2027-01-02T02:19:41+00:00
 - FMHY source: `fmhy/edit` docs/video.md + `fmhy/FMHY.wiki` Streaming.md
-- Nova roster hosts: 173
-- New FMHY English movie/TV hosts not in Nova: 196
-- Starred (🌟/⭐) new hosts: 37
+- Nova roster hosts: 193
+- New FMHY English movie/TV hosts not in Nova: 176
+- Starred (🌟/⭐) new hosts: 17
 
 Play-first runtime never probes before first play; these results are
 offline CI candidates for manual review only.
 
 | Host | FMHY Name | Star | HTTP | CF |
 |---|---|---|---:|---|
-| `1flow.st` | 1Waves | yes | 200 |  |
-| `1waves.gd` | 1Waves | yes | 200 |  |
 | `7movies.fyi` | 7Movies | yes | 200 |  |
-| `aether.bar` | Aether | yes | 200 |  |
-| `aether.ist` | Aether | yes | 200 |  |
 | `anicine.live` | AniCine | yes | HTTPError |  |
-| `aurorascreen.org` | AuroraScreen | yes | 200 |  |
-| `beta.cno.to` | Cno | yes | 200 |  |
 | `beta.way2movies.live` | Way2Movies | yes | HTTPError |  |
-| `bingebang.club` | BingeBang | yes | 200 |  |
 | `bingebang.sx` | BingeBang | yes | HTTPError |  |
-| `bingr.ac` | Bingr | yes | 200 |  |
-| `daoban.live` | Daoban | yes | 200 |  |
 | `daoban.mom` | Daoban | yes | HTTPError |  |
-| `ee3.me` | EE3 | yes | 200 |  |
-| `fireflix4.pages.dev` | Fireflix | yes | 200 |  |
-| `ghostflix.top` | Ghostflix | yes | 200 |  |
-| `grand.spacedom.vip` | Spacedom | yes | 200 |  |
-| `imovies.st` | ThugTV | yes | 200 |  |
 | `mikuinv.apicalshark.dedyn.io` | BiliBili | yes | 200 |  |
 | `moanatv.lfmx.app` | moanatv. | yes | HTTPError |  |
 | `nepu.app` | NEPU | yes | HTTPError |  |
 | `nepu.is` | NEPU | yes | HTTPError |  |
 | `old.way2movies.vip` | Way2Movies | yes | HTTPError |  |
 | `playlists.at` | YouTube | yes | 200 |  |
-| `rar.to` | NEPU | yes | 200 |  |
-| `redflix.fans` | Ghostflix | yes | 200 |  |
-| `rips.cc` | EE3 | yes | 200 |  |
 | `rivestream.cz` | Rive | yes | HTTPError |  |
 | `shuttletv.me` | ShuttleTV | yes | HTTPError |  |
-| `spacedom.vip` | Spacedom | yes | 200 |  |
-| `thugtv.cc` | ThugTV | yes | 200 |  |
 | `typetype.video` | BiliBili | yes | 200 |  |
 | `vknext.net` | VK | yes | 200 |  |
-| `watch.corsflix.dpdns.org` | Rive | yes | 200 |  |
 | `watch.typetype.video` | BiliBili | yes | 200 |  |
 | `way2movies.live` | Way2Movies | yes | HTTPError |  |
 | `123moviesfree.club` |  |  | 200 |  |
