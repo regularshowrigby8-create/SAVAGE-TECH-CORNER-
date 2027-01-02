@@ -35,6 +35,14 @@ object PlayFirstConfig {
      */
     const val FALLBACK_AFTER_MS = 12_000L
 
+    /**
+     * Host-side grace before the WebView embed fallback: join the recovery
+     * producer (failure fill, then legacy escalation) instead of guessing a
+     * fixed delay. Counted from failure publication and spent *inside* the
+     * §49 45 s budget, never added after it.
+     */
+    const val FAILURE_FILL_JOIN_MS = 20_000L
+
     /** Take at most [cap] items — used at every queue boundary. */
     fun <T> capQueue(items: List<T>, cap: Int = MAX_CANDIDATES): List<T> =
         if (cap >= items.size) items else items.take(cap.coerceAtLeast(0))
@@ -209,4 +217,76 @@ object PlayFirstMetrics {
         DiagTrace.log("PLAYFIRST", "$event $line")
         _line.value = snapshot().screenLine()
     }
+}
+
+/**
+ * Why the automatic failover ladder stopped (§49 vs. true exhaustion).
+ *
+ * The player used to conflate three different states behind one `_failure`
+ * value, so "the source is locked", "the budget ran out" and "every queued
+ * source failed" all looked like exhaustion. Only the last one may start a
+ * recovery producer: a locked source is the viewer's choice, and a spent §49
+ * budget is the documented stop rule ("pick another source"), not a reason to
+ * quietly keep extracting in the background.
+ */
+enum class ExhaustionKind {
+    /** Viewer locked this source; never produce, never embed. */
+    LOCKED,
+    /** Untried sources remain but the §49 count/time budget stopped the walk. */
+    AUTO_BUDGET,
+    /** Every queued source was tried and none is left. */
+    QUEUE_EMPTY
+}
+
+internal fun classifyExhaustion(locked: Boolean, next: Int): ExhaustionKind = when {
+    locked -> ExhaustionKind.LOCKED
+    next < 0 -> ExhaustionKind.QUEUE_EMPTY
+    else -> ExhaustionKind.AUTO_BUDGET
+}
+
+/**
+ * Recovery producer eligibility: true exhaustion, before the first frame
+ * (after it, the quiet background fill owns the job), once per session, and
+ * only when a producer is actually wired.
+ */
+internal fun producerEligible(
+    kind: ExhaustionKind,
+    firstFrameReported: Boolean,
+    alreadyNotified: Boolean,
+    hasProducer: Boolean
+): Boolean = kind == ExhaustionKind.QUEUE_EMPTY &&
+    !firstFrameReported &&
+    !alreadyNotified &&
+    hasProducer
+
+/**
+ * WebView embed fallback candidate, from stream identity — never from headers.
+ *
+ * The old rule matched a `Referer` header or a provider-name substring in the
+ * URL, which launched the VidRock *documentation* page in the embed WebView on
+ * the From trace. A stream is an embed candidate only when the queue itself
+ * says so: an unchecked native-server entry (its URL is still the embed page)
+ * or an intact `webpage:` stream.
+ */
+internal fun embedCandidate(
+    pool: List<dev.nova.tv.data.model.Stream>,
+    triedIndices: Set<Int>,
+    queue: List<dev.nova.tv.data.model.Stream>
+): dev.nova.tv.data.model.Stream? {
+    val eligible = pool.filter { stream ->
+        val url = stream.url.orEmpty()
+        url.startsWith("https://") &&
+            (stream.isNativeServerEntry ||
+                stream.behaviorHints?.bingeGroup?.startsWith("webpage:") == true)
+    }
+    if (eligible.isEmpty()) return null
+    // An embed candidate is untried-first: a stream already tried by ExoPlayer
+    // is still a valid WebView candidate (different mechanism), but prefer one
+    // the viewer has not been shown failing yet.
+    val triedUrls = triedIndices.mapNotNull { queue.getOrNull(it)?.url }.toHashSet()
+    val untried = eligible.firstOrNull { stream ->
+        val url = stream.url.orEmpty()
+        url.isNotEmpty() && url !in triedUrls
+    }
+    return untried ?: eligible.first()
 }

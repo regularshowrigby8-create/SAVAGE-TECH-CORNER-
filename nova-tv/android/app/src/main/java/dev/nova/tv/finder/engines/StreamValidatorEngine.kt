@@ -3,9 +3,15 @@ package dev.nova.tv.finder.engines
 import dev.nova.tv.data.model.Stream
 import dev.nova.tv.data.remote.HttpClient
 import dev.nova.tv.finder.FinderRules
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.Request
+import okhttp3.Response
+import java.io.IOException
 import java.net.URI
 import java.util.concurrent.TimeUnit
 
@@ -102,10 +108,10 @@ class StreamValidatorEngine(
         }
 
         try {
-            var resp = probeClient.newCall(buildReq(useRange)).execute()
+            var resp = fetch(buildReq(useRange))
             if (useRange && (resp.code == 400 || resp.code == 403 || resp.code == 416)) {
                 resp.close()
-                resp = probeClient.newCall(buildReq(false)).execute()
+                resp = fetch(buildReq(false))
             }
             resp.use { r ->
                 val latencyMs = ((System.nanoTime() - startedNs) / 1_000_000L).coerceAtLeast(1L)
@@ -212,6 +218,10 @@ class StreamValidatorEngine(
                     resolutionHint = parseResolutionFromUrl(url)
                 )
             }
+        } catch (e: CancellationException) {
+            // The lane was cancelled (play tap / left the app): abort the call,
+            // never report a cancelled probe as a broken host.
+            throw e
         } catch (e: Exception) {
             val cls = e.javaClass.simpleName
             val type = when {
@@ -221,6 +231,26 @@ class StreamValidatorEngine(
             }
             Result.Invalid("$cls: ${e.message ?: "probe failed"}", failureType = type)
         }
+    }
+
+    /**
+     * Cancellable HTTP: the play-first lane cancels this coroutine on tap, and
+     * OkHttp's `Call.cancel()` then tears the socket down immediately — the
+     * probe does not keep running 6 s past the tap as it did on the traces.
+     */
+    private suspend fun fetch(req: Request): Response = suspendCancellableCoroutine { cont ->
+        val call = probeClient.newCall(req)
+        cont.invokeOnCancellation { runCatching { call.cancel() } }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                if (cont.isActive) runCatching { cont.resumeWithException(e) }
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val token = if (cont.isActive) cont.tryResume(response) else null
+                if (token != null) cont.completeResume(token) else runCatching { response.close() }
+            }
+        })
     }
 
     private fun readUpTo(source: okio.BufferedSource?, maxBytes: Int): ByteArray {
@@ -237,7 +267,7 @@ class StreamValidatorEngine(
         return out.toByteArray()
     }
 
-    private fun verifyFirstHlsTarget(
+    private suspend fun verifyFirstHlsTarget(
         targetUrl: String,
         headers: Map<String, String>,
         depth: Int,
@@ -255,7 +285,7 @@ class StreamValidatorEngine(
             if (v.isNotBlank()) b.header(k, v)
         }
         return try {
-            probeClient.newCall(b.build()).execute().use { resp ->
+            fetch(b.build()).use { resp ->
                 checkHttpStatus(resp.code)?.let { return it }
                 val ct = resp.header("Content-Type").orEmpty().lowercase()
                 if (ct.contains("text/html")) {
@@ -303,6 +333,8 @@ class StreamValidatorEngine(
                 }
                 null
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             val cls = e.javaClass.simpleName
             // A slow follow-up segment peek should NOT kill a playlist that

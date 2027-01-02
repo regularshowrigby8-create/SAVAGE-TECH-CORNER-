@@ -1,0 +1,194 @@
+# Play-first lane seams — patch plan (no code changes yet)
+
+Status: **patches 1-2 implemented** (see §5a). Patches 3-6 remain plan-only.
+The earlier batch that treated the three lanes as one system (global segment
+gate, `.vfm` in `FinderRules`, host strikes/demotion, player-queue dedupe) is
+fully reverted. Retained from it: `StreamValidatorEngine` probes are
+cancellable (`Call.cancel()` on coroutine cancellation, `CancellationException`
+rethrown instead of being recorded as a broken host) — no lane semantics.
+
+## 1. What the code actually says (verified, with anchors)
+
+| Seam | File : anchor | Behaviour today |
+| --- | --- | --- |
+| Play-first resolve | `SourceEngine.playFirstResolve` (1481) | one lane, `resolveRaw`, cap 6, concurrency 6, no probe |
+| Zero-stream fallback | `NovaViewModel.kt:950-957` | fires only when `snap.done && snap.streams.isNotEmpty()` is **false** |
+| 12 s fallback timer | `NovaViewModel.kt:960-969` | same guard: `detail.sources.streams.isNotEmpty() → return` |
+| Legacy fallback body | `NovaViewModel.triggerLegacyFallback` (973) | `if (… streams.isNotEmpty()) return` — third guard |
+| First-frame fill | `NovaPlayerHost.kt:71` → `NovaViewModel.startPlayFirstBackgroundFill` (1990) | only producer of extra candidates after play; **first frame only** |
+| Queue exhausted hook | `NovaPlayerHost.kt:75` → `NovaViewModel.onPlayFirstQueueExhausted` (2034) | exists, but jumps straight to `resolve(playFirstOverride = false)` (full legacy sweep) and spends `legacyFallbackUsed` |
+| Late sources → player | `NovaPlayerHost.kt:161-169` → `NovaPlayer.appendSources` (339) | works, **but** `slots = maxQueueSize - current.sources.size`; with a full dead queue (`6 - 6 = 0`) it returns before inserting anything |
+| Shaping boundary | `ServerPlaybackEngine.resolveNow:200-232` | builds the shaped `Stream` (`CHECKED_GROUP`), then `FinderRules.classifyStream` |
+| resolveRaw call sites | `SourceEngine:1117` (legacy `raceAndValidate` resolveOne), `1540` (lane), `1613` (fill); `NovaPlayerHost:52` (play-first); `ServerPlaybackEngine.resolve:111` (deep) | **no lane parameter** — one function serves all three lanes |
+| Container failures vs host health | `NovaPlayer.fail:1048` | `if (isNetworkFailure(reason))` → only then `HostHealth.noteFailure` / `noteNetworkFailure` (deliberate) |
+| §49 budget | `NovaPlayer:1055-1082`, `MAX_AUTO_FAILOVER_OPTIONS = 40`, `MAX_AUTO_FAILOVER_TIME_MS = 45_000` | cap + time budget; `appendSources` → `selectSource` resets `autoFailovers`/`autoFailoverStartedAt` implicitly when a batch lands after failure |
+| Embed fallback | `NovaPlayerHost.kt:133-158` | fires on the **first** `failure != null`, picks a candidate from the *tap-time* `request.streams` by `Referer`/URL substring (`/embed`, `vidlink`, `vidsrc`, `vidrock`) |
+| Mirror/display dedupe | `SourceEngine:1770` `StreamDedupeRankEngine.dedupeForDisplay` | display only |
+
+**From S1E1, reconstructed from those anchors:** candidates existed, so no
+fallback; no first frame, so no fill; queue grew 3 → 6 through `appendSources`
+within `maxQueueSize = 6`; on exhaustion `slots == 0`, so the deep-refresh
+winners (VidLink DASH, VidSrc.su HLS) had nowhere to land even though
+`NovaPlayerHost` was still calling `appendSources`. The producer wasn't missing —
+it was locked out. The VidRock docs page in the WebView is the **embed fallback**
+firing on the first failure with a `Referer`-derived URL that was a docs page,
+not the player page.
+
+## 2. Patch set (revised, feature-preserving)
+
+### Patch 1 — failure-triggered fill (P0, fixes From directly)
+
+1. `NovaViewModel.onPlayFirstQueueExhausted(playback)`:
+   * keep the title/session guard, drop the `legacyFallbackUsed` spend;
+   * call the **existing** `engine.playFirstFill(request, excludeUrls = queue urls, limit = free-or-reclaimed slots, titleKey = …)` (extract the body of `startPlayFirstBackgroundFill` into a private `runPlayFirstFill(playback, reason)` used by both triggers so first-frame fill behaviour is untouched);
+   * only if fill returns empty → `triggerLegacyFallback`-style escalation, and only then set `legacyFallbackUsed`.
+2. `NovaPlayer.appendSources(more, reclaimExhausted: Boolean = false)`: when
+   `slots == 0` and `reclaimExhausted`, drop entries that are in `tried` and are
+   not `index` (i.e. failed, not playing) to make room; remap `tried`,
+   `triedReasons` for evictions the same way insertion already remaps (shift −1
+   for indices after each removed slot).
+3. Extract the queue mutation into a pure `dev.nova.tv.player.engine.FailoverQueue`
+   (`append`, `reclaimAndAppend`, `remapTried`) so it is unit-testable without
+   Android, mirroring `SourceFailoverPolicy`.
+4. `NovaPlayerHost` passes `reclaimExhausted = state.playFirst` on the
+   `LaunchedEffect(request.token, live)` call. `maxQueueSize` stays 6.
+
+Guardrail: Batman path untouched (fill only runs on failure, first-frame path
+unchanged); `tried` mapping test covers the "index 1 skipped / of 6" defect.
+
+### Patch 2 — embed fallback gives the fill its turn
+
+`NovaPlayerHost.kt:133-158`:
+* start the effect with `delay(FAILURE_FILL_GRACE_MS = 3_500)` and re-check
+  `player.session.value`: if a source became current or `sources.size` grew,
+  skip the embed launch;
+* candidate selection must require a **player page**, not a substring: same
+  registrable host as the failed stream's `sourceBase`, path contains
+  `/embed`, `/e/`, `/player/` or `/watch`, and *no* `docs|/api|/terms|/privacy`
+  segment (this is the VidRock docs-page false positive);
+* keep `embedLaunched` one-shot per token.
+
+Interplay with §49: the grace window sits inside the 45 s budget, so an
+auto-failover that is about to succeed suppresses the embed launch; a new fill
+batch resets the budget explicitly (Patch 1 step 2 already does it through
+`selectSource`, now documented + asserted in a test rather than incidental).
+
+### Patch 3 — `.vfm` at the shaping boundary only
+
+* `ServerPlaybackEngine.resolveRaw(entry: Stream, lane: ResolveLane = ResolveLane.DEEP)`
+  with `enum class ResolveLane { PLAY_FIRST, DEEP }`;
+* in `resolveNow`, after the shaped stream is built: if
+  `SourceAccessClassifierEngine.classify(...).protocol == OBFUSCATED_CONTAINER`
+  **and** `lane == PLAY_FIRST` → `recordFailure(embed, entry, FailureInfo(REJECTED_PAGE, "obfuscated container not playable raw"))`, return `null`; DEEP returns it unchanged;
+* pass `PLAY_FIRST` from `SourceEngine:1540`, `SourceEngine:1613` and
+  `NovaPlayerHost:52`; leave `ServerPlaybackEngine.resolve` (legacy) and
+  `SourceEngine:1117` (deep sweep) on `DEEP`.
+* `FinderRules.classifyStream` **not touched** — Sources list, extensionless
+  CDN links, MKV and native entries keep working.
+
+### Patch 4 — lane health (ranking only), not host strikes
+
+New `dev.nova.tv.finder.LaneHealth` (persisted like
+`ProviderHealthEngine.FileHealthStore`), key = `providerId|cdnHost|movie|series`:
+
+* written from `NovaPlayerHost.onServerOutcome` (existing callback) and from
+  `NovaPlayer.fail` **in addition to** the existing `isNetworkFailure` gate:
+  container/codec failures increment `laneHealth.container(player, cdnHost, type)`
+  while `HostHealth` / `ServerPlaybackEngine.shouldStrike` / `noteNativeResolveFailure`
+  are untouched;
+* read by `SourceEngineOrchestrator.rankSeeded` as a small penalty
+  (`-8..-20`) applied to the provider score, so VidRock-style container failures
+  demote the (provider, host, series) triple on the series lane and leave the
+  movie lane alone;
+* decays on next success for the same key; never opens a circuit, never
+  suppresses a provider globally.
+
+### Patch 5 — aged-candidate parallel refresh (no blocking tap)
+
+* `SourceEngine` records `playFirstCandidateAt[url] = now` where the lane adds a
+  network candidate (1581-1594 in `playFirstResolve`), exposed as
+  `fun candidateAgeMs(url: String): Long?`;
+* `NovaViewModel.play()` (1936-1951) keeps the current zero-request behaviour for
+  linked directs and cache winners; for a network candidate with
+  `age > AGED_CANDIDATE_MS = 60_000` it launches an **unawaited**
+  `viewModelScope.launch { playFirstFill(...) }` refresh after playback starts —
+  play is never blocked, and the picked URL is still used as-is;
+* no TTL eviction in the detail list; the refresh only adds fresh candidates
+  through the existing snapshot → `appendSources` path.
+
+### Patch 6 — family-wave scheduling in the legacy race only
+
+`SourceEngineOrchestrator.raceAndValidate` (used by legacy/deep only):
+one mirror per `NativeProvider.family` per wave; the next mirror of that family
+is eligible only after a host-level failure (`DNS_DEAD`/`TRANSPORT`) or when the
+wave has no other family left. Pool, Sources list, `dedupeForDisplay` and DEEP
+depth unchanged — this only orders scheduling inside a wave.
+
+## 3. Explicitly dropped from the earlier list
+
+Global segment gate before candidates · `.vfm` in `FinderRules.classifyStream` ·
+per-URL host strikes and permanent host quarantine · mirror deletion from pool ·
+global WebView cap · blanket strikeable failures · moving harvesters/registry off
+the resolve path · candidate TTL eviction.
+
+## 4. Guardian tests (each maps to a stated guardrail)
+
+| Guardrail | Test |
+| --- | --- |
+| Batman candidate time & request count unchanged | `PlayFirstMetricsTest` + `InstantSpeedTest` unchanged (no gate in the lane) |
+| From failure triggers fill without a manual deep refresh | new `FailureFillTest`: exhausted + empty → `playFirstFill` called once, `legacyFallbackUsed` false |
+| DEEP still sweeps the full pool | `SourceEngineTierTest`/`DualLaneMaxSourcesTest` unchanged; `ResolveLane.DEEP` keeps `.vfm` |
+| Mirrors still listed in Sources | `PoolHygieneTest` + new assertion that family-wave only reorders |
+| Bot wall → zero mass strikes | `ServerPlaybackEngine` tests + new `LaneHealthTest` (container failures never reach `shouldStrike`) |
+| Extensionless addon/native entries still playable | `FinderRulesTest` unchanged (no classifier edit) |
+| Failover index mapping | new `FailoverQueueTest`: append, reclaim, `tried` remap, "index 1 never skipped" |
+| Budget reset explicit | new assertion in `PlayFirstMetricsTest`/`SourceFailoverTest`: new batch resets `autoFailovers`, keeps 45 s rule |
+
+## 5a. Implemented in this commit: patches 1-2
+
+Decisions D1-D3 are locked as written (legacy escalation on a failed fill, host
+joins the recovery job under `FAILURE_FILL_JOIN_MS = 20 s`, `LaneHealth` keyed
+by show). What landed:
+
+| File | Change |
+| --- | --- |
+| `player/PlayFirst.kt` | `ExhaustionKind`, pure `classifyExhaustion`, `producerEligible`, pure `embedCandidate`, `FAILURE_FILL_JOIN_MS` |
+| `player/NovaPlayer.kt` | `onQueueExhausted(PlaybackFailure)`; `exhaustionNotified`/`embedLaunched`; terminal branch classifies exhaustion and fires the producer once, publishing session → callback → `_failure`; `appendSources(more, reclaimExhausted)` reclaims tried-non-anchor rows with one index remap for `index`/`tried`/`triedReasons`; `selectSourceInternal(recovery)` so a recovered pick does not refund the §49 budget; `hasUntriedSource()`, `markEmbedLaunched()` |
+| `ui/screens/NovaViewModel.kt` | `failureFillJob`/`failureFillToken`, `legacyEscalationJob`/token, `firstFrameToken`; `startPlayFirstFailureFill` (fill → escalate); `triggerLegacyFallbackFromPlayback` (bypasses only `streams.isNotEmpty()`); shared `mergePlayFirstFill`; `awaitPlayFirstRecovery(token)`; `play()` cancels recovery producers; fills key `playFirstFill` by `identity.canonicalKey` so the attempted-provider set actually matches the lane's |
+| `ui/screens/NovaPlayerHost.kt` | `onQueueExhausted` → `startPlayFirstFailureFill`; embed effect joins the recovery, re-reads session, requires no untried source, and takes its candidate from `embedCandidate` (identity, never `Referer`/name substrings); `appendSources(..., reclaimExhausted = state.playFirst)` |
+| `test/.../player/PlayFirstRecoveryTest.kt` | 11 guardian tests (exhaustion classification, producer once/pre-frame only, reclaim-adjacent embed rules, join deadline inside the budget) |
+
+From-trace expectations after this commit:
+
+```text
+PLAYFIRST queue exhausted pre-first-frame index=5 sources=6 reason=...
+PLAYFIRST failure fill start token=... exclude=6
+PLAYFIRST failure fill fresh=N            (or: empty, escalating legacy)
+PLAY append reclaim dropped=3 kept=3 fresh=3 index=2
+PLAYFIRST failure fill fresh=... → PLAY ... select recovery (autoFailovers+1, start time kept)
+PLAYFIRST embed grace join=complete       (only if the failure is still terminal; no embed from a docs page)
+```
+
+## 5. Order and gates
+
+1. Patch 1 + `FailoverQueueTest` → run `nova-build` (compiles + unit tests).
+2. Patch 2 (embed fallback) → same run.
+3. Patch 3 (`ResolveLane`) → same run; check `PLAYFIRST` logs still show
+   `candidates=N` from the lane only.
+4. Patch 4 (`LaneHealth`) → ranking only, watch `DYNAMIC_POOL rank` lines.
+5. Patch 5, then Patch 6 last (legacy-only, easiest to isolate).
+
+Nothing in Patches 1-6 touches `PlayFirstConfig`, the lane's concurrency, or the
+request-count metric, so the Batman numbers stay comparable.
+
+## 6. Open questions before I write code
+
+1. Patch 1 escalation: when failure fill returns nothing, do you want the full
+   legacy sweep (current `onPlayFirstQueueExhausted` behaviour) or the AI
+   zero-source recovery path (`triggerAiZeroSourceFallback`, reserve pool) on the
+   first miss and legacy only after that?
+2. Embed fallback grace: 3.5 s, or "wait until the failure fill coroutine
+   completes" (a suspend join, cleaner but couples the host to the ViewModel job)?
+3. `LaneHealth` key: is `provider|cdnHost|movie|series` the granularity you want,
+   or should series be keyed by season/episode since expiry is often per-episode
+   token?

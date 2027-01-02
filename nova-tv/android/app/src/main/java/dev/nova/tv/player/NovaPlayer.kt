@@ -88,8 +88,13 @@ class NovaPlayer(
     private val onFirstFrame: (() -> Unit)? = null,
     /** Hard cap on the failover queue (PlayFirstConfig.MAX_CANDIDATES in play-first). */
     private val maxQueueSize: Int = Int.MAX_VALUE,
-    /** Fired once when the whole queue fails, so play-first can invoke its fallback. */
-    private val onQueueExhausted: (() -> Unit)? = null
+    /**
+     * Fired once per session when the queue is truly exhausted before the
+     * first frame, so play-first can run its recovery producer (failure fill,
+     * then legacy escalation). Locked sources and a spent §49 budget never
+     * fire it.
+     */
+    private val onQueueExhausted: ((PlaybackFailure) -> Unit)? = null
 ) {
     private val appContext: Context = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -179,7 +184,10 @@ class NovaPlayer(
     private val downshifted = mutableSetOf<String>()
     private val stalls = StallTracker()
     private var firstFrameReported = false
-    private var queueExhaustedReported = false
+    /** One recovery producer per session (see [classifyExhaustion]). */
+    private var exhaustionNotified = false
+    /** Set when the host launched the WebView embed; late appends never auto-select behind it. */
+    private var embedLaunched = false
     private var lastErrorCode: Int = -1
     private val serverEngine = ServerEngine()
     private val seekEngine = SeekEngine()
@@ -314,7 +322,8 @@ class NovaPlayer(
         }
         val start = index.coerceIn(0, playable.lastIndex)
         firstFrameReported = false
-        queueExhaustedReported = false
+        exhaustionNotified = false
+        embedLaunched = false
         stalls.reset()
         downshifted.clear()
         clearQualityCeiling()
@@ -334,64 +343,126 @@ class NovaPlayer(
 
     /**
      * Sources keep arriving after Play (slow addons, the finders). Add the
-     * new ones to the end of the failover queue without touching playback.
+     * new ones to the failover queue without touching playback.
+     *
+     * [reclaimExhausted] is the play-first recovery path: when the queue is
+     * full of sources that were already tried and every one of them failed,
+     * "no free slot" must not mean "the winners cannot land". Tried rows other
+     * than the anchor are reclaimed, oldest first — the From trace filled 3 -> 6
+     * through this function and then had `slots == 0`, so a producer that
+     * finished after the queue filled had nowhere to put a working source.
      */
-    fun appendSources(more: List<Stream>) {
+    fun appendSources(more: List<Stream>, reclaimExhausted: Boolean = false) {
         val current = _session.value
-        val slots = (maxQueueSize - current.sources.size).coerceAtLeast(0)
-        if (slots == 0) return
-        val known = current.sources.mapNotNull { it.url }.toHashSet()
-        val fresh = PlayFirstConfig.appendCapped(
-            emptyList(), more.filter { it.isPlayable }, { it.url }, slots
-        )
-        if (fresh.isEmpty()) return
+        val knownUrls = current.sources.mapNotNull { it.url }.toHashSet()
+        val incoming = PlayFirstConfig.appendCapped(
+            emptyList(), more.filter { it.isPlayable }, { it.url }, Int.MAX_VALUE
+        ).filter { it.url == null || it.url !in knownUrls }
+        if (incoming.isEmpty()) return
         // Sources can arrive before there is a session to append to (Play was
         // pressed with nothing playable yet). Dropping them left the viewer on
         // the "no source" screen until another Play press.
         if (current.sources.isEmpty()) {
             _failure.value = null
-            val mergedSubs = if (fresh.first().videoSubtitles.isEmpty()) current.subtitles
-            else dev.nova.tv.finder.rankSubtitles((current.subtitles + fresh.first().videoSubtitles).distinctBy { it.url })
-        _session.value = Session(sources = fresh, index = 0, tried = setOf(0), subtitles = mergedSubs)
-            val first = fresh[0]
+            val limited = PlayFirstConfig.capQueue(incoming, maxQueueSize)
+            if (limited.isEmpty()) return
+            val mergedSubs = if (limited.first().videoSubtitles.isEmpty()) current.subtitles
+            else dev.nova.tv.finder.rankSubtitles((current.subtitles + limited.first().videoSubtitles).distinctBy { it.url })
+            _session.value = Session(sources = limited, index = 0, tried = setOf(0), subtitles = mergedSubs)
+            val first = limited[0]
             if (first.isNativeServerEntry && serverResolver != null) resolveAndPlay(0, first, 0L)
             else prepareCurrent(0L)
             return
         }
-        // Server-first: website streams arriving late (the websites are
-        // the slow producers, so they usually land after Play) jump directly
-        // behind the playing source in the failover queue instead of after
-        // every secondary. Current playback is untouched either way.
-        val serverFresh = fresh.filter { it.isWebsiteServer }
-        val restFresh = fresh.filter { !it.isWebsiteServer }
-        val merged = current.sources.toMutableList().apply {
-            addAll(current.index + 1, serverFresh)
-            addAll(restFresh)
+
+        val cap = maxQueueSize
+        val unlimited = cap == Int.MAX_VALUE
+        val available = if (unlimited) Int.MAX_VALUE else (cap - current.sources.size).coerceAtLeast(0)
+        val reclaimAllowed = reclaimExhausted && !unlimited && current.failure != null &&
+            !current.started && !embedLaunched
+        var dropped: Set<Int> = emptySet()
+        val accepted: List<Stream> = when {
+            available >= incoming.size -> incoming
+            reclaimAllowed -> {
+                val room = (cap - incoming.size).coerceAtLeast(0)
+                // Never the anchor (the row the viewer is looking at) and never
+                // an untried backup: only tried-and-failed rows are reclaimable.
+                val droppable = current.tried.filter { it != current.index }.sorted()
+                val excess = (current.sources.size - room).coerceAtLeast(0)
+                dropped = droppable.take(excess).toSet()
+                val remaining = current.sources.size - dropped.size
+                incoming.take((cap - remaining).coerceAtLeast(0))
+            }
+            else -> incoming.take(available)
         }
-        // tried holds INDICES into sources. Inserting behind the playing
-        // source shifts every later source by serverFresh.size, so remap
-        // those entries -- otherwise tried points at the wrong streams and
-        // a fresh server can land on a tried index and be skipped forever
-        // by nextFailoverIndex.
-        val shift = serverFresh.size
-        val remappedTried = if (shift == 0) current.tried else current.tried.mapNotNull { i ->
-            if (i > current.index) i + shift else i
-        }.toSet()
-        val remappedReasons = if (shift == 0) current.triedReasons else current.triedReasons.mapKeys { (i, _) ->
-            if (i > current.index) i + shift else i
+        if (accepted.isEmpty()) return
+
+        // Rows carry their old index so every index-keyed field can be remapped
+        // once, after drops AND after the server-first insertion: `tried` holds
+        // indices, and a drop without a remap points at the wrong stream.
+        val rows = ArrayList<Pair<Int?, Stream>>(current.sources.size + accepted.size)
+        current.sources.forEachIndexed { i, stream -> if (i !in dropped) rows += i to stream }
+        val anchorRow = rows.indexOfFirst { it.first == current.index }.coerceAtLeast(0)
+        val serverFresh = accepted.filter { it.isWebsiteServer }
+        val restFresh = accepted.filter { !it.isWebsiteServer }
+        val insertAt = if (serverFresh.isEmpty()) rows.size else (anchorRow + 1).coerceAtMost(rows.size)
+        rows.addAll(insertAt, serverFresh.map { null to it })
+        rows.addAll(restFresh.map { null to it })
+        val finalRows = if (unlimited) rows else rows.take(cap.coerceAtLeast(0))
+
+        val indexMap = HashMap<Int, Int>()
+        finalRows.forEachIndexed { newIndex, row -> row.first?.let { indexMap[it] = newIndex } }
+        val newSources = finalRows.map { it.second }
+        val newIndex = indexMap[current.index] ?: current.index.coerceIn(0, newSources.lastIndex)
+        val remappedTried = current.tried.mapNotNull { indexMap[it] }.toSet()
+        val remappedReasons = current.triedReasons
+            .mapNotNull { (i, reason) -> indexMap[i]?.let { it to reason } }
+            .toMap()
+        val firstFresh = finalRows.indexOfFirst { it.first == null }
+        _session.value = current.copy(
+            sources = newSources,
+            index = newIndex,
+            tried = remappedTried,
+            triedReasons = remappedReasons
+        )
+        if (dropped.isNotEmpty()) {
+            DiagTrace.log(
+                "PLAY",
+                "append reclaim dropped=" + dropped.size + " kept=" + newSources.size +
+                    " fresh=" + accepted.size + " index=" + newIndex
+            )
         }
-        _session.value = current.copy(sources = merged, tried = remappedTried, triedReasons = remappedReasons)
-        // Every source had failed; the first new one gets its turn.
-        if (current.failure != null) {
+        // Every source had failed; the first new one gets its turn — as a
+        // recovery select, so the §49 budget is not refunded.
+        if (current.failure != null && !current.started && firstFresh >= 0 && !embedLaunched) {
             _failure.value = null
-            selectSource(if (serverFresh.isNotEmpty()) current.index + 1 else current.sources.size)
+            selectSourceInternal(firstFresh, recovery = true)
         }
+    }
+
+    /** True while an untried source remains (§49 or the viewer owns the next move). */
+    fun hasUntriedSource(): Boolean {
+        val current = _session.value
+        return nextFailoverIndex(current.sources, current.index, current.tried) >= 0
+    }
+
+    /** The host launched the WebView embed for this token: never auto-select behind it. */
+    fun markEmbedLaunched() {
+        embedLaunched = true
     }
 
     fun durationMs(): Long = exo.duration.takeIf { it > 0 } ?: 0L
 
     /** The viewer picked another source; keep their place in the film. */
-    fun selectSource(index: Int) {
+    fun selectSource(index: Int) = selectSourceInternal(index, recovery = false)
+
+    /**
+     * [recovery] marks the auto-select of a source a recovery producer just
+     * delivered. It must not refund the §49 budget: the time the viewer already
+     * spent on the failure screen sits inside that budget, not before it, so the
+     * next failure is terminal immediately instead of restarting a 45 s walk.
+     */
+    private fun selectSourceInternal(index: Int, recovery: Boolean) {
         val current = _session.value
         if (index !in current.sources.indices) return
         val resumeAt = if (current.started) exo.currentPosition.coerceAtLeast(0L) else 0L
@@ -399,11 +470,19 @@ class NovaPlayer(
         // title check (does this server carry it?) runs now, on click.
         val picked = current.sources[index]
         if (picked.isNativeServerEntry && serverResolver != null) {
-            resolveAndPlay(index, picked, resumeAt)
+            resolveAndPlay(index, picked, resumeAt, autoFailover = recovery)
             return
         }
-        _session.value = current.copy(index = index, tried = current.tried + index, failure = null, stallPrompt = false, notice = null, ended = false, autoFailovers = 0)
-        autoFailoverStartedAt = System.currentTimeMillis()
+        _session.value = current.copy(
+            index = index,
+            tried = current.tried + index,
+            failure = null,
+            stallPrompt = false,
+            notice = null,
+            ended = false,
+            autoFailovers = if (recovery) current.autoFailovers + 1 else 0
+        )
+        if (!recovery) autoFailoverStartedAt = System.currentTimeMillis()
         stalls.reset()
         resetQualityForSourceChange()
         prepareCurrent(resumeAt)
@@ -1068,21 +1147,41 @@ class NovaPlayer(
                 autoFailover = true
             )
         } else {
-            _failure.value = problem
-            if (!queueExhaustedReported) {
-                queueExhaustedReported = true
-                onQueueExhausted?.invoke()
-            }
-            val exhausted = !locked && next >= 0
+            // Three different states used to look identical here. Only true
+            // exhaustion may start a recovery producer: a locked source is the
+            // viewer's choice, and a spent §49 budget is the documented stop
+            // rule, not permission to keep extracting behind the failure screen.
+            val kind = classifyExhaustion(locked, next)
+            val producer = producerEligible(kind, firstFrameReported, exhaustionNotified, onQueueExhausted != null)
+            if (producer) exhaustionNotified = true
+            // Publication order is load-bearing:
+            //   1. session — appendSources sees failure != null and auto-selects
+            //      whatever the producer delivers;
+            //   2. callback — the ViewModel recovery job exists before any
+            //      collector resumes and the host can join it;
+            //   3. _failure — the host embed effect is gated on joining that job.
             _session.value = current.copy(
                 triedReasons = updatedReasons,
                 failure = problem,
                 stallPrompt = false,
-                notice = if (exhausted) {
-                    if (!timeBudgetLeft) "Stopped auto-switching after ${MAX_AUTO_FAILOVER_TIME_MS / 1000}s — pick another source"
-                    else "$MAX_AUTO_FAILOVER_OPTIONS automatic servers tried — pick another source"
-                } else null
+                notice = when {
+                    producer -> "Checking more servers…"
+                    kind == ExhaustionKind.AUTO_BUDGET && !timeBudgetLeft ->
+                        "Stopped auto-switching after ${MAX_AUTO_FAILOVER_TIME_MS / 1000}s — pick another source"
+                    kind == ExhaustionKind.AUTO_BUDGET ->
+                        "$MAX_AUTO_FAILOVER_OPTIONS automatic servers tried — pick another source"
+                    else -> null
+                }
             )
+            if (producer) {
+                DiagTrace.log(
+                    "PLAYFIRST",
+                    "queue exhausted pre-first-frame index=" + current.index +
+                        " sources=" + current.sources.size + " reason=" + problem.reason
+                )
+                onQueueExhausted?.invoke(problem)
+            }
+            _failure.value = problem
         }
     }
 

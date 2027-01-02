@@ -9,10 +9,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.nova.tv.NovaApplication
+import dev.nova.tv.data.repo.DiagTrace
 import dev.nova.tv.player.NovaPlayer
 import dev.nova.tv.player.PlayFirstConfig
+import dev.nova.tv.player.embedCandidate
 import dev.nova.tv.ui.player.PlayerSurface
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Owns the player for one playback request.
@@ -73,7 +76,10 @@ fun NovaPlayerHost(
             },
             maxQueueSize = if (state.playFirst) PlayFirstConfig.MAX_CANDIDATES else Int.MAX_VALUE,
             onQueueExhausted = {
-                if (state.playFirst) viewModel.onPlayFirstQueueExhausted(request)
+                // True exhaustion before the first frame only: the ViewModel
+                // re-checks playFirst, playback token and title identity, so a
+                // stale closure can never start a producer for the wrong title.
+                if (state.playFirst) viewModel.startPlayFirstFailureFill(request)
             },
             onServerResolved = { resolved ->
                 val url = resolved.url
@@ -130,42 +136,58 @@ fun NovaPlayerHost(
         }
     }
 
-    // Automatic WebView Embed Fallback backup: only triggers if native ExoPlayer exhausted all streams.
-    val failure by player.failure.collectAsStateWithLifecycle()
-    val embedLaunched = remember(request.token) { java.util.concurrent.atomic.AtomicBoolean(false) }
-    LaunchedEffect(request.token, failure) {
-        if (failure != null && embedLaunched.compareAndSet(false, true)) {
-            val embedCandidate = request.streams.firstNotNullOfOrNull { s ->
-                val ref = s.requestHeaders["Referer"].orEmpty().trim()
-                val raw = s.url.orEmpty().trim()
-                when {
-                    ref.startsWith("https://") && !ref.substringBefore('?').lowercase().endsWith(".m3u8") && !ref.substringBefore('?').lowercase().endsWith(".mp4") ->
-                        ref to s.name.orEmpty()
-                    raw.startsWith("https://") && (raw.contains("/embed") || raw.contains("vidlink") || raw.contains("vidsrc") || raw.contains("vidrock")) ->
-                        raw to s.name.orEmpty()
-                    else -> null
-                }
-            }
-            if (embedCandidate != null) {
-                dev.nova.tv.player.embed.EmbedFallbackActivity.launch(
-                    context = context,
-                    embedUrl = embedCandidate.first,
-                    title = request.title,
-                    serverName = embedCandidate.second
-                )
-            }
-        }
-    }
-
-    // Late sources join the failover queue only when they match this exact title + episode.
+    // Late sources join the failover queue only when they match this exact
+    // title + episode. Declared before the embed effect: its candidate pool is
+    // the live queue plus everything that arrived after Play.
     val live = state.detail?.takeIf {
         it.meta.id == request.meta.id &&
             it.meta.type == request.meta.type &&
             it.season == request.season &&
             it.episode == request.episode
     }?.sources?.streams
+
+    // Automatic WebView Embed Fallback: last resort, after the recovery
+    // producer (failure fill, then legacy escalation) has had its turn.
+    val failure by player.failure.collectAsStateWithLifecycle()
+    val embedLaunched = remember(request.token) { java.util.concurrent.atomic.AtomicBoolean(false) }
+    LaunchedEffect(request.token, failure) {
+        if (failure == null) return@LaunchedEffect
+        if (state.playFirst) {
+            // A fixed grace timer is wrong in both directions: fill latency *is*
+            // extractor latency, so a short timer steals titles the fill was
+            // about to save and a long one waits after the fill already failed.
+            // Join the producer instead, under one deadline spent inside the
+            // §49 budget rather than added after it.
+            val joined = withTimeoutOrNull(PlayFirstConfig.FAILURE_FILL_JOIN_MS) {
+                viewModel.awaitPlayFirstRecovery(request.token)
+                true
+            }
+            DiagTrace.log("PLAYFIRST", "embed grace join=" + if (joined == true) "complete" else "timeout")
+        }
+        val session = player.session.value
+        // The `failure` that triggered this effect is stale by construction.
+        if (session.failure == null || session.started) return@LaunchedEffect
+        if (player.hasUntriedSource()) return@LaunchedEffect
+        // Identity, not headers: the old rule matched a Referer or a provider
+        // name inside a direct URL, which opened the VidRock *docs* page.
+        val pool = (session.sources + live.orEmpty()).distinctBy { it.url }
+        val candidate = embedCandidate(pool, session.tried, session.sources) ?: return@LaunchedEffect
+        // Consume the one-shot at launch, not at the first failure: a failure
+        // with no candidate used to disarm the fallback for the whole token.
+        if (!embedLaunched.compareAndSet(false, true)) return@LaunchedEffect
+        player.markEmbedLaunched()
+        dev.nova.tv.player.embed.EmbedFallbackActivity.launch(
+            context = context,
+            embedUrl = candidate.url.orEmpty(),
+            title = request.title,
+            serverName = candidate.name.orEmpty()
+        )
+    }
+
     LaunchedEffect(request.token, live) {
-        if (!live.isNullOrEmpty()) player.appendSources(live)
+        // Play-first: a queue full of already-tried rows must not lock the
+        // recovered winners out. Post-first-frame fill never reclaims.
+        if (!live.isNullOrEmpty()) player.appendSources(live, reclaimExhausted = state.playFirst)
     }
 
     LaunchedEffect(request.token) {

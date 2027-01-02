@@ -60,6 +60,7 @@ import dev.nova.tv.ui.nav.NavSnapshot
 import dev.nova.tv.ui.nav.resolveBack
 import dev.nova.tv.data.repo.CrashLog
 import dev.nova.tv.data.repo.CrashReport
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -295,6 +296,17 @@ class NovaViewModel : ViewModel() {
     private var resolveJob: Job? = null
     private var fallbackJob: Job? = null
     private var backgroundFillJob: Job? = null
+    /**
+     * Recovery producer for a play-first playback whose queue ran dry *before*
+     * the first frame (failure fill, then a legacy escalation). Distinct from
+     * [backgroundFillJob], which only runs after the first frame.
+     */
+    private var failureFillJob: Job? = null
+    private var failureFillToken: Long? = null
+    private var legacyEscalationJob: Job? = null
+    private var legacyEscalationToken: Long? = null
+    /** Playback token that already reached a first frame (no recovery producer may run after it). */
+    private var firstFrameToken: Long? = null
     /** True only while the play-first lane (not the legacy sweep) is active. */
     private var playFirstResolveActive: Boolean = false
     /** One legacy fallback per title visit, so play-first stays the main path. */
@@ -871,6 +883,11 @@ class NovaViewModel : ViewModel() {
         resolveJob?.cancel()
         fallbackJob?.cancel()
         backgroundFillJob?.cancel()
+        failureFillJob?.cancel()
+        failureFillToken = null
+        legacyEscalationJob = null
+        legacyEscalationToken = null
+        firstFrameToken = null
         playFirstResolveActive = false
         legacyFallbackUsed = false
         PlayFirstMetrics.onDetailOpen(settings.settings.value.playFirst)
@@ -1942,6 +1959,14 @@ class NovaViewModel : ViewModel() {
             playFirstResolveActive = false
             DiagTrace.log("PLAYFIRST", "resolve cancelled on play tap")
         }
+        // A new Play press is a new token: no recovery producer from the old
+        // playback may keep extracting or merge into this one.
+        failureFillJob?.cancel()
+        failureFillToken = null
+        backgroundFillJob?.cancel()
+        legacyEscalationJob?.cancel()
+        legacyEscalationJob = null
+        legacyEscalationToken = null
         // Intact web pages play in the in-app WebView, never ExoPlayer.
         streams.getOrNull(index)?.let { if (openWebPlayerIfWeb(it)) return }
         val label = if (d.isSeries) "${d.title.name}  ·  S${d.season} E${d.episode}" else d.title.name
@@ -1986,9 +2011,15 @@ class NovaViewModel : ViewModel() {
      * background fill only: appends extra failover candidates to the detail
      * snapshot (which the player picks up via appendSources) without ever
      * restarting resolve, probing, or interrupting playback.
+     *
+     * The first frame also ends the recovery window: whatever the failure
+     * producer was doing, playback works now and play-first bandwidth rules
+     * apply again.
      */
     fun startPlayFirstBackgroundFill(playback: PlaybackRequest) {
         if (!settings.settings.value.playFirst) return
+        firstFrameToken = playback.token
+        failureFillJob?.cancel()
         if (playback.streams.size >= PlayFirstConfig.MAX_CANDIDATES) return
         backgroundFillJob?.cancel()
         val session = titleSessionId.get()
@@ -2003,42 +2034,144 @@ class NovaViewModel : ViewModel() {
             val slots = PlayFirstConfig.MAX_CANDIDATES - existing.size
             if (slots <= 0) return@launch
             val exclude = existing.mapNotNull { it.url }.toSet()
-            val request = TitleRequest(
-                playback.meta, playback.season, playback.episode,
-                preferDualAudio = settings.settings.value.preferEnglishAudio,
-                preferredQuality = settings.settings.value.preferredQuality,
-                autoImportNative = true
-            )
+            val request = playbackRequest(playback)
             val fresh = engine.playFirstFill(
                 request,
                 excludeUrls = exclude,
                 limit = slots.coerceAtMost(PlayFirstConfig.MAX_BACKGROUND_FILL),
-                titleKey = _state.value.detail?.streamId.orEmpty()
+                // Same key the lane used for its attempted-provider set, so the
+                // fill continues down the health ranking instead of re-extracting
+                // providers the lane already spent.
+                titleKey = request.identity.canonicalKey
             )
             if (fresh.isEmpty() || titleSessionId.get() != session) return@launch
-            _state.update { s ->
-                val d = s.detail
-                if (d == null || d.meta.id != playback.meta.id || d.season != playback.season || d.episode != playback.episode) {
-                    s
-                } else {
-                    val merged = PlayFirstConfig.appendCapped(
-                        d.sources.streams, fresh, { it.url }, PlayFirstConfig.MAX_CANDIDATES
-                    )
-                    s.copy(detail = d.copy(sources = d.sources.copy(streams = merged)))
-                }
+            mergePlayFirstFill(playback, fresh)
+        }
+    }
+
+    /**
+     * Failure-triggered fill — the seam that was missing on the From title.
+     *
+     * Candidates existed, so the zero-stream fallback stayed shut; no first
+     * frame, so the first-frame fill never ran; the queue was full of dead
+     * rows, so late arrivals could not land. This is the third trigger: the
+     * player says "every queued source failed", and the same producer that
+     * feeds the first-frame fill runs *before* the first frame, excludes what
+     * was already tried, and escalates to the legacy sweep only when it comes
+     * back empty.
+     */
+    fun startPlayFirstFailureFill(playback: PlaybackRequest) {
+        val s = _state.value
+        if (!s.playFirst) return
+        if (s.playback?.token != playback.token) return
+        if (firstFrameToken == playback.token) return
+        if (failureFillToken == playback.token) return
+        val d = s.detail ?: return
+        if (d.meta.id != playback.meta.id || d.season != playback.season || d.episode != playback.episode) return
+        failureFillToken = playback.token
+        backgroundFillJob?.cancel()
+        val session = titleSessionId.get()
+        val exclude = (d.sources.streams + playback.streams).mapNotNull { it.url }.toHashSet()
+        DiagTrace.log(
+            "PLAYFIRST",
+            "failure fill start token=" + playback.token + " exclude=" + exclude.size
+        )
+        val request = playbackRequest(playback)
+        failureFillJob = viewModelScope.launch {
+            val fresh = try {
+                engine.playFirstFill(
+                    request,
+                    excludeUrls = exclude,
+                    limit = PlayFirstConfig.MAX_BACKGROUND_FILL,
+                    titleKey = request.identity.canonicalKey
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                emptyList()
+            }
+            if (titleSessionId.get() != session) return@launch
+            if (_state.value.playback?.token != playback.token) return@launch
+            if (firstFrameToken == playback.token) return@launch
+            if (fresh.isNotEmpty()) {
+                DiagTrace.log("PLAYFIRST", "failure fill fresh=" + fresh.size + " token=" + playback.token)
+                mergePlayFirstFill(playback, fresh)
+            } else {
+                DiagTrace.log("PLAYFIRST", "failure fill empty, escalating legacy token=" + playback.token)
+                triggerLegacyFallbackFromPlayback(playback, session)
             }
         }
     }
 
-    /** Player exhausted every play-first candidate: invoke the legacy sweep once. */
+    /** The request the recovery producers fill for; same shape as the lane's. */
+    private fun playbackRequest(playback: PlaybackRequest): TitleRequest = TitleRequest(
+        playback.meta, playback.season, playback.episode,
+        preferDualAudio = settings.settings.value.preferEnglishAudio,
+        preferredQuality = settings.settings.value.preferredQuality,
+        autoImportNative = true
+    )
+
+    /**
+     * Merge recovered sources into the detail snapshot, deduped and capped.
+     * Shared by the first-frame fill and the failure fill so the two producers
+     * cannot drift apart; the player picks this up through `appendSources`.
+     */
+    private fun mergePlayFirstFill(playback: PlaybackRequest, fresh: List<Stream>) {
+        _state.update { s ->
+            val d = s.detail
+            if (d == null || d.meta.id != playback.meta.id || d.season != playback.season || d.episode != playback.episode) {
+                s
+            } else {
+                val merged = PlayFirstConfig.appendCapped(
+                    d.sources.streams, fresh, { it.url }, PlayFirstConfig.MAX_CANDIDATES
+                )
+                s.copy(detail = d.copy(sources = d.sources.copy(streams = merged)))
+            }
+        }
+    }
+
+    /**
+     * Player queue exhausted → the failure fill runs; a full queue of dead rows
+     * is reclaimed by the player so the winners can land.
+     */
     fun onPlayFirstQueueExhausted(playback: PlaybackRequest) {
-        if (!settings.settings.value.playFirst || legacyFallbackUsed) return
+        startPlayFirstFailureFill(playback)
+    }
+
+    /**
+     * Legacy escalation for a playback that is already open, bypassing exactly
+     * one guard: `streams.isNotEmpty()`. That guard is the bug — it is why a
+     * viewer with three dead play-first candidates never reached the producers
+     * that had the working ones. Everything else stays: one shot per title
+     * visit, title session, stream id, playback token, no first frame yet.
+     *
+     * `resolve()` is called directly (not launched) so `resolveJob` exists when
+     * the host joins the recovery.
+     */
+    private fun triggerLegacyFallbackFromPlayback(playback: PlaybackRequest, session: Long) {
+        if (legacyFallbackUsed || titleSessionId.get() != session) return
+        if (_state.value.playback?.token != playback.token) return
+        if (firstFrameToken == playback.token) return
         val cur = _state.value.detail ?: return
         if (cur.meta.id != playback.meta.id || cur.season != playback.season || cur.episode != playback.episode) return
         legacyFallbackUsed = true
-        playFirstResolveActive = false
-        DiagTrace.log("PLAYFIRST", "player queue exhausted — falling back to legacy sweep title=" + cur.streamId)
+        fallbackJob?.cancel()
+        DiagTrace.log("PLAYFIRST", "legacy escalation from playback token=" + playback.token)
         resolve(playFirstOverride = false)
+        legacyEscalationJob = resolveJob
+        legacyEscalationToken = playback.token
+    }
+
+    /**
+     * Host join surface: suspend until the recovery producer for [token] has
+     * finished (fill, then a legacy escalation if the fill started one).
+     * Sequential joins are correct because the escalation only starts in the
+     * fill's tail, so when the first join returns the second is already set or
+     * never will be.
+     */
+    suspend fun awaitPlayFirstRecovery(token: Long) {
+        if (failureFillToken == token) failureFillJob?.join()
+        if (legacyEscalationToken == token) legacyEscalationJob?.join()
     }
 
     /**
