@@ -1,5 +1,6 @@
 package dev.nova.tv.data.repo
 
+import dev.nova.tv.data.model.Manifest
 import dev.nova.tv.data.model.MetaPreview
 import dev.nova.tv.data.model.NovaAddon
 import dev.nova.tv.data.model.Stream
@@ -71,7 +72,42 @@ class CatalogRepository(
                     }
                 }
             }.awaitAll().filterNotNull()
-            _addons.value = loaded.distinctBy { it.baseUrl.lowercase() }
+            // "Addons reset each time" was this line: a saved addon whose
+            // manifest missed the install deadline was simply absent from the
+            // list, and the next `persist()` (triggered by any install or
+            // removal) wrote the shorter list back to preferences — so a slow
+            // network at launch permanently deleted the viewer's addons.
+            //
+            // A saved URL now always keeps a row. If the manifest has not
+            // answered yet it is a placeholder that re-fetches on the next
+            // launch (and immediately when opened), instead of vanishing.
+            val answered = loaded.associateBy { it.baseUrl.lowercase() }
+            val placeholders = (builtIns + saved)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .distinctBy { it.lowercase() }
+                .filter { it.lowercase() !in answered }
+                .map { url ->
+                    val builtIn = builtIns.any { it.trim().equals(url, ignoreCase = true) }
+                    NovaAddon(
+                        baseUrl = url.trim(),
+                        manifest = Manifest(
+                            id = url.trim(),
+                            name = url.trim().removePrefix("https://").removePrefix("http://").substringBefore('/'),
+                            description = "Waiting for this addon to answer; it stays installed."
+                        ),
+                        enabled = true,
+                        isBuiltIn = builtIn
+                    )
+                }
+            _addons.value = (loaded + placeholders)
+                .distinctBy { it.baseUrl.lowercase() }
+            if (placeholders.isNotEmpty()) {
+                dev.nova.tv.data.repo.DiagTrace.log(
+                    "ADDONS",
+                    "installDefaults kept " + placeholders.size + " installed-but-unanswered addon(s) instead of dropping them"
+                )
+            }
         }
     }
 
@@ -96,7 +132,13 @@ class CatalogRepository(
     fun isInstalled(baseUrl: String): Boolean = _addons.value.any { same(it.baseUrl, baseUrl) }
 
     private fun persist() {
-        store?.saveAddonUrls(_addons.value.filterNot { it.isBuiltIn }.map { it.baseUrl })
+        // Union with what is already saved: a row that failed to answer this
+        // launch is still installed, and a removal must be the only thing that
+        // shrinks this list.
+        val known = store?.savedAddonUrls().orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
+        val live = _addons.value.filterNot { it.isBuiltIn }.map { it.baseUrl.trim() }
+        val merged = (known + live).distinctBy { it.lowercase() }
+        store?.saveAddonUrls(merged)
     }
 
     suspend fun loadRow(type: String): List<MetaPreview> = coroutineScope {
