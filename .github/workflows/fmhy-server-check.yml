@@ -146,3 +146,17 @@ jobs:
           name: fmhy-server-check
           path: artifacts/fmhy-server-check/
           if-no-files-found: warn
+
+      - name: Commit report to branch
+        if: always()
+        run: |
+          git config user.name "nova-fmhy-check[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/fmhy-server-check/report.md artifacts/fmhy-server-check/candidates.json
+          if git diff --cached --quiet; then
+            echo "No FMHY report changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(fmhy-check): live server update report (run ${{ github.run_id }})"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
