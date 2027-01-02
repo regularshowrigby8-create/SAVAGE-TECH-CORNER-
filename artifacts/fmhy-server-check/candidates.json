@@ -1,0 +1,1512 @@
+[
+  {
+    "host": "1flow.st",
+    "name": "1Waves",
+    "star": true,
+    "url": "http://1flow.st",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "1waves.gd",
+    "name": "1Waves",
+    "star": true,
+    "url": "http://1waves.gd/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "7movies.fyi",
+    "name": "7Movies",
+    "star": true,
+    "url": "https://7movies.fyi/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "aether.bar",
+    "name": "Aether",
+    "star": true,
+    "url": "https://aether.bar/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "aether.ist",
+    "name": "Aether",
+    "star": true,
+    "url": "https://aether.ist/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "anicine.live",
+    "name": "AniCine",
+    "star": true,
+    "url": "https://anicine.live/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "aurorascreen.org",
+    "name": "AuroraScreen",
+    "star": true,
+    "url": "https://www.aurorascreen.org/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "beta.cno.to",
+    "name": "Cno",
+    "star": true,
+    "url": "https://beta.cno.to/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "beta.way2movies.live",
+    "name": "Way2Movies",
+    "star": true,
+    "url": "https://beta.way2movies.live/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "bingebang.club",
+    "name": "BingeBang",
+    "star": true,
+    "url": "https://bingebang.club/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "bingebang.sx",
+    "name": "BingeBang",
+    "star": true,
+    "url": "https://bingebang.sx/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "bingr.ac",
+    "name": "Bingr",
+    "star": true,
+    "url": "https://bingr.ac/home",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "daoban.live",
+    "name": "Daoban",
+    "star": true,
+    "url": "https://daoban.live/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "daoban.mom",
+    "name": "Daoban",
+    "star": true,
+    "url": "https://daoban.mom/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "ee3.me",
+    "name": "EE3",
+    "star": true,
+    "url": "https://ee3.me/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "fireflix4.pages.dev",
+    "name": "Fireflix",
+    "star": true,
+    "url": "https://fireflix4.pages.dev/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "ghostflix.top",
+    "name": "Ghostflix",
+    "star": true,
+    "url": "https://ghostflix.top/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "grand.spacedom.vip",
+    "name": "Spacedom",
+    "star": true,
+    "url": "https://grand.spacedom.vip/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "imovies.st",
+    "name": "ThugTV",
+    "star": true,
+    "url": "https://imovies.st",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "mikuinv.apicalshark.dedyn.io",
+    "name": "BiliBili",
+    "star": true,
+    "url": "https://mikuinv.apicalshark.dedyn.io/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "moanatv.lfmx.app",
+    "name": "moanatv.",
+    "star": true,
+    "url": "https://moanatv.lfmx.app/new",
+    "status": "HTTPError"
+  },
+  {
+    "host": "nepu.app",
+    "name": "NEPU",
+    "star": true,
+    "url": "https://nepu.app/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "nepu.is",
+    "name": "NEPU",
+    "star": true,
+    "url": "https://nepu.is/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "old.way2movies.vip",
+    "name": "Way2Movies",
+    "star": true,
+    "url": "https://old.way2movies.vip",
+    "status": "HTTPError"
+  },
+  {
+    "host": "playlists.at",
+    "name": "YouTube",
+    "star": true,
+    "url": "https://playlists.at/youtube/search/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "rar.to",
+    "name": "NEPU",
+    "star": true,
+    "url": "https://rar.to/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "redflix.fans",
+    "name": "Ghostflix",
+    "star": true,
+    "url": "https://redflix.fans/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "rips.cc",
+    "name": "EE3",
+    "star": true,
+    "url": "https://rips.cc/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "rivestream.cz",
+    "name": "Rive",
+    "star": true,
+    "url": "https://rivestream.cz/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "shuttletv.me",
+    "name": "ShuttleTV",
+    "star": true,
+    "url": "https://shuttletv.me/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "spacedom.vip",
+    "name": "Spacedom",
+    "star": true,
+    "url": "https://spacedom.vip/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "thugtv.cc",
+    "name": "ThugTV",
+    "star": true,
+    "url": "https://thugtv.cc",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "typetype.video",
+    "name": "BiliBili",
+    "star": true,
+    "url": "https://typetype.video/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "vknext.net",
+    "name": "VK",
+    "star": true,
+    "url": "https://vknext.net/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "watch.corsflix.dpdns.org",
+    "name": "Rive",
+    "star": true,
+    "url": "https://watch.corsflix.dpdns.org",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "watch.typetype.video",
+    "name": "BiliBili",
+    "star": true,
+    "url": "https://watch.typetype.video/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "way2movies.live",
+    "name": "Way2Movies",
+    "star": true,
+    "url": "https://way2movies.live/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "123moviesfree.club",
+    "name": "",
+    "star": false,
+    "url": "https://123moviesfree.club/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "3eyedraven.watch",
+    "name": "",
+    "star": false,
+    "url": "https://3eyedraven.watch/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "7plus.com.au",
+    "name": "",
+    "star": false,
+    "url": "https://7plus.com.au/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "7stream.dpdns.org",
+    "name": "",
+    "star": false,
+    "url": "https://7stream.dpdns.org/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "amazon.com",
+    "name": "",
+    "star": false,
+    "url": "https://www.amazon.com/gp/video/storefront/?ie=UTF8&contentId=freetv",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "app.kosmi.io",
+    "name": "",
+    "star": false,
+    "url": "https://app.kosmi.io/room/lobby",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "arte.tv",
+    "name": "",
+    "star": false,
+    "url": "https://www.arte.tv/en",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "athome.fandango.com",
+    "name": "",
+    "star": false,
+    "url": "https://athome.fandango.com/content/browse/free",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "azmovies.to",
+    "name": "",
+    "star": false,
+    "url": "https://azmovies.to/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "backwhentv.com",
+    "name": "",
+    "star": false,
+    "url": "https://www.backwhentv.com/tv/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "baked.live",
+    "name": "",
+    "star": false,
+    "url": "https://baked.live/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "bbc.co.uk",
+    "name": "",
+    "star": false,
+    "url": "https://www.bbc.co.uk/iplayer",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "bingebox24.org",
+    "name": "",
+    "star": false,
+    "url": "https://bingebox24.org/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "bingeflix.tv",
+    "name": "",
+    "star": false,
+    "url": "https://bingeflix.tv/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "byutv.org",
+    "name": "",
+    "star": false,
+    "url": "https://www.byutv.org/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "channelsurfer.tv",
+    "name": "",
+    "star": false,
+    "url": "https://channelsurfer.tv/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "chillflix.lol",
+    "name": "",
+    "star": false,
+    "url": "https://chillflix.lol/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "chillnight.cc",
+    "name": "",
+    "star": false,
+    "url": "https://chillnight.cc/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "cine2am.org",
+    "name": "",
+    "star": false,
+    "url": "https://cine2am.org/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "cinelove.top",
+    "name": "",
+    "star": false,
+    "url": "https://cinelove.top/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "cinemacity.cc",
+    "name": "",
+    "star": false,
+    "url": "https://cinemacity.cc/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "cinemaos.in",
+    "name": "",
+    "star": false,
+    "url": "https://cinemaos.in",
+    "status": "HTTPError"
+  },
+  {
+    "host": "cinemaos.me",
+    "name": "",
+    "star": false,
+    "url": "https://cinemaos.me",
+    "status": "HTTPError"
+  },
+  {
+    "host": "cinetaro.mov",
+    "name": "",
+    "star": false,
+    "url": "https://cinetaro.mov/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "cytu.be",
+    "name": "",
+    "star": false,
+    "url": "https://cytu.be/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "darkroom.film",
+    "name": "",
+    "star": false,
+    "url": "https://www.darkroom.film/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "deafvideo.tv",
+    "name": "",
+    "star": false,
+    "url": "https://www.deafvideo.tv/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "diostream.cc",
+    "name": "",
+    "star": false,
+    "url": "https://diostream.cc/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "donkey.to",
+    "name": "",
+    "star": false,
+    "url": "https://www.donkey.to/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "download.duafile.com",
+    "name": "",
+    "star": false,
+    "url": "https://download.duafile.com/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "downloads-anymovies.co",
+    "name": "",
+    "star": false,
+    "url": "https://www.downloads-anymovies.co/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "ev01.ws",
+    "name": "",
+    "star": false,
+    "url": "https://ev01.ws/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "fawesome.tv",
+    "name": "",
+    "star": false,
+    "url": "https://fawesome.tv/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "filmo.domains",
+    "name": "",
+    "star": false,
+    "url": "https://filmo.domains/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "filmo.to",
+    "name": "",
+    "star": false,
+    "url": "https://filmo.to/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "filmzie.com",
+    "name": "",
+    "star": false,
+    "url": "https://filmzie.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "fishystream-app.pages.dev",
+    "name": "",
+    "star": false,
+    "url": "https://fishystream-app.pages.dev/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "flixer.cx",
+    "name": "",
+    "star": false,
+    "url": "https://flixer.cx",
+    "status": "HTTPError"
+  },
+  {
+    "host": "flixfusion.cyou",
+    "name": "",
+    "star": false,
+    "url": "https://flixfusion.cyou/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "flixheaven.com",
+    "name": "",
+    "star": false,
+    "url": "https://flixheaven.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "flixhouse.com",
+    "name": "",
+    "star": false,
+    "url": "https://flixhouse.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "flixvo.fun",
+    "name": "",
+    "star": false,
+    "url": "https://flixvo.fun/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "flixvo.pro",
+    "name": "",
+    "star": false,
+    "url": "https://flixvo.pro/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "freegreatmovies.com",
+    "name": "",
+    "star": false,
+    "url": "https://www.freegreatmovies.com/",
+    "status": "URLError"
+  },
+  {
+    "host": "freetvz.com",
+    "name": "",
+    "star": false,
+    "url": "https://freetvz.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "fsharetv.co",
+    "name": "",
+    "star": false,
+    "url": "https://fsharetv.co/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "galaxymovies.app",
+    "name": "JustWatch",
+    "star": false,
+    "url": "https://www.galaxymovies.app/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "greyboxtv.stream",
+    "name": "",
+    "star": false,
+    "url": "https://www.greyboxtv.stream",
+    "status": "HTTPError"
+  },
+  {
+    "host": "hdplay4u.net",
+    "name": "",
+    "star": false,
+    "url": "https://hdplay4u.net/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "heartive.watch",
+    "name": "",
+    "star": false,
+    "url": "https://heartive.watch/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "hivex.stream",
+    "name": "",
+    "star": false,
+    "url": "https://hivex.stream/",
+    "status": 200,
+    "cloudflare": true
+  },
+  {
+    "host": "hollymoviehd.cc",
+    "name": "",
+    "star": false,
+    "url": "https://hollymoviehd.cc/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "hoopladigital.com",
+    "name": "",
+    "star": false,
+    "url": "https://www.hoopladigital.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "hydrahd.com",
+    "name": "",
+    "star": false,
+    "url": "https://hydrahd.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "hydrahd.info",
+    "name": "",
+    "star": false,
+    "url": "https://hydrahd.info/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "joinpeertube.org",
+    "name": "",
+    "star": false,
+    "url": "https://joinpeertube.org/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "justwatch.com",
+    "name": "JustWatch",
+    "star": false,
+    "url": "https://www.justwatch.com/us?monetization_types=free",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "kanopy.com",
+    "name": "",
+    "star": false,
+    "url": "https://kanopy.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "kdesa.app",
+    "name": "",
+    "star": false,
+    "url": "https://kdesa.app/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "koddo.to",
+    "name": "",
+    "star": false,
+    "url": "https://koddo.to/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "kofi.mov",
+    "name": "",
+    "star": false,
+    "url": "https://kofi.mov/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "levidia.ch",
+    "name": "",
+    "star": false,
+    "url": "https://www.levidia.ch/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "linktr.ee",
+    "name": "",
+    "star": false,
+    "url": "https://linktr.ee/exp.tv",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "lookmovie0.to",
+    "name": "",
+    "star": false,
+    "url": "https://lookmovie0.to/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "lookmovie2.la",
+    "name": "",
+    "star": false,
+    "url": "https://lookmovie2.la/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "lookmovie4.to",
+    "name": "",
+    "star": false,
+    "url": "https://lookmovie4.to/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "lookmovie5.to",
+    "name": "",
+    "star": false,
+    "url": "https://lookmovie5.to/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "lookmovie6.to",
+    "name": "",
+    "star": false,
+    "url": "https://lookmovie6.to/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "m-zone.cc",
+    "name": "",
+    "star": false,
+    "url": "https://m-zone.cc/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "m-zone.org",
+    "name": "",
+    "star": false,
+    "url": "https://m-zone.org/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "m2box.org",
+    "name": "",
+    "star": false,
+    "url": "https://m2box.org/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "milkbox.fyi",
+    "name": "",
+    "star": false,
+    "url": "https://milkbox.fyi/",
+    "status": "URLError"
+  },
+  {
+    "host": "moonflix.website",
+    "name": "",
+    "star": false,
+    "url": "https://moonflix.website/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "movi47.site",
+    "name": "",
+    "star": false,
+    "url": "https://movi47.site/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "moviebite.org",
+    "name": "",
+    "star": false,
+    "url": "https://moviebite.org/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "moviebox.co",
+    "name": "",
+    "star": false,
+    "url": "https://moviebox.co/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "movieboxonline.net",
+    "name": "",
+    "star": false,
+    "url": "https://movieboxonline.net",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "moviepire.org",
+    "name": "",
+    "star": false,
+    "url": "https://moviepire.org/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "moviepire.ru",
+    "name": "",
+    "star": false,
+    "url": "https://moviepire.ru/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "movieplex.online",
+    "name": "",
+    "star": false,
+    "url": "https://movieplex.online/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "moviesfoundonline.com",
+    "name": "",
+    "star": false,
+    "url": "https://moviesfoundonline.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "moviestowatch.top",
+    "name": "",
+    "star": false,
+    "url": "https://www.moviestowatch.top/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "movigato.lol",
+    "name": "",
+    "star": false,
+    "url": "https://movigato.lol/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "netnaija.film",
+    "name": "",
+    "star": false,
+    "url": "https://netnaija.film",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "netplayz.icu",
+    "name": "",
+    "star": false,
+    "url": "https://netplayz.icu/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "nmovies.cc",
+    "name": "",
+    "star": false,
+    "url": "https://nmovies.cc/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "nomorflix.cc",
+    "name": "",
+    "star": false,
+    "url": "https://nomorflix.cc/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "nomorflix.com",
+    "name": "",
+    "star": false,
+    "url": "https://nomorflix.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "nontonflix.com",
+    "name": "",
+    "star": false,
+    "url": "https://nontonflix.com/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "novahd.cc",
+    "name": "",
+    "star": false,
+    "url": "https://novahd.cc/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "novamovie.net",
+    "name": "",
+    "star": false,
+    "url": "https://novamovie.net/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "nuuh.lat",
+    "name": "",
+    "star": false,
+    "url": "https://nuuh.lat/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "officialmoviebox.com",
+    "name": "",
+    "star": false,
+    "url": "https://officialmoviebox.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "omega.gg",
+    "name": "",
+    "star": false,
+    "url": "https://omega.gg/MotionBox/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "onionplay.media",
+    "name": "",
+    "star": false,
+    "url": "https://onionplay.media/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "openculture.com",
+    "name": "",
+    "star": false,
+    "url": "https://www.openculture.com/freemoviesonline",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "play4u.org",
+    "name": "",
+    "star": false,
+    "url": "https://play4u.org/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "playary.com",
+    "name": "",
+    "star": false,
+    "url": "https://www.playary.com/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "popcornflix.com",
+    "name": "",
+    "star": false,
+    "url": "https://popcornflix.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "primewire.mov",
+    "name": "",
+    "star": false,
+    "url": "https://www.primewire.mov/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "primewire.nexus",
+    "name": "",
+    "star": false,
+    "url": "https://primewire.nexus/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "primewire.pw",
+    "name": "",
+    "star": false,
+    "url": "https://primewire.pw/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "primewire.zip",
+    "name": "",
+    "star": false,
+    "url": "https://primewire.zip/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "pstream.site",
+    "name": "",
+    "star": false,
+    "url": "https://pstream.site/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "react.tv",
+    "name": "",
+    "star": false,
+    "url": "https://react.tv/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "ridomovie.to",
+    "name": "",
+    "star": false,
+    "url": "https://ridomovie.to/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "rivo.st",
+    "name": "",
+    "star": false,
+    "url": "https://rivo.st/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "rumble.com",
+    "name": "",
+    "star": false,
+    "url": "https://rumble.com/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "rutube.ru",
+    "name": "",
+    "star": false,
+    "url": "https://rutube.ru",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "screenscape.me",
+    "name": "",
+    "star": false,
+    "url": "https://screenscape.me/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "shout-tv.com",
+    "name": "",
+    "star": false,
+    "url": "https://shout-tv.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "showbox.media",
+    "name": "",
+    "star": false,
+    "url": "https://www.showbox.media/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "spelunkr.tv",
+    "name": "",
+    "star": false,
+    "url": "https://spelunkr.tv/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "streamex.hn",
+    "name": "",
+    "star": false,
+    "url": "https://streamex.hn/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "streamex.ws",
+    "name": "",
+    "star": false,
+    "url": "https://streamex.ws/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "streaming.cineverse.com",
+    "name": "",
+    "star": false,
+    "url": "https://streaming.cineverse.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "streamingunity.day",
+    "name": "",
+    "star": false,
+    "url": "https://streamingunity.day/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "streamlyfun.nl",
+    "name": "",
+    "star": false,
+    "url": "https://streamlyfun.nl/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "subsl.top",
+    "name": "",
+    "star": false,
+    "url": "https://subsl.top/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "supernova.to",
+    "name": "",
+    "star": false,
+    "url": "https://supernova.to/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "sync.coconono.org",
+    "name": "",
+    "star": false,
+    "url": "http://sync.coconono.org",
+    "status": "URLError"
+  },
+  {
+    "host": "take2tv.org",
+    "name": "",
+    "star": false,
+    "url": "https://take2tv.org/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "taroflix.net",
+    "name": "",
+    "star": false,
+    "url": "https://taroflix.net/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "therokuchannel.roku.com",
+    "name": "",
+    "star": false,
+    "url": "https://therokuchannel.roku.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "toflix.co",
+    "name": "",
+    "star": false,
+    "url": "https://toflix.co/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "tokyvideo.com",
+    "name": "",
+    "star": false,
+    "url": "https://www.tokyvideo.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "toonamiaftermath.com",
+    "name": "",
+    "star": false,
+    "url": "https://www.toonamiaftermath.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "tvids.me",
+    "name": "",
+    "star": false,
+    "url": "https://tvids.me/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "tvids.net",
+    "name": "",
+    "star": false,
+    "url": "https://www.tvids.net/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "tvids.to",
+    "name": "",
+    "star": false,
+    "url": "https://www.tvids.to/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "ultimedia.com",
+    "name": "",
+    "star": false,
+    "url": "https://www.ultimedia.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "vanillo.tv",
+    "name": "",
+    "star": false,
+    "url": "https://vanillo.tv/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "vaughn.live",
+    "name": "",
+    "star": false,
+    "url": "https://vaughn.live/browse/misc",
+    "status": "HTTPError"
+  },
+  {
+    "host": "vaultplayer.co.uk",
+    "name": "",
+    "star": false,
+    "url": "https://vaultplayer.co.uk/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "vegaplay.im",
+    "name": "",
+    "star": false,
+    "url": "https://vegaplay.im/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "videa.hu",
+    "name": "",
+    "star": false,
+    "url": "https://videa.hu/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "videodictionary.kwebpia.net",
+    "name": "",
+    "star": false,
+    "url": "https://videodictionary.kwebpia.net/?m=Full_Movies",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "vidflix.live",
+    "name": "",
+    "star": false,
+    "url": "https://vidflix.live/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "vole.wtf",
+    "name": "",
+    "star": false,
+    "url": "https://vole.wtf/voleflix/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "vuflix.co",
+    "name": "",
+    "star": false,
+    "url": "https://vuflix.co/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "watch-tvseries.net",
+    "name": "",
+    "star": false,
+    "url": "https://watch-tvseries.net/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "watch.foundtv.com",
+    "name": "",
+    "star": false,
+    "url": "https://watch.foundtv.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "watch.sling.com",
+    "name": "",
+    "star": false,
+    "url": "https://watch.sling.com/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "watch.versusmedia.com",
+    "name": "",
+    "star": false,
+    "url": "https://watch.versusmedia.com/live-channel",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "watched.cx",
+    "name": "",
+    "star": false,
+    "url": "https://watched.cx/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "watchly.bz",
+    "name": "",
+    "star": false,
+    "url": "https://watchly.bz/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "watchseries.bar",
+    "name": "",
+    "star": false,
+    "url": "https://watchseries.bar/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "watchseries.domains",
+    "name": "",
+    "star": false,
+    "url": "https://watchseries.domains/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "watchseries.show",
+    "name": "",
+    "star": false,
+    "url": "https://watchseries.show/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "watchttn.com",
+    "name": "",
+    "star": false,
+    "url": "https://watchttn.com/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "ww1.goojara.to",
+    "name": "",
+    "star": false,
+    "url": "https://ww1.goojara.to/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "ww1.yesmovies.ag",
+    "name": "",
+    "star": false,
+    "url": "https://ww1.yesmovies.ag/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "www4.fusionmovies.to",
+    "name": "",
+    "star": false,
+    "url": "https://www4.fusionmovies.to/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "yeshd.net",
+    "name": "",
+    "star": false,
+    "url": "https://yeshd.net/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "youflex.top",
+    "name": "",
+    "star": false,
+    "url": "https://youflex.top/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "youplex.site",
+    "name": "",
+    "star": false,
+    "url": "https://youplex.site/",
+    "status": "HTTPError"
+  },
+  {
+    "host": "yow.tv",
+    "name": "",
+    "star": false,
+    "url": "https://yow.tv/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "ytch.tv",
+    "name": "",
+    "star": false,
+    "url": "https://ytch.tv/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "zoryva.me",
+    "name": "",
+    "star": false,
+    "url": "https://zoryva.me/",
+    "status": "HTTPError"
+  }
+]
