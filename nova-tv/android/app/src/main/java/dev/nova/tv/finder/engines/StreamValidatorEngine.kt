@@ -14,6 +14,7 @@ import okhttp3.Response
 import java.io.IOException
 import java.net.URI
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resumeWithException
 
 /**
  * Engine 2 — Deep Pre-Playback Stream Validator Engine
@@ -243,28 +244,19 @@ class StreamValidatorEngine(
         cont.invokeOnCancellation { runCatching { call.cancel() } }
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
-                if (cont.isActive) runCatching { cont.resumeWithException(e) }
+                if (cont.isActive) cont.resumeWithException(e)
             }
 
             override fun onResponse(call: Call, response: Response) {
-                val token = if (cont.isActive) cont.tryResume(response) else null
-                if (token != null) cont.completeResume(token) else runCatching { response.close() }
+                if (!cont.isActive) {
+                    // Probe was cancelled between enqueue and answer: release
+                    // the body rather than leaking a connection.
+                    runCatching { response.close() }
+                    return
+                }
+                cont.resume(response) { _, value, _ -> runCatching { value.close() } }
             }
         })
-    }
-
-    private fun readUpTo(source: okio.BufferedSource?, maxBytes: Int): ByteArray {
-        if (source == null || maxBytes <= 0) return ByteArray(0)
-        val out = java.io.ByteArrayOutputStream(minOf(maxBytes, 4096))
-        val chunk = ByteArray(4096)
-        var total = 0
-        while (total < maxBytes) {
-            val n = runCatching { source.read(chunk, 0, minOf(chunk.size, maxBytes - total)) }.getOrDefault(-1)
-            if (n <= 0) break
-            out.write(chunk, 0, n)
-            total += n
-        }
-        return out.toByteArray()
     }
 
     private suspend fun verifyFirstHlsTarget(
