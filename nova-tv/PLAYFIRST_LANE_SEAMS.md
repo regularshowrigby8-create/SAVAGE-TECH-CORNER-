@@ -297,3 +297,48 @@ another. Run `53305032092` green, 421 tests.
 `RESOLVE step0 linked directs=0 []` — the zero-request anchor is empty.
 MD-drive producers (`nova-source-fountain.md`, `nova-source-mesh-52-systems.md`)
 are next, each as its own independent producer.
+
+## 9. Source mesh (`finder/mesh/`) — commit `c64dc3d`
+
+`nova-source-mesh-52-systems.md` is implemented as **one producer among
+several**. It has its own supervisor, its own per-session budget, its own
+cancellation and its own output. Play-first, the legacy sweep, the idle
+verifier and AddonFinder do not read it, and it reads none of them; the only
+thing it shares with the app is the row list it may append to. Its spec's
+"nothing waits for another system to fail" is enforced by the code shape: each
+system runs in its own coroutine with its own share and its own timeout, and a
+system that hangs or throws costs its own share and is reported.
+
+* `DynamicGate` — deadline gates **dispatch**. This is the trace's
+  `CANCELLED after 25427ms` fixed where it starts: a fetch not yet issued when
+  the phase ends never starts, and each fetch carries
+  `withTimeoutOrNull(remaining)`, so an uninterruptible socket costs one permit
+  instead of the phase.
+* `Reservoir` — canonical-URL dedupe (host case, tracking params, trailing
+  slash), family counting, per-family cap (6), verified-first inside a family,
+  round-robin across families on read.
+* `MeshSupervisor` — UCB-ish share (`weight * (avgFamiliesPerCheck + explore)`)
+  from measured yield, exploration for unmeasured systems, RAMP starting at t=0
+  while families < 6, `MESH sys=… checks=… emitted=… families=… reason=` per
+  system plus a session `MESH done` line.
+* Systems implemented (credential-free, each a different mechanic): S25
+  Internet Archive, S26 Wikimedia Commons, S27 PeerTube/Sepia, S30 LibriVox.
+  Groups A/B/C/E/F/G are stage 2+: each needs a device permission, a user
+  credential or a signing story, and a system that cannot answer is not
+  registered as if it could — `configured()` exists exactly so the log can say
+  `skipped=setup` rather than lie.
+* Seam: `NovaApplication.mesh`; `NovaViewModel.startMeshProducer` runs one
+  session per title, appends ≤ 8 rows, never reorders or removes, stops at the
+  play tap, cancelled by a title-session change. `meshEnabled` (default on) turns
+  the producer off without touching anything else.
+
+### What the trace says this buys
+The one source that reached a frame in the trace was an addon; 27 installed
+stream addons are invisible to the play-first lane because that lane only draws
+from `library.nativeSweepTargets()`. The mesh is the first producer that does
+not depend on that list at all — its systems answer from open catalogues, so a
+title the native families all fail can still get a row from a lane that shares
+nothing with them.
+
+### Next
+`nova-source-fountain.md` (958 lines) as its own producer, then stage 2 systems.
