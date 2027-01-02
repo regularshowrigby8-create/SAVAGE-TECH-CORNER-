@@ -1,6 +1,10 @@
 # Play-first lane seams — patch plan (no code changes yet)
 
-Status: **patches 1-2 implemented** (see §5a). Patches 3-6 remain plan-only.
+Status: **patches 1-2 implemented and CI-green** — `Nova Android Build (TV + Mobile)`
+run `53292941294`: 405 unit tests pass (including the 11 new
+`PlayFirstRecoveryTest` guards), TV + mobile debug and release APKs built.
+Patches 3-6 remain plan-only, gated on one manual From run with DiagTrace
+captured. See §5a.
 The earlier batch that treated the three lanes as one system (global segment
 gate, `.vfm` in `FinderRules`, host strikes/demotion, player-queue dedupe) is
 fully reverted. Retained from it: `StreamValidatorEngine` probes are
