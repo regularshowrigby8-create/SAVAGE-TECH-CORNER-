@@ -40,8 +40,8 @@ class Funnel(val runId: String) {
     }
 
     /** Flat tally of every recorded outcome, for the persisted funnel log. */
-    fun tally(): Map<String, Int> = outcomes.flatMap { (stage, map) ->
-        map.map { (outcome, count) -> "$stage.$outcome" to count.get() }
+    fun tally(): Map<String, Int> = outcomes.entries.flatMap { (stage, values) ->
+        values.entries.map { (outcome, count) -> "$stage.$outcome" to count.get() }
     }.toMap()
 
     fun toJson(): JSONObject = JSONObject().apply {

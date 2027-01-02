@@ -257,7 +257,7 @@ class AddonFinder(
             if (total == 1 || total % FLUSH_EVERY == 0) {
                 synchronized(flushLock) { pool.flush() }
                 runCatching { onFlush?.invoke() }
-                logger("progress accepted=$total pool=${pool.size()}/$goal streams=${streams.get()} needsConfig=${configuredStubs.get()}")
+                logger("progress accepted=$total pool=${pool.size()} streams=${streams.get()} needsConfig=${configuredStubs.get()}")
             }
         } else funnel.record("pool", "pool.dup")
     }
