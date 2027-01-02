@@ -5,6 +5,13 @@ run `53292941294`: 405 unit tests pass (including the 11 new
 `PlayFirstRecoveryTest` guards), TV + mobile debug and release APKs built.
 Patches 3-6 remain plan-only, gated on one manual From run with DiagTrace
 captured. See §5a.
+
+**Verified-bug batch (14:05 DiagTrace, `The Body` S1E1, 5 sources → 46.3 s → 0
+first frames) — implemented and CI-green** in run `53296494719` (commit
+`37be4dc`, rebased): see §6. That trace disproved the resolver hypothesis: five
+candidates were produced in 886 ms, every one was marked `verdict=Playable`,
+and every one then burned its full 8 s startup timeout while the probe had
+already answered `ok=false`. Verification and failover were broken, not finding.
 The earlier batch that treated the three lanes as one system (global segment
 gate, `.vfm` in `FinderRules`, host strikes/demotion, player-queue dedupe) is
 fully reverted. Retained from it: `StreamValidatorEngine` probes are
@@ -196,3 +203,36 @@ request-count metric, so the Batman numbers stay comparable.
 3. `LaneHealth` key: is `provider|cdnHost|movie|series` the granularity you want,
    or should series be keyed by season/episode since expiry is often per-episode
    token?
+
+## 7. Verified-bug batch (14:05 DiagTrace) — implemented
+
+The trace (`dev.nova.mobile`, `The Body` tmdb=291507 S1E1) measured the tap→picture
+path end to end: `candidate=886ms`, tap at `8346ms`, `candidates=5`, `requests=16`,
+then **5 sources → 46 331 ms → 0 first frames**, `failovers=4`. Per source: VidRock
+9.6 s, Vidzee DCloud 12.6 s, Vidzee V4 8.0 s, VidLink 8.0 s, 2Embed 8.0 s. Every
+one was `verdict=Playable`; the probe for each answered `ok=false status=0` or
+`variants=0` inside a second; `PLAYFIRST queue exhausted pre-first-frame index=4`,
+then `failure fill start exclude=5` re-returned the identical four URLs.
+
+Fix map (all in `37be4dc`, CI run `53296494719` green, 6 artifacts):
+
+| # | Bug | Seam | Change |
+| - | --- | ---- | ------ |
+| 1 | Manifest-only candidates treated as verified | `SourceEngine.benchVerify` | Recovery candidates pass one segment-level `StreamValidatorEngine` read (6 s cap) before entering the failover queue; `Invalid` is dropped, an inconclusive timeout keeps the row. The **first** candidate is never gated — ExoPlayer stays the test |
+| 2 | Resolve kept running through playback | `ServerPlaybackEngine.cancelInflight` + `NovaViewModel.play` | Play tap bumps a generation, cancels every in-flight extraction (and its WebView); a cancelled caller now cancels *its own* extraction instead of abandoning a 12–30 s sniff |
+| 3 | Probe verdict and player verdict disagreed | `NovaPlayer.prepareCurrent` + `definitivelyDead` | The startup probe that already fetched the manifest now fails the source over on definitive death (4xx/5xx, 200-not-media, fast `status=0`); slow/inconclusive stays with the player. One request per prepare instead of probe + variant probe |
+| 4 | Prepare ran twice per attempt | `NovaPlayer.setSubtitles` | Subtitles update metadata only; before the first frame they are stored and applied once, 2.5 s after READY. Never more than one post-start re-prepare per source |
+| 5 | Slow resolvers occupied fast slots | `PlayFirstConfig.FAST_WORKERS/SLOW_WORKERS` + `SourceEngine` worker pool | 4 API workers + 2 WebView workers with independent gates and per-attempt deadlines (6 s / 12 s); a shared cursor replaces wave-of-six `awaitAll`, so one sniff can no longer hold the queue for a whole wave |
+| 6 | Failure fill re-served failed providers | `PlayFirstConfig.familyOrdered` + `SourceEngine.notePlaybackFailure` | Session-level failed **family** set fed by the player (`onSourceFailed`); Vidzee DCloud/Tik/V4/V6 count as one family. Mirrors stay in the pool — only scheduling is deduped |
+| 7 | AddonFinder budget and sync ran during playback | `AddonFinder.run`, `PlaybackGate`, `AddonManagerStore` | `budgetMs` is wall clock (`withTimeoutOrNull` + 2 s grace, `overBudget` in the done line); pool sync and discovery defer while `PlaybackGate.playing`; `sync … installed=N total=M` removes the false `installed=0` regression |
+
+Expected trace after this batch: no `prepare` twice for one URL; `probe-dead
+abandon` lines instead of 8 s `timeout` per source; `bench verified=/rejected=`
+before recovery rows land; `fill excluding families=` on every failure fill;
+`elapsedMs` on AddonFinder ≤ budget + 2 s.
+
+Still open (secondary, not in this batch): manifest/catalog ETag-TTL cache (7
+manifests refetched ~12 s after boot; 555 KB series catalog twice), `open=0ms`
+metric never updating, `RESOLVE seeded=0`, and the 74 dynamic-pool swaps before
+first open. Next up per the user: the `nova-source-fountain.md` introduction,
+then `nova-source-mesh-52-systems.md`.
