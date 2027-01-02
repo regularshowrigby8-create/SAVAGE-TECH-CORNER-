@@ -51,6 +51,14 @@
     "status": "HTTPError"
   },
   {
+    "host": "moovie.sbs",
+    "name": "Moovie",
+    "star": true,
+    "url": "https://moovie.sbs/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
     "host": "nepu.app",
     "name": "NEPU",
     "star": true,
@@ -193,13 +201,6 @@
     "name": "",
     "star": false,
     "url": "https://azmovies.to/",
-    "status": "HTTPError"
-  },
-  {
-    "host": "backwhentv.com",
-    "name": "",
-    "star": false,
-    "url": "https://www.backwhentv.com/tv/",
     "status": "HTTPError"
   },
   {
@@ -934,6 +935,14 @@
     "name": "",
     "star": false,
     "url": "https://react.tv/",
+    "status": 200,
+    "cloudflare": false
+  },
+  {
+    "host": "retroguideapp.com",
+    "name": "",
+    "star": false,
+    "url": "https://retroguideapp.com/",
     "status": 200,
     "cloudflare": false
   },

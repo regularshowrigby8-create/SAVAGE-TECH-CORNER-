@@ -1,10 +1,10 @@
 # FMHY Server Update Check
 
-- Generated: 2027-01-02T02:19:41+00:00
+- Generated: 2027-01-02T11:06:33+00:00
 - FMHY source: `fmhy/edit` docs/video.md + `fmhy/FMHY.wiki` Streaming.md
 - Nova roster hosts: 193
-- New FMHY English movie/TV hosts not in Nova: 176
-- Starred (🌟/⭐) new hosts: 17
+- New FMHY English movie/TV hosts not in Nova: 177
+- Starred (🌟/⭐) new hosts: 18
 
 Play-first runtime never probes before first play; these results are
 offline CI candidates for manual review only.
@@ -18,6 +18,7 @@ offline CI candidates for manual review only.
 | `daoban.mom` | Daoban | yes | HTTPError |  |
 | `mikuinv.apicalshark.dedyn.io` | BiliBili | yes | 200 |  |
 | `moanatv.lfmx.app` | moanatv. | yes | HTTPError |  |
+| `moovie.sbs` | Moovie | yes | 200 |  |
 | `nepu.app` | NEPU | yes | HTTPError |  |
 | `nepu.is` | NEPU | yes | HTTPError |  |
 | `old.way2movies.vip` | Way2Movies | yes | HTTPError |  |
@@ -37,7 +38,6 @@ offline CI candidates for manual review only.
 | `arte.tv` |  |  | 200 |  |
 | `athome.fandango.com` |  |  | 200 |  |
 | `azmovies.to` |  |  | HTTPError |  |
-| `backwhentv.com` |  |  | HTTPError |  |
 | `baked.live` |  |  | 200 |  |
 | `bbc.co.uk` |  |  | 200 |  |
 | `bingebox24.org` |  |  | 200 |  |
@@ -133,6 +133,7 @@ offline CI candidates for manual review only.
 | `primewire.zip` |  |  | 200 |  |
 | `pstream.site` |  |  | 200 |  |
 | `react.tv` |  |  | 200 |  |
+| `retroguideapp.com` |  |  | 200 |  |
 | `ridomovie.to` |  |  | HTTPError |  |
 | `rivo.st` |  |  | 200 |  |
 | `rumble.com` |  |  | HTTPError |  |
