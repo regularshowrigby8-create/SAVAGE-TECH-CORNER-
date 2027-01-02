@@ -342,3 +342,47 @@ nothing with them.
 
 ### Next
 `nova-source-fountain.md` (958 lines) as its own producer, then stage 2 systems.
+
+## 10. Source fountain (`finder/fountain/`) — commit `e3311f9`
+
+`nova-source-fountain.md` implemented as a **gear**, per the scope rule that the
+systems are separate and each runs toward the same goal. It is its own job with
+its own gate, ledger, reservoir and publication cadence. It replaces nothing:
+play-first still publishes the instant bench, the mesh still runs, the legacy
+sweep is untouched. Whichever producer answers first, the others keep going.
+
+### The numbers it bets on
+`FountainConfig.trialsFor95(p)` is in the code, not the docs: 149 checks for 95%
+certainty at p=2%, 299 at 1%, 598 at 0.5%. That is why the unit of work is
+hundreds of cheap checks over families rather than six providers.
+
+### What each piece fixes from the trace
+* **`FountainLedger`** — only completed checks count. The old path marked all
+  10,000 *queued* ids as tried inside a 22 s cap, so thousands of providers were
+  blacklisted by never being reached. Unchecked ids come first next wave.
+* **`FountainGate`** — limit drops mid-flight, in-flight work is never
+  cancelled, released permits are handed to waiters so a cancelled waiter cannot
+  leak one. The play tap sets `BUFFERING(8)` instead of cancelling; first frame
+  sets `PLAYING(32)`. Inflow no longer stops exactly when failover depth starts
+  to matter.
+* **`SourceFountain`** — waves 48 → 96 → 192 → 384, hard stop 6,000 checks,
+  reservoir 1,200, coalesced publication (first candidate instantly, then one
+  batch per 250 ms or per 8 rows), trickle every 20 s after the target instead
+  of stopping. `enough` means "enough to play", not "the fountain stopped".
+* **`fountainFamily()` / `admitDiverse()`** — family identity and round-robin
+  admission, so a bench of 40 is 40 independent chances.
+* **`NativeFountainSpout`** — the fleet play-first capped at six, health-ranked
+  with `skipOpen`, next *unchecked* id per worker (the trace's shared cursor
+  walked four fast workers past 98 EMBED_ONLY rows in about a millisecond).
+* **`PoolFountainSpout`** — dynamic-pool rows checked with the same segment
+  validator the idle verifier uses.
+* **Nozzle** — `SourceEngine.fountainNativeCheck(provider, request)`: one
+  provider, resolved the way play-first does, reporting stream / absent /
+  failed. No shared state, no behaviour change; duplicate checks join the server
+  engine's existing in-flight map.
+
+### Deliberately not done
+`NovaPlayer` bench admission (the spec's §7) is left alone: the player already
+receives every detail update, and changing queue admission in the same batch as
+a new producer would make a regression impossible to attribute. `admitDiverse`
+is in place for it when it lands.
