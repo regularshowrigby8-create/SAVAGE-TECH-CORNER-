@@ -1793,6 +1793,45 @@ class SourceEngine(
     }
 
     /**
+     * Fountain nozzle: resolve exactly one native provider, the way play-first
+     * does it, and report which kind of "nothing" came back.
+     *
+     * This is the only surface the fountain gear needs from the engine. It adds
+     * no shared state, changes no behaviour of any existing lane, and can be
+     * called from as many lanes as want it — the server engine already joins
+     * identical in-flight embeds, so a duplicate check costs a join, not a
+     * request.
+     */
+    suspend fun fountainNativeCheck(
+        provider: dev.nova.tv.finder.website.NativeProvider,
+        request: TitleRequest
+    ): FountainNativeCheck {
+        val eng = serverEngine ?: return FountainNativeCheck(null, absent = false, failed = true)
+        val tmdb = request.identity.tmdbId
+            ?: return FountainNativeCheck(null, absent = false, failed = true)
+        val entry = runCatching { nativeServerEntry(provider, request, tmdb) }.getOrNull()
+            ?: return FountainNativeCheck(null, absent = false, failed = true)
+        val resolved = try {
+            eng.resolveRaw(entry)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return FountainNativeCheck(null, absent = false, failed = true)
+        }
+        if (resolved?.url != null) return FountainNativeCheck(resolved, absent = false, failed = false)
+        val failure = runCatching { eng.lastFailure(entry.url) }.getOrNull()
+        val absent = failure?.kind == dev.nova.tv.player.engine.ServerPlaybackEngine.FailureKind.TITLE_ABSENT
+        return FountainNativeCheck(null, absent = absent, failed = !absent)
+    }
+
+    /** What one nozzle check produced: a stream, a title-absence, or a failure. */
+    data class FountainNativeCheck(
+        val stream: Stream?,
+        val absent: Boolean,
+        val failed: Boolean
+    )
+
+    /**
      * The player said this source produced no frame. Learn the family behind
      * the URL so the recovery fill never spends a slot on it again this
      * session — the mirrors of one provider still share one backend, one

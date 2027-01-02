@@ -263,6 +263,12 @@ data class NovaState(
      * and no other lane changes behaviour.
      */
     val meshEnabled: Boolean = true,
+    /**
+     * Source fountain (its own gear: waves of cheap checks over the native fleet
+     * and the dynamic pool). On by default; off means the gear is simply not
+     * started and every other lane behaves exactly as before.
+     */
+    val fountainEnabled: Boolean = true,
     /** Caption size, box and tone; applied live by both player surfaces. */
     val subtitleStyle: SubtitleStyle = SubtitleStyle(),
     /** Standard play target; best available unless the viewer chooses otherwise. */
@@ -305,6 +311,8 @@ class NovaViewModel : ViewModel() {
     private var preverifySession: Long = -1L
     private var preverifyRuns: Int = 0
     private var meshJob: kotlinx.coroutines.Job? = null
+    private var fountainJob: kotlinx.coroutines.Job? = null
+    private var fountain: dev.nova.tv.finder.fountain.SourceFountain? = null
     /** Per-title AI server ids already suggested this session (see triggerAiZeroSourceFallback). */
     private val aiSuggestedIds = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
     private var fallbackJob: Job? = null
@@ -744,6 +752,7 @@ class NovaViewModel : ViewModel() {
         fallbackJob?.cancel()
         backgroundFillJob?.cancel()
         meshJob?.cancel()
+        fountainJob?.cancel()
         autoPlayJob?.cancel()
         metaJob?.cancel()
         subtitlePreloadJob?.cancel()
@@ -898,6 +907,7 @@ class NovaViewModel : ViewModel() {
         fallbackJob?.cancel()
         backgroundFillJob?.cancel()
         meshJob?.cancel()
+        fountainJob?.cancel()
         failureFillJob?.cancel()
         failureFillToken = null
         legacyEscalationJob = null
@@ -935,6 +945,7 @@ class NovaViewModel : ViewModel() {
         fallbackJob?.cancel()
         backgroundFillJob?.cancel()
         meshJob?.cancel()
+        fountainJob?.cancel()
         val st = _state.value
         val usePlayFirst = playFirstOverride ?: (
             st.playFirst && !forceTitle && !refreshNative && serverDepth != ServerDepth.DEEP
@@ -1000,6 +1011,7 @@ class NovaViewModel : ViewModel() {
         // thing that happens is that its finds appear as extra rows if the
         // viewer is still on the detail screen when they land.
         startMeshProducer(id, mySession, request)
+        startFountain(id, mySession, request)
         if (usePlayFirst && !legacyFallbackUsed) {
             fallbackJob = viewModelScope.launch {
                 delay(PlayFirstConfig.FALLBACK_AFTER_MS)
@@ -1092,6 +1104,84 @@ class NovaViewModel : ViewModel() {
                     " explain=" + app.mesh.explain()
             )
         }
+    }
+
+    /**
+     * The fountain gear (`nova-source-fountain.md`), started as its own job.
+     *
+     * It pours waves of cheap checks over the native fleet and the dynamic pool
+     * and appends what it finds. It is not a replacement for the play-first
+     * lane: play-first still publishes the instant bench, and if it wins the
+     * race the fountain simply keeps pouring into rows nobody has to read. The
+     * inverse is also true — the fountain never waits on play-first, never reads
+     * its metrics, and cannot be cancelled by its deadline.
+     *
+     * The play tap drops the gate to [FountainPhase.BUFFERING] instead of
+     * cancelling, which is the whole point: inflow continues while failover
+     * depth starts to matter. Phase changes are the only coupling, and they are
+     * one-way notifications from playback to this gear.
+     */
+    private fun startFountain(streamId: String, session: Long, request: dev.nova.tv.finder.TitleRequest) {
+        fountainJob?.cancel()
+        if (!_state.value.fountainEnabled) return
+        val identity = request.identity
+        val orch = app.sourceOrchestrator
+        val spouts = listOf(
+            dev.nova.tv.finder.fountain.NativeFountainSpout(app.library, orch, engine, request, identity),
+            dev.nova.tv.finder.fountain.PoolFountainSpout(orch, engine, request, identity)
+        )
+        val gear = dev.nova.tv.finder.fountain.SourceFountain(spouts)
+        fountain = gear
+        val seed = _state.value.detail?.sources?.streams?.toList().orEmpty()
+        fountainJob = viewModelScope.launch(Dispatchers.IO) {
+            DiagTrace.log(
+                "FOUNTAIN",
+                "start title=" + request.meta.name + " seed=" + seed.size + " spouts=" + spouts.size
+            )
+            val result = runCatching {
+                gear.pour(request, identity, initial = seed) { batch ->
+                    if (titleSessionId.get() != session) return@pour
+                    if (batch.streams.isEmpty()) return@pour
+                    val curved = applyFountainBatch(streamId, batch)
+                    if (curved > 0 && batch.enough) {
+                        DiagTrace.log(
+                            "FOUNTAIN",
+                            "enough rows=" + curved + " families=" + batch.families +
+                                " " + batch.stats.line
+                        )
+                    }
+                }
+            }.getOrNull() ?: return@launch
+            DiagTrace.log(
+                "FOUNTAIN",
+                "done rows=" + result.streams.size + " families=" + result.families +
+                    " waves=" + result.waves + " " + result.stats.line + " elapsedMs=" + result.elapsedMs
+            )
+        }
+    }
+
+    /** Appends a fountain batch as extra rows; never reorders, never removes. */
+    private fun applyFountainBatch(
+        streamId: String,
+        batch: dev.nova.tv.finder.fountain.PouredBatch
+    ): Int {
+        var added = 0
+        _state.update { s ->
+            val cur = s.detail ?: return@update s
+            if (cur.streamId != streamId) return@update s
+            val existing = cur.sources.streams.mapNotNull { it.url }.toHashSet()
+            val fresh = batch.streams.filter { it.url != null && existing.add(it.url) }
+            if (fresh.isEmpty()) return@update s
+            added = fresh.size
+            s.copy(detail = cur.copy(sources = cur.sources.copy(streams = cur.sources.streams + fresh)))
+        }
+        return added
+    }
+
+    /** Playback tells the gear which phase it is in; the gear decides what that means. */
+    private fun setFountainPhase(phase: dev.nova.tv.finder.fountain.FountainPhase) {
+        val gear = fountain ?: return
+        viewModelScope.launch { runCatching { gear.setPhase(phase) } }
     }
 
     /**
@@ -2067,6 +2157,7 @@ class NovaViewModel : ViewModel() {
         fallbackJob?.cancel()
         backgroundFillJob?.cancel()
         meshJob?.cancel()
+        fountainJob?.cancel()
         autoPlayJob?.cancel()
         metaJob?.cancel()
         subtitlePreloadJob?.cancel()
@@ -2123,6 +2214,10 @@ class NovaViewModel : ViewModel() {
         preverifySession = -1L
         preverifyRuns = 0
         meshJob?.cancel()
+        // The fountain is the one producer the tap does NOT kill: it drops to
+        // the buffering phase and keeps pouring, because failover depth is
+        // exactly what the next ten seconds will need.
+        setFountainPhase(dev.nova.tv.finder.fountain.FountainPhase.BUFFERING)
         val killed = runCatching { app.serverPlaybackEngine.cancelInflight("play tap") }.getOrDefault(0)
         if (killed > 0) DiagTrace.log("PLAYFIRST", "play tap cancelled $killed in-flight resolutions")
         // A new Play press is a new token: no recovery producer from the old
@@ -2195,6 +2290,11 @@ class NovaViewModel : ViewModel() {
     }
 
     fun startPlayFirstBackgroundFill(playback: PlaybackRequest) {
+        // A frame is up: the fountain may spend its playing share again. This
+        // is phase news for the fountain gear, not part of play-first — it is
+        // told before the play-first gate, so the fountain is not tied to
+        // whether that lane is enabled.
+        setFountainPhase(dev.nova.tv.finder.fountain.FountainPhase.PLAYING)
         if (!settings.settings.value.playFirst) return
         firstFrameToken = playback.token
         failureFillJob?.cancel()
